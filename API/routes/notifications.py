@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, session
 from models import db, Notification
+from communications import notification_record
 
 notifications_bp = Blueprint('notifications_api', __name__, url_prefix='/api/notifications')
 
@@ -18,16 +19,8 @@ def get_notifications():
     if not user_id:
         return jsonify({'error': 'Unauthorized'}), 401
 
-    notifs = Notification.query.filter_by(user_id=user_id).order_by(Notification.created_at.desc()).all()
-    result = [
-        {
-            'id': n.id,
-            'content': n.content,
-            'is_read': n.is_read,
-            'created_at': n.created_at.strftime('%Y-%m-%d %H:%M:%S') if n.created_at else ''
-        }
-        for n in notifs
-    ]
+    notifs = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all()
+    result = [notification_record(n) for n in notifs]
     return jsonify(result), 200
 
 @notifications_bp.route('/<int:notif_id>/read', methods=['PATCH'])
@@ -72,10 +65,10 @@ def sync_notifications():
     
     # 1. Notifications
     notifs = Notification.query.filter_by(user_id=user_id).order_by(
-        Notification.created_at.desc()
+        Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()
     ).limit(30).all()
     
-    unread_notifs_count = sum(1 for n in notifs if not n.is_read)
+    unread_notifs_count = Notification.query.filter_by(user_id=user_id,is_read=False).count()
     
     active_batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
     active_batch_id = active_batch.id if active_batch else None
@@ -216,7 +209,20 @@ def sync_notifications():
         batch_count = Batch.query.count()
         approved_sub_count = Submission.query.filter_by(status='approved').count()
         
-        system_state_hash = f"{faculty_pending_count}_{topic_count}_{sub_count}_{approved_sub_count}_{latest_sub_id}_{latest_sub_status}_{latest_sub_fac}_{latest_topic_id}_{latest_topic_status}_{batch_count}"
+        import json
+        from hashlib import sha256
+        visible_topics = Topic.query.join(Batch).filter(Batch.status != 'hidden')
+        if user_role == 'lecturer':
+            visible_topics = visible_topics.filter(Topic.mentor_id == user_id)
+        elif user_role == 'student':
+            visible_topics = visible_topics.filter(Topic.group_id.in_([m.group_id for m in GroupMember.query.filter_by(student_id=user_id).all()]))
+        ids = [t.id for t in visible_topics.all()]
+        snapshot = {
+            'topics':[(t.id,t.title,t.status,t.mentor_id,t.council_id,t.defense_status,t.defense_score) for t in visible_topics.order_by(Topic.id).all()],
+            'submissions':[(s.id,s.status,s.faculty_status,s.feedback,s.faculty_feedback) for s in Submission.query.filter(Submission.topic_id.in_(ids)).order_by(Submission.id).all()],
+            'groups':[(m.group_id,m.student_id,m.status) for m in GroupMember.query.filter(GroupMember.group_id.in_([t.group_id for t in visible_topics.all()])).order_by(GroupMember.id).all()],
+        }
+        system_state_hash = sha256(json.dumps(snapshot,ensure_ascii=False,default=str).encode('utf-8')).hexdigest()
     except Exception:
         system_state_hash = f"{faculty_pending_count}_{lecturer_pending_count}"
 
@@ -226,16 +232,11 @@ def sync_notifications():
         'pending_invitations_count': pending_inv_count,
         'invitations': received_invitations,
         'sent_pending_invitations': sent_pending_invitations,
-        'notifications': [
-            {
-                'id': n.id,
-                'content': n.content,
-                'is_read': n.is_read,
-                'created_at': n.created_at.strftime('%d/%m/%Y %H:%M') if n.created_at else ''
-            }
-            for n in notifs
-        ],
+        'notifications': [notification_record(n) for n in notifs],
         'group_data': group_data,
+        'chat_groups': __import__('chat_state').group_summaries([g for g in Group.query.filter_by(batch_id=active_batch_id).all() if (
+            (g.leader_id == user_id or g.mentor_id == user_id or any(m.student_id==user_id and m.status in ('accepted','joined') for m in g.members))
+            and any(t.status=='approved' for t in g.topics))],user_id),
         'user_role': user_role,
         'lecturer_pending_count': lecturer_pending_count,
         'faculty_pending_count': faculty_pending_count,
@@ -243,9 +244,7 @@ def sync_notifications():
     }), 200
 
 
-# =========================================================================
-# TASK 2.7: API CRON NHẮC VIỆC TỰ ĐỘNG (DEADLINE & HỘI ĐỒNG)
-# =========================================================================
+# API CRON NHẮC VIỆC TỰ ĐỘNG (DEADLINE & HỘI ĐỒNG)
 @notifications_bp.route('/cron/check-deadlines', methods=['GET', 'POST'])
 def trigger_deadline_reminders():
     """
@@ -261,4 +260,6 @@ def trigger_deadline_reminders():
             'reminders': sent
         }), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         return jsonify({'status': 'error', 'error': str(e)}), 500

@@ -1,4 +1,3 @@
-<!--templates/components/sidebar.html-->
 <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
 <div class="sidebar">
@@ -12,42 +11,14 @@
         </div>
         <div>
             <div class="fw-bold text-white" style="font-size: 14px;">HOU S-RIMS</div>
-            <div style="font-size: 10px; color: #aeb9cc;">RESEARCH MANAGEMENT</div>
+            <div style="font-size: 10px; color: #aeb9cc;">QUẢN LÝ NGHIÊN CỨU KHOA HỌC</div>
         </div>
     </div>
 
     <div class="sidebar-menu-wrapper" style="flex: 1; overflow-y: auto; padding-bottom: 100px;">
 
 
-    {% if session.get('role') == 'admin' %}
-    <div class="menu-category">QUẢN TRỊ CẤP TRƯỜNG</div>
-    <a href="{{ url_for('web.admin_page') }}#overview" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('overview', this){% endif %}" class="nav-link">
-        <i class="fa-solid fa-chart-pie"></i> Tổng quan Trường
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#batches" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('batches', this){% endif %}" class="nav-link">
-        <i class="fa-solid fa-paper-plane"></i> Triển khai đợt NCKH
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#topics" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('topics', this){% endif %}" class="nav-link">
-        <i class="fa-solid fa-layer-group"></i> Đề tài & Nhóm
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#lecturers" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('lecturers', this){% endif %}" class="nav-link">
-        <i class="fa-regular fa-user"></i> Giảng viên
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#approvals" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('approvals', this){% endif %}" class="nav-link">
-        <i class="fa-regular fa-file-lines"></i> Phê duyệt cấp Trường
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#councils" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('councils', this){% endif %}" class="nav-link">
-        <i class="fa-solid fa-gavel"></i> Hội đồng Trường
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#rubric" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('rubric', this){% endif %}" class="nav-link">
-        <i class="fa-solid fa-clipboard-list"></i> Rubric Trường
-    </a>
-    <a href="{{ url_for('web.admin_page') }}#reports" onclick="{% if request.endpoint == 'web.admin_page' %}event.preventDefault(); switchTab('reports', this){% endif %}" class="nav-link">
-        <i class="fa-solid fa-chart-simple"></i> Báo cáo Thống kê
-    </a>
-    {% endif %}
-
-    {% if session.get('role') == 'faculty' %}
+    {% if session.get('role') in ['faculty','admin'] %}
     <div class="menu-category">QUẢN LÝ KHOA CÔNG NGHỆ THÔNG TIN</div>
     <a href="{{ url_for('faculty.dashboard') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.dashboard' else '' }}">
         <i class="fa-solid fa-border-all"></i> Tổng quan
@@ -73,7 +44,7 @@
         <i class="fa-solid fa-gavel"></i> Hội đồng
     </a>
     <a href="{{ url_for('faculty.rubric') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.rubric' else '' }}">
-        <i class="fa-solid fa-clipboard-check"></i> Nghiệm thu Rubric
+        <i class="fa-solid fa-clipboard-check"></i> Tiêu chí đánh giá
     </a>
     <a href="{{ url_for('faculty.stats_page') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.stats_page' else '' }}">
         <i class="fa-solid fa-chart-column"></i> Thống kê & Báo cáo
@@ -81,9 +52,9 @@
     {% endif %}
 
     {% if session.get('role') == 'lecturer' %}
-    <div class="menu-category">GIẢNG VIÊN PORTAL</div>
+    <div class="menu-category">GIẢNG VIÊN</div>
     <a href="{{ url_for('lecturer.dashboard') }}" class="nav-link {{ 'active-purple' if request.endpoint == 'lecturer.dashboard' else '' }}">
-        <i class="fa-regular fa-id-card"></i> Hồ sơ & Hướng NC
+        <i class="fa-regular fa-id-card"></i> Hồ sơ & hướng nghiên cứu
     </a>
     <a href="{{ url_for('lecturer.approve') }}" class="nav-link {{ 'active-purple' if request.endpoint == 'lecturer.approve' else '' }}">
         <i class="fa-solid fa-file-signature"></i> Phê duyệt đề tài
@@ -94,7 +65,7 @@
         <i class="fa-solid fa-bars-progress"></i> Theo dõi tiến độ
     </a>
     <a href="{{ url_for('lecturer.chat') }}" class="nav-link {{ 'active-purple' if request.endpoint == 'lecturer.chat' else '' }}">
-        <i class="fa-regular fa-comments"></i> Chatgroups
+        <i class="fa-regular fa-comments"></i> Trao đổi nhóm
         {% set group_count = global_my_groups_count if global_my_groups_count is defined else (my_groups | length if my_groups is defined else 0) %}
         {% if group_count > 0 %}<span class="badge bg-primary rounded-pill ms-1" style="font-size: 9px;">{{ group_count }}</span>{% endif %}
     </a>
@@ -108,12 +79,12 @@
 
     {% if session.get('role') == 'student' %}
     {% set cur_tab = active_tab if active_tab is defined and active_tab else 's-explore' %}
-    <div class="menu-category">SINH VIÊN PORTAL</div>
+    <div class="menu-category">SINH VIÊN</div>
     <a href="/student" onclick="if (window.location.pathname.startsWith('/student')) { event.preventDefault(); switchTab('s-explore', this); }" class="nav-link {{ 'active-student' if cur_tab == 's-explore' else '' }}" data-tab="s-explore">
         <i class="fa-solid fa-compass"></i> Khám phá ý tưởng
     </a>
     <a href="/student/mentors" onclick="if (window.location.pathname.startsWith('/student')) { event.preventDefault(); switchTab('s-mentors', this); }" class="nav-link {{ 'active-student' if cur_tab == 's-mentors' else '' }}" data-tab="s-mentors">
-        <i class="fa-solid fa-chalkboard-user"></i> Tìm kiếm Mentor
+        <i class="fa-solid fa-chalkboard-user"></i> Tìm giảng viên hướng dẫn
     </a>
     <a href="/student/members" onclick="if (window.location.pathname.startsWith('/student')) { event.preventDefault(); switchTab('s-members', this); }" class="nav-link {{ 'active-student' if cur_tab == 's-members' else '' }}" data-tab="s-members">
         <i class="fa-solid fa-user-group"></i> Tìm kiếm thành viên
@@ -134,7 +105,7 @@
         <i class="fa-solid fa-cloud-arrow-up"></i> Nộp báo cáo
     </a>
     <a href="/student/chat" onclick="if (window.location.pathname.startsWith('/student')) { event.preventDefault(); switchTab('s-chat', this); }" class="nav-link {{ 'active-student' if cur_tab == 's-chat' else '' }}" data-tab="s-chat">
-        <i class="fa-regular fa-comments"></i> Chatgroups
+        <i class="fa-regular fa-comments"></i> Trao đổi nhóm
         {% set sg_count = approved_chat_groups | length if approved_chat_groups is defined else 0 %}
         {% if sg_count > 0 %}<span class="badge bg-primary rounded-pill ms-1" style="font-size: 9px;">{{ sg_count }}</span>{% endif %}
     </a>
@@ -143,10 +114,16 @@
     </a>
     {% endif %}
 
-    <div class="menu-category">CÔNG CỤ HỖ TRỢ (ALL)</div>
+    {% if session.get('role') in ['faculty','lecturer','admin'] %}
+    <a href="/{{ 'lecturer' if session.get('role') == 'lecturer' else 'faculty' }}/verification" class="nav-link {{ 'active-main' if request.endpoint in ['faculty.verification','lecturer.verification'] else '' }}">
+        <i class="fa-solid fa-clipboard-check"></i> {{ 'Gian lận hồ sơ' if session.get('role') == 'admin' else 'Xác minh minh chứng' }}
+    </a>
+    {% endif %}
+
+    <div class="menu-category">CÔNG CỤ HỖ TRỢ</div>
     
     <a href="{{ url_for('web.analysis_page') }}" class="nav-link {{ 'active-main' if request.endpoint == 'web.analysis_page' else '' }}">
-        <i class="fa-solid fa-chart-pie"></i> Phân tích Số liệu
+        <i class="fa-solid fa-chart-pie"></i> Phân tích dữ liệu
     </a>
     
     <a href="{{ url_for('web.repository_page') }}" class="nav-link {{ 'active-main' if request.endpoint == 'web.repository_page' else '' }}">

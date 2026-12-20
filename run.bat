@@ -15,6 +15,11 @@ echo [INFO] Using virtual environment: %CD%\.venv
 echo.
 
 :: Run the application
+".venv\Scripts\python.exe" scripts\migrate_schema.py --apply
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] Schema preflight failed. Existing data has been preserved.
+    exit /b 1
+)
 ".venv\Scripts\python.exe" app.py
 
 if %ERRORLEVEL% neq 0 (

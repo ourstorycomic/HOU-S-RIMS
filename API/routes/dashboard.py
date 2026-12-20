@@ -26,10 +26,17 @@ def get_progress_dashboard():
     pending = Topic.query.join(Batch).filter(Topic.status.in_(['pending', 'faculty_pending']), Batch.academic_year == current_year).count()
     rejected = Topic.query.join(Batch).filter(Topic.status=='rejected', Batch.academic_year == current_year).count()
 
-    progress_pct = int((approved / total * 100) if total > 0 else 0)
+    from business_rules import topic_progress,now_local
+    topics=Topic.query.join(Batch).filter(Batch.academic_year==current_year,Batch.status!='hidden').all()
+    progress_pct=round(sum(topic_progress(t) for t in topics)/len(topics)) if topics else 0
+    on_track=sum(t.status=='approved' and all(m.deadline is None or m.deadline>=now_local() or m.status=='completed' for m in t.milestones) for t in topics)
     return jsonify({
         'overall_progress': progress_pct,
-        'topics_on_track': approved,
+        'progress_kind': 'research_workflow',
+        'topic_approval_percentage':round(approved/total*100) if total else 0,
+        'topics_on_track': on_track,
+        'topics_approved':approved,
+        'topics_waiting_members':sum(t.status=='waiting_for_members' for t in topics),
         'topics_pending': pending,
         'topics_rejected': rejected
     }), 200

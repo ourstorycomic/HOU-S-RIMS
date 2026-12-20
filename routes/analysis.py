@@ -1,6 +1,7 @@
 # routes/analysis.py
 from flask import Blueprint, request, jsonify
 from data_store import DATASETS
+from datasets import get_dataset
 from API.statistics import calculate_reliability, calculate_correlation, calculate_regression, calculate_chi2, calculate_anova, calculate_descriptive_detailed
 import pandas as pd
 
@@ -13,13 +14,16 @@ def api_reliability():
     dataset_id = data.get("dataset_id")
     cols = data.get("cols", [])
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
+    record = get_dataset(dataset_id)
         
-    df = DATASETS[dataset_id]['df']
+    df = record['df']
+    selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
+    if any(c not in df.columns for c in selected):
+        return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
     result = calculate_reliability(df, cols)
     
-    return jsonify(result)
+    from serialization import json_safe
+    return jsonify(json_safe(result)), (400 if 'error' in result else 200)
 
 # 2. API TƯƠNG QUAN (CORRELATION)
 @analysis_bp.route("/api/analysis/correlation", methods=["POST"])
@@ -28,13 +32,16 @@ def api_correlation():
     dataset_id = data.get("dataset_id")
     cols = data.get("cols", [])
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
+    record = get_dataset(dataset_id)
         
-    df = DATASETS[dataset_id]['df']
+    df = record['df']
+    selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
+    if any(c not in df.columns for c in selected):
+        return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
     result = calculate_correlation(df, cols)
     
-    return jsonify(result)
+    from serialization import json_safe
+    return jsonify(json_safe(result)), (400 if 'error' in result else 200)
 
 # 3. API HỒI QUY (REGRESSION)
 @analysis_bp.route("/api/analysis/regression", methods=["POST"])
@@ -44,13 +51,16 @@ def api_regression():
     target = data.get("target")
     predictors = data.get("predictors", [])
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
+    record = get_dataset(dataset_id)
         
-    df = DATASETS[dataset_id]['df']
+    df = record['df']
+    selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
+    if any(c not in df.columns for c in selected):
+        return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
     result = calculate_regression(df, target, predictors)
     
-    return jsonify(result)
+    from serialization import json_safe
+    return jsonify(json_safe(result)), (400 if 'error' in result else 200)
 
 @analysis_bp.route("/api/analysis/chi2", methods=["POST"])
 def api_chi2():
@@ -58,14 +68,17 @@ def api_chi2():
     dataset_id = data.get("dataset_id")
     cols = data.get("cols", [])
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
+    record = get_dataset(dataset_id)
     if len(cols) < 2:
         return jsonify({"error": "Cần ít nhất 2 cột"}), 400
         
-    df = DATASETS[dataset_id]['df']
+    df = record['df']
+    selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
+    if any(c not in df.columns for c in selected):
+        return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
     result = calculate_chi2(df, cols[0], cols[1])
-    return jsonify(result)
+    from serialization import json_safe
+    return jsonify(json_safe(result)), (400 if 'error' in result else 200)
 
 @analysis_bp.route("/api/analysis/anova", methods=["POST"])
 def api_anova():
@@ -73,14 +86,17 @@ def api_anova():
     dataset_id = data.get("dataset_id")
     cols = data.get("cols", [])
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
+    record = get_dataset(dataset_id)
     if len(cols) < 2:
         return jsonify({"error": "Cần ít nhất 2 cột (Nhóm và Giá trị)"}), 400
         
-    df = DATASETS[dataset_id]['df']
+    df = record['df']
+    selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
+    if any(c not in df.columns for c in selected):
+        return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
     result = calculate_anova(df, cols[0], cols[1])
-    return jsonify(result)
+    from serialization import json_safe
+    return jsonify(json_safe(result)), (400 if 'error' in result else 200)
 
 @analysis_bp.route("/api/analysis/descriptive", methods=["POST"])
 def api_descriptive():
@@ -88,9 +104,12 @@ def api_descriptive():
     dataset_id = data.get("dataset_id")
     cols = data.get("cols", [])
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
+    record = get_dataset(dataset_id)
         
-    df = DATASETS[dataset_id]['df']
+    df = record['df']
+    selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
+    if any(c not in df.columns for c in selected):
+        return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
     result = calculate_descriptive_detailed(df, cols)
-    return jsonify(result)
+    from serialization import json_safe
+    return jsonify(json_safe(result)), (400 if 'error' in result else 200)

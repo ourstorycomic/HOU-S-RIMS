@@ -1,0 +1,68 @@
+{% set owns_profile = session.get('user_id') == profile_user.id %}
+<section class="profile-portfolio" data-profile-owner="{{ profile_user.id }}" data-profile-own="{{ '1' if owns_profile else '0' }}">
+    <header class="portfolio-heading portfolio-panel">
+        <div class="portfolio-identity">
+            {% if profile_user.avatar_url %}<img class="portfolio-avatar" src="{{ url_for('static',filename=profile_user.avatar_url) }}" alt="Ảnh đại diện {{ profile_user.full_name }}">
+            {% else %}<div class="portfolio-avatar portfolio-initial">{{ profile_user.full_name[:1]|upper }}</div>{% endif %}
+            <div><p class="portfolio-eyebrow">HOU S-RIMS · Portfolio cá nhân</p><h2>{{ profile_user.full_name }}</h2>
+                <p class="portfolio-meta mb-1">{{ profile_user.student_id or profile_user.username }} · {{ profile_user.faculty or 'Chưa cập nhật đơn vị' }}</p>
+                <p class="portfolio-meta mb-0">{{ profile_user.email }}</p>
+            </div>
+        </div>
+        <div class="portfolio-header-actions profile-no-print">
+            {% if owns_profile %}<button type="button" class="btn btn-primary" data-profile-basic>Chỉnh sửa hồ sơ & ảnh</button>{% endif %}
+            <button type="button" class="btn btn-outline-secondary" data-profile-print>In / Lưu Portfolio PDF</button>
+        </div>
+    </header>
+    <section class="portfolio-panel mt-4"><h3>Giới thiệu</h3><p class="portfolio-description mb-0" data-profile-bio>{{ profile_user.bio or 'Chưa có thông tin giới thiệu.' }}</p><span class="verify-state verify-self_declared mt-2">Tự khai</span></section>
+    <details class="portfolio-verification-guide mt-4 profile-no-print"><summary>Cách đọc trạng thái xác minh</summary>
+        <p>Hồ sơ hiển thị ngay sau khi lưu. Xác minh được thực hiện theo từng mục khi có nhu cầu.</p>
+        <dl><dt>Tự khai</dt><dd>Nội dung do chủ hồ sơ cung cấp, chưa có nguồn đối chiếu.</dd><dt>Có minh chứng, chưa xác minh</dt><dd>Đã cung cấp ảnh/PDF hoặc thông tin nguồn; tải lên không đồng nghĩa với xác thực.</dd><dt>Đã xác minh</dt><dd>Giảng viên hướng dẫn hoặc Khoa có thẩm quyền đã đối chiếu nguồn và lưu căn cứ.</dd><dt>Xác thực từ dữ liệu chính thức</dt><dd>Thông tin tự động lấy từ hồ sơ nghiệp vụ của hệ thống.</dd><dt>Bị từ chối xác minh</dt><dd>Đã ghi nhận kết quả từ chối kèm lý do trong lịch sử.</dd></dl>
+        <p>Sửa nội dung hoặc thay minh chứng sẽ hủy hiệu lực xác minh cũ. Tệp minh chứng chỉ chủ hồ sơ và người có thẩm quyền được xem.</p>
+    </details>
+    <div data-portfolio-items class="mt-4">{% include 'components/portfolio_items.html' %}</div>
+    <p class="portfolio-print-note">Portfolio giữ nguyên trạng thái xác minh tại thời điểm xuất. Nhãn xác minh áp dụng riêng cho từng mục; không thay thế văn bản xác nhận hoặc quy chế tính điểm của nhà trường.</p>
+    <div class="profile-feedback profile-no-print" role="status" aria-live="polite"></div>
+    {% if owns_profile %}
+    <div class="modal fade profile-no-print" id="portfolioEditor" tabindex="-1" aria-labelledby="portfolioEditorTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title fs-5" id="portfolioEditorTitle">Cập nhật hồ sơ</h3><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+            <form data-portfolio-form><div class="modal-body">
+                <input name="kind" type="hidden"><input name="item_id" type="hidden">
+                <div data-claim-fields></div>
+                <fieldset class="evidence-source-fields"><legend>Minh chứng & nguồn đối chiếu <small>(tùy chọn)</small></legend>
+                    <p class="small text-muted">Có thể lưu nội dung ngay khi chưa có minh chứng. Mọi ảnh/PDF hoặc thông tin nguồn mới đều mang nhãn chưa xác minh.</p>
+                    <label class="form-label" for="evidenceIssuer">Đơn vị cấp / tổ chức xác nhận</label><input class="form-control mb-3" id="evidenceIssuer" name="issuer" maxlength="200" autocomplete="organization">
+                    <label class="form-label" for="evidenceCode">Mã chứng nhận / số văn bản (nếu có)</label><input class="form-control mb-3" id="evidenceCode" name="reference_code" maxlength="150">
+                    <label class="form-label" for="evidenceSource">Link tra cứu công khai (nếu có)</label><input class="form-control mb-3" id="evidenceSource" name="source_url" type="url" placeholder="https://..." maxlength="1000">
+                    <label class="form-label" for="evidenceUploads">Ảnh hoặc PDF minh chứng</label><input class="form-control" id="evidenceUploads" name="files" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" multiple>
+                    <p class="small text-muted mt-2">Tối đa 5 tệp, 10 MB/tệp, tổng 25 MB. Ảnh PNG/JPEG/WEBP hoặc PDF không khóa, tối đa 100 trang.</p>
+                    <div data-evidence-previews class="evidence-previews"></div>
+                    <p data-existing-proof class="small text-muted"></p>
+                </fieldset>
+                <p class="small text-muted mb-0">Khi sửa nội dung hoặc thay nguồn/minh chứng, kết quả xác minh trước đó hết hiệu lực; lịch sử vẫn được lưu.</p>
+                <div class="profile-form-error mt-3" role="alert"></div>
+            </div><div class="modal-footer"><button type="button" class="btn btn-outline-danger me-auto" data-portfolio-delete hidden>Xóa mục này</button><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu & hiển thị hồ sơ</button></div></form>
+        </div></div>
+    </div>
+    <div class="modal fade profile-no-print" id="portfolioBasic" tabindex="-1" aria-labelledby="portfolioBasicTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title fs-5" id="portfolioBasicTitle">Chỉnh sửa hồ sơ & ảnh</h3><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+            <form data-profile-basic-form><div class="modal-body">
+                <div class="d-flex align-items-center gap-3 mb-4"><div data-avatar-preview class="portfolio-avatar portfolio-initial">{{ profile_user.full_name[:1]|upper }}</div><div><label class="form-label" for="portfolioAvatar">Ảnh đại diện</label><input class="form-control" id="portfolioAvatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp"><p class="small text-muted mt-1 mb-0">Tối đa 5 MB. Ảnh đại diện không phải minh chứng xác thực danh tính.</p></div></div>
+                <div class="row g-3"><div class="col-md-6"><label class="form-label" for="portfolioFullname">Họ và tên</label><input class="form-control" id="portfolioFullname" name="full_name" value="{{ profile_user.full_name }}" maxlength="100" required></div>
+                <div class="col-md-6"><label class="form-label" for="portfolioEmail">Email</label><input class="form-control" id="portfolioEmail" name="email" type="email" value="{{ profile_user.email }}" maxlength="120" required></div>
+                <div class="col-md-6"><label class="form-label" for="portfolioPhone">Số điện thoại</label><input class="form-control" id="portfolioPhone" name="phone" value="{{ profile_user.phone or '' }}" maxlength="20"></div>
+                {% if profile_user.role == 'student' %}<div class="col-md-6"><label class="form-label" for="portfolioGpa">GPA tự khai (thang 4)</label><input class="form-control" id="portfolioGpa" name="gpa" type="number" min="0" max="4" step="0.01" value="{{ profile_user.gpa or '' }}"></div>{% endif %}
+                <div class="col-12"><label class="form-label" for="portfolioBio">Giới thiệu bản thân</label><textarea class="form-control" id="portfolioBio" name="bio" rows="4" maxlength="5000">{{ profile_user.bio or '' }}</textarea></div></div>
+                <p class="small text-muted mt-3">Mã người dùng và đơn vị quản lý lấy từ dữ liệu nội bộ. Liên hệ Khoa khi cần điều chỉnh. Đổi họ tên hoặc GPA sẽ hủy xác minh các minh chứng có nội dung liên quan.</p>
+                <div class="profile-form-error" role="alert"></div>
+            </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu thay đổi</button></div></form>
+        </div></div>
+    </div>
+    {% endif %}
+    <div class="modal fade profile-no-print" id="portfolioEvidenceDetail" tabindex="-1" aria-labelledby="portfolioEvidenceTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><h3 class="modal-title fs-5" id="portfolioEvidenceTitle">Nguồn minh chứng & lịch sử</h3><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body" data-evidence-body></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div>
+    </div></div></div>
+</section>

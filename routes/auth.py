@@ -24,7 +24,7 @@ def login():
 
     if request.method == 'POST':
         raw_username = (request.form.get('username') or '').strip()
-        password = request.form.get('password', '').strip()
+        password = request.form.get('password', '')
 
         # Ánh xạ bí danh (alias) đăng nhập tiện lợi
         alias_map = {
@@ -74,6 +74,7 @@ def login():
 
         if user and valid_pw:
             # Store user info in session
+            session.clear()
             session['user_id'] = user.id
             session['role'] = user.role.lower()
             session['user_name'] = user.full_name
@@ -89,7 +90,7 @@ def login():
                 return redirect(url_for('lecturer.dashboard'))
             return redirect(url_for('web.admin_page'))
         else:
-            flash('Sai tên đăng nhập hoặc mật khẩu! Mẹo: Bạn có thể nhập student1 / lecturer1 / faculty1 / admin (mật khẩu: 123456).')
+            flash('Sai tên đăng nhập hoặc mật khẩu!')
 
     return render_template('login.html')
 
@@ -123,13 +124,22 @@ def api_login():
 
     if user and valid_pw:
 
-        access_token = create_access_token(identity=user.username, additional_claims={"role": user.role, "name": user.full_name})
+        session.clear()
+        session.update(user_id=user.id, role=(user.role or '').lower(), user_name=user.full_name)
+        access_token = create_access_token(identity=user.username, additional_claims={"role": user.role.lower(), "name": user.full_name})
         return jsonify(access_token=access_token, user=user.to_dict()), 200
 
     return jsonify({"msg": "Sai tên đăng nhập hoặc mật khẩu"}), 401
 
 @auth_bp.route('/api/auth/logout', methods=['POST'])
-@jwt_required()
 def api_logout():
-    current_user = get_jwt_identity()
-    return jsonify({"msg": f"User {current_user} đã đăng xuất thành công"}), 200
+    if request.headers.get('Authorization','').startswith('Bearer '):
+        from flask_jwt_extended import verify_jwt_in_request,get_jwt
+        from models import db,RevokedToken
+        from datetime import datetime,timezone
+        verify_jwt_in_request()
+        claims=get_jwt()
+        db.session.merge(RevokedToken(jti=claims['jti'],expires_at=datetime.fromtimestamp(claims['exp'],timezone.utc).replace(tzinfo=None)))
+        db.session.commit()
+    session.clear()
+    return jsonify(msg='Đã đăng xuất.'), 200

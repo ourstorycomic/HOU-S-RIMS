@@ -4,210 +4,29 @@ import json
 import os
 from datetime import datetime
 from werkzeug.utils import secure_filename
+from uuid import uuid4
 
 evaluation_bp = Blueprint('evaluation_api', __name__, url_prefix='/api')
 
 @evaluation_bp.route('/councils', methods=['POST'])
 def create_council():
-    """
-    Create a new council with strict validations
-    """
-    data = request.get_json(silent=True) or {}
-    name = (data.get('name') or '').strip()
-    if not name:
-        return jsonify({'error': 'Vui lòng nhập Tên Hội đồng!'}), 400
-    if len(name) < 5:
-        return jsonify({'error': 'Tên Hội đồng phải có ít nhất 5 ký tự!'}), 400
-        
-    batch_id = data.get('batch_id')
-    if not batch_id:
-        return jsonify({'error': 'Vui lòng chọn đợt NCKH hợp lệ!'}), 400
-        
-    batch = Batch.query.get(batch_id)
-    if not batch:
-        return jsonify({'error': 'Đợt NCKH không tồn tại!'}), 404
-
-    # 1. Validate Ngày họp & Giờ họp
-    meeting_date_str = data.get('meeting_date')
-    if not meeting_date_str:
-        return jsonify({'error': 'Vui lòng chọn ngày họp của Hội đồng!'}), 400
+    from council_service import save
     try:
-        meeting_date = datetime.strptime(meeting_date_str, '%Y-%m-%d').date()
-    except ValueError:
-        return jsonify({'error': 'Định dạng ngày họp không hợp lệ (YYYY-MM-DD)!'}), 400
-
-    meeting_time = None
-    if data.get('meeting_time'):
-        try:
-            meeting_time = datetime.strptime(data['meeting_time'], '%H:%M').time()
-        except ValueError:
-            return jsonify({'error': 'Định dạng giờ họp không hợp lệ (HH:MM)!'}), 400
-
-    # 2. Validate Gom nhóm đề tài (BẮT BUỘC PHẢI CÓ ÍT NHẤT 1 NHÓM)
-    raw_topics = data.get('topics') or []
-    if not raw_topics or len(raw_topics) == 0:
-        return jsonify({'error': 'Hội đồng nghiệm thu bắt buộc phải có ít nhất 1 nhóm đề tài báo cáo! Vui lòng chọn nhóm đề tài.'}), 400
-
-    topic_ids = [t.get('id') if isinstance(t, dict) else t for t in raw_topics]
-    valid_topics = Topic.query.filter(Topic.id.in_(topic_ids)).all()
-    if len(valid_topics) == 0:
-        return jsonify({'error': 'Không tìm thấy đề tài hợp lệ nào trong danh sách được chọn!'}), 400
-
-    # Kiểm tra điều kiện hồ sơ báo cáo (Đề cương chi tiết & Báo cáo tổng kết)
-    ineligible_topics = []
-    for t in valid_topics:
-        ok, reason = t.check_council_eligibility()
-        if not ok:
-            ineligible_topics.append(f"• {t.title}: {reason}")
-    if ineligible_topics:
-        return jsonify({
-            'error': f'Các đề tài sau chưa đủ điều kiện thành lập Hội đồng nghiệm thu:\n' + '\n'.join(ineligible_topics) + '\n\nQuy định: Nhóm đề tài bắt buộc phải nộp đầy đủ Đề cương chi tiết và Báo cáo tổng kết, được GVHD và Khoa phê duyệt đạt yêu cầu (không bị yêu cầu sửa).'
-        }), 400
-
-    already_assigned = Topic.query.filter(Topic.id.in_(topic_ids), Topic.council_id.isnot(None)).all()
-    if already_assigned:
-        titles = ", ".join([f"'{t.title}'" for t in already_assigned])
-        return jsonify({'error': f'Các đề tài sau đã được phân công vào Hội đồng khác: {titles}. Vui lòng kiểm tra lại!'}), 400
-
-    # 3. Validate Thành phần Hội đồng
-    presidents = [int(x) for x in (data.get('president') or []) if str(x).isdigit()]
-    secretaries = [int(x) for x in (data.get('secretary') or []) if str(x).isdigit()]
-    members = [int(x) for x in (data.get('members') or []) if str(x).isdigit()]
-
-    if len(presidents) == 0:
-        return jsonify({'error': 'Hội đồng bắt buộc phải có 1 Chủ tịch Hội đồng!'}), 400
-    if len(presidents) > 1:
-        return jsonify({'error': 'Hội đồng chỉ được có duy nhất 1 Chủ tịch!'}), 400
-
-    if len(secretaries) == 0:
-        return jsonify({'error': 'Hội đồng bắt buộc phải có 1 Thư ký Hội đồng!'}), 400
-    if len(secretaries) > 1:
-        return jsonify({'error': 'Hội đồng chỉ được có duy nhất 1 Thư ký!'}), 400
-
-    # Kiểm tra trùng lặp giảng viên trong hội đồng (1 GV không được giữ 2 vai trò)
-    all_lecturer_ids = presidents + secretaries + members
-    if len(all_lecturer_ids) != len(set(all_lecturer_ids)):
-        seen = set()
-        duplicates = set()
-        for lid in all_lecturer_ids:
-            if lid in seen:
-                duplicates.add(lid)
-            seen.add(lid)
-        dup_names = [u.full_name for u in User.query.filter(User.id.in_(duplicates)).all()]
-        return jsonify({'error': f'Mỗi giảng viên chỉ được đảm nhiệm một vai trò trong Hội đồng! Giảng viên sau đang bị gán trùng: {", ".join(dup_names)}'}), 400
-
-    # 4. Kiểm tra Giảng viên hướng dẫn không được ngồi Hội đồng nghiệm thu đề tài của mình (nếu bật chặn)
-    block_supervisor = data.get('block_supervisor', True)
-    if isinstance(block_supervisor, str):
-        block_supervisor = block_supervisor.lower() in ['true', '1', 'yes']
-
-    if block_supervisor:
-        mentor_conflicts = []
-        for topic in valid_topics:
-            if topic.mentor_id and topic.mentor_id in all_lecturer_ids:
-                mentor_user = User.query.get(topic.mentor_id)
-                m_name = mentor_user.full_name if mentor_user else f"ID {topic.mentor_id}"
-                mentor_conflicts.append(f"{m_name} (là GVHD của đề tài '{topic.title}')")
-        if mentor_conflicts:
-            return jsonify({'error': f'Theo quy chế NCKH, Giảng viên hướng dẫn không được tham gia Hội đồng nghiệm thu đề tài do chính mình hướng dẫn: {"; ".join(mentor_conflicts)}'}), 400
-
-    # 5. Check if lecturers are already in another council for this batch
-    existing_members = CouncilMember.query.join(Council).filter(
-        Council.batch_id == batch_id,
-        CouncilMember.mentor_id.in_(all_lecturer_ids)
-    ).all()
-    if existing_members:
-        conflict_users = list(set([User.query.get(m.mentor_id).full_name for m in existing_members if User.query.get(m.mentor_id)]))
-        return jsonify({'error': f'Các giảng viên sau đã được phân công vào hội đồng khác trong đợt này: {", ".join(conflict_users)}'}), 400
-
-    try:
-        new_council = Council(
-            name=name,
-            decision_number=data.get('decision_number'),
-            meeting_date=meeting_date,
-            meeting_time=meeting_time,
-            location=data.get('location'),
-            batch_id=batch_id
-        )
-        db.session.add(new_council)
-        db.session.flush()
-
-        from email_utils import send_email_async
-        lecturers_to_notify = set()
-
-        for p_id in presidents:
-            db.session.add(CouncilMember(council_id=new_council.id, mentor_id=p_id, role='president'))
-            lecturers_to_notify.add(p_id)
-
-        for s_id in secretaries:
-            db.session.add(CouncilMember(council_id=new_council.id, mentor_id=s_id, role='secretary'))
-            lecturers_to_notify.add(s_id)
-
-        for m_id in members:
-            db.session.add(CouncilMember(council_id=new_council.id, mentor_id=m_id, role='member'))
-            lecturers_to_notify.add(m_id)
-
-        # Assign topics
-        students_to_notify = set()
-        for t_item in raw_topics:
-            t_id = t_item.get('id') if isinstance(t_item, dict) else t_item
-            t_time = t_item.get('time') if isinstance(t_item, dict) else None
-            topic = Topic.query.get(t_id)
-            if topic:
-                topic.council_id = new_council.id
-                topic.presentation_time = t_time
-                if topic.group_id:
-                    group_members = GroupMember.query.filter_by(group_id=topic.group_id, status='accepted').all()
-                    for gm in group_members:
-                        students_to_notify.add(gm.student_id)
-
-        db.session.commit()
-
-        # Notifications logic (bất đồng bộ qua thread để không làm nghẽn quá trình tạo hội đồng)
-        date_str = meeting_date.strftime('%d/%m/%Y') if meeting_date else 'chưa xác định'
-        time_str = meeting_time.strftime('%H:%M') if meeting_time else 'chưa xác định'
-        location_str = data.get('location') or 'chưa xác định'
-
-        for l_id in lecturers_to_notify:
-            lecturer = User.query.get(l_id)
-            if lecturer:
-                notif_content = f"Bạn đã được thêm vào {new_council.name}. Thời gian: {time_str} ngày {date_str}, Địa điểm: {location_str}"
-                db.session.add(Notification(user_id=lecturer.id, content=notif_content))
-                if lecturer.email:
-                    try:
-                        send_email_async(
-                            to_email=lecturer.email,
-                            subject="[HOU S-RIMS] Lời mời tham gia Hội đồng",
-                            content=f"Xin chào {lecturer.full_name},\n\n{notif_content}\n\nTrân trọng,\nHOU S-RIMS"
-                        )
-                    except Exception as e: print(e)
-
-        for s_id in students_to_notify:
-            student = User.query.get(s_id)
-            if student:
-                # Task 2.5: Ẩn giờ báo cáo chi tiết đối với sinh viên nếu chưa công bố chính thức
-                notif_content = f"Nhóm của bạn đã được sắp xếp báo cáo trước {new_council.name}. Hạn báo cáo: ngày {date_str}, Địa điểm: {location_str}. (Lịch giờ cụ thể sẽ được cập nhật trước phiên họp)."
-                db.session.add(Notification(user_id=student.id, content=notif_content))
-                if student.email:
-                    try:
-                        send_email_async(
-                            to_email=student.email,
-                            subject="[HOU S-RIMS] Lịch báo cáo Hội đồng",
-                            content=f"Xin chào {student.full_name},\n\n{notif_content}\n\nTrân trọng,\nHOU S-RIMS"
-                        )
-                    except Exception as e: print(e)
-
-        db.session.commit()
-        return jsonify({'message': 'Council created', 'id': new_council.id}), 201
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        council = save(request.get_json(silent=True) or {})
+        return jsonify(message='Council created',id=council.id),201
+    except Exception as exc:
+        from api_errors import classify_error
+        classify_error(exc)
 
 
 @evaluation_bp.route('/councils/<int:council_id>', methods=['DELETE'])
 def delete_council(council_id):
     try:
         council = Council.query.get_or_404(council_id)
+        if Evaluation.query.filter_by(council_id=council.id).first():
+            return jsonify(error='Hội đồng có phiếu chấm; không thể xóa lịch sử nghiệm thu.'),409
+        from business_rules import audit
+        audit('delete_council','council',council.id)
         
         # Free topics
         Topic.query.filter_by(council_id=council.id).update({'council_id': None, 'presentation_time': None})
@@ -233,163 +52,27 @@ def delete_council(council_id):
         db.session.commit()
         return jsonify({'message': 'Deleted successfully'})
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 
 @evaluation_bp.route('/councils/<int:council_id>', methods=['PUT'])
 def update_council(council_id):
-    from email_utils import send_notification_email
-    
-    data = request.json or {}
+    from council_service import save
+    council=Council.query.get_or_404(council_id)
+    if Evaluation.query.filter_by(council_id=council_id).first():
+        return jsonify(error='Hội đồng đã có phiếu chấm; không thể đổi thành phần hoặc đề tài.'),409
     try:
-        council = Council.query.get_or_404(council_id)
-        
-        if 'name' in data:
-            name = (data.get('name') or '').strip()
-            if not name or len(name) < 5:
-                return jsonify({'error': 'Tên Hội đồng phải có ít nhất 5 ký tự!'}), 400
-            council.name = name
-
-        if 'decision_number' in data:
-            council.decision_number = data.get('decision_number')
-        if 'location' in data:
-            council.location = data.get('location')
-        
-        if data.get('meeting_date'):
-            try:
-                council.meeting_date = datetime.strptime(data['meeting_date'], '%Y-%m-%d').date()
-            except ValueError:
-                return jsonify({'error': 'Định dạng ngày họp không hợp lệ (YYYY-MM-DD)!'}), 400
-
-        if data.get('meeting_time'):
-            try:
-                council.meeting_time = datetime.strptime(data['meeting_time'], '%H:%M').time()
-            except ValueError:
-                return jsonify({'error': 'Định dạng giờ họp không hợp lệ (HH:MM)!'}), 400
-
-        # Validate topics if provided
-        raw_topics = data.get('topics')
-        if raw_topics is not None:
-            if len(raw_topics) == 0:
-                return jsonify({'error': 'Hội đồng nghiệm thu bắt buộc phải có ít nhất 1 nhóm đề tài báo cáo!'}), 400
-
-        # Update members if provided
-        if any(k in data for k in ['president', 'secretary', 'members']):
-            presidents = [int(x) for x in (data.get('president') or []) if str(x).isdigit()]
-            secretaries = [int(x) for x in (data.get('secretary') or []) if str(x).isdigit()]
-            members = [int(x) for x in (data.get('members') or []) if str(x).isdigit()]
-
-            if len(presidents) == 0:
-                return jsonify({'error': 'Hội đồng bắt buộc phải có 1 Chủ tịch Hội đồng!'}), 400
-            if len(presidents) > 1:
-                return jsonify({'error': 'Hội đồng chỉ được có duy nhất 1 Chủ tịch!'}), 400
-
-            if len(secretaries) == 0:
-                return jsonify({'error': 'Hội đồng bắt buộc phải có 1 Thư ký Hội đồng!'}), 400
-            if len(secretaries) > 1:
-                return jsonify({'error': 'Hội đồng chỉ được có duy nhất 1 Thư ký!'}), 400
-
-            all_lecturer_ids = presidents + secretaries + members
-            if len(all_lecturer_ids) != len(set(all_lecturer_ids)):
-                seen = set()
-                duplicates = set()
-                for lid in all_lecturer_ids:
-                    if lid in seen:
-                        duplicates.add(lid)
-                    seen.add(lid)
-                dup_names = [u.full_name for u in User.query.filter(User.id.in_(duplicates)).all()]
-                return jsonify({'error': f'Mỗi giảng viên chỉ được đảm nhiệm một vai trò trong Hội đồng! Giảng viên sau đang bị gán trùng: {", ".join(dup_names)}'}), 400
-
-            # Check mentor conflict if blocking enabled
-            block_supervisor = data.get('block_supervisor', True)
-            if isinstance(block_supervisor, str):
-                block_supervisor = block_supervisor.lower() in ['true', '1', 'yes']
-
-            if block_supervisor:
-                assigned_topics = Topic.query.filter_by(council_id=council.id).all() if raw_topics is None else [Topic.query.get(t.get('id') if isinstance(t, dict) else t) for t in raw_topics if Topic.query.get(t.get('id') if isinstance(t, dict) else t)]
-                mentor_conflicts = []
-                for t in assigned_topics:
-                    if t and t.mentor_id and t.mentor_id in all_lecturer_ids:
-                        mentor_user = User.query.get(t.mentor_id)
-                        m_name = mentor_user.full_name if mentor_user else f"ID {t.mentor_id}"
-                        mentor_conflicts.append(f"{m_name} (là GVHD của đề tài: {t.title})")
-                if mentor_conflicts:
-                    return jsonify({'error': f'Theo quy chế NCKH, Giảng viên hướng dẫn không được tham gia Hội đồng nghiệm thu đề tài do chính mình hướng dẫn: {"; ".join(mentor_conflicts)}'}), 400
-
-            # Check conflict with other councils in same batch
-            existing_members = CouncilMember.query.join(Council).filter(
-                Council.batch_id == council.batch_id,
-                Council.id != council.id,
-                CouncilMember.mentor_id.in_(all_lecturer_ids)
-            ).all()
-            if existing_members:
-                conflict_users = list(set([User.query.get(m.mentor_id).full_name for m in existing_members if User.query.get(m.mentor_id)]))
-                return jsonify({'error': f'Các giảng viên sau đã được phân công vào hội đồng khác trong đợt này: {", ".join(conflict_users)}'}), 400
-
-            CouncilMember.query.filter_by(council_id=council.id).delete()
-            for p_id in presidents:
-                db.session.add(CouncilMember(council_id=council.id, mentor_id=p_id, role='president'))
-            for s_id in secretaries:
-                db.session.add(CouncilMember(council_id=council.id, mentor_id=s_id, role='secretary'))
-            for m_id in members:
-                db.session.add(CouncilMember(council_id=council.id, mentor_id=m_id, role='member'))
-
-        # Update topics
-        if raw_topics is not None:
-            topic_ids = [t.get('id') if isinstance(t, dict) else t for t in raw_topics]
-            selected_topics = Topic.query.filter(Topic.id.in_(topic_ids)).all()
-
-            ineligible_topics = []
-            for t in selected_topics:
-                # Nếu đề tài mới được thêm (chưa có trong Hội đồng này), bắt buộc phải đủ điều kiện
-                if t.council_id != council.id:
-                    ok, reason = t.check_council_eligibility()
-                    if not ok:
-                        ineligible_topics.append(f"• {t.title}: {reason}")
-            if ineligible_topics:
-                return jsonify({
-                    'error': f'Các đề tài sau chưa đủ điều kiện đưa vào Hội đồng:\n' + '\n'.join(ineligible_topics) + '\n\nQuy định: Nhóm đề tài bắt buộc phải nộp đầy đủ Đề cương chi tiết và Báo cáo tổng kết, được GVHD và Khoa phê duyệt đạt yêu cầu.'
-                }), 400
-
-            already_assigned = Topic.query.filter(Topic.id.in_(topic_ids), Topic.council_id.isnot(None), Topic.council_id != council.id).all()
-            if already_assigned:
-                titles = ", ".join([f"'{t.title}'" for t in already_assigned])
-                return jsonify({'error': f'Các đề tài sau đã được phân công vào Hội đồng khác: {titles}. Vui lòng kiểm tra lại!'}), 400
-
-            Topic.query.filter_by(council_id=council.id).update({'council_id': None, 'presentation_time': None})
-            for t_item in raw_topics:
-                t_id = t_item.get('id') if isinstance(t_item, dict) else t_item
-                t_time = t_item.get('time') if isinstance(t_item, dict) else None
-                topic = Topic.query.get(t_id)
-                if topic:
-                    topic.council_id = council.id
-                    topic.presentation_time = t_time
-
-        # Notify lecturers
-        from email_utils import send_email_async
-        members = CouncilMember.query.filter_by(council_id=council.id).all()
-        for m in members:
-            lecturer = User.query.get(m.mentor_id)
-            if lecturer:
-                msg = f"Thông tin hội đồng '{council.name}' đã được cập nhật."
-                db.session.add(Notification(user_id=lecturer.id, content=msg))
-                if lecturer.email:
-                    try:
-                        send_email_async(lecturer.email, "[HOU S-RIMS] Cập nhật Hội đồng", msg)
-                    except:
-                        pass
-
-        db.session.commit()
-        return jsonify({'message': 'Updated successfully'})
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        save(request.get_json(silent=True) or {},council)
+        return jsonify(message='Đã cập nhật hội đồng.'),200
+    except Exception as exc:
+        from api_errors import classify_error
+        classify_error(exc)
 
 
-# =========================================================================
 # CHỨC NĂNG UPLOAD BIÊN BẢN CỨNG (PDF/JPG) CHO TỪNG HỘI ĐỒNG
-# =========================================================================
 @evaluation_bp.route('/councils/<int:council_id>/upload-minutes', methods=['POST'])
 def upload_council_minutes(council_id):
     """
@@ -410,15 +93,15 @@ def upload_council_minutes(council_id):
         
     is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
     if is_serverless:
-        upload_dir = '/tmp/uploads/councils/minutes'
+        upload_dir = str(__import__('storage').upload_directory('councils/minutes'))
     else:
-        upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'councils', 'minutes')
+        upload_dir = str(__import__('storage').upload_directory('councils/minutes'))
     try:
         os.makedirs(upload_dir, exist_ok=True)
     except Exception:
         pass
     
-    unique_name = f"bienban_hd_{council.id}_{int(datetime.utcnow().timestamp())}{ext}"
+    unique_name = f"bienban_hd_{council.id}_{uuid4().hex}{ext}"
     save_path = os.path.join(upload_dir, unique_name)
     file.save(save_path)
     
@@ -426,9 +109,9 @@ def upload_council_minutes(council_id):
     council.minute_file_url = relative_path
     db.session.commit()
 
-    # Task 2.6: Gửi file kết quả sau khi họp Hội đồng (Tự động kèm link tải vào thông báo/email cho SV & GV)
+    # Gửi file kết quả sau khi họp Hội đồng (Tự động kèm link tải vào thông báo/email cho SV & GV)
     try:
-        from email_utils import send_notification_email
+        from email_utils import send_email_async as send_notification_email
         minute_full_link = f"/static/{relative_path}"
         base_host = request.host_url.rstrip('/')
         
@@ -482,6 +165,8 @@ def upload_council_minutes(council_id):
                                 )
         db.session.commit()
     except Exception as notif_err:
+        from api_errors import classify_error
+        classify_error(notif_err)
         print(f"Error sending minute notifications: {notif_err}")
     
     return jsonify({
@@ -490,50 +175,37 @@ def upload_council_minutes(council_id):
         'filename': unique_name
     }), 200
 
-# =========================================================================
 # CHỨC NĂNG CẬP NHẬT TRẠNG THÁI ĐẠT/KHÔNG ĐẠT CHO ĐỀ TÀI TRONG HỘI ĐỒNG
-# =========================================================================
 @evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/result', methods=['POST'])
 def update_topic_result(council_id, topic_id):
-    """
-    Cập nhật trạng thái Đạt / Không đạt và điểm tổng kết của đề tài sau khi bảo vệ
-    """
-    council = Council.query.get_or_404(council_id)
-    topic = Topic.query.get_or_404(topic_id)
-    
-    if topic.council_id != council.id:
-        return jsonify({'error': 'Đề tài không thuộc hội đồng này!'}), 400
-        
-    data = request.get_json() or {}
-    status = data.get('defense_status') # 'passed', 'failed', 'pending'
-    if status not in ['passed', 'failed', 'pending']:
-        return jsonify({'error': 'Trạng thái kết quả không hợp lệ (phải là Đạt hoặc Không đạt)!'}), 400
-        
-    topic.defense_status = status
-    if 'defense_score' in data and data['defense_score'] is not None and data['defense_score'] != '':
-        try:
-            topic.defense_score = round(float(data['defense_score']), 2)
-        except ValueError:
-            pass
-            
-    # Thông báo tới sinh viên trong nhóm
-    if topic.group_id:
-        group_members = GroupMember.query.filter_by(group_id=topic.group_id).all()
-        status_vi = "ĐẠT" if status == 'passed' else ("KHÔNG ĐẠT" if status == 'failed' else "Đang cập nhật")
-        msg = f"Hội đồng '{council.name}' đã công bố kết quả nghiệm thu đề tài '{topic.title}': {status_vi} (Điểm: {topic.defense_score or 'N/A'})."
-        for gm in group_members:
-            db.session.add(Notification(user_id=gm.student_id, content=msg))
-            
+    from business_rules import audit,finite_score
+    council=Council.query.get_or_404(council_id)
+    topic=Topic.query.filter_by(id=topic_id).with_for_update().first_or_404()
+    if topic.council_id!=council.id:return jsonify(error='Đề tài không thuộc hội đồng.'),400
+    data=request.get_json(silent=True) or {}
+    status=data.get('defense_status')
+    if status not in ('passed','failed','pending'):return jsonify(error='Trạng thái không hợp lệ.'),400
+    evaluations=Evaluation.query.filter_by(council_id=council.id,topic_id=topic.id).all()
+    members={m.mentor_id for m in council.members}
+    if status!='pending' and (len(members)<3 or {e.evaluator_id for e in evaluations}!=members):
+        return jsonify(error='Chưa đủ phiếu chấm của tất cả thành viên hội đồng.'),409
+    score=round(sum(e.score for e in evaluations)/len(evaluations),2) if evaluations else None
+    if status!='pending' and ((score>=5)!=(status=='passed')):
+        return jsonify(error='Kết quả không khớp điểm trung bình (ngưỡng đạt 5/10).'),400
+    if data.get('defense_score') not in (None,'') and (score is None or abs(finite_score(data['defense_score'],10)-score)>0.01):
+        return jsonify(error='Điểm tổng kết được tính từ phiếu chấm, không được ghi đè.'),400
+    audit('publish_result','topic',topic.id,{'before':topic.defense_status,'after':status,'score':score})
+    topic.defense_status=status;topic.defense_score=score
+    from email_utils import send_email_async
+    for m in topic.group.members if topic.group else []:
+        if m.status not in ('accepted','joined'):continue
+        message=f'Hội đồng #{council.id}: {topic.title}. Kết quả: {status}; điểm: {score if score is not None else "chưa có"}.'
+        db.session.add(Notification(user_id=m.student_id,content=message))
+        if m.student.email:send_email_async(m.student.email,'[HOU S-RIMS] Kết quả nghiệm thu',message)
     db.session.commit()
-    return jsonify({
-        'message': f'Đã cập nhật kết quả: {"ĐẠT" if status=="passed" else "KHÔNG ĐẠT"} thành công!',
-        'defense_status': topic.defense_status,
-        'defense_score': topic.defense_score
-    }), 200
+    return jsonify(message='Đã cập nhật kết quả.',defense_status=status,defense_score=score),200
 
-# =========================================================================
 # QUẢN LÝ RUBRIC CHẤM ĐIỂM
-# =========================================================================
 @evaluation_bp.route('/rubrics', methods=['GET'])
 def get_rubrics():
     """Lấy danh sách các cấu hình rubric"""
@@ -554,117 +226,80 @@ def get_rubrics():
 
 @evaluation_bp.route('/rubrics', methods=['POST', 'PUT'])
 def manage_rubrics():
-    data = request.get_json() or {}
-    if not data or 'name' not in data or 'criteria_json' not in data or 'total_score' not in data:
-        return jsonify({'error': 'Thiếu các trường thông tin bắt buộc!'}), 400
-        
+    from business_rules import finite_score,audit
+    data=request.get_json(silent=True) or {}
     try:
-        rubric_id = data.get('id')
-        rubric = Rubric.query.get(rubric_id) if rubric_id else None
-        
-        crit_str = json.dumps(data['criteria_json'], ensure_ascii=False) if not isinstance(data['criteria_json'], str) else data['criteria_json']
-        
-        if rubric:
-            rubric.name = data['name']
-            rubric.criteria_json = crit_str
-            rubric.total_score = float(data['total_score'])
-            msg = 'Đã cập nhật Rubric thành công!'
-        else:
-            rubric = Rubric(
-                name=data['name'],
-                criteria_json=crit_str,
-                total_score=float(data['total_score'])
-            )
-            db.session.add(rubric)
-            msg = 'Đã tạo Rubric tiêu chí mới thành công!'
-            
-        db.session.commit()
-        return jsonify({'message': msg, 'id': rubric.id}), 200
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        name=str(data.get('name') or '').strip()
+        criteria=data.get('criteria_json')
+        if isinstance(criteria,str):criteria=json.loads(criteria)
+        if not 3<=len(name)<=100 or not isinstance(criteria,list) or not criteria:raise ValueError('Tên và danh sách tiêu chí hợp lệ là bắt buộc.')
+        ids=[];total=0;weight=0
+        normalized=[]
+        for c in criteria:
+            cid=str(c['id']);label=str(c.get('name') or '').strip();maximum=finite_score(c['max_score'],10)
+            if not cid or not label or len(label)>300 or maximum<=0:raise ValueError('Mã, tên và điểm tối đa của tiêu chí không hợp lệ.')
+            ids.append(cid);total+=maximum
+            entry=dict(id=c['id'],name=label,max_score=maximum,desc=str(c.get('desc') or '')[:2000])
+            if 'weight' in c:entry['weight']=finite_score(c['weight'],100);weight+=entry['weight']
+            normalized.append(entry)
+        if len(ids)!=len(set(ids)) or abs(total-10)>0.01 or abs(finite_score(data.get('total_score'),10)-total)>0.01:raise ValueError('Rubric phải có tiêu chí không trùng và tổng điểm bằng 10.')
+        if any('weight' in c for c in criteria) and abs(weight-100)>0.01:raise ValueError('Tổng trọng số phải bằng 100%.')
+        rubric=db.session.get(Rubric,data['id']) if data.get('id') else None
+        if rubric and Evaluation.query.filter_by(rubric_id=rubric.id).first():return jsonify(error='Rubric đã có phiếu chấm; tạo rubric mới để bảo toàn lịch sử.'),409
+        if not rubric:rubric=Rubric(name=name,criteria_json='[]',total_score=10);db.session.add(rubric)
+        rubric.name=name;rubric.criteria_json=json.dumps(normalized,ensure_ascii=False);rubric.total_score=10
+        db.session.flush();audit('save_rubric','rubric',rubric.id);db.session.commit()
+        return jsonify(message='Đã lưu rubric.',id=rubric.id),200
+    except Exception as exc:
+        from api_errors import classify_error
+        classify_error(exc)
 
-# =========================================================================
 # FORM NHẬP ĐIỂM ĐỘC LẬP CHO TỪNG THÀNH VIÊN HỘI ĐỒNG (RUBRIC GRADING)
-# =========================================================================
 @evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/grade', methods=['POST'])
 def grade_topic(council_id, topic_id):
-    """
-    Thành viên hội đồng nhập điểm độc lập theo từng tiêu chí trong Rubric
-    """
-    current_user_id = session.get('user_id')
-    if not current_user_id:
-        return jsonify({'error': 'Vui lòng đăng nhập để chấm điểm!'}), 401
-        
-    council = Council.query.get_or_404(council_id)
-    topic = Topic.query.get_or_404(topic_id)
-    
-    # Kiểm tra giảng viên có thuộc hội đồng này không
-    membership = CouncilMember.query.filter_by(council_id=council.id, mentor_id=current_user_id).first()
-    if not membership and session.get('role') != 'faculty':
-        return jsonify({'error': 'Bạn không phải là thành viên của Hội đồng này!'}), 403
-        
-    data = request.get_json() or {}
-    rubric_id = data.get('rubric_id') or 1
-    rubric = Rubric.query.get(rubric_id)
+    from business_rules import finite_score, audit
+    uid=session['user_id']
+    council=Council.query.get_or_404(council_id)
+    topic=Topic.query.filter_by(id=topic_id).with_for_update().first_or_404()
+    if topic.council_id != council.id:
+        return jsonify(error='Đề tài không thuộc hội đồng.'),400
+    if not CouncilMember.query.filter_by(council_id=council.id,mentor_id=uid).first():
+        return jsonify(error='Chỉ thành viên hội đồng được ghi phiếu chấm độc lập.'),403
+    if topic.defense_status in ('passed','failed'):
+        return jsonify(error='Kết quả đã chốt. Khoa cần mở lại trước khi chỉnh điểm.'),409
+    data=request.get_json(silent=True) or {}
+    rubric=db.session.get(Rubric,data.get('rubric_id') or 1)
     if not rubric:
-        rubric = Rubric.query.first()
-        if not rubric:
-            return jsonify({'error': 'Chưa cấu hình Rubric chấm điểm trong hệ thống!'}), 400
-            
-    criteria_scores = data.get('criteria_scores') or {} # dict: { "1": 1.8, "2": 2.7, ... }
-    total_score = data.get('total_score')
-    
-    if total_score is None:
-        try:
-            total_score = sum(float(v) for v in criteria_scores.values())
-        except:
-            total_score = 0.0
-            
-    comments = data.get('comments', '')
-    
-    # Tìm xem giảng viên đã chấm đề tài này chưa, nếu có thì update, chưa thì tạo mới
-    evaluation = Evaluation.query.filter_by(
-        council_id=council.id,
-        topic_id=topic.id,
-        evaluator_id=current_user_id
-    ).first()
-    
-    if evaluation:
-        evaluation.rubric_id = rubric.id
-        evaluation.score = round(float(total_score), 2)
-        evaluation.criteria_scores = json.dumps(criteria_scores, ensure_ascii=False)
-        evaluation.comments = comments
-    else:
-        evaluation = Evaluation(
-            council_id=council.id,
-            topic_id=topic.id,
-            evaluator_id=current_user_id,
-            rubric_id=rubric.id,
-            score=round(float(total_score), 2),
-            criteria_scores=json.dumps(criteria_scores, ensure_ascii=False),
-            comments=comments
-        )
-        db.session.add(evaluation)
-        
-    db.session.commit()
-    
-    # Tự động tính điểm trung bình của tất cả thành viên đã chấm trong hội đồng
-    all_evals = Evaluation.query.filter_by(council_id=council.id, topic_id=topic.id).all()
-    if all_evals:
-        avg_score = round(sum(e.score for e in all_evals) / len(all_evals), 2)
-        topic.defense_score = avg_score
-        # Nếu đạt từ 5.0 trở lên thì mặc định đạt, có thể để Chủ tịch chốt
-        if avg_score >= 5.0 and topic.defense_status == 'pending':
-            topic.defense_status = 'passed'
+        return jsonify(error='Rubric không tồn tại.'),400
+    try:
+        criteria=json.loads(rubric.criteria_json)
+        scores=data.get('criteria_scores') or {}
+        if not isinstance(scores,dict):raise ValueError('Điểm tiêu chí phải là một danh sách có mã tiêu chí.')
+        if not scores and len(criteria)==1 and data.get('total_score') is not None:
+            scores={str(criteria[0]['id']):data['total_score']}
+        expected={str(c['id']) for c in criteria}
+        if set(scores)!=expected:raise ValueError('Cần nhập đầy đủ và đúng các tiêu chí của rubric.')
+        normalized={str(c['id']):finite_score(scores[str(c['id'])],float(c['max_score'])) for c in criteria}
+        total=round(sum(normalized.values()),2)
+        finite_score(total,rubric.total_score)
+        if data.get('total_score') is not None and abs(finite_score(data['total_score'],rubric.total_score)-total)>0.01:
+            raise ValueError('Tổng điểm không khớp tổng các tiêu chí.')
+        evaluation=Evaluation.query.filter_by(council_id=council.id,topic_id=topic.id,evaluator_id=uid).first()
+        if not evaluation:
+            evaluation=Evaluation(council_id=council.id,topic_id=topic.id,evaluator_id=uid,rubric_id=rubric.id,score=total)
+            db.session.add(evaluation)
+        evaluation.score=total;evaluation.rubric_id=rubric.id
+        evaluation.criteria_scores=json.dumps(normalized);evaluation.comments=str(data.get('comments') or '')[:5000]
+        audit('grade_topic','topic',topic.id,{'score':total,'rubric_id':rubric.id})
+        db.session.flush()
+        evaluations=Evaluation.query.filter_by(council_id=council.id,topic_id=topic.id).all()
+        topic.defense_score=round(sum(e.score for e in evaluations)/len(evaluations),2)
+        # Scores remain provisional until an explicit result publication.
         db.session.commit()
-        
-    return jsonify({
-        'message': 'Đã lưu phiếu chấm điểm độc lập thành công!',
-        'score': evaluation.score,
-        'avg_score': topic.defense_score,
-        'defense_status': topic.defense_status
-    }), 200
+        return jsonify(message='Đã lưu phiếu chấm.',score=total,avg_score=topic.defense_score,defense_status=topic.defense_status),200
+    except Exception as exc:
+        from api_errors import classify_error
+        classify_error(exc)
 
 @evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/evaluations', methods=['GET'])
 def get_topic_evaluations(council_id, topic_id):
@@ -672,6 +307,10 @@ def get_topic_evaluations(council_id, topic_id):
     Lấy danh sách tất cả các phiếu chấm của các thành viên trong Hội đồng cho đề tài
     """
     evals = Evaluation.query.filter_by(council_id=council_id, topic_id=topic_id).all()
+    topic=Topic.query.get_or_404(topic_id)
+    if topic.council_id != council_id:return jsonify(error='Đề tài không thuộc hội đồng.'),400
+    if session.get('role') not in ('faculty','admin') and topic.defense_status=='pending':
+        evals=[e for e in evals if e.evaluator_id==session['user_id']]
     results = []
     for e in evals:
         evaluator = User.query.get(e.evaluator_id) if e.evaluator_id else None
@@ -691,9 +330,7 @@ def get_topic_evaluations(council_id, topic_id):
     return jsonify({'evaluations': results}), 200
 
 
-# =========================================================================
-# TASK 2.4: UPLOAD QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG
-# =========================================================================
+# UPLOAD QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG
 @evaluation_bp.route('/councils/<int:council_id>/upload-decision', methods=['POST'])
 def upload_council_decision(council_id):
     """
@@ -714,15 +351,15 @@ def upload_council_decision(council_id):
         
     is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
     if is_serverless:
-        upload_dir = '/tmp/uploads/councils/decisions'
+        upload_dir = str(__import__('storage').upload_directory('councils/decisions'))
     else:
-        upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'councils', 'decisions')
+        upload_dir = str(__import__('storage').upload_directory('councils/decisions'))
     try:
         os.makedirs(upload_dir, exist_ok=True)
     except Exception:
         pass
     
-    unique_name = f"quyetdinh_hd_{council.id}_{int(datetime.utcnow().timestamp())}{ext}"
+    unique_name = f"quyetdinh_hd_{council.id}_{uuid4().hex}{ext}"
     save_path = os.path.join(upload_dir, unique_name)
     file.save(save_path)
     
@@ -737,180 +374,60 @@ def upload_council_decision(council_id):
     }), 200
 
 
-# =========================================================================
-# TASK 2.1: THUẬT TOÁN TỰ ĐỘNG TÍNH & CHIA ĐỀ TÀI VÀO HỘI ĐỒNG
-# =========================================================================
+# THUẬT TOÁN TỰ ĐỘNG TÍNH & CHIA ĐỀ TÀI VÀO HỘI ĐỒNG
 @evaluation_bp.route('/councils/auto-group-topics', methods=['POST'])
 def auto_group_topics():
-    """
-    Thuật toán tự động tính toán và chia đề tài vào các Hội đồng:
-    1. Gom nhóm đề tài theo Hướng nghiên cứu / Chuyên môn
-    2. Tối đa X đề tài/Hội đồng (cân đối thời lượng báo cáo)
-    3. Loại trừ hoàn toàn GVHD của các đề tài khỏi Hội đồng đó
-    4. Ưu tiên chọn Giảng viên có chuyên môn phù hợp với đề tài
-    5. Cân bằng tải trọng giữa các giảng viên trong khoa
-    """
-    from sqlalchemy import func
-    data = request.get_json(silent=True) or {}
-    batch_id = data.get('batch_id')
-    max_per_council = int(data.get('max_topics_per_council') or 5)
-    max_per_council = max(2, min(max_per_council, 10))
-    apply_changes = bool(data.get('apply', False))
-    meeting_date_str = data.get('meeting_date')
-
-    if not batch_id:
-        active_batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
-        if not active_batch:
-            active_batch = Batch.query.order_by(Batch.id.desc()).first()
-        batch_id = active_batch.id if active_batch else None
-
-    if not batch_id:
-        return jsonify({'error': 'Không tìm thấy đợt NCKH phù hợp!'}), 400
-
-    # Lấy các đề tài trong đợt chưa được phân vào Hội đồng (chỉ lấy đề tài đã duyệt chính thức và đủ điều kiện hồ sơ)
-    candidate_topics = Topic.query.filter(
-        Topic.batch_id == batch_id,
-        Topic.council_id.is_(None),
-        Topic.status == 'approved'
-    ).all()
-    unassigned_topics = [t for t in candidate_topics if t.check_council_eligibility()[0]]
-
-    if not unassigned_topics:
-        return jsonify({'error': 'Không có đề tài nào đủ điều kiện hồ sơ (đã nộp Đề cương chi tiết & Báo cáo tổng kết được Khoa duyệt đạt) để thành lập Hội đồng!'}), 400
-
-    all_lecturers = User.query.filter(func.lower(User.role) == 'lecturer').all()
-    if len(all_lecturers) < 3:
-        return jsonify({'error': 'Cần ít nhất 3 giảng viên trong hệ thống để thành lập Hội đồng!'}), 400
-
-    # Gom nhóm đề tài theo Hướng nghiên cứu (field)
-    field_groups = {}
-    for t in unassigned_topics:
-        f = (t.field or 'Công nghệ thông tin & Ứng dụng').strip()
-        field_groups.setdefault(f, []).append(t)
-
-    suggested_councils = []
-    council_counter = Council.query.filter_by(batch_id=batch_id).count() + 1
-
-    leftover_topics = []
-    for field_name, topics_in_field in field_groups.items():
-        if len(topics_in_field) <= 1:
-            leftover_topics.extend(topics_in_field)
-            continue
-        
-        for i in range(0, len(topics_in_field), max_per_council):
-            chunk = topics_in_field[i:i + max_per_council]
-            if len(chunk) == 1 and i > 0:
-                leftover_topics.extend(chunk)
-                continue
-            suggested_councils.append({
-                'name': f"Hội đồng Nghiệm thu NCKH - Tiểu ban {field_name} (HĐ {council_counter})",
-                'field': field_name,
-                'topics': chunk
-            })
-            council_counter += 1
-
-    if leftover_topics:
-        for i in range(0, len(leftover_topics), max_per_council):
-            chunk = leftover_topics[i:i + max_per_council]
-            suggested_councils.append({
-                'name': f"Hội đồng Nghiệm thu NCKH - Tiểu ban Liên ngành CNTT (HĐ {council_counter})",
-                'field': 'Liên ngành CNTT',
-                'topics': chunk
-            })
-            council_counter += 1
-
-    # Phân bổ Giảng viên cho từng Hội đồng
-    # Lấy số lượng HĐ mà mỗi GV đã tham gia trong đợt này
-    existing_assignments = CouncilMember.query.join(Council).filter(Council.batch_id == batch_id).all()
-    lecturer_council_counts = {l.id: 0 for l in all_lecturers}
-    for ea in existing_assignments:
-        lecturer_council_counts[ea.mentor_id] = lecturer_council_counts.get(ea.mentor_id, 0) + 1
-
-    councils_result = []
-    for c_info in suggested_councils:
-        topics_list = c_info['topics']
-        field_key = c_info['field'].lower()
-        
-        # Rule 2.2: Chặn GVHD tham gia Hội đồng
-        excluded_mentor_ids = set()
-        for t in topics_list:
-            if t.mentor_id:
-                excluded_mentor_ids.add(t.mentor_id)
-
-        candidates = [l for l in all_lecturers if l.id not in excluded_mentor_ids]
-        
-        # Rule 2.3: Ưu tiên gợi ý GV theo Hướng nghiên cứu
-        def lecturer_score(lec):
-            score = 0
-            text = ((lec.bio or '') + ' ' + (lec.faculty or '')).lower()
-            words = [w for w in field_key.split() if len(w) > 2]
-            for w in words:
-                if w in text:
-                    score += 3
-            # Cân bằng tải trọng
-            score -= lecturer_council_counts.get(lec.id, 0) * 1.5
-            return score
-
-        candidates.sort(key=lecturer_score, reverse=True)
-
-        if len(candidates) < 2:
-            president = candidates[0] if len(candidates) > 0 else all_lecturers[0]
-            secretary = candidates[1] if len(candidates) > 1 else (all_lecturers[1] if all_lecturers[1].id != president.id else all_lecturers[2])
-            members = []
-        else:
-            president = candidates[0]
-            secretary = candidates[1]
-            members = candidates[2:4] if len(candidates) >= 4 else (candidates[2:3] if len(candidates) >= 3 else [])
-
-        lecturer_council_counts[president.id] += 1
-        lecturer_council_counts[secretary.id] += 1
-        for m in members:
-            lecturer_council_counts[m.id] += 1
-
-        councils_result.append({
-            'name': c_info['name'],
-            'field': c_info['field'],
-            'topics': [{'id': t.id, 'title': t.title, 'mentor_name': t.mentor.full_name if t.mentor else 'Chưa có', 'mentor_id': t.mentor_id, 'field': t.field} for t in topics_list],
-            'president': {'id': president.id, 'full_name': president.full_name, 'email': president.email},
-            'secretary': {'id': secretary.id, 'full_name': secretary.full_name, 'email': secretary.email},
-            'members': [{'id': m.id, 'full_name': m.full_name, 'email': m.email} for m in members]
-        })
-
-    # Nếu apply=True: lưu trực tiếp vào DB
-    created_councils = []
-    if apply_changes:
-        default_date = datetime.strptime(meeting_date_str, '%Y-%m-%d').date() if meeting_date_str else datetime.utcnow().date()
-        for plan in councils_result:
-            new_c = Council(
-                name=plan['name'],
-                batch_id=batch_id,
-                meeting_date=default_date,
-                location="Phòng Hội thảo Khoa CNTT"
-            )
-            db.session.add(new_c)
-            db.session.flush()
-
-            db.session.add(CouncilMember(council_id=new_c.id, mentor_id=plan['president']['id'], role='president'))
-            db.session.add(CouncilMember(council_id=new_c.id, mentor_id=plan['secretary']['id'], role='secretary'))
-            for m in plan['members']:
-                db.session.add(CouncilMember(council_id=new_c.id, mentor_id=m['id'], role='member'))
-
-            for t_item in plan['topics']:
-                top = Topic.query.get(t_item['id'])
-                if top:
-                    top.council_id = new_c.id
-
-            created_councils.append(new_c.id)
+    from datetime import timedelta
+    from business_rules import now_local
+    from council_service import save
+    from mentor_suggest import normalize,keywords
+    data=request.get_json(silent=True) or {}
+    batch_id=data.get('batch_id')
+    batch=db.session.get(Batch,batch_id) if batch_id else Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
+    if not batch or batch.status!='active':return jsonify(error='Không có đợt đang hoạt động.'),400
+    try:maximum=max(2,min(10,int(data.get('max_topics_per_council') or 5)))
+    except (ValueError,TypeError):return jsonify(error='Số nhóm/hội đồng không hợp lệ.'),400
+    topics=[t for t in Topic.query.filter_by(batch_id=batch.id,council_id=None,status='approved').all() if t.check_council_eligibility()[0]]
+    if not topics:return jsonify(error='Không có đề tài đủ điều kiện hồ sơ.'),400
+    lecturers=User.query.filter(User.role.ilike('lecturer')).all()
+    groups={}
+    for t in topics:groups.setdefault(t.field or 'Liên ngành CNTT',[]).append(t)
+    plans=[];loads={u.id:0 for u in lecturers}
+    for field,items in sorted(groups.items()):
+        for offset in range(0,len(items),maximum):
+            chunk=items[offset:offset+maximum];blocked={t.mentor_id for t in chunk}
+            candidates=[u for u in lecturers if u.id not in blocked]
+            if len(candidates)<3:return jsonify(error='Không đủ 3 giảng viên độc lập với GVHD; cần bổ sung giảng viên hoặc điều chỉnh nhóm đề tài.'),400
+            terms=keywords(field)
+            candidates.sort(key=lambda u:(loads[u.id],-sum(1 for k in terms if k in normalize(u.bio)),u.id))
+            selected=candidates[:3]
+            for u in selected:loads[u.id]+=1
+            plans.append(dict(name=f'Hội đồng NCKH {field} - {len(plans)+1}',field=field,
+                topics=[dict(id=t.id,title=t.title,mentor_id=t.mentor_id,field=t.field) for t in chunk],
+                president=dict(id=selected[0].id,full_name=selected[0].full_name),secretary=dict(id=selected[1].id,full_name=selected[1].full_name),
+                members=[dict(id=selected[2].id,full_name=selected[2].full_name)]))
+    apply=data.get('apply') is True
+    if not apply:return jsonify(councils=plans,total_topics=len(topics),total_councils=len(plans)),200
+    if not data.get('meeting_date') or not data.get('meeting_time'):
+        return jsonify(error='Vui lòng chọn ngày và giờ họp trước khi thành lập.'),400
+    ids=[]
+    try:
+        # Validate all plans before persisting the first one.
+        from council_service import validate
+        payloads=[]
+        for plan in plans:
+            payload=dict(plan,batch_id=batch.id,president=[plan['president']['id']],secretary=[plan['secretary']['id']],members=[x['id'] for x in plan['members']],
+                         meeting_date=data['meeting_date'],meeting_time=data['meeting_time'],location=data.get('location','Phòng Hội thảo Khoa CNTT'),block_supervisor=True)
+            validate(payload);payloads.append(payload)
+        # Avoid simultaneously scheduling a lecturer twice in generated plans.
+        allocated=set()
+        for payload in payloads:
+            members=set(payload['president']+payload['secretary']+payload['members'])
+            if allocated & members:return jsonify(error='Phương án có giảng viên trùng lịch. Hãy chia thành các phiên khác giờ.'),409
+            allocated.update(members)
+        for payload in payloads:ids.append(save(payload,commit=False).id)
         db.session.commit()
-        return jsonify({
-            'message': f'Đã tự động tính toán và thành lập thành công {len(created_councils)} Hội đồng nghiệm thu!',
-            'council_ids': created_councils,
-            'councils': councils_result
-        }), 201
-
-    return jsonify({
-        'message': f'Đã tính toán phương án phân bổ {len(unassigned_topics)} đề tài vào {len(councils_result)} Hội đồng!',
-        'total_topics': len(unassigned_topics),
-        'total_councils': len(councils_result),
-        'councils': councils_result
-    }), 200
+        return jsonify(message='Đã thành lập hội đồng và gửi thông báo.',council_ids=ids,councils=plans),201
+    except Exception as exc:
+        from api_errors import classify_error
+        classify_error(exc)

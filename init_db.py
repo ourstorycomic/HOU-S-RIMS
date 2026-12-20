@@ -1,30 +1,13 @@
+"""Create missing tables and optional initial administrator; never drop existing data."""
+import os
 from app import app
-from models import db, User
-
+from models import db,User
+from werkzeug.security import generate_password_hash
 with app.app_context():
     db.create_all()
-    # Check if admin user exists
-    if not User.query.filter_by(username='admin').first():
-        admin = User(
-            username='admin',
-            password='admin123', # In a real app, hash this using werkzeug.security!
-            name='Administrator',
-            role='admin'
-        )
-        mentor = User(
-            username='mentor1',
-            password='mentor123',
-            name='Nguyễn Văn Mentor',
-            role='lecturer'
-        )
-        student = User(
-            username='student1',
-            password='student123',
-            name='Lê Thị Sinh Viên',
-            role='student'
-        )
-        db.session.add_all([admin, mentor, student])
+    password=os.getenv('INITIAL_ADMIN_PASSWORD')
+    if password and not User.query.filter_by(username='admin').first():
+        if len(password)<12:raise RuntimeError('INITIAL_ADMIN_PASSWORD must contain at least 12 characters.')
+        db.session.add(User(username='admin',full_name='Quản trị hệ thống',email=os.getenv('INITIAL_ADMIN_EMAIL','admin@example.invalid'),role='admin',password_hash=generate_password_hash(password)))
         db.session.commit()
-        print("Database initialized and mock users (Admin, Mentor, Student) created.")
-    else:
-        print("Database already initialized.")
+    print('Schema ready. Existing records preserved.')

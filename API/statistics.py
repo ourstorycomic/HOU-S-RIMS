@@ -3,7 +3,33 @@ import pandas as pd
 import numpy as np
 from scipy import stats
 import statsmodels.api as sm
+from functools import wraps
 
+def statistic(fn):
+    @wraps(fn)
+    def guarded(*args,**kwargs):
+        try:
+            from serialization import json_safe
+            return json_safe(fn(*args,**kwargs))
+        except (ValueError,TypeError,KeyError,ZeroDivisionError) as exc:
+            return {'error':str(exc)}
+    return guarded
+
+def numeric_data(df, cols, minimum=2):
+    if not cols or len(cols)!=len(set(cols)) or any(c not in df.columns for c in cols):
+        raise ValueError('Chọn các cột khác nhau có trong dữ liệu.')
+    values=df[cols].apply(pd.to_numeric,errors='raise').replace([np.inf,-np.inf],np.nan).dropna()
+    if len(values)<minimum:
+        raise ValueError('Không đủ quan sát hợp lệ sau xử lý giá trị thiếu.')
+    return values
+
+def alpha_value(data):
+    k=data.shape[1]
+    variance=data.sum(axis=1).var(ddof=1)
+    if k<2 or variance<=0:return None
+    return float(k/(k-1)*(1-data.var(ddof=1).sum()/variance))
+
+@statistic
 def calculate_reliability(df, cols):
     """
     Calculate Cronbach's Alpha for a set of columns.
@@ -13,7 +39,7 @@ def calculate_reliability(df, cols):
         return {"error": "Cần ít nhất 2 cột để tính độ tin cậy."}
     
     # Lấy dữ liệu và loại bỏ các dòng có giá trị NaN
-    data = df[cols].dropna()
+    data = numeric_data(df,cols)
     if len(data) < 2:
         return {"error": "Không đủ dữ liệu sau khi loại bỏ giá trị trống."}
     
@@ -35,14 +61,26 @@ def calculate_reliability(df, cols):
     # Đánh giá độ tin cậy
     status = "Rất tốt" if alpha >= 0.8 else ("Tốt" if alpha >= 0.7 else ("Chấp nhận được" if alpha >= 0.6 else "Không đạt"))
     
+    diagnostics=[]
+    for col in cols:
+        remainder=data.drop(columns=[col])
+        correlation=data[col].corr(remainder.sum(axis=1)) if data[col].nunique()>1 and remainder.sum(axis=1).nunique()>1 else None
+        after=alpha_value(remainder)
+        diagnostics.append({'column':col,'corrected_item_total_correlation':round(float(correlation),3) if correlation is not None else None,
+            'alpha_if_deleted':round(after,3) if after is not None else None,'review_item':correlation is None or correlation<0.3})
+    if total_variance<=0:
+        return {'error':'Tổng thang đo không có phương sai; không thể tính Cronbach alpha.'}
     return {
         "alpha": round(alpha, 3),
         "item_count": k,
         "sample_size": len(data),
         "status": status,
         "item_stats": data.describe().round(2).to_dict()
+        ,"item_diagnostics":diagnostics,
+        "interpretation_note":"Chỉ số tham khảo; việc loại biến cần xem nội dung thang đo và đánh giá chuyên môn."
     }
 
+@statistic
 def calculate_correlation(df, cols):
     """
     Calculate Pearson correlation matrix for selected columns.
@@ -50,7 +88,9 @@ def calculate_correlation(df, cols):
     if not cols or len(cols) < 2:
         return {"error": "Cần ít nhất 2 cột để tính tương quan."}
     
-    data = df[cols].dropna()
+    data = numeric_data(df,cols)
+    if any(data[c].nunique()<2 for c in cols):
+        return {'error':'Cột hằng không có hệ số tương quan xác định.'}
     try:
         data = data.apply(pd.to_numeric)
     except Exception:
@@ -72,6 +112,7 @@ def calculate_correlation(df, cols):
         "matrix": result
     }
 
+@statistic
 def calculate_regression(df, target_col, predictor_cols):
     """
     Perform Multiple Linear Regression.
@@ -80,7 +121,9 @@ def calculate_regression(df, target_col, predictor_cols):
         return {"error": "Thiếu biến phụ thuộc hoặc biến độc lập."}
     
     all_cols = [target_col] + predictor_cols
-    data = df[all_cols].dropna()
+    data = numeric_data(df,all_cols,minimum=len(predictor_cols)+2)
+    if any(data[c].nunique()<2 for c in all_cols):
+        return {'error':'Các biến hồi quy phải có phương sai.'}
     
     try:
         data = data.apply(pd.to_numeric)
@@ -116,6 +159,7 @@ def calculate_regression(df, target_col, predictor_cols):
         
     return summary_data
 
+@statistic
 def calculate_chi2(df, col1, col2):
     """
     Perform Pearson Chi-Square test of independence.
@@ -150,6 +194,7 @@ def calculate_chi2(df, col1, col2):
     except Exception as e:
         return {"error": f"Lỗi tính toán Chi-Square: {str(e)}"}
 
+@statistic
 def calculate_anova(df, group_col, value_col):
     """
     Perform One-Way ANOVA.
@@ -195,6 +240,7 @@ def calculate_anova(df, group_col, value_col):
     except Exception as e:
         return {"error": f"Lỗi tính toán ANOVA: {str(e)}"}
 
+@statistic
 def calculate_descriptive_detailed(df, cols):
     """
     Get detailed descriptive statistics for selected columns.

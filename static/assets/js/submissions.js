@@ -1,7 +1,5 @@
 // static/assets/js/submissions.js
-// ============================================================
 // HOU S-RIMS - Module Nộp Đề cương & Báo cáo Nghiên cứu
-// ============================================================
 
 let currentSubmissionType = 'outline';
 let selectedSubmissionFile = null;
@@ -69,6 +67,7 @@ function selectSubmissionType(type) {
     if (milestoneWrap) {
         if (type === 'progress') {
             milestoneWrap.classList.remove('d-none');
+            refreshSubmissionMilestones();
         } else {
             milestoneWrap.classList.add('d-none');
         }
@@ -79,6 +78,21 @@ function selectSubmissionType(type) {
     if (topicIdInput && topicIdInput.value) {
         renderSubmissionHistory(parseInt(topicIdInput.value), type);
     }
+}
+
+async function refreshSubmissionMilestones() {
+    const topicId=document.getElementById('submission-topic-id')?.value;
+    const select=document.getElementById('submission-milestone-select');
+    if(!topicId || !select)return;
+    const selected=select.value;
+    try {
+        const response=await fetch(`/api/topics/${encodeURIComponent(topicId)}/progress`);
+        if(!response.ok)throw new Error('Chưa tải được mốc báo cáo.');
+        const rows=await response.json();select.replaceChildren();
+        for(const row of rows){const option=document.createElement('option');option.value=row.milestone_id;option.textContent=row.name+(row.required?' (bắt buộc)':'');select.append(option);}
+        if(!rows.length){const option=document.createElement('option');option.value='';option.textContent='Khoa/GVHD chưa mở mốc báo cáo';select.append(option);}
+        if([...select.options].some(option=>option.value===selected))select.value=selected;
+    } catch(error){showToast(error.message);}
 }
 
 function handleFileSelect(file) {
@@ -100,7 +114,7 @@ function handleFileSelect(file) {
 
     if (nameEl) nameEl.textContent = file.name;
     if (sizeEl) sizeEl.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-    if (filenameDisplay) filenameDisplay.innerHTML = `<span class="text-primary fw-bold"><i class="fa-solid fa-file me-1"></i> ${file.name}</span>`;
+    if (filenameDisplay) filenameDisplay.textContent = file.name;
     
     const ext = file.name.split('.').pop().toLowerCase();
     let iconClass = 'fa-solid fa-file';
@@ -163,6 +177,7 @@ async function submitCurrentReport() {
 
     const milestoneSelect = document.getElementById('submission-milestone-select');
     const milestoneId = (currentSubmissionType === 'progress' && milestoneSelect) ? milestoneSelect.value : '';
+    if(currentSubmissionType==='progress' && !milestoneId){Swal.fire('Chưa có mốc báo cáo','Chọn mốc do Khoa hoặc GVHD thiết lập trước khi nộp.','warning');return;}
     const externalLink = (document.getElementById('submission-external-link')?.value || '').trim();
     
     // Đồng bộ nội dung ghi chú phong phú từ Word editor
@@ -208,7 +223,7 @@ async function submitCurrentReport() {
 
         if (resp.ok && resData.success) {
             Swal.fire({
-                title: 'Nộp thành công!',
+                title: 'Nộp thành công.',
                 text: resData.message || 'Tài liệu đã được ghi nhận. Giảng viên hướng dẫn đã nhận được thông báo.',
                 icon: 'success',
                 confirmButtonColor: '#6366f1'
@@ -329,7 +344,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                             <span class="badge ${isLatest ? 'bg-primary' : 'bg-secondary'} rounded-pill fw-bold" style="font-size: 11px;">v${sub.version}</span>
                             <span class="badge bg-primary-subtle text-primary rounded-pill small">${typeLabel}</span>
                             ${isLatest ? '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 fw-bold" style="font-size: 10px;"><i class="fa-solid fa-star me-1"></i>Hiện tại</span>' : ''}
-                            ${sub.milestone_name ? `<span class="badge bg-info-subtle text-info-emphasis rounded-pill small">${sub.milestone_name}</span>` : ''}
+                            ${sub.milestone_name ? `<span class="badge bg-info-subtle text-info-emphasis rounded-pill small">${uiText(sub.milestone_name)}</span>` : ''}
                         </div>
                         <div>${statusBadge}</div>
                     </div>
@@ -337,7 +352,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                     <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light border mb-2">
                         <div class="d-flex align-items-center gap-2 overflow-hidden me-2">
                             <i class="fa-solid fa-file-pdf text-danger fs-5 flex-shrink-0"></i>
-                            <span class="small fw-bold text-dark text-truncate" title="${sub.file_name}">${sub.file_name}</span>
+                            <span class="small fw-bold text-dark text-truncate" title="${uiText(sub.file_name)}">${uiText(sub.file_name)}</span>
                         </div>
                         <a href="/api/submissions/download/${sub.id}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 flex-shrink-0 fw-bold" style="font-size: 11px;">
                             <i class="fa-solid fa-download me-1"></i> Tải về
@@ -347,7 +362,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                     ${sub.external_link ? `
                     <div class="mb-2">
                         <a href="${sub.external_link}" target="_blank" class="small text-decoration-none fw-bold text-primary text-truncate d-inline-block" style="max-width: 100%;">
-                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${sub.external_link}
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${uiText(sub.external_link)}
                         </a>
                     </div>` : ''}
 
@@ -362,7 +377,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                     </div>` : ''}
 
                     <div class="d-flex justify-content-between align-items-center text-muted mb-1" style="font-size: 11px;">
-                        <span><i class="fa-regular fa-user me-1"></i> Nộp bởi: ${sub.uploader_name || 'Sinh viên'}</span>
+                        <span><i class="fa-regular fa-user me-1"></i> Nộp bởi: ${uiText(sub.uploader_name || 'Sinh viên')}</span>
                         <span><i class="fa-regular fa-clock me-1"></i> ${sub.submitted_at}</span>
                     </div>
 
@@ -390,7 +405,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                                 </div>
                                 <div>
                                     <span class="d-block text-dark" style="font-size: 11.5px;">Bản sửa / Tài liệu đính kèm từ GVHD:</span>
-                                    <span class="text-muted fw-normal" style="font-size: 10.5px;">${sub.feedback_file_name || 'Tài liệu hướng dẫn'}</span>
+                                    <span class="text-muted fw-normal" style="font-size: 10.5px;">${uiText(sub.feedback_file_name || 'Tài liệu hướng dẫn')}</span>
                                 </div>
                             </div>
                             <a href="/static/${sub.feedback_file_url}" target="_blank" download class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold text-decoration-none shadow-xs">

@@ -1,0 +1,53 @@
+{
+  "records": {
+    "users": {
+      "before": 39,
+      "after": 39
+    },
+    "batches": {
+      "before": 0,
+      "after": 0
+    },
+    "groups": {
+      "before": 0,
+      "after": 0
+    },
+    "topics": {
+      "before": 0,
+      "after": 0
+    },
+    "submissions": {
+      "before": 0,
+      "after": 0
+    }
+  },
+  "passwords_unchanged": true,
+  "added_tables": [
+    "profile_evidence",
+    "evidence_files",
+    "evidence_reviews"
+  ],
+  "backup": "project-local-test-before-profile-restart-20261220-124736.db",
+  "http_checks": [
+    {
+      "account": "student1",
+      "path": "/student/profile",
+      "http": 200
+    },
+    {
+      "account": "lecturer1",
+      "path": "/lecturer/verification",
+      "http": 200
+    },
+    {
+      "account": "faculty1",
+      "path": "/faculty/verification",
+      "http": 200
+    },
+    {
+      "account": "admin",
+      "path": "/faculty/verification",
+      "http": 200
+    }
+  ]
+}

@@ -16,27 +16,15 @@ def api_plot():
         if not dataset_id:
             return jsonify({"error": "Thiếu dataset_id"}), 400
 
-        # Tìm file trong thư mục uploads
-        base_dir = os.getcwd()
-        path = os.path.join(base_dir, 'uploads', dataset_id)
-        if not os.path.exists(path):
-            if os.path.exists(path + '.xlsx'):
-                path += '.xlsx'
-            elif os.path.exists(path + '.csv'):
-                path += '.csv'
-            else:
-                return jsonify({"error": "File không tồn tại"}), 404
-
-        # Đọc file
-        if path.endswith('.csv'):
-            df = pd.read_csv(path)
-        else:
-            df = pd.read_excel(path, engine='openpyxl')
+        from datasets import get_dataset
+        df = get_dataset(dataset_id)['df']
 
         # Gọi hàm vẽ
         images = plot_multiple(df, plots_req)
         return jsonify({"images": images})
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         print(f"Lỗi API Plot: {e}")
         return jsonify({"error": str(e)}), 500

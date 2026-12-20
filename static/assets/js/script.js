@@ -11,7 +11,6 @@ function closeSidebar() {
 
 document.addEventListener('DOMContentLoaded', function() {
 
-    console.log("HOU S-RIMS Scripts Loaded Successfully!");
     
     // Tự động đóng sidebar trên mobile khi bấm vào nav-link
     document.querySelectorAll('.sidebar .nav-link').forEach(link => {
@@ -39,7 +38,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const contentArea = document.querySelector('.content-area');
     if (contentArea) {
         const allViews = contentArea.querySelectorAll(':scope > div[id^="view-"]');
-        console.log('Initializing views, total found:', allViews.length);
         
         // Kiểm tra URL route, URL hash hoặc sessionStorage để hiển thị view tương ứng
         let rawHash = window.location.hash.substring(1); // Bỏ dấu #
@@ -89,7 +87,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const targetView = document.getElementById('view-' + resolvedHash) || document.getElementById('view-' + hash);
             if (targetView) {
                 targetViewFound = true;
-                console.log('Hash/Session found, showing view:', targetView.id);
                 
                 // Ẩn tất cả views trong document
                 const allViewsInDoc = document.querySelectorAll('[id^="view-"]');
@@ -186,10 +183,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (index === 0) {
                         view.classList.remove('hidden');
                         view.classList.add('fade-in');
-                        console.log('First view shown:', view.id);
                     } else {
                         view.classList.add('hidden');
-                        console.log('Other view hidden:', view.id);
                     }
                 });
             }
@@ -239,7 +234,6 @@ function switchTab(tabName, element, pushHistory = true) {
     // Lưu vị trí scroll hiện tại của sidebar
     const sidebarMenu = document.querySelector('.sidebar-menu-wrapper');
     const currentScrollPosition = sidebarMenu ? sidebarMenu.scrollTop : 0;
-    console.log('=== switchTab START ===', tabName, 'pushHistory:', pushHistory);
     
     // Tự động đóng sidebar trên mobile khi chuyển tab
     if (window.innerWidth < 992) {
@@ -418,7 +412,6 @@ function switchTab(tabName, element, pushHistory = true) {
         }, 0);
     }
     
-    console.log('=== switchTab END ===');
 }
 
 // Lắng nghe sự kiện Back / Forward của trình duyệt để chuyển tab và ngăn back về login
@@ -729,7 +722,7 @@ window.formatDocFontSize = function (size) {
     window.formatWordDocFontSize(size, 'registerTopicDescEditor');
 };
 
-// ===================== BATCH DESCRIPTION EDITOR (ADMIN MODAL) =====================
+// BATCH DESCRIPTION EDITOR (ADMIN MODAL)
 window.syncBatchDescFromEditor = function () {
     const editor = document.getElementById('batchDescEditor');
     const textarea = document.getElementById('batch-description');
@@ -764,7 +757,7 @@ window.formatBatchDocFontSize = function (size) {
     window.syncBatchDescFromEditor();
 };
 
-// ===================== EDIT BATCH DESCRIPTION EDITOR (ADMIN MODAL) =====================
+// EDIT BATCH DESCRIPTION EDITOR (ADMIN MODAL)
 window.syncEditBatchDesc = function () {
     const editor = document.getElementById('editBatchDescEditor');
     const textarea = document.getElementById('editBatchDesc');
@@ -799,7 +792,7 @@ window.formatEditBatchDocFontSize = function (size) {
     window.syncEditBatchDesc();
 };
 
-// ===================== CẬP NHẬT TRẠNG THÁI NÚT ACTIVE (BOLD, ITALIC, U, LIST, ALIGN...) =====================
+// CẬP NHẬT TRẠNG THÁI NÚT ACTIVE (BOLD, ITALIC, U, LIST, ALIGN...)
 window.updateWordToolbarActiveStates = function (editor) {
     if (!editor) {
         const active = document.activeElement;

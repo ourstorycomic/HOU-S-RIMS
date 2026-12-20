@@ -6,6 +6,8 @@ from models import db, User, Batch, Group, Topic, GroupMember, Notification, Mes
 
 def setup_database():
     with app.app_context():
+        if os.getenv('ALLOW_DESTRUCTIVE_DEMO_RESET') != 'yes' or os.getenv('APP_ENV') == 'production':
+            raise RuntimeError('Use init_db.py for schema setup. Demo reset requires ALLOW_DESTRUCTIVE_DEMO_RESET=yes outside production.')
         db.drop_all()
         db.create_all()
         print("Database recreated.")

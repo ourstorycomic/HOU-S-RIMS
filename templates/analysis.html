@@ -1,4 +1,3 @@
-<!--templates/analysis.html-->
 {% extends "base.html" %}
 
 {% block title %}Công cụ Phân tích Số liệu - HOU S-RIMS{% endblock %}
@@ -6,7 +5,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='tool/css/style.css') }}">
 <style>
-    /* Fix xung đột CSS giữa 2 project */
+    /* Keep analysis controls aligned with the portal layout. */
     body {
         overflow: hidden;
     }
@@ -78,104 +77,28 @@
 {% block content %}
 <div class="top-bar">
     <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-light border-0 d-lg-none me-2" onclick="toggleSidebar()">
-            <i class="fa-solid fa-bars fs-5"></i>
-        </button>
-        {% if request.endpoint == 'web.analysis_page' %}
-
-        <i class="fa-solid fa-chart-line text-primary"></i>
-        <span class="fw-bold text-uppercase small">HOU DATA ANALYTICS</span>
-        {% else %}
-        <i class="fa-solid fa-database text-primary"></i>
-        <span class="fw-bold text-uppercase small">HOU DIGITAL REPOSITORY</span>
-        {% endif %}
+        <button class="btn btn-light border-0 d-lg-none me-2" onclick="toggleSidebar()" aria-label="Mở menu"><i class="fa-solid fa-bars fs-5" aria-hidden="true"></i></button>
+        <span class="fw-bold small">HOU S-RIMS · Phân tích dữ liệu</span>
     </div>
-
-    <div class="d-flex align-items-center gap-3">
-
-        {% if session['role'] in ['admin', 'faculty'] %}
+    <div class="d-flex align-items-center gap-3 top-actions">
+        {% if session.get('role') == 'lecturer' %}<a href="{{ url_for('lecturer.calendar') }}" class="btn btn-light btn-sm">Lịch sự kiện</a>{% endif %}
         <div class="dropdown">
-            <button class="year-select dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                style="background: #f1f5f9; border: none; padding: 8px 16px; border-radius: 20px; color: #2563eb; font-weight: 600; font-size: 13px;">
-                <i class="fa-regular fa-calendar me-2"></i> 2025-2026
+            <button class="btn btn-light btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo">
+                <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                {% set unread_count = notifications|selectattr('is_read','equalto',false)|list|length %}
+                <span id="notifBellBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" {% if not unread_count %}style="display:none"{% endif %}>{{ unread_count }}</span>
             </button>
-            <ul class="dropdown-menu border-0 shadow mt-2">
-                <li><a class="dropdown-item fw-bold text-primary" href="#">2025-2026</a></li>
-                <li><a class="dropdown-item" href="#">2024-2025</a></li>
-                <li><a class="dropdown-item" href="#">2023-2024</a></li>
-            </ul>
+            {% include 'components/notification_menu.html' %}
         </div>
-
-        {% elif session['role'] == 'lecturer' %}
-        <a href="{{ url_for('lecturer_bp.calendar') }}"
-            class="btn btn-light border-0 btn-sm fw-bold text-muted">
-            <i class="fa-regular fa-calendar me-2"></i> Lịch sự kiện
-        </a>
-
-        {% elif session['role'] == 'student' %}
-        <div class="dropdown">
-            <button class="btn btn-light border-0 btn-sm fw-bold text-muted position-relative" type="button"
-                data-bs-toggle="dropdown">
-                <i class="fa-regular fa-bell" style="font-size: 1.1rem;"></i>
-                <span
-                    class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
-                    <span class="visually-hidden">New alerts</span>
-                </span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-3" style="width: 300px;">
-                <li class="p-3 border-bottom">
-                    <h6 class="fw-bold mb-0">Thông báo</h6>
-                </li>
-                <li><a class="dropdown-item p-3 small text-muted" href="#">
-                        <div class="fw-bold text-dark">Nhắc nhở nộp bài</div>
-                        <div>Hạn nộp báo cáo tiến độ còn 2 ngày.</div>
-                    </a></li>
-                <li><a class="dropdown-item p-3 small text-muted" href="#">
-                        <div class="fw-bold text-dark">Tin nhắn mới</div>
-                        <div>Mentor đã phản hồi câu hỏi của bạn.</div>
-                    </a></li>
-            </ul>
-        </div>
-        {% endif %}
-
         <div class="dropdown border-start ps-3">
-            <div class="d-flex align-items-center gap-2 cursor-pointer dropdown-toggle no-arrow"
-                data-bs-toggle="dropdown">
-                <div class="text-end">
-                    <div class="fw-bold text-dark" style="font-size: 13px;">
-                        {{ session.get('user_name', 'Khách') }}
-                    </div>
-                    <div class="fw-bold text-uppercase"
-                        style="font-size: 10px; color: {% if session['role']=='student' %}#6366f1{% elif session['role']=='lecturer' %}#6366f1{% else %}#2563eb{% endif %} !important;">
-                        {% if session['role'] == 'student' %} K21-CNTT / SV001
-                        {% elif session['role'] == 'lecturer' %} GIẢNG VIÊN
-                        {% elif session['role'] == 'faculty' %} ADMIN KHOA
-                        {% else %} ADMIN TRƯỜNG {% endif %}
-                    </div>
-                </div>
-
-                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
-                    style="width: 35px; height: 35px; font-size: 12px; background: {% if session['role']=='student' %}linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%){% elif session['role']=='lecturer' %}#6366f1{% else %}#2563eb{% endif %} !important;">
-                    {{ session.get('user_name', 'U')[0] | upper }}
-                </div>
-            </div>
-
-            <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
-                {% if session['role'] == 'student' %}
-                <li><a class="dropdown-item" href="#"><i
-                            class="fa-regular fa-id-badge me-2"></i> Hồ sơ cá nhân</a></li>
-                {% elif session['role'] == 'lecturer' %}
-                <li><a class="dropdown-item" href="#"><i
-                            class="fa-regular fa-id-card me-2"></i> Hồ sơ khoa học</a></li>
-                {% else %}
-                <li><a class="dropdown-item" href="#"><i class="fa-solid fa-gear me-2"></i> Cài đặt hệ thống</a></li>
-                {% endif %}
-
-                <li>
-                    <hr class="dropdown-divider">
-                </li>
-                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i
-                            class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất</a></li>
+            <button class="btn btn-light border-0 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="small fw-semibold">{{ current_user.full_name }}</span>
+                {% if current_user.avatar_url %}<img src="{{ url_for('static',filename=current_user.avatar_url) }}" alt="Ảnh đại diện" class="rounded-circle object-fit-cover" width="32" height="32">{% endif %}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
+                <li><a class="dropdown-item" href="/profile/{{ current_user.id }}">Hồ sơ cá nhân</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Đăng xuất</a></li>
             </ul>
         </div>
     </div>
@@ -247,7 +170,7 @@
                 </div>
 
                 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-3">
-                    <h6 class="fw-bold mb-3 small text-muted">PHÂN TÍCH CHUYÊN SÂU (SPSS)</h6>
+                    <h6 class="fw-bold mb-3 small text-muted">PHÂN TÍCH THỐNG KÊ</h6>
                     <div class="d-grid gap-2">
                         <button class="btn btn-outline-primary btn-sm fw-bold text-start"
                             onclick="openMultiModal('descriptive')">
@@ -282,7 +205,7 @@
                     <p class="small text-muted mb-2" style="font-size: 11px;">Kết nối dữ liệu đã làm sạch trực tiếp với
                         Power BI Desktop.</p>
                     <button class="btn btn-warning btn-sm fw-bold w-100" onclick="connectPowerBI()">
-                        <i class="fa-solid fa-share-nodes me-1"></i> Lấy Link Connect
+                        <i class="fa-solid fa-share-nodes me-1"></i> Lấy liên kết dữ liệu
                     </button>
                 </div>
 
@@ -339,13 +262,13 @@
     <div id="chatBox" class="chat-interface bg-white shadow-lg rounded-4 overflow-hidden d-none"
         style="position: fixed; bottom: 100px; right: 30px; width: 350px; height: 500px; border: 1px solid #e5e7eb; display: flex; flex-direction: column;">
         <div class="chat-header bg-dark text-white p-3 d-flex justify-content-between align-items-center">
-            <div class="fw-bold"><i class="fa-solid fa-lightbulb me-2"></i> Trợ lý hỗ trợ</div>
+            <div><div class="fw-bold">Trợ lý phân tích</div><small class="text-white-50">Hỗ trợ bằng AI · Nội dung tham khảo</small></div>
             <button class="btn btn-sm text-white" onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="messages" class="chat-body p-3 flex-grow-1 overflow-auto bg-light">
             <div class="message bot">
                 <div class="chat-avatar bg-primary text-white">HĐ</div>
-                <div class="bubble shadow-sm small">Xin chào! Hệ thống đã sẵn sàng hỗ trợ bạn.</div>
+                <div class="bubble shadow-sm small">Bạn có thể hỏi về dữ liệu, cách chọn phương pháp phân tích và diễn giải kết quả.</div>
             </div>
         </div>
         <div class="suggestion-chips px-3 pb-2 d-flex gap-1 overflow-auto" style="white-space: nowrap;"></div>
@@ -411,7 +334,7 @@
                 </div>
                 <div id="cleanResult" style="display:none;" class="rounded-3 p-3 bg-light border">
                     <div class="fw-bold small mb-2 text-success"><i class="fa-solid fa-circle-check me-1"></i> Làm sạch
-                        thành công!</div>
+                        thành công.</div>
                     <table class="table table-sm table-bordered mb-0 small">
                         <thead class="table-light">
                             <tr>
@@ -449,7 +372,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='tool/js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='tool/js/main.js') }}?v=20261220.3"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     // Hàm vá lỗi tương thích giữa Modal cũ và Bootstrap 5

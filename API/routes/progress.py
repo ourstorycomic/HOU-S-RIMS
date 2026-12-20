@@ -53,12 +53,15 @@ def get_progress(topic_id):
     milestones = Milestone.query.filter_by(topic_id=topic_id).all()
     result = []
     for m in milestones:
+        from models import MilestonePolicy
+        policy=db.session.get(MilestonePolicy,m.id)
         progresses = Progress.query.filter_by(milestone_id=m.id).all()
         result.append({
             'milestone_id': m.id,
             'name': m.name,
             'deadline': m.deadline.strftime('%Y-%m-%d %H:%M:%S') if m.deadline else None,
             'status': m.status,
+            'required':bool(policy and policy.required),
             'progress': [{'id': p.id, 'percentage': p.percentage, 'notes': p.notes} for p in progresses]
         })
     return jsonify(result), 200
@@ -77,6 +80,10 @@ def update_progress(topic_id):
         return jsonify({'error': 'Missing required fields'}), 400
         
     try:
+        percentage = int(data['percentage'])
+        milestone = db.session.get(Milestone, data['milestone_id'])
+        if not milestone or milestone.topic_id != topic_id or not 0 <= percentage <= 100:
+            return jsonify(error='Cột mốc không thuộc đề tài hoặc tiến độ ngoài khoảng 0–100%.'), 400
         new_progress = Progress(
             milestone_id=data['milestone_id'],
             percentage=int(data['percentage']),
@@ -88,7 +95,7 @@ def update_progress(topic_id):
         # Send notifications to all topic members
         try:
             from models import Notification, User, Topic, Group, GroupMember
-            from email_utils import send_notification_email
+            from email_utils import send_email_async as send_notification_email
 
             milestone = Milestone.query.get(data['milestone_id'])
             topic = Topic.query.get(topic_id)
@@ -125,7 +132,7 @@ def update_progress(topic_id):
 📌 Cột mốc: {milestone.name}
 📊 Tiến độ mới: {pct}%
 
-Xem chi tiết tại: http://127.0.0.1:5000/student/progress
+Xem chi tiết tại: {__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/progress
 
 Trân trọng,
 HOU S-RIMS"""
@@ -138,6 +145,8 @@ HOU S-RIMS"""
 
         return jsonify({'message': 'Progress updated'}), 201
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -162,8 +171,13 @@ def add_milestone(topic_id):
             description=data.get('description', '')
         )
         db.session.add(new_milestone)
+        db.session.flush()
+        from models import MilestonePolicy
+        db.session.add(MilestonePolicy(milestone_id=new_milestone.id, required=bool(data.get('required', True))))
         db.session.commit()
         return jsonify({'message': 'Milestone created', 'id': new_milestone.id}), 201
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500

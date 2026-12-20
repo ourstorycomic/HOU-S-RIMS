@@ -39,7 +39,7 @@ def inject_common_data():
     current_user = User.query.get(user_id) if user_id else None
     current_year = get_effective_academic_year()
     global_topic_count = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').count()
-    notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.created_at.desc()).all() if user_id else []
+    notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
     
     # Query distinct academic years from non-hidden batches
     available_years = [r[0] for r in db.session.query(Batch.academic_year).filter(Batch.status != 'hidden').distinct().all() if r[0]]
@@ -66,7 +66,7 @@ def dashboard():
     topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
     groups = Group.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
     mentors = User.query.filter(func.lower(User.role) == 'lecturer').all()
-    students = User.query.filter_by(role='student').all()
+    students = User.query.filter(User.role.ilike('student')).all()
     
     recent_submissions = Submission.query.join(Topic).join(Batch).filter(
         Batch.academic_year == current_year, 
@@ -80,7 +80,7 @@ def dashboard():
         'total_groups': len(groups),
         'total_mentors': len(mentors),
         'total_students': len(students),
-        'total_submissions': len(recent_submissions)
+        'total_submissions': Submission.query.join(Topic).join(Batch).filter(Batch.academic_year==current_year,Batch.status!='hidden').count()
     }
     return render_template('faculty/dashboard.html', stats=stats, topics=topics, recent_submissions=recent_submissions)
 
@@ -171,7 +171,7 @@ def lecturers():
 
 @faculty_bp.route('/students')
 def students():
-    all_students = User.query.filter_by(role='student').all()
+    all_students = User.query.filter(User.role.ilike('student')).all()
     return render_template('faculty/students.html', students=all_students)
 
 @faculty_bp.route('/council')
@@ -211,3 +211,7 @@ def set_academic_year():
 @faculty_bp.route('/assignment')
 def assignment():
     return render_template('faculty/assignment.html')
+
+@faculty_bp.route('/verification')
+def verification():
+    return render_template('profile_verification.html')

@@ -79,10 +79,10 @@
                                 </div>
                                 
                                 <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-                                    <button class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" onclick="viewCouncilGrades({{ c.id }}, {{ t.id }}, '{{ t.title|replace('\'', '\\\'') }}')">
+                                    <button class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" onclick="viewCouncilGrades({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }})">
                                         <i class="fa-solid fa-chart-simple me-1"></i> Xem điểm HĐ
                                     </button>
-                                    <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" onclick="openGradeModal({{ c.id }}, {{ t.id }}, '{{ t.title|replace('\'', '\\\'') }}', '{{ t.group.name if t.group else '' }}')">
+                                    <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" onclick="openGradeModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.group.name if t.group else '')|tojson|forceescape }})">
                                         <i class="fa-solid fa-pen-nib me-1"></i> Vào chấm điểm (Rubric)
                                     </button>
                                 </div>
@@ -208,7 +208,7 @@ let currentRubricCriteria = [];
 
 {% if active_rubric and active_rubric.criteria_json %}
     try {
-        currentRubricCriteria = {{ active_rubric.criteria_json|safe }};
+        currentRubricCriteria = {{ active_rubric.criteria_json|from_json|tojson }};
         if (typeof currentRubricCriteria === 'string') {
             currentRubricCriteria = JSON.parse(currentRubricCriteria);
         }
@@ -314,7 +314,7 @@ async function submitGrade() {
         });
         const data = await res.json();
         if (res.ok) {
-            Swal.fire('Thành công', data.message || 'Đã lưu phiếu chấm điểm thành công!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', data.message || 'Đã lưu phiếu chấm điểm thành công.', 'success').then(() => location.reload());
         } else {
             btn.disabled = false;
             btn.textContent = 'Lưu Phiếu Chấm Điểm';

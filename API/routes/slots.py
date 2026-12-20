@@ -1,5 +1,7 @@
 """
-Task 1 (Le Van Dat) - Tien ich Giang vien: Quan ly lich hen noi bo.
+Quản lý lịch hẹn nội bộ của giảng viên.
+
+Tác giả: Le Van Dat.
 
 Giang vien tao cac "slot" thoi gian ranh, he thong tu chia thanh cac khung gio
 (mac dinh 30 phut / nhom). Sinh vien (nhom do GV huong dan) vao dang ky 1 slot
@@ -124,11 +126,13 @@ def _student_mentor_map(student_id):
 
 
 def _remove_meeting(slot):
-    if slot.meeting_id:
-        m = Meeting.query.get(slot.meeting_id)
+    meeting_id = slot.meeting_id
+    slot.meeting_id = None
+    db.session.flush()
+    if meeting_id:
+        m = db.session.get(Meeting, meeting_id)
         if m:
             db.session.delete(m)
-    slot.meeting_id = None
 
 
 def _release(slot):
@@ -165,6 +169,7 @@ def create_slots():
     uid, err = _require('lecturer')
     if err:
         return err
+    User.query.filter_by(id=uid).with_for_update().first()
     data = request.get_json(silent=True) or {}
 
     dates = data.get('dates') or ([data['date']] if data.get('date') else [])
@@ -182,7 +187,7 @@ def create_slots():
     if t_end <= t_start:
         return _err('Giờ kết thúc phải sau giờ bắt đầu', 400)
 
-    # Task 3.7: Bắt lỗi khung giờ hành chính (07:30 - 17:30)
+    # Bắt lỗi khung giờ hành chính (07:30 - 17:30)
     from datetime import time as time_cls
     office_start = time_cls(7, 30)
     office_end = time_cls(17, 30)
@@ -341,6 +346,7 @@ def book_slot(slot_id):
         return jsonify({'error': 'Bạn thuộc nhiều nhóm, hãy chọn nhóm',
                         'groups': [{'id': g.id, 'name': g.name} for g in groups]}), 400
 
+    Group.query.filter_by(id=group.id).with_for_update().first()
     # Gioi han so lich sap toi cua 1 nhom voi 1 GV
     active = AvailabilitySlot.query.filter(
         AvailabilitySlot.group_id == group.id,

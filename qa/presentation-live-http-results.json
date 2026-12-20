@@ -1,0 +1,146 @@
+[
+  {
+    "Account": "student1",
+    "Path": "/student",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "student1",
+    "Path": "/analysis",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "student1",
+    "Path": "/profile/5",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "student1",
+    "Path": "/static/assets/js/portal.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "student1",
+    "Path": "/static/assets/js/script.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "student1",
+    "Path": "/static/tool/js/main.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/lecturer/dashboard",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/analysis",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/profile/3",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/static/assets/js/portal.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/static/assets/js/script.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/static/tool/js/main.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/faculty/dashboard",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/analysis",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/profile/2",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/static/assets/js/portal.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/static/assets/js/script.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/static/tool/js/main.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "admin",
+    "Path": "/faculty/dashboard",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "admin",
+    "Path": "/analysis",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "admin",
+    "Path": "/profile/1",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "admin",
+    "Path": "/static/assets/js/portal.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "admin",
+    "Path": "/static/assets/js/script.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  },
+  {
+    "Account": "admin",
+    "Path": "/static/tool/js/main.js",
+    "HTTP": 200,
+    "PresentationClean": true
+  }
+]

@@ -1,11 +1,11 @@
 """
-Task 11 - Logic Xét duyệt: Khoa luân chuyển (chuyển phân công) giảng viên hướng dẫn
+Logic Xét duyệt: Khoa luân chuyển (chuyển phân công) giảng viên hướng dẫn
 dựa trên danh sách yêu cầu đăng ký đề tài.
 
   GET  /api/assignment/requests?status=pending,faculty_pending   danh sách yêu cầu
-  GET  /api/assignment/suggest?topic_id=ID[&all=1]               gợi ý GV (Task 12)
-  GET  /api/assignment/mentor-stats                              tải hướng dẫn mọi GV (Task 12)
-  POST /api/assignment/reassign                                  chuyển GV (kèm email - Task 13)
+  GET  /api/assignment/suggest?topic_id=ID[&all=1]               gợi ý GV
+  GET  /api/assignment/mentor-stats                              tải hướng dẫn mọi GV
+  POST /api/assignment/reassign                                  chuyển GV (kèm email)
 
 Chỉ role faculty / admin (cùng quy ước với topics.py).
 """
@@ -161,10 +161,17 @@ def reassign():
     if new_m.id == topic.mentor_id:
         return _err('Giảng viên mới trùng giảng viên hiện tại', 400)
 
-    load = mentor_loads(_year()).get(new_m.id, {'total': 0})['total']
-    if load >= MAX_TOPICS_PER_MENTOR and not d.get('force'):
-        return _err(f'{new_m.full_name} đã giữ {load}/{MAX_TOPICS_PER_MENTOR} đề tài', 409, code='MENTOR_FULL')
+    from business_rules import mentor_quota,mentor_count
+    load = mentor_count(new_m.id,topic.batch_id,topic.id)
+    maximum = mentor_quota(new_m)
+    if load >= maximum:
+        return _err(f'{new_m.full_name} đã giữ {load}/{maximum} đề tài', 409, code='MENTOR_FULL')
 
+    from business_rules import validate_mentor
+    try:
+        validate_mentor(new_m.id,topic.batch_id,topic.id,topic)
+    except ValueError as exc:
+        return _err(str(exc),400)
     old_id = topic.mentor_id
     old_m = db.session.get(User, old_id) if old_id else None
     old_name = old_m.full_name if old_m else 'Chưa có'
@@ -376,6 +383,8 @@ def reassign():
         released = _release_group_slots(group.id, old_id) if (group.id and old_id) else 0
         db.session.commit()
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return _err(str(e), 500)
 

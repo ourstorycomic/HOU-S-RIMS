@@ -8,6 +8,8 @@ pandas>=2.2.3
 # Numpy bản mới
 numpy>=1.26.4
 openpyxl
+Pillow
+pypdf
 pyreadstat
 
 # Data Visualization
@@ -28,6 +30,7 @@ python-dotenv
 gunicorn
 
 python-docx
+lxml
 psycopg2-binary
 
 # Database and Authentication

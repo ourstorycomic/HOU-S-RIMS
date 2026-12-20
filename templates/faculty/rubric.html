@@ -63,7 +63,7 @@ let criteriaData = [];
 
 {% if active_rubric and active_rubric.criteria_json %}
     try {
-        criteriaData = {{ active_rubric.criteria_json|safe }};
+        criteriaData = {{ active_rubric.criteria_json|from_json|tojson }};
         if (typeof criteriaData === 'string') {
             criteriaData = JSON.parse(criteriaData);
         }
@@ -214,7 +214,7 @@ async function saveRubricConfig() {
         });
         const data = await res.json();
         if (res.ok) {
-            Swal.fire('Thành công', 'Đã lưu cấu hình Rubric chấm điểm thành công!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã lưu cấu hình Rubric chấm điểm thành công.', 'success').then(() => location.reload());
         } else {
             Swal.fire('Lỗi', data.error || 'Có lỗi xảy ra', 'error');
         }

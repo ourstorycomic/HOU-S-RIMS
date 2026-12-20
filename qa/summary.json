@@ -1,0 +1,15 @@
+{
+  "checks": 412,
+  "pass": 315,
+  "fail": 97,
+  "unique_grouped_issues": 45,
+  "priorities": {
+    "P0": 7,
+    "P1": 19,
+    "P2": 18,
+    "P3": 1
+  },
+  "source_files": 104,
+  "rendered_pages": 36,
+  "js_static": 6
+}

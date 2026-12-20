@@ -1,0 +1,19 @@
+*.db
+*.db-*
+uploads/
+submissions/
+chat/
+manual-uploads/
+project-test-accounts.json
+email-previews/
+static/
+rendered/
+*.docx
+outside_uploads_qa.csv
+# One-off edit helpers are not part of the runnable QA suite.
+implement_*.py
+refine_*.py
+finish_*.py
+repair_template_arguments.py
+fix_quoted_prompts.py
+final_refinements.py

@@ -6,7 +6,7 @@
             <div class="alert bg-primary text-white border-0 shadow-lg rounded-4 mb-4 p-4 position-relative overflow-hidden">
                 <div class="position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                     <div>
-                        <h4 class="fw-bold mb-2"><i class="fa-solid fa-bullhorn me-2 text-warning"></i> CƠ HỘI NCKH ĐÃ MỞ!</h4>
+                        <h4 class="fw-bold mb-2">Đợt nghiên cứu khoa học đang mở</h4>
                         <p class="mb-0 opacity-75 fs-6">
                             Đợt <strong>{{ active_batch.name }}</strong> đã bắt đầu. Mời thầy/cô xem và duyệt đề tài hướng dẫn sinh viên.
                             <br><small><i class="fa-regular fa-clock me-1"></i> Hạn cuối nhận đăng ký: {{ active_batch.submission_deadline.strftime('%d/%m/%Y') if active_batch.submission_deadline else 'Chưa công bố' }}</small>
@@ -18,14 +18,13 @@
                         </a>
                     </div>
                 </div>
-                <i class="fa-solid fa-graduation-cap position-absolute" style="font-size: 120px; right: 5%; top: -10px; opacity: 0.15; transform: rotate(15deg);"></i>
             </div>
             {% endif %}
             <div class="row g-4">
                     <div class="col-md-4">
                         <div class="card border-0 shadow-sm rounded-4 p-4 text-center mb-4 bg-white">
                             <div class="mx-auto bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center mb-3 fw-bold fs-2" style="width: 80px; height: 80px;">
-                                {{ current_user.full_name[0] if (current_user and current_user.full_name) else 'G' }}
+                                {% if current_user.avatar_url %}<img src="{{ url_for('static',filename=current_user.avatar_url) }}" alt="Ảnh đại diện" class="rounded-circle w-100 h-100 object-fit-cover">{% else %}{{ current_user.full_name[0] if (current_user and current_user.full_name) else 'G' }}{% endif %}
                             </div>
                             <h5 class="fw-bold mb-1 text-dark">{{ current_user.full_name if current_user else 'Giảng Viên' }}</h5>
                             <div class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill small mb-2">
@@ -36,6 +35,7 @@
                             <button class="btn btn-primary rounded-pill px-4 fw-bold w-100 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalEditProfile">
                                 <i class="fa-solid fa-user-pen me-2"></i>Chỉnh sửa hồ sơ
                             </button>
+                            <a href="/profile/{{ current_user.id }}" class="btn btn-outline-secondary mt-2 w-100">Portfolio & minh chứng</a>
                         </div>
                         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                             <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-chart-pie me-2"></i> Chỉ số NCKH & Hướng dẫn</h6>
@@ -86,11 +86,11 @@
                         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-book-bookmark text-primary me-2"></i>Hồ sơ khoa học & Đồng bộ dữ liệu</h6>
-                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Đồng bộ Supabase DB</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Hồ sơ cập nhật trên hệ thống</span>
                             </div>
                             <div class="p-3 bg-light rounded-3 text-muted small">
                                 <i class="fa-solid fa-circle-check text-success me-1"></i>
-                                Hồ sơ giảng viên được kết nối và cập nhật trực tiếp vào cơ sở dữ liệu Supabase PostgreSQL. Mọi cập nhật thông tin sẽ tự động đồng bộ trên toàn bộ hệ thống HOU S-RIMS.
+                                Thông tin tự khai hiển thị ngay. Ảnh/PDF, đơn vị cấp và căn cứ đối chiếu được quản lý theo từng mục trong Portfolio; cập nhật hồ sơ không tự xác minh nguồn.
                             </div>
                         </div>
                     </div>

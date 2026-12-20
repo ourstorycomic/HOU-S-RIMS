@@ -1,0 +1,11 @@
+{
+  "source_files_checked": 125,
+  "unexpected_source_markers": [],
+  "removed_unused_edit_scripts": 23,
+  "shared_portal_module": "static/assets/js/portal.js",
+  "isolated_checks": 541,
+  "passed": 541,
+  "failed": 0,
+  "live_http_checks": 24,
+  "report": "qa/PRESENTATION_REVIEW.md"
+}

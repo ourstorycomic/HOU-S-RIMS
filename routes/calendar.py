@@ -5,18 +5,15 @@ calendar_bp = Blueprint('calendar_bp', __name__, url_prefix='/api/calendar')
 
 @calendar_bp.route('/meetings', methods=['POST'])
 def create_meeting():
-    data = request.get_json()
-    if not data or 'date_time' not in data:
-        return jsonify({"msg": "Thiếu thông tin ngày tháng (date_time)"}), 400
-    
-    new_meeting = Meeting(
-        date_time=data['date_time'],
-        notes=data.get('notes', '')
-    )
-    db.session.add(new_meeting)
-    db.session.commit()
-    
-    return jsonify({
-        "msg": "Tạo lịch họp thành công!",
-        "meeting": new_meeting.to_dict()
-    }), 201
+    # Compatibility route with the same validated contract as /events.
+    from API.routes.calendar import create_event
+    data = request.get_json(silent=True) or {}
+    if 'date_time' in data and 'start_time' not in data:
+        from datetime import datetime, timedelta
+        try:
+            start = datetime.fromisoformat(data['date_time'])
+        except (ValueError, TypeError):
+            return jsonify(error='Ngày giờ không hợp lệ.'), 400
+        data.update(title=data.get('title') or 'Lịch hẹn NCKH', start_time=start.isoformat(timespec='minutes'),
+                    end_time=(start+timedelta(minutes=30)).isoformat(timespec='minutes'))
+    return create_event()

@@ -20,24 +20,21 @@ def home():
 
 @web_bp.route('/admin')
 def admin_page():
-    if session.get('role') not in ['admin', 'faculty']:
-        return redirect(url_for('auth.login'))
-    
-    from models import Topic, User, Batch, Council, Group
-    topics = Topic.query.all()
-    users = User.query.all()
-    batches = Batch.query.filter(Batch.status != 'hidden').order_by(Batch.id.desc()).all()
-    councils = Council.query.all()
-    groups = Group.query.all()
-    return render_template('admin.html', topics=topics, users=users, batches=batches, councils=councils, groups=groups)
+    if session.get('role') not in ('faculty','admin'):return redirect(url_for('auth.login'))
+    return redirect(url_for('faculty.dashboard'))
 
 @web_bp.route('/repository')
 def repository_page():
-    return render_template('repository.html')
+    from models import Submission,DocumentTemplate
+    from security import topic_access
+    reports=[s for s in Submission.query.filter_by(type='final',status='approved',faculty_status='approved').order_by(Submission.submitted_at.desc()).all() if topic_access(s.topic)]
+    return render_template('repository.html',reports=reports,documents=DocumentTemplate.query.all())
 
 @web_bp.route('/analysis')
 def analysis_page():
-    return render_template('analysis.html')
+    notifications=Notification.query.filter_by(user_id=session['user_id']).order_by(
+        Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all()
+    return render_template('analysis.html',notifications=notifications)
 
 @web_bp.route('/student')
 @web_bp.route('/student/<string:tab_name>')
@@ -151,6 +148,10 @@ def student_page(tab_name='explore'):
 
     from sqlalchemy import func
     mentors = User.query.filter(func.lower(User.role) == 'lecturer').all()
+    from business_rules import mentor_count,mentor_quota
+    for mentor in mentors:
+        mentor.current_load = mentor_count(mentor.id,active_batch_id) if active_batch_id else 0
+        mentor.current_quota = mentor_quota(mentor)
     faculties = {}
     for m in mentors:
         fac = m.faculty or 'Khoa Công nghệ thông tin'
@@ -158,25 +159,14 @@ def student_page(tab_name='explore'):
             faculties[fac] = []
         faculties[fac].append(m)
 
-    notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.created_at.desc()).all() if user_id else []
+    notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
 
     # Danh sách sinh viên cho tính năng Tìm kiếm thành viên (ghép nhóm NCKH)
     all_students = User.query.filter(func.lower(User.role) == 'student').order_by(User.id.asc()).all()
     students_list = []
-    major_map = {
-        '24A1001D0341': 'Kỹ thuật phần mềm',
-        '24A1001D0391': 'Trí tuệ nhân tạo',
-        '24A1001D0343': 'Hệ thống thông tin',
-        '24A1001D0344': 'Khoa học máy tính',
-        '24A1001D0345': 'Mạng máy tính & ATTT',
-        '24A1001D0346': 'Trí tuệ nhân tạo',
-        '24A1001D0347': 'Kỹ thuật phần mềm',
-        '24A1001D0348': 'Hệ thống thông tin',
-    }
-    
     for s in all_students:
         s_skills = [sk.name for sk in Skill.query.filter_by(student_id=s.id).all()]
-        major = major_map.get(s.student_id, 'Kỹ thuật phần mềm')
+        major = s.major or 'Chưa cập nhật'
         
         # Check active group membership in this batch
         lead_groups = []
@@ -257,4 +247,5 @@ def mentors_page():
 @web_bp.route('/mentor/detail')
 @web_bp.route('/mentor/<int:mentor_id>')
 def mentor_detail_page(mentor_id=1):
-    return render_template('mentor_detail.html', mentor_id=mentor_id)
+    user=User.query.filter(User.id==mentor_id,User.role.ilike('lecturer')).first_or_404()
+    return redirect(url_for('view_profile',identifier=user.username))

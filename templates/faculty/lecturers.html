@@ -150,9 +150,7 @@
 
 {% block extra_js %}
 <script>
-    // ==========================================
     // PHÂN TRANG DANH SÁCH GIẢNG VIÊN
-    // ==========================================
     const LEC_PER_PAGE = 6; // 6 giảng viên mỗi trang để mượt và đẹp mắt
     let currentLecPage = 1;
     let filteredLecItems = [];
@@ -285,6 +283,11 @@
         document.getElementById('editLecFaculty').value = faculty;
         document.getElementById('editLecPhone').value = phone || '';
         document.getElementById('editLecBio').value = bio || '';
+        fetch('/api/profile/'+id).then(r=>r.json()).then(data=>{
+            document.getElementById('editLecQuota').value=data.settings?.quota || 5;
+            document.getElementById('editLecDegree').value=data.settings?.degree || 'Thạc sĩ';
+            document.getElementById('editLecGender').value=data.gender || 'Khác';
+        });
         new bootstrap.Modal(document.getElementById('modalEditLecturer')).show();
     }
 
@@ -302,7 +305,7 @@
             const res = await fetch('/api/profile/' + id, {
                 method: 'PUT',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ full_name: name, email: email, faculty: faculty, phone: phone, bio: bio })
+                body: JSON.stringify({ full_name: name, email: email, faculty: faculty, phone: phone, bio: bio, gender: document.getElementById('editLecGender').value, degree:document.getElementById('editLecDegree').value, quota:Number(document.getElementById('editLecQuota').value) })
             });
             if (res.ok) {
                 Swal.fire('Thành công', 'Đã cập nhật thông tin giảng viên!', 'success').then(() => location.reload());

@@ -74,7 +74,7 @@
 
             <a href="{{ url_for('web.mentors_page') }}" class="flex items-center gap-3.5 px-3 py-2.5 rounded-lg text-gray-300 hover:bg-gray-800/80 hover:text-white transition group">
                 <i class="fa-solid fa-chalkboard-user text-base w-5 text-center text-gray-400 group-hover:text-white transition"></i>
-                <span class="font-medium text-[13px]">Tìm kiếm Mentor</span>
+                <span class="font-medium text-[13px]">Tìm giảng viên hướng dẫn</span>
             </a>
 
             <a href="{{ url_for('web.student_page') }}#s-profile" class="flex items-center gap-3.5 px-3 py-2.5 rounded-lg text-gray-300 hover:bg-gray-800/80 hover:text-white transition group">
@@ -316,7 +316,7 @@
                                             <span>Mời tham gia</span>
                                         </button>
                                     </div>
-                                    <!-- TASK 3.3: CHUẨN HÓA TEXT HƯỚNG DẪN 1-5 SV & LƯU Ý MSSV -->
+                                    <!-- CHUẨN HÓA TEXT HƯỚNG DẪN 1-5 SV & LƯU Ý MSSV -->
                                     <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
                                         <div class="flex items-center gap-1.5 text-primary font-bold mb-1">
                                             <i class="fa-solid fa-circle-info text-xs"></i>
@@ -425,7 +425,7 @@
 
                                     <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
                                         {% for mentor in mentors[:3] %}
-                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/60 transition group cursor-pointer" onclick="handleQuickSelectMentor({{ mentor.id }}, '{{ mentor.full_name }}', '{{ mentor.faculty or '' }}', '{{ mentor.email }}', '{{ (mentor.bio or '') | replace('\'', '\\\'') }}')">
+                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/60 transition group cursor-pointer" onclick="handleQuickSelectMentor({{ mentor.id }}, {{ (mentor.full_name)|tojson|forceescape }}, {{ (mentor.faculty or '')|tojson|forceescape }}, {{ (mentor.email)|tojson|forceescape }}, {{ ((mentor.bio or '') | replace('\'', '\\\''))|tojson|forceescape }})">
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <div class="w-8 h-8 rounded-lg bg-blue-100 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                                                     {{ mentor.full_name[0] if mentor.full_name else 'T' }}
@@ -539,7 +539,7 @@
                             {% endif %}
                         </div>
                     </div>
-                    <button onclick="handleSelectMentorFromModal({{ mentor.id }}, '{{ mentor.full_name }}', '{{ mentor.faculty or '' }}', '{{ mentor.email }}', '{{ (mentor.bio or '') | replace('\'', '\\\'') }}')"
+                    <button onclick="handleSelectMentorFromModal({{ mentor.id }}, {{ (mentor.full_name)|tojson|forceescape }}, {{ (mentor.faculty or '')|tojson|forceescape }}, {{ (mentor.email)|tojson|forceescape }}, {{ ((mentor.bio or '') | replace('\'', '\\\''))|tojson|forceescape }})"
                             class="px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-xl font-semibold text-xs shadow-2xs transition shrink-0 w-full sm:w-auto text-center">
                         Chọn Giảng viên
                     </button>
@@ -602,7 +602,7 @@
                     currentGroupId = data.group.id;
                     Swal.fire({
                         icon: 'success',
-                        title: 'Khởi tạo nhóm thành công!',
+                        title: 'Khởi tạo nhóm thành công.',
                         text: 'Bạn là Trưởng nhóm. Hãy tiếp tục mời các thành viên tham gia bằng Mã Sinh Viên.',
                         timer: 2000,
                         showConfirmButton: false
@@ -915,7 +915,7 @@
                 if (data.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Gửi yêu cầu thành công!',
+                        title: 'Gửi yêu cầu thành công.',
                         text: data.message,
                         confirmButtonText: 'Tuyệt vời'
                     });

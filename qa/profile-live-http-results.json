@@ -1,0 +1,82 @@
+[
+  {
+    "Account": "student1",
+    "Path": "/profile/5",
+    "HTTP": 200
+  },
+  {
+    "Account": "student1",
+    "Path": "/api/profile/5/portfolio",
+    "HTTP": 200
+  },
+  {
+    "Account": "student1",
+    "Path": "/static/assets/js/profile_evidence.js",
+    "HTTP": 200
+  },
+  {
+    "Account": "student1",
+    "Path": "/static/assets/css/profile_evidence.css",
+    "HTTP": 200
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/profile/3",
+    "HTTP": 200
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/api/profile/3/portfolio",
+    "HTTP": 200
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/static/assets/js/profile_evidence.js",
+    "HTTP": 200
+  },
+  {
+    "Account": "lecturer1",
+    "Path": "/static/assets/css/profile_evidence.css",
+    "HTTP": 200
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/profile/2",
+    "HTTP": 200
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/api/profile/2/portfolio",
+    "HTTP": 200
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/static/assets/js/profile_evidence.js",
+    "HTTP": 200
+  },
+  {
+    "Account": "faculty1",
+    "Path": "/static/assets/css/profile_evidence.css",
+    "HTTP": 200
+  },
+  {
+    "Account": "admin",
+    "Path": "/profile/1",
+    "HTTP": 200
+  },
+  {
+    "Account": "admin",
+    "Path": "/api/profile/1/portfolio",
+    "HTTP": 200
+  },
+  {
+    "Account": "admin",
+    "Path": "/static/assets/js/profile_evidence.js",
+    "HTTP": 200
+  },
+  {
+    "Account": "admin",
+    "Path": "/static/assets/css/profile_evidence.css",
+    "HTTP": 200
+  }
+]

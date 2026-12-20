@@ -1,12 +1,12 @@
+const escapeChatText = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // static/assets/js/chat.js
-// ============================================================
-// HOU S-RIMS - Chat Module (fully dynamic, no hardcoded data)
-// ============================================================
+// Group and private messaging.
 
 let chatPollInterval = null;
 let activeChatId = null;
 let activeChatType = "group";
 let lastMessageCount = 0;
+let lastMessageSignature = '';
 let pendingUploadFile = null;
 
 // Get current user ID embedded by Jinja in the page via meta tag
@@ -15,8 +15,8 @@ function getCurrentUserId() {
     return meta ? parseInt(meta.getAttribute('content')) : null;
 }
 
-const CHAT_POLL_ACTIVE_MS = 500; // 0.5 giây: cực nhanh, phản hồi tin nhắn gần như tức thì
-const CHAT_POLL_HIDDEN_MS = 3000; // 3 giây: tiết kiệm tài nguyên khi người dùng rời khỏi tab
+const CHAT_POLL_ACTIVE_MS = 1500;
+const CHAT_POLL_HIDDEN_MS = 15000;
 
 function restartChatPolling(intervalMs) {
     if (chatPollInterval) clearInterval(chatPollInterval);
@@ -43,6 +43,7 @@ function startChatPolling(groupId) {
     activeChatId = groupId;
     window.activeChatId = groupId;
     window.activeChatType = activeChatType;
+    lastMessageSignature = '';
     lastMessageCount = -1; // Reset so messages re-render on group switch
     if (document.getElementById('chat-sidebar')?.classList.contains('active')) {
         fetchChatMedia();
@@ -77,7 +78,9 @@ async function fetchChatMessages(forceRender = false) {
 
         const messages = await response.json();
 
-        if (messages.length !== lastMessageCount || forceRender) {
+        const signature=JSON.stringify(messages.map(message=>[message.id,message.content,message.is_read,message.file_url,message.meta_data]));
+        if (signature !== lastMessageSignature || forceRender) {
+            lastMessageSignature=signature;
             renderChatMessages(messages);
             lastMessageCount = messages.length;
             if (activeChatType === 'private') {
@@ -92,133 +95,38 @@ async function fetchChatMessages(forceRender = false) {
 }
 
 function renderChatMessages(messages) {
-    const container = document.getElementById('chat-messages-container');
-    if (!container) return;
-
-    const myUserId = getCurrentUserId();
-
-    if (!messages || messages.length === 0) {
-        container.innerHTML = `
-            <div class="text-center py-5 text-muted">
-                <i class="fa-regular fa-comment-dots fs-1 mb-3 d-block opacity-25"></i>
-                <div class="small fw-bold">Chưa có tin nhắn nào</div>
-                <div class="small">Hãy bắt đầu cuộc trò chuyện!</div>
-            </div>`;
-        return;
+    const container=document.getElementById('chat-messages-container');if(!container)return;
+    const shouldScroll=!container.innerHTML || container.scrollHeight-container.scrollTop-container.clientHeight<96;
+    container.innerHTML='';
+    if(!messages?.length){container.innerHTML='<div class="notice-empty">Chưa có tin nhắn. Bắt đầu cuộc trò chuyện tại đây.</div>';return;}
+    const myId=getCurrentUserId();let lastDate='';
+    for(const message of messages){
+        const [time,...dateParts]=message.timestamp.split(' ');const date=dateParts.join(' ');
+        if(date!==lastDate){const divider=document.createElement('div');divider.className='chat-day-label';divider.textContent=date;container.appendChild(divider);lastDate=date;}
+        const own=Number(message.sender_id)===Number(myId);const element=document.createElement('div');element.className='chat-message'+(own?' is-mine':'');
+        let content=message.content || '';
+        if(content.startsWith('📢'))content=content.replace(/^📢\s*/,'');
+        let extra='';
+        if(message.message_type==='invitation' && !own){
+            let meta={};try{meta=JSON.parse(message.meta_data || '{}');}catch{}
+            content='<strong class="chat-invitation-title">Lời mời tham gia nhóm nghiên cứu</strong>'+content.replace(/^📩\s*/,'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+            if(meta.invite_status==='accepted')extra='<div class="chat-message-status">Đã đồng ý tham gia</div>';
+            else if(meta.invite_status==='rejected')extra='<div class="chat-message-status">Đã từ chối lời mời</div>';
+            else if(Number(meta.invite_group_id))extra=`<div class="chat-invitation-actions"><button type="button" class="notice-button primary" onclick="respondInvitation(${Number(meta.invite_group_id)},'accepted',${Number(message.id)})">Đồng ý</button><button type="button" class="notice-button" onclick="respondInvitation(${Number(meta.invite_group_id)},'rejected',${Number(message.id)})">Từ chối</button></div>`;
+        }else if(message.file_url){
+            if(['image','sticker'].includes(message.message_type))extra=`<a href="${uiText(message.file_url)}" target="_blank" rel="noopener noreferrer"><img src="${uiText(message.file_url)}" alt="Ảnh đính kèm" class="chat-message-media"></a>`;
+            else if(message.message_type==='video')extra=`<video src="${uiText(message.file_url)}" class="chat-message-media" controls></video>`;
+            else extra=`<div class="chat-attachment"><span>${uiText(message.file_name || 'Tài liệu đính kèm')}</span><a href="${uiText(message.file_url)}" target="_blank" rel="noopener noreferrer">Tải về</a></div>`;
+        }
+        element.innerHTML=`<div class="chat-message-meta">${own?'Bạn':uiText(message.sender_name)} · ${uiText(time)}</div><div class="chat-message-body">${content}${extra}</div>${own?`<div class="chat-message-status">${message.is_read?'Đã đọc':'Đã gửi'}</div>`:''}`;
+        container.appendChild(element);
     }
-
-    container.innerHTML = '';
-
-    let lastDate = null;
-
-    messages.forEach(msg => {
-        // msg.timestamp is expected to be "HH:MM DD/MM/YYYY"
-        const parts = msg.timestamp.split(' ');
-        const timeStr = parts[0];
-        const dateStr = parts.length > 1 ? parts[1] : 'Hôm nay';
-        
-        if (dateStr !== lastDate) {
-            const dateDivider = document.createElement('div');
-            dateDivider.className = 'w-100 text-center mb-4';
-            dateDivider.innerHTML = `<span class="small text-muted fw-bold bg-light d-inline-block px-3 py-1 rounded-pill">${dateStr}</span>`;
-            container.appendChild(dateDivider);
-            lastDate = dateStr;
-        }
-        const isMe = myUserId ? (msg.sender_id === myUserId) : false;
-        const bubbleWrap = document.createElement('div');
-        
-        let contentHtml = msg.content;
-        let isSticker = false;
-        
-        // --- INVITATION MESSAGE ---
-        if (msg.message_type === 'invitation' && !isMe) {
-            let meta = {};
-            try { meta = JSON.parse(msg.meta_data || '{}'); } catch(e) {}
-            const invGroupId = meta.invite_group_id;
-            bubbleWrap.className = 'd-flex gap-3 mb-4';
-            const shortName = (msg.sender_name || '?').substring(0, 2).toUpperCase();
-            bubbleWrap.innerHTML = `
-                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 cursor-pointer" 
-                     style="width:35px;height:35px;" 
-                     onclick="showProfilePopup(${msg.sender_id}, '${msg.sender_name}')">${shortName}</div>
-                <div style="max-width: 75%;">
-                    <small class="text-muted fw-bold ms-1 text-uppercase" style="font-size:11px;">${msg.sender_name} - ${timeStr}</small>
-                    <div class="mt-1 p-3 rounded-3 border shadow-sm" style="background:#fffbeb; word-break:break-word;">
-                        <div class="fw-bold mb-2">Lời mời tham gia nhóm NCKH</div>
-                        <div class="small text-muted mb-3">${msg.content.replace('📩 ', '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
-                        ${invGroupId ? (
-                            meta.invite_status === 'accepted' ? `<div class="text-success small fw-bold"><i class="fa-solid fa-check me-1"></i>Đã đồng ý</div>` :
-                            meta.invite_status === 'rejected' ? `<div class="text-danger small fw-bold"><i class="fa-solid fa-xmark me-1"></i>Đã từ chối</div>` :
-                            `<div class="d-flex gap-2" id="inv-action-${msg.id}">
-                                <button class="btn btn-sm btn-dark rounded-pill px-3" onclick="respondInvitation(${invGroupId}, 'accepted', '${msg.id}')">
-                                    <i class="fa-solid fa-check me-1"></i> Đồng ý
-                                </button>
-                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="respondInvitation(${invGroupId}, 'rejected', '${msg.id}')">
-                                    <i class="fa-solid fa-xmark me-1"></i> Từ chối
-                                </button>
-                            </div>`
-                        ) : ''}
-                    </div>
-                </div>`;
-            container.appendChild(bubbleWrap);
-            return;
-        }
-        
-        // Render different media types
-        if (msg.message_type === 'image' && msg.file_url) {
-            contentHtml = `<div>${msg.content}</div><img src="${msg.file_url}" class="img-fluid rounded mt-2" style="max-height: 200px; cursor: pointer;" onclick="window.open('${msg.file_url}')">`;
-        } else if (msg.message_type === 'video' && msg.file_url) {
-            contentHtml = `<div>${msg.content}</div><video src="${msg.file_url}" controls class="w-100 rounded mt-2" style="max-height: 250px;"></video>`;
-        } else if (msg.message_type === 'file' && msg.file_url) {
-            contentHtml = `<div>${msg.content}</div><div class="mt-2 p-2 bg-light rounded text-dark d-flex align-items-center"><i class="fa-solid fa-file me-2 fs-3 text-primary"></i> <a href="${msg.file_url}" target="_blank" class="text-truncate" style="max-width:150px;">${msg.file_name || 'Tài liệu'}</a></div>`;
-        } else if (msg.message_type === 'sticker' && msg.file_url) {
-            contentHtml = `<img src="${msg.file_url}" class="img-fluid" style="width: 120px; height: 120px; object-fit: contain;">`;
-            isSticker = true;
-        }
-
-        if (isMe) {
-            bubbleWrap.className = 'd-flex gap-3 mb-4 flex-row-reverse ';
-            const bubbleBg = isSticker ? 'bg-transparent' : 'bg-primary text-white shadow-sm';
-            const styleAttr = isSticker ? '' : 'style="background-color:#6366f1!important; word-break: break-word;"';
-            const readStatus = msg.is_read 
-                ? '<small class="text-muted" style="font-size:10px;"><i class="fa-solid fa-check-double text-info me-1"></i>Đã xem</small>'
-                : '<small class="text-muted" style="font-size:10px;"><i class="fa-solid fa-check text-muted me-1"></i>Đã gửi</small>';
-            
-            bubbleWrap.innerHTML = `
-                <div style="max-width: 70%;">
-                    <div class="text-end"><small class="text-muted fw-bold me-1">Bạn - ${timeStr}</small></div>
-                    <div class="mt-1 text-start p-3 rounded-3 chat-bubble-content ${bubbleBg}" ${styleAttr}>
-                        ${contentHtml}
-                    </div>
-                    <div class="text-end mt-1">${readStatus}</div>
-                </div>
-            `;
-        } else {
-            const isLecturerMsg = msg.sender_role === 'Lecturer';
-            const roleColor = isLecturerMsg ? 'bg-danger' : 'bg-secondary';
-            const shortName = (msg.sender_name || '?').substring(0, 2).toUpperCase();
-
-            bubbleWrap.className = 'd-flex gap-3 mb-4 ';
-            const bubbleBg = isSticker ? 'bg-transparent' : 'bg-white shadow-sm border';
-            
-            bubbleWrap.innerHTML = `
-                <div class="${roleColor} text-white rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 cursor-pointer" 
-                     style="width:35px;height:35px;" 
-                     onclick="showProfilePopup(${msg.sender_id}, '${msg.sender_name}')">${shortName}</div>
-                <div style="max-width: 75%;">
-                    <small class="text-muted fw-bold ms-1 text-uppercase" style="font-size:11px;">${msg.sender_name} - ${timeStr}</small>
-                    <div class="mt-1 p-3 rounded-3 chat-bubble-content ${bubbleBg}" style="word-break: break-word;">${contentHtml}</div>
-                </div>
-            `;
-        }
-        container.appendChild(bubbleWrap);
-    });
-
-    container.scrollTop = container.scrollHeight;
+    if(shouldScroll)container.scrollTop=container.scrollHeight;
 }
 
 // Show a quick profile popup (mini card) instead of navigating away
 function showProfilePopup(userId, userName) {
+    if(!userName){viewPublicProfile(userId);return;}
     const shortName = userName.substring(0, 2).toUpperCase();
     const existing = document.getElementById('profile-popup-overlay');
     if (existing) existing.remove();
@@ -233,15 +141,15 @@ function showProfilePopup(userId, userName) {
             <div class="card-body text-center pt-0">
                 <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center fw-bold shadow" 
                      style="width:70px;height:70px;font-size:24px;margin-top:-35px;border:4px solid white;background:linear-gradient(135deg,#6366f1,#4f46e5)!important;">
-                    ${shortName}
+                    ${uiText(shortName)}
                 </div>
-                <h5 class="fw-bold mt-2 mb-0">${userName}</h5>
+                <h5 class="fw-bold mt-2 mb-0">${uiText(userName)}</h5>
                 <p class="text-muted small mb-3">Thành viên</p>
                 <div class="d-flex gap-2 justify-content-center">
                     <a href="/profile/${userId}" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-bold">
                         <i class="fa-regular fa-id-badge me-1"></i> Xem Profile
                     </a>
-                    <button class="btn btn-primary rounded-pill px-3 py-2 fw-bold" onclick="document.getElementById('profile-popup-overlay').remove(); startPrivateChat(${userId}, '${userName}')">
+                    <button class="btn btn-primary rounded-pill px-3 py-2 fw-bold" onclick="document.getElementById('profile-popup-overlay').remove(); startPrivateChat(${userId}, ${uiArgument(userName)})">
                         <i class="fa-brands fa-facebook-messenger me-1"></i> Nhắn tin
                     </button>
                 </div>
@@ -312,6 +220,7 @@ async function sendChatMessage(groupId) {
         if (placeholder) placeholder.remove();
     }
 
+    messageContent = escapeChatText(messageContent);
     let optimisticContent = messageContent;
     let tempBlobUrl = null;
 
@@ -324,7 +233,7 @@ async function sendChatMessage(groupId) {
             tempBlobUrl = URL.createObjectURL(fileToUpload);
             optimisticContent = `${messageContent ? `<div>${messageContent}</div>` : ''}<video src="${tempBlobUrl}" controls class="w-100 rounded mt-2" style="max-height: 250px;"></video>`;
         } else {
-            optimisticContent = `${messageContent ? `<div>${messageContent}</div>` : ''}<div class="mt-2 p-2 bg-light rounded text-dark d-flex align-items-center"><i class="fa-solid fa-file me-2 fs-3 text-primary"></i> <span class="text-truncate" style="max-width:150px;">${fileToUpload.name}</span></div>`;
+            optimisticContent = `${messageContent ? `<div>${messageContent}</div>` : ''}<div class="mt-2 p-2 bg-light rounded text-dark d-flex align-items-center"><i class="fa-solid fa-file me-2 fs-3 text-primary"></i> <span class="text-truncate" style="max-width:150px;">${escapeChatText(fileToUpload.name)}</span></div>`;
         }
     }
 
@@ -699,9 +608,9 @@ function initChatUI() {
                         userSearchDropdown.innerHTML = '<div class="px-3 py-2 text-muted small">Không tìm thấy kết quả</div>';
                     } else {
                         userSearchDropdown.innerHTML = users.map(u => `
-                            <a href="javascript:void(0)" class="dropdown-item py-2 border-bottom" onclick="startPrivateChat(${u.id}, '${u.name}'); document.getElementById('user-search-input').value=''; document.getElementById('user-search-dropdown').classList.remove('show');">
-                                <div class="fw-bold">${u.name}</div>
-                                <small class="text-muted">${u.code} - ${u.role}</small>
+                            <a href="javascript:void(0)" class="dropdown-item py-2 border-bottom" onclick="startPrivateChat(${u.id}, ${uiArgument(u.name)}); document.getElementById('user-search-input').value=''; document.getElementById('user-search-dropdown').classList.remove('show');">
+                                <div class="fw-bold">${uiText(u.name)}</div>
+                                <small class="text-muted">${uiText(u.code)} - ${u.role}</small>
                             </a>
                         `).join('');
                     }
@@ -878,10 +787,10 @@ function startPrivateChat(userId, userName) {
                 <div class="d-flex w-100 justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-3">
                         <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">
-                            ${userName.substring(0, 2).toUpperCase()}
+                            ${uiText(userName.substring(0, 2).toUpperCase())}
                         </div>
                         <div>
-                            <h6 class="mb-1 fw-bold text-dark" style="font-size: 15px;">${userName}</h6>
+                            <h6 class="mb-1 fw-bold text-dark" style="font-size: 15px;">${uiText(userName)}</h6>
                             <small class="text-muted">Bắt đầu cuộc trò chuyện...</small>
                         </div>
                     </div>
@@ -924,9 +833,9 @@ async function fetchChatMedia() {
             } else {
                 mediaGrid.innerHTML = data.images_videos.map(m => {
                     if (m.type === 'video') {
-                        return `<video src="${m.url}" class="media-item" onclick="window.open('${m.url}')"></video>`;
+                        return `<video src="${m.url}" class="media-item" onclick="window.open(${uiArgument(m.url)})"></video>`;
                     } else {
-                        return `<img src="${m.url}" class="media-item" onclick="window.open('${m.url}')">`;
+                        return `<img src="${m.url}" class="media-item" onclick="window.open(${uiArgument(m.url)})">`;
                     }
                 }).join('');
             }
@@ -942,7 +851,7 @@ async function fetchChatMedia() {
                     <div class="file-list-item">
                         <i class="fa-solid fa-file text-primary fs-4 me-3"></i>
                         <div class="overflow-hidden">
-                            <div class="text-truncate text-dark fw-bold" style="font-size:13px;"><a href="${f.url}" target="_blank" class="text-dark text-decoration-none">${f.name}</a></div>
+                            <div class="text-truncate text-dark fw-bold" style="font-size:13px;"><a href="${f.url}" target="_blank" class="text-dark text-decoration-none">${uiText(f.name)}</a></div>
                             <small class="text-muted">${f.timestamp}</small>
                         </div>
                     </div>
@@ -958,7 +867,7 @@ async function fetchChatMedia() {
             } else {
                 linkList.innerHTML = data.links.map(l => `
                     <div class="link-list-item">
-                        <a href="${l.url}" target="_blank" class="text-primary text-truncate d-block small">${l.url}</a>
+                        <a href="${uiText(l.url)}" target="_blank" rel="noopener noreferrer" class="text-primary text-truncate d-block small">${uiText(l.url)}</a>
                         <small class="text-muted">${l.timestamp}</small>
                     </div>
                 `).join('');
@@ -985,7 +894,9 @@ async function fetchPrivateConversations() {
             id: c.id,
             name: c.name,
             subtitle: c.last_message,
-            timestamp: c.timestamp
+            timestamp: c.timestamp,
+            unread_count: c.unread_count || 0,
+            last_message_id: c.last_message_id || 0
         }));
         
         // If there's a pinned target not in the list yet, prepend them
@@ -1003,22 +914,9 @@ async function fetchPrivateConversations() {
         
         const activeId = activeChatType === 'private' ? activeChatId : null;
         
-        list.innerHTML = items.map(c => `
-            <a href="javascript:void(0)" class="list-group-item list-group-item-action py-3 border-0 border-bottom ${activeId == c.id ? 'active' : ''}" data-user-id="${c.id}" onclick="startPrivateChat(${c.id}, '${(c.name || '').replace(/'/g, "\\'")}')">
-                <div class="d-flex w-100 justify-content-between align-items-center">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">
-                            ${c.name.substring(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                            <h6 class="mb-1 fw-bold text-dark" style="font-size: 15px;">${c.name}</h6>
-                            <small class="text-muted text-truncate d-inline-block" style="max-width: 150px;">${c.subtitle}</small>
-                        </div>
-                    </div>
-                    ${c.timestamp ? `<small class="text-muted" style="font-size: 11px;">${c.timestamp}</small>` : ''}
-                </div>
-            </a>
-        `).join('');
+        items.sort((a,b)=>Number(!a.unread_count)-Number(!b.unread_count)||b.last_message_id-a.last_message_id);
+        list.innerHTML=items.map(c=>`<a href="#" class="chat-conversation ${activeId==c.id?'is-active':''} ${c.unread_count?'is-unread':''}" data-user-id="${c.id}" onclick="event.preventDefault();startPrivateChat(${c.id},${uiArgument(c.name)})"><span class="chat-conversation-main"><span class="chat-conversation-name">${uiText(c.name)}</span><span class="chat-conversation-preview">${uiText(c.subtitle)}</span></span><span class="chat-conversation-info"><time>${uiText(c.timestamp)}</time>${c.unread_count?`<span class="chat-unread-count" aria-label="${c.unread_count} tin nhắn chưa đọc">${c.unread_count}</span>`:''}</span></a>`).join('');
+
         
     } catch (err) {
         console.error(err);

@@ -27,7 +27,7 @@
                                     <td class="text-muted small">{{ s.email }}</td>
                                     <td class="text-end pe-4">
                                         <button class="btn btn-sm btn-light text-info border" onclick="viewPublicProfile({{ s.id }})" title="Xem hồ sơ"><i class="fa-regular fa-address-card"></i></button>
-                                        <button class="btn btn-sm btn-light text-primary border" onclick="openEditStudent({{ s.id }}, '{{ s.student_id or '' }}', '{{ s.full_name }}', '{{ s.email }}', '{{ s.faculty or '' }}', '{{ s.phone or '' }}')" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="btn btn-sm btn-light text-primary border" onclick="openEditStudent({{ s.id }}, {{ (s.student_id or '')|tojson|forceescape }}, {{ (s.full_name)|tojson|forceescape }}, {{ (s.email)|tojson|forceescape }}, {{ (s.faculty or '')|tojson|forceescape }}, {{ (s.phone or '')|tojson|forceescape }})" title="Sửa"><i class="fa-solid fa-pen"></i></button>
                                         <button class="btn btn-sm btn-light text-danger border" onclick="deleteStudent({{ s.id }})" title="Xóa"><i class="fa-solid fa-trash"></i></button>
                                     </td>
                                 </tr>
@@ -91,7 +91,7 @@
         const faculty = document.getElementById('editStudentFaculty').value.trim();
         const phone = document.getElementById('editStudentPhone').value.trim();
         
-        // Note: The API doesn't support student_id update yet, but we'll send it if we add it later
+        // Student identifiers are managed separately from editable profile fields.
         
         if (!name || !email) return Swal.fire('Lỗi', 'Vui lòng điền đủ Họ tên và Email', 'warning');
         

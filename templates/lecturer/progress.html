@@ -407,7 +407,7 @@
                                             <div class="fw-bold {{ 'text-success' if m.progress_pct == 100 else 'text-dark' }}">{{ m.name }}</div>
                                             <div class="d-flex gap-2 align-items-center">
                                                 <span class="badge bg-light text-muted border">{{ m.deadline.strftime('%d/%m/%Y') }}</span>
-                                                <button class="btn btn-sm btn-light text-primary border" onclick="updateMilestoneProgress({{ m.id }}, {{ m.progress_pct }}, '{{ m.name|replace('\'', '\\\'') }}')"><i class="fa-solid fa-pen"></i> Cập nhật</button>
+                                                <button class="btn btn-sm btn-light text-primary border" onclick="updateMilestoneProgress({{ m.id }}, {{ m.progress_pct }}, {{ (m.name)|tojson|forceescape }})"><i class="fa-solid fa-pen"></i> Cập nhật</button>
                                             </div>
                                         </div>
                                         <div class="d-flex align-items-center gap-3">
@@ -807,7 +807,7 @@ function saveFeedback() {
     .then(data => {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('modalFeedback')).hide();
-            showToast('Đã lưu đánh giá và gửi thông báo cho sinh viên thành công!', 'success');
+            showToast('Đã lưu đánh giá và gửi thông báo cho sinh viên thành công.', 'success');
             setTimeout(() => location.reload(), 1200);
         } else {
             showToast(data.error || data.message || 'Có lỗi xảy ra!', 'error');

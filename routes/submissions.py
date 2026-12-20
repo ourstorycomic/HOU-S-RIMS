@@ -54,7 +54,7 @@ def add_submission_feedback(sub_id):
         return jsonify({"success": False, "message": "Không có quyền thực hiện."}), 403
 
     from models import db, Submission, Notification, User, Topic
-    from email_utils import send_notification_email
+    from email_utils import send_email_async as send_notification_email
 
     sub = Submission.query.get(sub_id)
     if not sub:
@@ -98,7 +98,7 @@ Giảng viên hướng dẫn vừa ghi chú cho bài báo cáo bạn đã nộp 
 
 📝 Ghi chú: {feedback_text}
 
-Vui lòng xem lại và nộp lại nếu cần thiết tại: http://127.0.0.1:5000/student/submit
+Vui lòng xem lại và nộp lại nếu cần thiết tại: {__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/submit
 
 Trân trọng,
 HOU S-RIMS"""

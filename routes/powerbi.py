@@ -1,6 +1,7 @@
 # routes/powerbi.py
 from flask import Blueprint, request, jsonify, Response
 from data_store import DATASETS
+from datasets import get_dataset
 import pandas as pd
 import io
 import re
@@ -30,17 +31,16 @@ def api_powerbi_data():
         if data:
             dataset_id = data.get("dataset_id")
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found."}), 404
+    record = get_dataset(dataset_id)
         
-    df = DATASETS[dataset_id]['df'].copy()
+    df = record['df'].copy()
     
     # [SMART HEADERS] Attempt to use descriptive headers
     use_labels = request.args.get("labels", "true").lower() == "true"
     
     if use_labels:
         # 1. Try to find SPSS labels if available
-        meta = DATASETS[dataset_id].get('meta')
+        meta = record.get('meta')
         if meta and hasattr(meta, 'column_names_to_labels'):
             df.rename(columns=meta.column_names_to_labels, inplace=True)
         else:

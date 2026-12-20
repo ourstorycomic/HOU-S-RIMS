@@ -1,5 +1,5 @@
 /**
- * tool/assets/js/main.js - Phiên bản Fix lỗi AI & Giao diện
+ * Dataset visualization, statistical analysis and research assistance.
  */
 
 let datasetId = null;
@@ -110,7 +110,7 @@ if (els.fileInput) {
             els.fileStatus.innerHTML = `<i class="fa-solid fa-file-excel"></i> <strong>${data.original_filename}</strong>`;
             els.uploadText.innerText = "Đổi file khác";
 
-            if (confirm("Tải thành công! Có muốn làm sạch dữ liệu không?")) openCleanModal();
+            if (confirm("Tải thành công. Có muốn làm sạch dữ liệu không?")) openCleanModal();
         } catch (err) {
             alert("Lỗi: " + err.message);
             els.uploadText.innerText = "Tải file Excel";
@@ -193,7 +193,7 @@ function applyMulti() {
     // Chặn biểu đồ đơn khi chọn nhiều cột
     const singleColTypes = ['pie', 'donut'];
     if (singleColTypes.includes(chartType) && arr.length > 1) {
-        alert("⚠️ Biểu đồ Tròn và Donut chỉ hỗ trợ 1 biến. Hệ thống sẽ tự động chuyển sang Biểu đồ Cột để so sánh.");
+        alert("Biểu đồ tròn và vành khuyên chỉ hỗ trợ một biến. Hệ thống chuyển sang biểu đồ cột để so sánh các biến đã chọn.");
         window.tempChartType = 'column'; // Reset lại loại biểu đồ
     }
     
@@ -430,7 +430,7 @@ function showCleanToast(oldRows, newRows) {
     if (!toastEl) return; // fallback
     document.getElementById('cleanToastBody').innerHTML =
         `<i class="fa-solid fa-circle-check text-success me-2"></i>
-        <strong>Làm sạch thành công!</strong><br>
+        <strong>Làm sạch thành công.</strong><br>
         <span class="small">Trước: <b>${oldRows}</b> dòng &nbsp;→&nbsp; Sau: <b>${newRows}</b> dòng &nbsp;
         <span class="badge bg-warning text-dark">Đã xóa ${removed} dòng</span></span>`;
     const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
@@ -452,7 +452,7 @@ async function exportReport() {
 
     const btn = document.querySelector('.top-actions .btn-primary') || document.querySelector('button[onclick="exportReport()"]');
     const oldHtml = btn ? btn.innerHTML : "";
-    if (btn) { btn.innerHTML = '<i class="fa-solid fa-brain fa-fade me-1"></i> AI đang phân tích đa tầng...'; btn.disabled = true; }
+    if (btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1" aria-hidden="true"></i> Đang phân tích dữ liệu…'; btn.disabled = true; }
 
     try {
         let analysis2 = "Chưa có nhận xét mô tả.";
@@ -588,6 +588,7 @@ function renderStatsResult(type, data) {
             <li class="list-group-item d-flex justify-content-between"><span>Số cột quan sát:</span><b>${data.item_count}</b></li>
             <li class="list-group-item d-flex justify-content-between"><span>Số mẫu (N):</span><b>${data.sample_size}</b></li>
         </ul></div></div>`;
+        html += `<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr><th>Biến</th><th>Tương quan biến–tổng hiệu chỉnh</th><th>Alpha nếu bỏ biến</th><th>Gợi ý xem xét</th></tr></thead><tbody>${(data.item_diagnostics || []).map(row=>`<tr><td>${uiText(row.column)}</td><td>${row.corrected_item_total_correlation ?? 'Không xác định'}</td><td>${row.alpha_if_deleted ?? 'Không xác định'}</td><td>${row.review_item?'Cần xem lại nội dung biến':'—'}</td></tr>`).join('')}</tbody></table></div><p class="small text-muted">${uiText(data.interpretation_note)}</p>`;
     } else if (type === 'correlation') {
         html += `<h5 class="fw-bold text-primary mb-3">MA TRẬN TƯƠNG QUAN PEARSON</h5>
         <div class="table-responsive"><table class="table table-sm table-bordered small bg-white">

@@ -38,9 +38,9 @@
                                         {% endfor %}
                                     {% endif %}
                                     {% set students_str = students|join(', ') %}
-                                    <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="showTopicDetail(decodeURIComponent('{{ topic.title | urlencode }}'), decodeURIComponent('{{ topic.description | urlencode }}'), decodeURIComponent('{{ students_str | urlencode }}'))">Xem chi tiết</button>
+                                    <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="showTopicDetail(decodeURIComponent({{ (topic.title | urlencode)|tojson|forceescape }}), decodeURIComponent({{ (topic.description | urlencode)|tojson|forceescape }}), decodeURIComponent({{ (students_str | urlencode)|tojson|forceescape }}))">Xem chi tiết</button>
                                     <button class="btn btn-primary btn-sm fw-bold" style="background-color: #6366f1; border-color: #6366f1;"
-                                        onclick="openApproveModal({{ topic.id }}, '{{ topic.title|replace("'","\\'") }}')">Đồng ý hướng dẫn</button>
+                                        onclick="openApproveModal({{ topic.id }}, {{ (topic.title)|tojson|forceescape }})">Đồng ý hướng dẫn</button>
                                     <button class="btn btn-light text-danger border-0" onclick="openRejectModal({{ topic.id }})"><i class="fa-regular fa-circle-xmark fs-4"></i></button>
                                 </div>
                             </div>

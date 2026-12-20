@@ -1,0 +1,413 @@
+﻿case,status,error,requests
+syntax:academic_year.py,PASS,,
+syntax:app.py,PASS,,
+syntax:data_store.py,PASS,,
+syntax:email_utils.py,PASS,,
+syntax:event_mailer.py,PASS,,
+syntax:init_db.py,PASS,,
+syntax:mentor_suggest.py,PASS,,
+syntax:models.py,PASS,,
+syntax:setup_db.py,PASS,,
+syntax:routes\ai_ideas.py,PASS,,
+syntax:routes\analysis.py,PASS,,
+syntax:routes\assistant.py,PASS,,
+syntax:routes\auth.py,PASS,,
+syntax:routes\calendar.py,PASS,,
+syntax:routes\chat.py,PASS,,
+syntax:routes\cleaning.py,PASS,,
+syntax:routes\document.py,PASS,,
+syntax:routes\faculty_bp.py,PASS,,
+syntax:routes\group.py,PASS,,
+syntax:routes\lecturer_bp.py,PASS,,
+syntax:routes\plot.py,PASS,,
+syntax:routes\powerbi.py,PASS,,
+syntax:routes\process.py,PASS,,
+syntax:routes\student.py,PASS,,
+syntax:routes\student_bp.py,PASS,,
+syntax:routes\submissions.py,PASS,,
+syntax:routes\upload.py,PASS,,
+syntax:routes\web.py,PASS,,
+syntax:routes\__init__.py,PASS,,
+syntax:API\analysis.py,PASS,,
+syntax:API\InsightEngine.py,PASS,,
+syntax:API\main.py,PASS,,
+syntax:API\statistics.py,PASS,,
+syntax:API\__init__.py,PASS,,
+syntax:API\routes\assignment.py,PASS,,
+syntax:API\routes\auth.py,PASS,,
+syntax:API\routes\batches.py,PASS,,
+syntax:API\routes\calendar.py,PASS,,
+syntax:API\routes\chat.py,PASS,,
+syntax:API\routes\dashboard.py,PASS,,
+syntax:API\routes\documents.py,PASS,,
+syntax:API\routes\evaluation.py,PASS,,
+syntax:API\routes\groups.py,PASS,,
+syntax:API\routes\notifications.py,PASS,,
+syntax:API\routes\profile.py,PASS,,
+syntax:API\routes\progress.py,PASS,,
+syntax:API\routes\slots.py,PASS,,
+syntax:API\routes\submissions.py,PASS,,
+syntax:API\routes\topics.py,PASS,,
+syntax:API\routes\__init__.py,PASS,,
+syntax:scripts\reset_batch_for_demo.py,PASS,,
+syntax:scripts\sync_decision_1440_to_supabase.py,PASS,,
+template:lecturer/calendar.html,PASS,,
+template:lecturer/dashboard.html,PASS,,
+template:student/calendar.html,PASS,,
+template:lecturer/chat.html,PASS,,
+template:layouts/lecturer_layout.html,PASS,,
+template:lecturer/slots.html,PASS,,
+template:group_registration.html,PASS,,
+template:index.html,PASS,,
+template:flasgger/top.html,PASS,,
+template:lecturer/progress.html,PASS,,
+template:mentor_detail.html,PASS,,
+template:student/dashboard.html,PASS,,
+template:flasgger/index.html,PASS,,
+template:faculty/topics.html,PASS,,
+template:lecturer/council.html,PASS,,
+template:lecturer/approve.html,PASS,,
+template:flasgger/custom_head.html,PASS,,
+template:faculty/lecturers.html,PASS,,
+template:faculty/students.html,PASS,,
+template:student/templates.html,PASS,,
+template:flasgger/footer.html,PASS,,
+template:base.html,PASS,,
+template:faculty/stats.html,PASS,,
+template:flasgger/swagger.html,PASS,,
+template:student/submit.html,PASS,,
+template:student/chat.html,PASS,,
+template:mentors.html,PASS,,
+template:analysis.html,PASS,,
+template:login.html,PASS,,
+template:faculty/dashboard.html,PASS,,
+template:student/progress.html,PASS,,
+template:repository.html,PASS,,
+template:faculty/council.html,PASS,,
+template:student/register.html,PASS,,
+template:components/sidebar.html,PASS,,
+template:layouts/faculty_layout.html,PASS,,
+template:student/result.html,PASS,,
+template:admin.html,PASS,,
+template:flasgger/head.html,PASS,,
+template:faculty/rubric.html,PASS,,
+template:student/book_slot.html,PASS,,
+template:student.html,PASS,,
+template:profile.html,PASS,,
+template:faculty/batches.html,PASS,,
+template:flasgger/oauth2-redirect.html,PASS,,
+template:layouts/student_layout.html,PASS,,
+template:student/portfolio.html,PASS,,
+template:faculty/assignment.html,PASS,,
+template:flasgger/body_scripts.html,PASS,,
+page:/oauth2-redirect.html,PASS,,GET /oauth2-redirect.html => 200
+page:/,PASS,,GET / => 302
+page:/admin,PASS,,GET /admin => 200
+page:/repository,PASS,,GET /repository => 200
+page:/analysis,PASS,,GET /analysis => 200
+page:/student,PASS,,GET /student => 200
+page:/mentors,PASS,,GET /mentors => 302
+page:/mentor/detail,PASS,,GET /mentor/detail => 200
+page:/login,PASS,,GET /login => 302
+page:/student/,PASS,,GET /student/ => 200
+page:/student/explore,PASS,,GET /student/explore => 200
+page:/student/dashboard,PASS,,GET /student/dashboard => 200
+page:/student/mentors,PASS,,GET /student/mentors => 200
+page:/student/members,PASS,,GET /student/members => 200
+page:/student/profile,PASS,,GET /student/profile => 200
+page:/student/portfolio,PASS,,GET /student/portfolio => 200
+page:/student/register,PASS,,GET /student/register => 200
+page:/student/group,PASS,,GET /student/group => 200
+page:/student/progress,PASS,,GET /student/progress => 200
+page:/student/calendar,PASS,,GET /student/calendar => 200
+page:/student/book-slot,PASS,,GET /student/book-slot => 200
+page:/student/chat,PASS,,GET /student/chat => 200
+page:/student/result,PASS,,GET /student/result => 200
+page:/student/templates,PASS,,GET /student/templates => 200
+page:/student/submit,PASS,,GET /student/submit => 200
+page:/lecturer/,PASS,,GET /lecturer/ => 302
+page:/lecturer/dashboard,PASS,,GET /lecturer/dashboard => 200
+page:/lecturer/approve,PASS,,GET /lecturer/approve => 200
+page:/lecturer/progress,PASS,,GET /lecturer/progress => 200
+page:/lecturer/chat,PASS,,GET /lecturer/chat => 200
+page:/lecturer/calendar,PASS,,GET /lecturer/calendar => 200
+page:/lecturer/slots,PASS,,GET /lecturer/slots => 200
+page:/lecturer/council,PASS,,GET /lecturer/council => 200
+page:/faculty/,PASS,,GET /faculty/ => 302
+page:/faculty/dashboard,PASS,,GET /faculty/dashboard => 200
+page:/faculty/batches,PASS,,GET /faculty/batches => 200
+page:/faculty/topics,PASS,,GET /faculty/topics => 200
+page:/faculty/lecturers,PASS,,GET /faculty/lecturers => 200
+page:/faculty/students,PASS,,GET /faculty/students => 200
+page:/faculty/council,PASS,,GET /faculty/council => 200
+page:/faculty/rubric,PASS,,GET /faculty/rubric => 200
+page:/faculty/stats,PASS,,GET /faculty/stats => 200
+page:/faculty/assignment,PASS,,GET /faculty/assignment => 200
+page:/group/register,PASS,,GET /group/register => 302
+page:/student/group-registration,PASS,,GET /student/group-registration => 302
+page:/,PASS,,GET / => 302
+auth:form valid login session,PASS,,POST /login => 302 ; GET /student/dashboard => 200
+auth:wrong password denied,PASS,,POST /api/auth/login => 401
+auth:API login grants working session,FAIL,"Expected HTTP [200], got 302: None",POST /api/auth/login => 200 ; GET /student/dashboard => 302
+auth:register account stores password,FAIL,"Expected HTTP [201], got 500: None",POST /api/auth/register => 500
+permission:anonymous cannot create batch,FAIL,"Expected HTTP [401, 403], got 201: {'batch': {'id': 3, 'name': 'QA unauthorized batch', 'status': 'active', 'type': 'NCKH Standard'}, 'message': 'Batch created successfully'}",POST /api/batches => 201
+permission:anonymous cannot create council,FAIL,"Expected HTTP [401, 403], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+permission:anonymous cannot modify other profile,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'Profile updated successfully'}",PUT /api/profile/3 => 200
+permission:anonymous cannot update progress,FAIL,"Expected HTTP [401, 403], got 201: {'message': 'Progress updated'}",POST /api/topics/1/progress => 201
+permission:anonymous cannot publish result,FAIL,"Expected HTTP [401, 403], got 200: {'defense_score': 9.0, 'defense_status': 'passed', 'message': 'Đã cập nhật kết quả: ĐẠT thành công!'}",POST /api/councils/1/topics/1/result => 200
+permission:student cannot create batch,FAIL,"Expected HTTP [401, 403], got 201: {'batch': {'id': 3, 'name': 'QA unauthorized batch', 'status': 'active', 'type': 'NCKH Standard'}, 'message': 'Batch created successfully'}",POST /api/batches => 201
+permission:student cannot create council,FAIL,"Expected HTTP [401, 403], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+permission:student cannot modify other profile,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'Profile updated successfully'}",PUT /api/profile/3 => 200
+permission:student cannot update progress,FAIL,"Expected HTTP [401, 403], got 201: {'message': 'Progress updated'}",POST /api/topics/1/progress => 201
+permission:student cannot publish result,FAIL,"Expected HTTP [401, 403], got 200: {'defense_score': 9.0, 'defense_status': 'passed', 'message': 'Đã cập nhật kết quả: ĐẠT thành công!'}",POST /api/councils/1/topics/1/result => 200
+permission:anonymous cannot read group chat,FAIL,"Expected HTTP [401, 403], got 200: [{'content': 'QA private group content', 'file_name': None, 'file_url': None, 'id': 1, 'message_type': 'text', 'sender_id': 1, 'sender_name': 'QA student 1', 'sender_role': 'student', 'timestamp': '23:48 19/12/2026'}]",GET /api/chat/1/messages => 200
+permission:nonmember cannot read group chat,FAIL,"Expected HTTP [401, 403], got 200: [{'content': 'QA private group content', 'file_name': None, 'file_url': None, 'id': 1, 'message_type': 'text', 'sender_id': 1, 'sender_name': 'QA student 1', 'sender_role': 'student', 'timestamp': '23:48 19/12/2026'}]",GET /api/chat/1/messages => 200
+permission:nonmember cannot post group chat,FAIL,"Expected HTTP [401, 403], got 201: {'data': {'content': 'QA unauthorized post', 'file_name': None, 'file_url': None, 'id': 2, 'message_type': 'text', 'sender_id': 3, 'sender_name': 'QA student 3', 'sender_role': 'student', 'timestamp': '23:48 19/12/2026'}, 'message': 'Sent successfully'}",POST /api/chat/1/messages => 201
+permission:anonymous cannot impersonate group sender,FAIL,"Expected HTTP [401, 403], got 201: {'data': {'content': 'QA forged sender', 'file_name': None, 'file_url': None, 'id': 2, 'message_type': 'text', 'sender_id': 1, 'sender_name': 'QA student 1', 'sender_role': 'student', 'timestamp': '23:48 19/12/2026'}, 'message': 'Sent successfully'}",POST /api/chat/1/messages => 201
+permission:anonymous cannot read submissions,FAIL,"Expected HTTP [401, 403], got 200: {'submissions': [{'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'approved', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'approved', 'submitted_at': '19/12/2026 16:48', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'approved', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'approved', 'submitted_at': '19/12/2026 16:48', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}], 'success': True, 'topic_id': 1, 'topic_title': 'QA approved AI project'}",GET /api/submissions/topic/1 => 200
+permission:anonymous cannot create legacy group,FAIL,"Expected HTTP [401, 403], got 201: {'group': {'batch_id': 1, 'id': 3, 'leader_id': 1, 'name': 'QA unauthorized'}, 'message': 'Group created successfully'}",POST /api/groups => 201
+historical:stale group id cancel and reregister,PASS,,POST /api/topics/register => 201 ; DELETE /api/topics/3 => 200 ; POST /api/topics/register => 201
+historical:invitation rejection cancel and reregister,PASS,,POST /api/topics/register => 201 ; POST /api/topics/invitation => 200 ; DELETE /api/topics/3 => 200 ; POST /api/topics/register => 201
+registration:duplicate without group_id blocked,FAIL,"Expected HTTP [400, 409], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'pending', 'topic_id': 4}",POST /api/topics/register => 201 ; POST /api/topics/register => 201
+registration:existing member cannot lead second group,FAIL,"Expected HTTP [400, 403, 409], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'pending', 'topic_id': 3}",POST /api/topics/register => 201
+registration:completed batch blocked,FAIL,"Expected HTTP [400, 403], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'pending', 'topic_id': 3}",POST /api/topics/register => 201
+registration:student cannot be mentor,FAIL,"Expected HTTP [400], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'pending', 'topic_id': 3}",POST /api/topics/register => 201
+registration:lecturer cannot be group member,FAIL,"Expected HTTP [400], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'waiting_for_members', 'topic_id': 3}",POST /api/topics/register => 201
+registration:already joined member cannot join second group,FAIL,"Expected HTTP [400, 409], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'waiting_for_members', 'topic_id': 3}",POST /api/topics/register => 201
+registration:more than five members blocked,FAIL,"Expected HTTP [400], got 201: {'group_id': 3, 'message': 'Topic registered successfully', 'status': 'waiting_for_members', 'topic_id': 3}",POST /api/topics/register => 201
+invitation:rejection needs reason,FAIL,"Expected HTTP [400], got 200: {'message': 'Successfully processed invitation'}",POST /api/topics/invitation => 200
+invitation:invalid action blocked,FAIL,"Expected HTTP [400], got 200: {'message': 'Successfully processed invitation'}",POST /api/topics/invitation => 200
+group:lowercase student accepted by member API,FAIL,"Expected HTTP [201], got 400: {'error': 'Invalid student'}",POST /api/groups/1/members => 400
+historical:cancel topic with milestone progress preserves FK integrity,FAIL,"Expected HTTP [200], got 500: {'error': '(raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)\n(sqlite3.IntegrityError) NOT NULL constraint failed: milestones.topic_id\n[SQL: UPDATE milestones SET topic_id=? WHERE milestones.id = ?]\n[parameters: (None, 2)]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)'}",DELETE /api/topics/2 => 500
+cancellation:nonexistent topic must not delete different topic,FAIL,"Expected HTTP [404], got 200: {'message': 'Hủy đăng ký đề tài thành công'}",DELETE /api/topics/999999 => 200
+cancellation:approved project protected,PASS,,DELETE /api/topics/1 => 400
+council:valid eligible project,PASS,,POST /api/councils => 201
+historical:council supervisor blocked when enabled,PASS,,POST /api/councils => 400
+historical:council supervisor allowed when disabled,PASS,,POST /api/councils => 201
+historical:council blocks missing final,PASS,,POST /api/councils => 400
+historical:council checks latest submission version,PASS,,POST /api/councils => 400
+historical:council requires assigned progress report approval,FAIL,"Expected HTTP [400], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+council:reject past meeting,FAIL,"Expected HTTP [400, 404], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+council:reject no meeting time,FAIL,"Expected HTTP [400, 404], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+council:reject same lecturer twice,PASS,,POST /api/councils => 400
+council:reject student as president,FAIL,"Expected HTTP [400, 404], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+council:reject no ordinary member,FAIL,"Expected HTTP [400, 404], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+council:reject topic from another batch,FAIL,"Expected HTTP [400, 404], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+council:reject partly nonexistent topics,FAIL,"Expected HTTP [400, 404], got 201: {'id': 1, 'message': 'Council created'}",POST /api/councils => 201
+grading:valid score,PASS,,POST /api/councils/1/topics/1/grade => 200
+grading:score above rubric blocked,FAIL,"Expected HTTP [400], got 200: {'avg_score': 999.0, 'defense_status': 'passed', 'message': 'Đã lưu phiếu chấm điểm độc lập thành công!', 'score': 999.0}",POST /api/councils/1/topics/1/grade => 200
+grading:negative score blocked,FAIL,"Expected HTTP [400], got 200: {'avg_score': -1.0, 'defense_status': 'pending', 'message': 'Đã lưu phiếu chấm điểm độc lập thành công!', 'score': -1.0}",POST /api/councils/1/topics/1/grade => 200
+grading:total must match criteria sum,FAIL,"Expected HTTP [400], got 200: {'avg_score': 10.0, 'defense_status': 'passed', 'message': 'Đã lưu phiếu chấm điểm độc lập thành công!', 'score': 10.0}",POST /api/councils/1/topics/1/grade => 200
+grading:cannot grade another councils topic,FAIL,"Expected HTTP [400, 403], got 200: {'avg_score': 8.0, 'defense_status': 'passed', 'message': 'Đã lưu phiếu chấm điểm độc lập thành công!', 'score': 8.0}",POST /api/councils/1/topics/2/grade => 200
+grading:one grade must not finalize full council result,FAIL,Passed published after only one of three council members grades,POST /api/councils/1/topics/1/grade => 200
+grading:passed status consistent after score falls below threshold,FAIL,Score decreased to 2 but result stays passed,POST /api/councils/1/topics/1/grade => 200 ; POST /api/councils/1/topics/1/grade => 200
+progress:past deadline blocked,PASS,,POST /api/topics/1/milestones => 400
+progress:future deadline accepted,PASS,,POST /api/topics/1/milestones => 201
+progress:percentage cannot exceed 100,FAIL,"Expected HTTP [400], got 201: {'message': 'Progress updated'}",POST /api/topics/1/progress => 201
+progress:milestone must belong to URL topic,FAIL,"Expected HTTP [400, 403], got 201: {'message': 'Progress updated'}",POST /api/topics/1/progress => 201
+calendar:past meeting blocked,PASS,,POST /api/calendar/events => 400
+calendar:end before start blocked,PASS,,POST /api/calendar/events => 400
+calendar:outside office hours blocked,PASS,,POST /api/calendar/events => 400
+calendar:legacy meeting endpoint works,FAIL,"Expected HTTP [201], got 500: None",POST /api/calendar/meetings => 500
+slots:create book double-book blocked cancel releases meeting,FAIL,"Expected HTTP [200], got 500: None",POST /api/slots => 201 ; POST /api/slots/1/book => 200 ; POST /api/slots/1/book => 409 ; POST /api/slots/1/cancel => 500
+slots:student cannot create availability,PASS,,POST /api/slots => 403
+submission:valid upload,PASS,,POST /api/submissions/upload => 201
+submission:unrelated student blocked,FAIL,"Expected HTTP [403], got 201: {'message': 'Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'qa_report.pdf', 'file_url': '/D:/HOU-S-RIMS/qa/submissions/1797698887_qa_report.pdf', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '19/12/2026 16:48', 'topic_id': 1, 'type': 'outline', 'uploader_id': 3, 'uploader_name': 'QA student 3', 'version': 2}, 'success': True}",POST /api/submissions/upload => 201
+submission:anonymous spoof uploader blocked,FAIL,"Expected HTTP [401, 403], got 201: {'message': 'Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'qa_report.pdf', 'file_url': '/D:/HOU-S-RIMS/qa/submissions/1797698888_qa_report.pdf', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '19/12/2026 16:48', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 2}, 'success': True}",POST /api/submissions/upload => 201
+submission:invalid type blocked,FAIL,"Expected HTTP [400], got 201: {'message': 'Nộp tài liệu thành công (Phiên bản 1)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'qa_report.pdf', 'file_url': '/D:/HOU-S-RIMS/qa/submissions/1797698888_qa_report.pdf', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '19/12/2026 16:48', 'topic_id': 1, 'type': 'invented', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/upload => 201
+submission:deadline enforced,FAIL,"Expected HTTP [400, 403], got 201: {'message': 'Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'qa_report.pdf', 'file_url': '/D:/HOU-S-RIMS/qa/submissions/1797698888_qa_report.pdf', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '19/12/2026 16:48', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 2}, 'success': True}",POST /api/submissions/upload => 201
+submission:same filename same second preserves both versions,FAIL,Two versions point to the same overwritten file,POST /api/submissions/upload => 201 ; POST /api/submissions/upload => 201
+profile:invalid calendar DOB blocked,PASS,,PUT /api/profile/1 => 400
+profile:invalid GPA blocked,FAIL,"Expected HTTP [400], got 200: {'message': 'Profile updated successfully'}",PUT /api/profile/1 => 200
+profile:achievement added,PASS,,POST /api/profile/achievements => 201
+chat:member send and search,PASS,,POST /api/chat/1/messages => 201
+documents:template list,PASS,,GET /api/documents/templates => 200
+analysis:cleaned data must reach downstream statistics,FAIL,Cleaning updates disk but analysis still uses five uncleaned rows in DATASETS,POST /api/upload => 200 ; POST /api/clean => 200
+analysis:descriptive valid sample,PASS,,POST /api/analysis/descriptive => 200
+analysis:correlation valid sample,PASS,,POST /api/analysis/correlation => 200
+analysis:reliability valid sample,PASS,,POST /api/analysis/reliability => 200
+analysis:regression valid sample,PASS,,POST /api/analysis/regression => 200
+analysis:chi2 valid sample,PASS,,POST /api/analysis/chi2 => 200
+analysis:anova valid sample,PASS,,POST /api/analysis/anova => 200
+analysis:unknown column produces controlled validation error,FAIL,"Expected HTTP [400], got 500: None",POST /api/analysis/correlation => 500
+auth:JWT student profile works,PASS,,POST /api/auth/login => 200 ; GET /api/students/profile => 200
+legacy:JWT chat GET works,FAIL,"Expected HTTP [200], got 500: None",POST /api/auth/login => 200 ; GET /api/chat/messages => 500
+legacy:JWT chat POST works,FAIL,"Expected HTTP [201], got 500: None",POST /api/auth/login => 200 ; POST /api/chat/messages => 500
+approval:anonymous cannot approve someone elses topic,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'Topic status updated successfully'}",POST /api/topics/2/approve => 200
+approval:student cannot approve someone elses topic,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'Topic status updated successfully'}",POST /api/topics/2/approve => 200
+approval:unrelated lecturer cannot approve someone elses topic,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'Topic status updated successfully'}",POST /api/topics/2/approve => 200
+approval:lecturer rejection requires reason,FAIL,"Expected HTTP [400], got 200: {'message': 'Topic status updated successfully'}",POST /api/topics/2/approve => 200
+approval:unrelated lecturer cannot review report,FAIL,"Expected HTTP [403], got 200: {'message': 'Đã cập nhật đánh giá bài nộp: GVHD ĐÃ PHÊ DUYỆT (ĐẠT)', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'approved', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': 12, 'reviewer_name': 'QA lecturer 12', 'status': 'approved', 'submitted_at': '19/12/2026 16:52', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/1/review => 200
+approval:revision request requires feedback,FAIL,"Expected HTTP [400], got 200: {'message': 'Đã cập nhật đánh giá bài nộp: GVHD YÊU CẦU CHỈNH SỬA', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'approved', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': 10, 'reviewer_name': 'QA lecturer 10', 'status': 'revision_required', 'submitted_at': '19/12/2026 16:52', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/1/review => 200
+approval:faculty review validates status enum,FAIL,"Expected HTTP [400], got 200: {'message': 'Khoa đã cập nhật phê duyệt: KHOA YÊU CẦU CHỈNH SỬA / HOÀN THIỆN', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': '19/12/2026 16:52', 'faculty_reviewer_name': 'QA faculty 20', 'faculty_status': 'anything', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'approved', 'submitted_at': '19/12/2026 16:52', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/1/faculty-review => 200
+approval:faculty cannot approve superseded version,FAIL,"Expected HTTP [400], got 200: {'message': 'Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU', 'submission': {'external_link': None, 'faculty_feedback': '[23:52:23 19/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.', 'faculty_reviewed_at': '19/12/2026 16:52', 'faculty_reviewer_name': 'QA faculty 20', 'faculty_status': 'approved', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'approved', 'submitted_at': '19/12/2026 16:52', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/1/faculty-review => 200
+approval:faculty must wait for mentor approval,FAIL,"Expected HTTP [400], got 200: {'message': 'Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU', 'submission': {'external_link': None, 'faculty_feedback': '[23:52:23 19/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.', 'faculty_reviewed_at': '19/12/2026 16:52', 'faculty_reviewer_name': 'QA faculty 20', 'faculty_status': 'approved', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/qa/example.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '19/12/2026 16:52', 'topic_id': 1, 'type': 'outline', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/1/faculty-review => 200
+approval:mentor report revision sends notification and mail,FAIL,No email emitted,POST /api/submissions/1/review => 200
+council:update still blocks supervisor,PASS,,PUT /api/councils/1 => 400
+council:update rechecks latest document eligibility,FAIL,"Expected HTTP [400], got 200: {'message': 'Updated successfully'}",PUT /api/councils/1 => 200
+council:auto grouping eligible topics,PASS,,POST /api/councils/auto-group-topics => 200
+council:auto grouping must stop when every lecturer is supervisor,FAIL,"Expected HTTP [400, 409], got 201: {'council_ids': [1], 'councils': [{'field': 'AI', 'members': [], 'name': 'Hội đồng Nghiệm thu NCKH - Tiểu ban AI (HĐ 1)', 'president': {'email': 'qa10@example.invalid', 'full_name': 'QA lecturer 10', 'id': 10}, 'secretary': {'email': 'qa11@example.invalid', 'full_name': 'QA lecturer 11', 'id': 11}, 'topics': [{'field': 'AI', 'id': 1, 'mentor_id': 10, 'mentor_name': 'QA lecturer 10', 'title': 'QA approved AI project'}, {'field': 'AI', 'id': 3, 'mentor_id': 11, 'mentor_name': 'QA lecturer 11', 'title': 'QA AI 3'}, {'field': 'AI', 'id': 4, 'mentor_id': 12, 'mentor_name': 'QA lecturer 12', 'title': 'QA AI 4'}]}], 'message': 'Đã tự động tính toán và thành lập thành công 1 Hội đồng nghiệm thu!'}",POST /api/councils/auto-group-topics => 201
+historical:auto-created councils send participant notifications and mail,FAIL,Auto-apply creates councils without emailing participants,POST /api/councils/auto-group-topics => 201
+assignment:student denied,PASS,,GET /api/assignment/requests => 403
+assignment:faculty list,PASS,,GET /api/assignment/requests => 200
+assignment:student mentor change preserves pending invitations,FAIL,Mentor change skips still-pending student invitation,POST /api/topics/2/change-mentor => 200
+historical:student mentor change enforces available capacity,FAIL,"Expected HTTP [400, 409], got 200: {'message': 'Đã gửi yêu cầu hướng dẫn thành công tới Giảng viên QA lecturer 10', 'topic': {'description': '', 'group_id': 2, 'group_name': 'QA Group pending', 'has_rejected_members': False, 'id': 2, 'members': [{'faculty': 'CNTT', 'full_name': 'QA student 3', 'is_leader': True, 'status': 'accepted', 'student_code': 'SV0003', 'student_id': 3}, {'faculty': 'CNTT', 'full_name': 'QA student 4', 'is_leader': False, 'status': 'pending', 'student_code': 'SV0004', 'student_id': 4}], 'mentor_id': 10, 'mentor_name': 'QA lecturer 10', 'pct': 0, 'rejected_names': [], 'status': 'pending', 'status_label': 'ĐANG CHỜ GV DUYỆT', 'step': 1, 'title': 'QA pending web project'}}",POST /api/topics/2/change-mentor => 200
+historical:faculty reassign enforces research fit,FAIL,"Expected HTTP [400, 409], got 200: {'mentor_id': 12, 'mentor_name': 'QA lecturer 12', 'message': 'Đã điều chuyển đề tài sang Thầy/Cô QA lecturer 12 và cập nhật nhóm chat thành công!', 'released_slots': 0, 'status': 'approved', 'topic_id': 1}",POST /api/assignment/reassign => 200
+group:create for new student,PASS,,POST /api/groups/create => 201
+group:duplicate active membership denied,PASS,,POST /api/groups/create => 400
+group:outsider cannot rename,PASS,,PUT /api/groups/1/name => 403
+group:outsider cannot invite,PASS,,POST /api/groups/1/invite => 403
+notifications:anonymous denied,PASS,,GET /api/notifications => 401
+notifications:cannot mark others notification,PASS,,PATCH /api/notifications/1/read => 404
+notifications:sync returns role state,PASS,,GET /api/notifications/sync => 200
+sync:older submission faculty review must change system fingerprint,FAIL,Changing faculty review on a non-latest submission leaves synchronization fingerprint unchanged,GET /api/notifications/sync => 200 ; GET /api/notifications/sync => 200
+historical:deadline reminder emits once per 24h,PASS,,
+reminders:anonymous cannot trigger email cron,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'Đã quét và gửi thành công 0 thông báo nhắc việc tự động!', 'reminders': [], 'reminders_count': 0, 'status': 'success'}",GET /api/notifications/cron/check-deadlines => 200
+profile:transcript upload,PASS,,POST /api/user/upload-transcript => 200
+profile:avatar upload,PASS,,POST /api/user/upload-avatar => 200
+chat:anonymous cannot upload executable HTML,FAIL,"Expected HTTP [401, 403, 400], got 200: {'file_name': 'qa.html', 'file_url': '/D:\\HOU-S-RIMS\\qa\\chat/qa.html'}",POST /api/chat/1/upload => 200
+documents:stored filesystem path downloads correctly,PASS,,GET /api/documents/templates/1/download => 200
+submission:uploaded report downloads,PASS,,POST /api/submissions/upload => 201 ; GET /api/submissions/download/3 => 200
+setup:init_db runs with current models,FAIL,property 'name' of 'User' object has no setter,
+permission:anonymous cannot delete unused student,FAIL,"Expected HTTP [401, 403], got 200: {'message': 'User deleted successfully'}",DELETE /api/profile/6 => 200
+permission:anonymous cannot delete closed batch,FAIL,"Expected HTTP [401, 403], got 200: {'deleted_id': 2, 'message': 'Đã xóa vĩnh viễn đợt NCKH ""QA NCKH closed"" thành công!'}",DELETE /api/batches/2 => 200
+permission:anonymous cannot replace rubric,FAIL,"Expected HTTP [401, 403], got 200: {'id': 1, 'message': 'Đã cập nhật Rubric thành công!'}",PUT /api/rubrics => 200
+historical:council minutes emit result links to participants,PASS,,POST /api/councils/1/upload-minutes => 200
+historical:council decision file upload supported,PASS,,POST /api/councils/1/upload-decision => 200
+roles:AI mentor directory handles title-case Lecturer,FAIL,AI context loses all uppercase Lecturer accounts,GET /api/ai/explore-data => 200
+analysis:numerical reference correlation regression mean alpha,PASS,,
+analysis:constant columns produce valid JSON,FAIL,API emits nonstandard JSON NaN for undefined correlation,POST /api/analysis/correlation => 200
+progress:first upload cannot fabricate completed milestone,FAIL,Progress upload fabricates a completed milestone before review,POST /api/submissions/upload => 201
+ai:empty question rejected,PASS,,POST /api/ai/chat-ideas => 400
+ai:missing provider key gives explicit failure status,FAIL,"Expected HTTP [400, 503], got 200: {'reply': '⚠️ Hệ thống chưa được cấu hình GROQ_API_KEY trong file .env. Vui lòng liên hệ quản trị viên.', 'success': True}",POST /api/ai/chat-ideas => 200
+export:Word report generates,PASS,,POST /api/generate_doc => 200
+api GET smoke:/api/powerbi/data,PASS,,GET /api/powerbi/data => 404
+api GET smoke:/api/students/profile,PASS,,GET /api/students/profile => 401
+api GET smoke:/api/students/lookup,PASS,,GET /api/students/lookup => 400
+api GET smoke:/api/mentors/lookup,PASS,,GET /api/mentors/lookup => 200
+api GET smoke:/api/chat/messages,PASS,,GET /api/chat/messages => 401
+api GET smoke:/api/groups/my_group,PASS,,GET /api/groups/my_group => 200
+api GET smoke:/api/groups/1,PASS,,GET /api/groups/1 => 200
+api GET smoke:/api/groups/mentors,PASS,,GET /api/groups/mentors => 200
+api GET smoke:/api/ai/explore-data,PASS,,GET /api/ai/explore-data => 200
+api GET smoke:/api/batches,PASS,,GET /api/batches => 200
+api GET smoke:/api/topics,FAIL,"Expected HTTP [200, 400, 401, 403, 404, 422], got 500: None",GET /api/topics => 500
+api GET smoke:/api/topics/my-topic,PASS,,GET /api/topics/my-topic => 200
+api GET smoke:/api/topics/1/quota-info,PASS,,GET /api/topics/1/quota-info => 200
+api GET smoke:/api/mentors,PASS,,GET /api/mentors => 200
+api GET smoke:/api/submissions/topic/1,PASS,,GET /api/submissions/topic/1 => 200
+api GET smoke:/api/submissions/download/1,FAIL,"Expected HTTP [200, 400, 401, 403, 404, 422], got 500: None",GET /api/submissions/download/1 => 500
+api GET smoke:/api/submissions/1/feedback-file,PASS,,GET /api/submissions/1/feedback-file => 404
+api GET smoke:/api/documents/templates,PASS,,GET /api/documents/templates => 200
+api GET smoke:/api/documents/templates/1/download,PASS,,GET /api/documents/templates/1/download => 404
+api GET smoke:/api/rubrics,PASS,,GET /api/rubrics => 200
+api GET smoke:/api/councils/1/topics/1/evaluations,PASS,,GET /api/councils/1/topics/1/evaluations => 200
+api GET smoke:/api/topics/1/progress,PASS,,GET /api/topics/1/progress => 200
+api GET smoke:/api/dashboard/progress,PASS,,GET /api/dashboard/progress => 200
+api GET smoke:/api/dashboard/stats,PASS,,GET /api/dashboard/stats => 200
+api GET smoke:/api/profile/1,PASS,,GET /api/profile/1 => 200
+api GET smoke:/api/calendar/events,PASS,,GET /api/calendar/events => 200
+api GET smoke:/api/notifications,PASS,,GET /api/notifications => 200
+api GET smoke:/api/notifications/sync,PASS,,GET /api/notifications/sync => 200
+api GET smoke:/api/notifications/cron/check-deadlines,PASS,,GET /api/notifications/cron/check-deadlines => 200
+api GET smoke:/api/chat/1/messages,PASS,,GET /api/chat/1/messages => 200
+api GET smoke:/api/chat/1/media,PASS,,GET /api/chat/1/media => 200
+api GET smoke:/api/chat/users/search,PASS,,GET /api/chat/users/search => 200
+api GET smoke:/api/chat/private/conversations,PASS,,GET /api/chat/private/conversations => 200
+api GET smoke:/api/chat/private/1/messages,PASS,,GET /api/chat/private/1/messages => 200
+api GET smoke:/api/chat/private/1/media,PASS,,GET /api/chat/private/1/media => 200
+api GET smoke:/api/slots/mine,PASS,,GET /api/slots/mine => 403
+api GET smoke:/api/slots/mentors,PASS,,GET /api/slots/mentors => 403
+api GET smoke:/api/slots/available,PASS,,GET /api/slots/available => 403
+api GET smoke:/api/slots/my-bookings,PASS,,GET /api/slots/my-bookings => 403
+api GET smoke:/api/assignment/requests,PASS,,GET /api/assignment/requests => 200
+api GET smoke:/api/assignment/suggest,PASS,,GET /api/assignment/suggest => 404
+api GET smoke:/api/assignment/mentor-stats,PASS,,GET /api/assignment/mentor-stats => 200
+empty-body:POST /api/upload,PASS,,POST /api/upload => 400
+empty-body:POST /api/plot,PASS,,POST /api/plot => 400
+empty-body:POST /api/assistant,PASS,,POST /api/assistant => 200
+empty-body:POST /api/clean,PASS,,POST /api/clean => 400
+empty-body:POST /api/generate_doc,PASS,,POST /api/generate_doc => 200
+empty-body:POST /api/auth/login,PASS,,POST /api/auth/login => 400
+empty-body:POST /api/auth/logout,PASS,,POST /api/auth/logout => 401
+empty-body:POST /api/analysis/reliability,PASS,,POST /api/analysis/reliability => 404
+empty-body:POST /api/analysis/correlation,PASS,,POST /api/analysis/correlation => 404
+empty-body:POST /api/analysis/regression,PASS,,POST /api/analysis/regression => 404
+empty-body:POST /api/analysis/chi2,PASS,,POST /api/analysis/chi2 => 404
+empty-body:POST /api/analysis/anova,PASS,,POST /api/analysis/anova => 404
+empty-body:POST /api/analysis/descriptive,PASS,,POST /api/analysis/descriptive => 404
+empty-body:POST /api/powerbi/data,PASS,,POST /api/powerbi/data => 404
+empty-body:POST /api/powerbi/generate_info,PASS,,POST /api/powerbi/generate_info => 404
+empty-body:POST /api/clean,PASS,,POST /api/clean => 400
+empty-body:PUT /api/students/profile,PASS,,PUT /api/students/profile => 401
+empty-body:POST /api/students/lookup,PASS,,POST /api/students/lookup => 400
+empty-body:POST /api/user/upload-avatar,PASS,,POST /api/user/upload-avatar => 400
+empty-body:POST /api/students/upload-avatar,PASS,,POST /api/students/upload-avatar => 400
+empty-body:POST /api/user/upload-transcript,PASS,,POST /api/user/upload-transcript => 400
+empty-body:POST /api/students/upload-transcript,PASS,,POST /api/students/upload-transcript => 400
+empty-body:POST /api/calendar/meetings,PASS,,POST /api/calendar/meetings => 400
+empty-body:POST /api/chat/messages,PASS,,POST /api/chat/messages => 401
+empty-body:PUT /api/groups/1/name,PASS,,PUT /api/groups/1/name => 403
+empty-body:POST /api/groups/create,PASS,,POST /api/groups/create => 201
+empty-body:POST /api/groups/1/invite,PASS,,POST /api/groups/1/invite => 403
+empty-body:POST /api/groups/invite_direct,PASS,,POST /api/groups/invite_direct => 400
+empty-body:POST /api/groups/1/select_mentor,PASS,,POST /api/groups/1/select_mentor => 403
+empty-body:POST /api/groups/1/leave,PASS,,POST /api/groups/1/leave => 400
+empty-body:POST /api/ai/chat-ideas,PASS,,POST /api/ai/chat-ideas => 400
+empty-body:POST /api/batches,PASS,,POST /api/batches => 400
+empty-body:PUT /api/batches/1,PASS,,PUT /api/batches/1 => 200
+empty-body:POST /api/topics/register,PASS,,POST /api/topics/register => 400
+empty-body:POST /api/topics/invitation,PASS,,POST /api/topics/invitation => 400
+empty-body:POST /api/topics/1/proceed-without-declined,PASS,,POST /api/topics/1/proceed-without-declined => 403
+empty-body:PUT /api/topics/1,PASS,,PUT /api/topics/1 => 400
+empty-body:POST /api/topics/1/faculty-approve,PASS,,POST /api/topics/1/faculty-approve => 200
+empty-body:POST /api/topics/1/update-title,PASS,,POST /api/topics/1/update-title => 400
+empty-body:POST /api/topics/1/faculty-reject,PASS,,POST /api/topics/1/faculty-reject => 200
+empty-body:POST /api/topics/1/approve,PASS,,POST /api/topics/1/approve => 400
+empty-body:POST /api/topics/1/change-mentor,PASS,,POST /api/topics/1/change-mentor => 403
+empty-body:POST /api/groups,PASS,,POST /api/groups => 400
+empty-body:POST /api/groups/1/members,PASS,,POST /api/groups/1/members => 400
+empty-body:POST /api/submissions/upload,PASS,,POST /api/submissions/upload => 400
+empty-body:POST /api/submissions/1/review,PASS,,POST /api/submissions/1/review => 400
+empty-body:POST /api/submissions/1/feedback,PASS,,POST /api/submissions/1/feedback => 400
+empty-body:POST /api/submissions/1/faculty-review,PASS,,POST /api/submissions/1/faculty-review => 200
+empty-body:POST /api/councils,PASS,,POST /api/councils => 400
+empty-body:PUT /api/councils/1,FAIL,"Expected HTTP [200, 201, 400, 401, 403, 404, 409, 415, 422], got 500: {'error': '404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.'}",PUT /api/councils/1 => 500
+empty-body:POST /api/councils/1/upload-minutes,PASS,,POST /api/councils/1/upload-minutes => 404
+empty-body:POST /api/councils/1/topics/1/result,PASS,,POST /api/councils/1/topics/1/result => 404
+empty-body:POST /api/rubrics,PASS,,POST /api/rubrics => 400
+empty-body:POST /api/councils/1/topics/1/grade,PASS,,POST /api/councils/1/topics/1/grade => 404
+empty-body:POST /api/councils/1/upload-decision,PASS,,POST /api/councils/1/upload-decision => 404
+empty-body:POST /api/councils/auto-group-topics,PASS,,POST /api/councils/auto-group-topics => 200
+empty-body:POST /api/topics/1/progress,PASS,,POST /api/topics/1/progress => 400
+empty-body:POST /api/topics/1/milestones,PASS,,POST /api/topics/1/milestones => 400
+empty-body:POST /api/auth/login,PASS,,POST /api/auth/login => 400
+empty-body:POST /api/auth/logout,PASS,,POST /api/auth/logout => 401
+empty-body:POST /api/auth/register,PASS,,POST /api/auth/register => 400
+empty-body:PUT /api/profile/1,PASS,,PUT /api/profile/1 => 200
+empty-body:POST /api/profile/skills,PASS,,POST /api/profile/skills => 400
+empty-body:POST /api/profile/achievements,PASS,,POST /api/profile/achievements => 400
+empty-body:POST /api/profile/experiences,PASS,,POST /api/profile/experiences => 400
+empty-body:POST /api/calendar/events,PASS,,POST /api/calendar/events => 400
+empty-body:PUT /api/calendar/events/1/status,PASS,,PUT /api/calendar/events/1/status => 404
+empty-body:PATCH /api/notifications/1/read,PASS,,PATCH /api/notifications/1/read => 404
+empty-body:POST /api/notifications/cron/check-deadlines,PASS,,POST /api/notifications/cron/check-deadlines => 200
+empty-body:POST /api/chat/1/messages,PASS,,POST /api/chat/1/messages => 400
+empty-body:POST /api/chat/1/upload,PASS,,POST /api/chat/1/upload => 400
+empty-body:POST /api/chat/private/1/messages,PASS,,POST /api/chat/private/1/messages => 400
+empty-body:POST /api/chat/private/1/upload,PASS,,POST /api/chat/private/1/upload => 400
+empty-body:POST /api/slots,PASS,,POST /api/slots => 403
+empty-body:POST /api/slots/1/book,PASS,,POST /api/slots/1/book => 403
+empty-body:POST /api/slots/1/cancel,PASS,,POST /api/slots/1/cancel => 404
+empty-body:POST /api/assignment/reassign,PASS,,POST /api/assignment/reassign => 400
+integration:registration invitation mentor faculty reports council grades minutes,PASS,,POST /api/topics/register => 201 ; POST /api/topics/invitation => 200 ; POST /api/topics/3/approve => 200 ; POST /api/topics/3/faculty-approve => 200 ; POST /api/topics/3/update-title => 200 ; POST /api/submissions/upload => 201 ; POST /api/submissions/3/review => 200 ; POST /api/submissions/3/faculty-review => 200 ; POST /api/submissions/upload => 201 ; POST /api/submissions/4/review => 200 ; POST /api/submissions/4/faculty-review => 200 ; POST /api/councils => 201 ; POST /api/councils/1/topics/3/grade => 200 ; POST /api/councils/1/topics/3/grade => 200 ; POST /api/councils/1/topics/3/grade => 200 ; POST /api/councils/1/upload-minutes => 200 ; GET /api/notifications => 200
+storage:dataset path cannot escape uploads directory,FAIL,"Expected HTTP [400, 403, 404], got 200: {'message': 'OK', 'new_shape': [2, 1], 'old_shape': [3, 1]}",POST /api/clean => 200
+approval:faculty cannot force declined student into group,FAIL,"Expected HTTP [400], got 200: {'message': 'Topic approved by faculty', 'reassigned': False}",POST /api/topics/2/faculty-approve => 200
+permission:unrelated lecturer cannot rename official project,FAIL,"Expected HTTP [403], got 200: {'group_name': 'Nhóm QA unauthorized title', 'message': 'Cập nhật tên đề tài thành công', 'success': True, 'topic': {'description': None, 'id': 1, 'title': 'QA unauthorized title'}}",POST /api/topics/1/update-title => 200
+workflow:final report must follow approved outline,FAIL,"Expected HTTP [400, 409], got 201: {'message': 'Nộp Báo cáo tổng kết đề tài thành công (Phiên bản 1)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'qa_final_first.pdf', 'file_url': '/D:/HOU-S-RIMS/qa/submissions/1797699837_qa_final_first.pdf', 'id': 1, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '19/12/2026 17:03', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",POST /api/submissions/upload => 201
+storage:missing report returns 404 not 500,FAIL,"Expected HTTP [404], got 500: None",GET /api/submissions/download/1 => 500
+permission:anonymous cannot read private group membership,FAIL,"Expected HTTP [401, 403], got 200: {'group': {'batch_id': 1, 'created_at': '19/12/2026 17:03', 'id': 1, 'leader_id': 1, 'leader_name': 'QA student 1', 'leader_student_id': 'SV0001', 'members': [{'email': 'qa1@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 1', 'group_id': 1, 'id': 1, 'status': 'accepted', 'student_id': 'SV0001', 'user_id': 1}, {'email': 'qa2@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 2', 'group_id': 1, 'id': 2, 'status': 'accepted', 'student_id': 'SV0002', 'user_id': 2}], 'mentor_faculty': 'CNTT', 'mentor_id': 10, 'mentor_name': 'QA lecturer 10', 'name': 'QA Group approved', 'status': 'approved', 'topic_id': 1, 'topic_status': 'approved', 'topic_title': 'QA approved AI project'}, 'success': True}",GET /api/groups/1 => 200
+calendar:anonymous cannot read private events,FAIL,"Expected HTTP [401, 403], got 200: [{'description': None, 'end': '2026-12-21 01:03:57', 'id': 1, 'mentor_name': 'QA lecturer 10', 'organizer_id': 1, 'organizer_name': 'QA student 1', 'organizer_role': 'student', 'start': '2026-12-21 00:03:57', 'status': 'approved', 'title': 'QA restricted meeting', 'topic_id': 1, 'topic_title': 'QA approved AI project'}, {'description': 'Cột mốc NCKH: Required progress QA', 'end': '2026-12-30 00:03:57', 'id': 'ms_1', 'start': '2026-12-30 00:03:57', 'status': 'milestone', 'title': '🚩 Deadline: Required progress QA'}, {'description': 'Cột mốc NCKH: Other topic milestone', 'end': '2027-01-04 00:03:57', 'id': 'ms_2', 'start': '2027-01-04 00:03:57', 'status': 'milestone', 'title': '🚩 Deadline: Other topic milestone'}]",GET /api/calendar/events => 200
+calendar:student sees only own group events,FAIL,Unrelated student receives another groups meeting,GET /api/calendar/events => 200
+calendar:unassigned lecturer cannot delete other groups event,FAIL,"Expected HTTP [403], got 200: {'message': 'Meeting deleted successfully'}",DELETE /api/calendar/events/1 => 200
+calendar:student cannot create meeting on unrelated project,FAIL,"Expected HTTP [403], got 201: {'meeting_id': 1, 'message': 'Meeting created successfully'}",POST /api/calendar/events => 201

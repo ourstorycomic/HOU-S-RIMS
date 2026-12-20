@@ -17,30 +17,24 @@ def api_assistant():
         stats = ""
         dataset_id = data.get("dataset_id")
         if dataset_id:
-            path = os.path.join(os.getcwd(), 'uploads', dataset_id)
-            if not os.path.exists(path):
-                for ext in ['.xlsx', '.csv', '.sav']:
-                    if os.path.exists(path + ext): path += ext; break
-            
-            if os.path.exists(path):
-                if path.endswith('.csv'): df = pd.read_csv(path)
-                elif path.endswith('.sav'): 
-                    import pyreadstat
-                    df, _ = pyreadstat.read_sav(path)
-                else: df = pd.read_excel(path, engine='openpyxl')
-                
-                # Tóm tắt các cột quan trọng (tối đa 5 cột)
-                target_cols = cols if cols else df.columns[:5]
-                for c in target_cols[:5]:
-                    if c in df.columns:
-                        counts = df[c].value_counts().head(5)
-                        total = len(df)
-                        stats += f"\n- Biến '{c}': " + ", ".join([f"{k} (n={v}, {v/total*100:.1f}%)" for k,v in counts.items()])
+            from datasets import get_dataset
+            df = get_dataset(dataset_id)['df']
+            # Tóm tắt các cột quan trọng (tối đa 5 cột)
+            target_cols = cols if cols else df.columns[:5]
+            for c in target_cols[:5]:
+                if c in df.columns:
+                    counts = df[c].value_counts().head(5)
+                    total = len(df)
+                    stats += f"\n- Biến '{c}': " + ", ".join([f"{k} (n={v}, {v/total*100:.1f}%)" for k,v in counts.items()])
 
         # Gọi logic xử lý với Prompt giàu ngữ cảnh
         base_prompt = data.get('prompt','')
+        if not isinstance(base_prompt,str) or not base_prompt.strip() or len(base_prompt)>10000:
+            return jsonify(error='Nhập câu hỏi từ 1 đến 10.000 ký tự.'),400
         full_prompt = f"{base_prompt}\n\nDỮ LIỆU THỐNG KÊ CHI TIẾT:\n{stats}\n\n(Yêu cầu: Phân tích sâu sắc, dùng văn phong NCKH chuẩn mực)"
         reply = generate_insights("Bạn là một Chuyên gia phân tích dữ liệu cao cấp. Hãy đưa ra các nhận xét chuyên môn, logic và thực tiễn.", full_prompt, data.get("model"))
+        if not reply or reply.startswith(('Lỗi','⚠️')):
+            return jsonify(error='Dịch vụ phân tích AI chưa sẵn sàng. Vui lòng thử lại sau.'),503
         
         # Tách gợi ý câu hỏi liên quan
         suggestions = []
@@ -52,4 +46,6 @@ def api_assistant():
 
         return jsonify({"reply": reply, "suggestions": suggestions})
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         return jsonify({"reply": f"Lỗi hệ thống: {str(e)}", "suggestions": []})

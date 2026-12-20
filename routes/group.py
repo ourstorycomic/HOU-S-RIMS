@@ -12,9 +12,7 @@ def get_current_user():
         return User.query.get(user_id)
     return None
 
-# ==========================================
 # 1. VIEW ROUTE: Chuyển hướng sang SPA Cổng Sinh Viên (#s-register)
-# ==========================================
 @group_bp.route('/student/group-registration')
 @group_bp.route('/group/register')
 def group_registration_page():
@@ -73,6 +71,8 @@ def update_group_name(group_id):
     if not new_name:
         return jsonify({'success': False, 'error': 'Tên nhóm không được để trống!'}), 400
         
+    if len(new_name)>100:
+        return jsonify(error='Tên nhóm tối đa 100 ký tự.'),400
     group.name = new_name
     db.session.commit()
     return jsonify({
@@ -82,10 +82,8 @@ def update_group_name(group_id):
     }), 200
 
 
-# ==========================================
 # 2. API: Khởi tạo nhóm mới
 # POST /api/groups/create
-# ==========================================
 @group_bp.route('/api/groups/create', methods=['POST'])
 def create_group():
     current_user = get_current_user()
@@ -95,9 +93,13 @@ def create_group():
     try:
         data = request.get_json(silent=True) or {}
         
+        if current_user.role.lower()!='student':return jsonify(error='Chỉ sinh viên được tạo nhóm.'),403
         # Kiểm tra đợt NCKH đang active nếu có
         active_batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
-        batch_id = active_batch.id if active_batch else None
+        if not active_batch:return jsonify(error='Chưa có đợt NCKH đang mở.'),400
+        batch_id = active_batch.id
+        from business_rules import validate_members
+        validate_members({current_user.id},batch_id)
         
         # Kiểm tra xem sinh viên đã tham gia nhóm nào chưa trong đợt này
         existing_membership = None
@@ -124,7 +126,7 @@ def create_group():
         
         # Tạo nhóm mới
         new_group = Group(
-            name=group_name,
+            name=group_name[:100],
             batch_id=batch_id,
             leader_id=current_user.id,
             mentor_id=None,
@@ -150,6 +152,8 @@ def create_group():
         }), 201
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({
             'success': False,
@@ -157,10 +161,8 @@ def create_group():
         }), 500
 
 
-# ==========================================
 # 3. API: Thêm thành viên vào nhóm bằng Mã SV
 # POST /api/groups/<group_id>/invite
-# ==========================================
 @group_bp.route('/api/groups/<int:group_id>/invite', methods=['POST'])
 def invite_member(group_id):
     current_user = get_current_user()
@@ -177,7 +179,7 @@ def invite_member(group_id):
             return jsonify({'success': False, 'error': 'Chỉ trưởng nhóm mới có quyền mời thành viên!'}), 403
         
         data = request.get_json(silent=True) or {}
-        raw_student_id = (data.get('student_id') or data.get('student_code') or '').strip()
+        raw_student_id = str(data.get('student_id') or data.get('student_code') or '').strip()
         
         if not raw_student_id:
             return jsonify({'success': False, 'error': 'Vui lòng nhập Mã Sinh Viên!'}), 400
@@ -205,6 +207,8 @@ def invite_member(group_id):
                 'error': 'Bạn là Trưởng nhóm, đã có tên trong danh sách thành viên!'
             }), 400
 
+        from business_rules import validate_members
+        validate_members({target_student.id},group.batch_id,group.id)
         # Kiểm tra số lượng thành viên tối đa (tối đa 5 người/nhóm)
         current_members_cnt = GroupMember.query.filter(
             GroupMember.group_id == group.id,
@@ -274,6 +278,8 @@ def invite_member(group_id):
         }), 201
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({
             'success': False,
@@ -281,10 +287,8 @@ def invite_member(group_id):
         }), 500
 
 
-# ==========================================
 # 3.1 API: Mời sinh viên vào nhóm trực tiếp (tự động tạo nhóm nếu chưa có)
 # POST /api/groups/invite_direct
-# ==========================================
 @group_bp.route('/api/groups/invite_direct', methods=['POST'])
 def invite_member_direct():
     current_user = get_current_user()
@@ -320,6 +324,7 @@ def invite_member_direct():
                 'error': 'Bạn là Trưởng nhóm, không thể tự gửi lời mời cho chính mình!'
             }), 400
 
+        if current_user.role.lower()!='student':return jsonify(error='Chỉ sinh viên được mời vào nhóm.'),403
         # Lấy đợt NCKH đang kích hoạt
         active_batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
         batch_id = active_batch.id if active_batch else None
@@ -331,6 +336,9 @@ def invite_member_direct():
         else:
             my_group = Group.query.filter_by(leader_id=current_user.id).order_by(Group.id.desc()).first()
 
+        from business_rules import validate_members
+        if not batch_id:return jsonify(error='Chưa có đợt NCKH đang mở.'),400
+        validate_members({current_user.id,target_student.id},batch_id,my_group.id if my_group else None)
         # Nếu chưa có nhóm do mình làm trưởng nhóm:
         if not my_group:
             # Kiểm tra xem có đang là thành viên chính thức của nhóm khác không
@@ -350,7 +358,7 @@ def invite_member_direct():
             # Khởi tạo nhóm mới cho sinh viên này làm trưởng nhóm
             group_name = f"Nhóm NCKH - {current_user.full_name}"
             my_group = Group(
-                name=group_name,
+                name=group_name[:100],
                 batch_id=batch_id,
                 leader_id=current_user.id,
                 status='draft',
@@ -367,6 +375,8 @@ def invite_member_direct():
             )
             db.session.add(leader_gm)
 
+        if len([m for m in my_group.members if m.status in ('joined','accepted','pending','invited')])>=5:
+            return jsonify(error='Nhóm tối đa 5 thành viên.'),400
         # Kiểm tra sinh viên được mời đã là thành viên chính thức nhóm khác chưa
         target_in_other = None
         if batch_id:
@@ -461,6 +471,8 @@ def invite_member_direct():
         }), 201
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({
             'success': False,
@@ -468,10 +480,8 @@ def invite_member_direct():
         }), 500
 
 
-# ==========================================
 # 4. API: Chọn Mentor mong muốn & chuyển trạng thái
 # POST /api/groups/<group_id>/select_mentor
-# ==========================================
 @group_bp.route('/api/groups/<int:group_id>/select_mentor', methods=['POST'])
 def select_mentor(group_id):
     current_user = get_current_user()
@@ -496,20 +506,10 @@ def select_mentor(group_id):
         if not mentor or mentor.role.lower() != 'lecturer':
             return jsonify({'success': False, 'error': 'Giảng viên đã chọn không hợp lệ trong hệ thống!'}), 400
 
-        # Kiểm tra giới hạn chỉ tiêu hướng dẫn tối đa của Mentor trong đợt này (tối đa 5 đề tài/đợt)
-        topics_query = Topic.query.filter(
-            Topic.mentor_id == mentor.id,
-            Topic.status.in_(['approved', 'faculty_pending', 'pending'])
-        )
-        if group.batch_id:
-            topics_query = topics_query.filter(Topic.batch_id == group.batch_id)
-        approved_topics_cnt = topics_query.count()
-        if approved_topics_cnt >= 5:
-            return jsonify({
-                'success': False,
-                'error': f'Thầy/Cô {mentor.full_name} đã đạt chỉ tiêu hướng dẫn tối đa trong đợt này ({approved_topics_cnt}/5 đề tài). Vui lòng chọn Giảng viên khác!'
-            }), 400
-            
+        from business_rules import validate_mentor
+        existing_topic=Topic.query.filter_by(group_id=group.id).first()
+        validate_mentor(mentor.id,group.batch_id,existing_topic.id if existing_topic else None)
+
         # Gán mentor_id và cập nhật trạng thái nhóm
         group.mentor_id = mentor.id
         group.status = 'pending_mentor'
@@ -539,6 +539,8 @@ def select_mentor(group_id):
         }), 200
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({
             'success': False,
@@ -546,9 +548,7 @@ def select_mentor(group_id):
         }), 500
 
 
-# ==========================================
 # 5. CÁC API PHỤ TRỢ: Lấy chi tiết & Xóa thành viên
-# ==========================================
 @group_bp.route('/api/groups/<int:group_id>', methods=['GET'])
 def get_group_detail(group_id):
     group = Group.query.get(group_id)
@@ -592,14 +592,14 @@ def remove_member(group_id, member_id):
         }), 200
         
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
-# ==========================================
 # 4. API: Thành viên tự rời khỏi nhóm
 # POST /api/groups/<group_id>/leave
-# ==========================================
 @group_bp.route('/api/groups/<int:group_id>/leave', methods=['POST'])
 def leave_group(group_id):
     current_user = get_current_user()
@@ -659,6 +659,8 @@ def leave_group(group_id):
         }), 200
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'success': False, 'error': f'Lỗi khi rời nhóm: {str(e)}'}), 500
 
@@ -677,4 +679,6 @@ def get_mentors_list():
             } for m in mentors]
         }), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         return jsonify({'success': False, 'error': str(e)}), 500

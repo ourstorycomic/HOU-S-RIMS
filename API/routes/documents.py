@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, send_file
+from flask import Blueprint, jsonify, send_file, request, session, abort, current_app
 from models import DocumentTemplate
 import os
 
@@ -48,4 +48,35 @@ def download_template(template_id):
     if not template or not os.path.exists(template.file_url):
         return jsonify({'error': 'Template not found'}), 404
         
-    return send_file(template.file_url, as_attachment=True)
+    return send_file(os.path.abspath(template.file_url), as_attachment=True)
+
+@documents_bp.route('/templates/builtin/<string:kind>',methods=['GET'])
+def builtin_template(kind):
+    if kind not in ('outline','progress','final'):abort(404)
+    from docx import Document
+    from io import BytesIO
+    doc=Document()
+    names={'outline':'ĐỀ CƯƠNG NGHIÊN CỨU','progress':'BÁO CÁO TIẾN ĐỘ','final':'BÁO CÁO TỔNG KẾT'}
+    doc.add_heading(names[kind],0)
+    doc.add_paragraph('Mẫu tham khảo của hệ thống. Ưu tiên biểu mẫu và hướng dẫn chính thức do Khoa ban hành.')
+    for title in ['Tên đề tài','Thông tin nhóm và giảng viên hướng dẫn','Tổng quan và vấn đề nghiên cứu','Mục tiêu và câu hỏi nghiên cứu','Phương pháp và dữ liệu','Kế hoạch / Tiến độ và kết quả','Đánh giá, giới hạn và đóng góp','Tài liệu tham khảo']:
+        doc.add_heading(title,1);doc.add_paragraph('[Điền nội dung]')
+    output=BytesIO();doc.save(output);output.seek(0)
+    return send_file(output,as_attachment=True,download_name=f'Mau_tham_khao_{kind}.docx',mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+
+@documents_bp.route('/templates',methods=['POST'])
+def upload_template():
+    if session.get('role') not in ('faculty','admin'):abort(403)
+    from pathlib import Path
+    from uuid import uuid4
+    from werkzeug.utils import secure_filename
+    from models import db
+    file=request.files.get('file');name=str(request.form.get('name') or '').strip()
+    if not file or not name:return jsonify(error='Cần tên tài liệu và tệp đính kèm.'),400
+    safe=secure_filename(file.filename)
+    if Path(safe).suffix.lower() not in ('.pdf','.docx','.xlsx','.pptx'):return jsonify(error='Định dạng không được hỗ trợ.'),400
+    folder=Path(current_app.config['UPLOAD_FOLDER'])/'documents';folder.mkdir(parents=True,exist_ok=True)
+    path=folder/(uuid4().hex+'_'+safe[:150]);file.save(path)
+    row=DocumentTemplate(name=name[:100],file_url=str(path.resolve()),type=request.form.get('type','guideline'))
+    db.session.add(row);db.session.commit()
+    return jsonify(id=row.id,message='Đã thêm tài liệu do Khoa ban hành.'),201

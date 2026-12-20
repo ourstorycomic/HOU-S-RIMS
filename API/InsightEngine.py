@@ -3,24 +3,18 @@ import os
 from groq import Groq
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+load_dotenv(override=False)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 client = None
 if GROQ_API_KEY:
-    masked_key = f"...{GROQ_API_KEY[-4:]}" if GROQ_API_KEY else "NONE"
-    print(f"[SYSTEM] Using GROQ API Key ending with: {masked_key}")
     try:
-        client = Groq(api_key=GROQ_API_KEY)
+        client = Groq(api_key=GROQ_API_KEY, timeout=20, max_retries=0)
     except Exception as e:
         print(f"[ERROR] Cannot init Groq Client: {e}")
 
-# Danh sách các model hoạt động tốt trên Groq hiện tại
-FALLBACK_MODELS = [
-    "qwen/qwen3.8-27b",
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b"
-]
+# Configure model availability in the deployment rather than in UI code.
+FALLBACK_MODELS = [m.strip() for m in os.getenv('GROQ_MODELS', 'openai/gpt-oss-120b,openai/gpt-oss-20b').split(',') if m.strip()]
 
 def generate_insights(sys_prompt: str, user_prompt: str, model_id: str = None) -> str:
     """Hàm xử lý phân tích dữ liệu sử dụng Groq Engine."""
@@ -29,8 +23,8 @@ def generate_insights(sys_prompt: str, user_prompt: str, model_id: str = None) -
     
     formatting_hint = """
     \n[LƯU Ý QUAN TRỌNG]:
-    1. KHÔNG sử dụng các thuật ngữ nhạy cảm như "AI", "Robot", "Model", "Trí tuệ nhân tạo".
-    2. Hãy đóng vai là một Chuyên gia phân tích dữ liệu chuyên nghiệp.
+    1. Trình bày rõ đây là gợi ý do AI tạo; nêu giới hạn và những điều chưa đủ dữ liệu để kết luận.
+    2. Dựa vào thống kê được cung cấp. Không bịa số liệu, nguồn hoặc kết quả kiểm định; không coi tương quan là quan hệ nhân quả.
     3. Cuối câu trả lời, hãy gợi ý chính xác 3 câu hỏi liên quan tiếp theo cho người dùng.
     Định dạng bắt buộc: ///Câu 1|Câu 2|Câu 3///
     Không thêm bất kỳ lời dẫn nào khác vào phần này.

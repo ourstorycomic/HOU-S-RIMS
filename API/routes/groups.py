@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from models import db, Group, GroupMember, User
+from models import db, Group, GroupMember, User, Batch
 
 groups_bp = Blueprint('groups', __name__, url_prefix='/api/groups')
 
@@ -34,16 +34,25 @@ def create_group():
         return jsonify({'error': 'Missing required fields: name, batch_id, leader_id'}), 400
         
     try:
+        from flask import session
+        if data['leader_id'] != session['user_id'] or session.get('role') != 'student':
+            return jsonify(error='Trưởng nhóm phải là sinh viên đang đăng nhập.'), 403
+        from business_rules import validate_members
+        batch=db.session.get(Batch,int(data['batch_id']))
+        if not batch or batch.status!='active':return jsonify(error='Đợt NCKH chưa mở.'),400
+        name=(data['name'] or '').strip()
+        if not 1<=len(name)<=100:return jsonify(error='Tên nhóm từ 1 đến 100 ký tự.'),400
+        validate_members({data['leader_id']}, batch.id)
         new_group = Group(
-            name=data['name'],
+            name=name,
             batch_id=data['batch_id'],
             leader_id=data['leader_id']
         )
         db.session.add(new_group)
-        db.session.commit()
+        db.session.flush()
         
         # Add leader to group members automatically
-        member = GroupMember(group_id=new_group.id, student_id=new_group.leader_id)
+        member = GroupMember(group_id=new_group.id, student_id=new_group.leader_id,status='accepted')
         db.session.add(member)
         db.session.commit()
         
@@ -57,6 +66,8 @@ def create_group():
             }
         }), 201
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -93,7 +104,7 @@ def add_member(group_id):
     try:
         # Check if student exists
         student = User.query.get(data['student_id'])
-        if not student or student.role != 'Student':
+        if not student or (student.role or '').lower() != 'student':
             return jsonify({'error': 'Invalid student'}), 400
             
         # Check if already a member
@@ -101,7 +112,16 @@ def add_member(group_id):
         if existing:
             return jsonify({'error': 'Student is already a member of this group'}), 400
             
+        from business_rules import validate_members
+        group = db.session.get(Group, group_id)
+        from flask import session
+        if group.leader_id != session['user_id']:
+            return jsonify(error='Chỉ trưởng nhóm được mời thành viên.'), 403
+        validate_members({data['student_id']}, group.batch_id, group.id)
+        if len(group.members) >= 5:
+            return jsonify(error='Nhóm tối đa 5 thành viên.'), 400
         member = GroupMember(
+            status='pending',
             group_id=group_id,
             student_id=data['student_id']
         )
@@ -110,5 +130,7 @@ def add_member(group_id):
         
         return jsonify({'message': 'Member added successfully'}), 201
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500

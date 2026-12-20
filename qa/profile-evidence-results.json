@@ -1,0 +1,3914 @@
+{
+  "summary": {
+    "PASS": 33
+  },
+  "cases": [
+    {
+      "name": "profile-evidence:immediate drafts without review",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/skills",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/experiences",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "achievements": [
+              {
+                "description": "QA claim",
+                "id": 1,
+                "name": "QA certificate",
+                "verification": {
+                  "evidence_id": null,
+                  "issuer": null,
+                  "label": "Tự khai",
+                  "reviewed_at": null,
+                  "reviewer_name": null,
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "self_declared"
+                },
+                "year": "2026"
+              }
+            ],
+            "bio": "Web, software engineering",
+            "email": "qa1@example.invalid",
+            "experiences": [
+              {
+                "description": "QA contribution",
+                "duration": "2026",
+                "id": 1,
+                "project_name": "QA science project",
+                "role": "Researcher",
+                "verification": {
+                  "evidence_id": null,
+                  "issuer": null,
+                  "label": "Tự khai",
+                  "reviewed_at": null,
+                  "reviewer_name": null,
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "self_declared"
+                }
+              }
+            ],
+            "full_name": "QA student 1",
+            "gender": null,
+            "id": 1,
+            "official_records": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ],
+            "phone": null,
+            "role": "student",
+            "settings": {},
+            "skills": [
+              {
+                "id": 1,
+                "name": "QA Python",
+                "verification": {
+                  "evidence_id": null,
+                  "issuer": null,
+                  "label": "Tự khai",
+                  "reviewed_at": null,
+                  "reviewer_name": null,
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "self_declared"
+                }
+              }
+            ],
+            "student_id": "SV0001",
+            "transcript_verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            },
+            "username": "qa1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:image evidence is unverified and immediately public",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:all five independent status labels",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 2,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 3,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 2,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 4,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 3,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/2/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 2,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/2"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 2,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 3,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/3/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 3,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/3"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "rejected",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Không tìm được mã chứng nhận trong dữ liệu của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 3,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 4,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Không tìm được mã chứng nhận trong dữ liệu của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "rejected",
+              "status_label": "Bị từ chối xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "achievements": [
+              {
+                "description": "QA claim",
+                "id": 1,
+                "name": "QA certificate",
+                "verification": {
+                  "evidence_id": null,
+                  "issuer": null,
+                  "label": "Tự khai",
+                  "reviewed_at": null,
+                  "reviewer_name": null,
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "self_declared"
+                },
+                "year": "2026"
+              },
+              {
+                "description": "QA claim",
+                "id": 2,
+                "name": "QA certificate",
+                "verification": {
+                  "evidence_id": 1,
+                  "issuer": "QA issuing university",
+                  "label": "Có minh chứng, chưa xác minh",
+                  "reviewed_at": null,
+                  "reviewer_name": null,
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "evidenced"
+                },
+                "year": "2026"
+              },
+              {
+                "description": "QA claim",
+                "id": 3,
+                "name": "QA certificate",
+                "verification": {
+                  "evidence_id": 2,
+                  "issuer": "QA issuing university",
+                  "label": "Đã xác minh",
+                  "reviewed_at": "20/12/2026 13:51",
+                  "reviewer_name": "QA lecturer 10",
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "verified"
+                },
+                "year": "2026"
+              },
+              {
+                "description": "QA claim",
+                "id": 4,
+                "name": "QA certificate",
+                "verification": {
+                  "evidence_id": 3,
+                  "issuer": "QA issuing university",
+                  "label": "Bị từ chối xác minh",
+                  "reviewed_at": "20/12/2026 13:51",
+                  "reviewer_name": "QA lecturer 10",
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "rejected"
+                },
+                "year": "2026"
+              }
+            ],
+            "bio": "Web, software engineering",
+            "email": "qa1@example.invalid",
+            "experiences": [],
+            "full_name": "QA student 1",
+            "gender": null,
+            "id": 1,
+            "official_records": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ],
+            "phone": null,
+            "role": "student",
+            "settings": {},
+            "skills": [],
+            "student_id": "SV0001",
+            "transcript_verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            },
+            "username": "qa1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1/portfolio",
+          "status": 200,
+          "response": "\n\n\n\n\n\n<div class=\"portfolio-scoring-note\">\n    <strong>0 thành tích đủ điều kiện xét điểm NCKH.</strong>\n    Thành tích tự khai hoặc chưa xác minh không được tí"
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:optional request notifies only scoped reviewers",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "status": 200,
+          "response": {
+            "message": "Đã ghi nhận đề nghị xác minh và thông báo người có thẩm quyền.",
+            "reviewers_count": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "status": 200,
+          "response": {
+            "message": "Đã ghi nhận đề nghị xác minh và thông báo người có thẩm quyền.",
+            "reviewers_count": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "requested",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Chủ hồ sơ đề nghị xác minh theo nhu cầu.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:lecturer faculty admin and self verification scope",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA faculty 20",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA faculty 20",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/queue",
+          "status": 200,
+          "response": {
+            "items": [
+              {
+                "claim": {
+                  "description": "QA claim",
+                  "name": "QA certificate",
+                  "year": "2026"
+                },
+                "files": [
+                  {
+                    "id": 1,
+                    "mime_type": "image/png",
+                    "name": "minh_chung.png",
+                    "size": 95,
+                    "url": "/api/profile/evidence/files/1"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "submitted",
+                    "actor": "QA student 1",
+                    "method": null,
+                    "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                    "reference": null,
+                    "time": "20/12/2026 13:51"
+                  },
+                  {
+                    "action": "verified",
+                    "actor": "QA lecturer 10",
+                    "method": "official_lookup",
+                    "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                    "reference": "QA university issuer record CERT-2026",
+                    "time": "20/12/2026 13:51"
+                  },
+                  {
+                    "action": "verified",
+                    "actor": "QA faculty 20",
+                    "method": "official_lookup",
+                    "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                    "reference": "QA university issuer record CERT-2026",
+                    "time": "20/12/2026 13:51"
+                  }
+                ],
+                "id": 1,
+                "is_current": true,
+                "issuer": "QA issuing university",
+                "item_id": 1,
+                "kind": "achievement",
+                "kind_label": "Thành tích / chứng nhận",
+                "owner_id": 1,
+                "owner_name": "QA student 1",
+                "reference_code": "QA-CERT-2026",
+                "review_method": "official_lookup",
+                "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                "review_reference": "QA university issuer record CERT-2026",
+                "review_requested": false,
+                "reviewed_at": "20/12/2026 13:51",
+                "reviewer_name": "QA faculty 20",
+                "rule_reference": null,
+                "scoring_eligible": false,
+                "source_url": "https://example.edu/verify/QA-CERT-2026",
+                "status": "verified",
+                "status_label": "Đã xác minh",
+                "submitted_at": "20/12/2026 13:51",
+                "version": 1
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/queue",
+          "status": 200,
+          "response": {
+            "items": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/queue",
+          "status": 200,
+          "response": {
+            "items": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/queue",
+          "status": 200,
+          "response": {
+            "items": [
+              {
+                "claim": {
+                  "description": "QA claim",
+                  "name": "QA certificate",
+                  "year": "2026"
+                },
+                "files": [
+                  {
+                    "id": 1,
+                    "mime_type": "image/png",
+                    "name": "minh_chung.png",
+                    "size": 95,
+                    "url": "/api/profile/evidence/files/1"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "submitted",
+                    "actor": "QA student 1",
+                    "method": null,
+                    "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                    "reference": null,
+                    "time": "20/12/2026 13:51"
+                  },
+                  {
+                    "action": "verified",
+                    "actor": "QA lecturer 10",
+                    "method": "official_lookup",
+                    "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                    "reference": "QA university issuer record CERT-2026",
+                    "time": "20/12/2026 13:51"
+                  },
+                  {
+                    "action": "verified",
+                    "actor": "QA faculty 20",
+                    "method": "official_lookup",
+                    "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                    "reference": "QA university issuer record CERT-2026",
+                    "time": "20/12/2026 13:51"
+                  }
+                ],
+                "id": 1,
+                "is_current": true,
+                "issuer": "QA issuing university",
+                "item_id": 1,
+                "kind": "achievement",
+                "kind_label": "Thành tích / chứng nhận",
+                "owner_id": 1,
+                "owner_name": "QA student 1",
+                "reference_code": "QA-CERT-2026",
+                "review_method": "official_lookup",
+                "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                "review_reference": "QA university issuer record CERT-2026",
+                "review_requested": false,
+                "reviewed_at": "20/12/2026 13:51",
+                "reviewer_name": "QA faculty 20",
+                "rule_reference": null,
+                "scoring_eligible": false,
+                "source_url": "https://example.edu/verify/QA-CERT-2026",
+                "status": "verified",
+                "status_label": "Đã xác minh",
+                "submitted_at": "20/12/2026 13:51",
+                "version": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:managed unit cannot be forged to gain scope",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 403,
+          "response": {
+            "error": "Đơn vị quản lý không được tự chuyển ngoài phạm vi phụ trách; liên hệ quản trị để cập nhật dữ liệu nội bộ."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/10",
+          "status": 403,
+          "response": {
+            "error": "Đơn vị quản lý không được tự chuyển ngoài phạm vi phụ trách; liên hệ quản trị để cập nhật dữ liệu nội bộ."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/20",
+          "status": 403,
+          "response": {
+            "error": "Đơn vị quản lý không được tự chuyển ngoài phạm vi phụ trách; liên hệ quản trị để cập nhật dữ liệu nội bộ."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 403,
+          "response": {
+            "error": "Đơn vị quản lý không được tự chuyển ngoài phạm vi phụ trách; liên hệ quản trị để cập nhật dữ liệu nội bộ."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:API and static aliases enforce private file scope",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/37f7f387faf047bda72d1f6c3b3eb6f7.png",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1?download=1",
+          "status": 200,
+          "response": {
+            "bytes": 95,
+            "mimetype": "image/png"
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:source details private while claim labels visible",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu mã QA-PRIVATE-CODE từ đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu mã QA-PRIVATE-CODE từ đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "achievements": [
+              {
+                "description": "QA claim",
+                "id": 1,
+                "name": "QA certificate",
+                "verification": {
+                  "evidence_id": 1,
+                  "issuer": "QA issuing university",
+                  "label": "Đã xác minh",
+                  "reviewed_at": "20/12/2026 13:51",
+                  "reviewer_name": "QA lecturer 10",
+                  "rule_reference": null,
+                  "scoring_eligible": false,
+                  "status": "verified"
+                },
+                "year": "2026"
+              }
+            ],
+            "bio": "Web, software engineering",
+            "email": "qa1@example.invalid",
+            "experiences": [],
+            "full_name": "QA student 1",
+            "gender": null,
+            "id": 1,
+            "official_records": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ],
+            "phone": null,
+            "role": "student",
+            "settings": {},
+            "skills": [],
+            "student_id": "SV0001",
+            "transcript_verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            },
+            "username": "qa1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence?user_id=1",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:editing claim invalidates verified credit and preserves history",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA faculty 20",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA faculty 20",
+              "rule_reference": "Quy chế NCKH số QA-2026, Điều 5",
+              "scoring_eligible": true,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/achievements/1",
+          "status": 200,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 409,
+          "response": {
+            "error": "Minh chứng đã được thay thế hoặc nội dung đã thay đổi."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "status": 409,
+          "response": {
+            "error": "A conflict happened while processing the request. The resource might have been modified while the request was being processed."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:replacing evidence creates version and invalidates old review",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 201,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 2,
+                  "mime_type": "application/pdf",
+                  "name": "updated.pdf",
+                  "size": 431,
+                  "url": "/api/profile/evidence/files/2"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 2,
+              "is_current": true,
+              "issuer": "",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 2
+            },
+            "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence",
+          "status": 200,
+          "response": {
+            "can_handle_fraud": false,
+            "can_verify": false,
+            "items": [
+              {
+                "claim": {
+                  "description": "QA claim",
+                  "name": "QA certificate",
+                  "year": "2026"
+                },
+                "files": [
+                  {
+                    "id": 2,
+                    "mime_type": "application/pdf",
+                    "name": "updated.pdf",
+                    "size": 431,
+                    "url": "/api/profile/evidence/files/2"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "submitted",
+                    "actor": "QA student 1",
+                    "method": null,
+                    "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                    "reference": null,
+                    "time": "20/12/2026 13:51"
+                  }
+                ],
+                "id": 2,
+                "is_current": true,
+                "issuer": "",
+                "item_id": 1,
+                "kind": "achievement",
+                "kind_label": "Thành tích / chứng nhận",
+                "owner_id": 1,
+                "owner_name": "QA student 1",
+                "reference_code": null,
+                "review_method": null,
+                "review_note": null,
+                "review_reference": null,
+                "review_requested": false,
+                "reviewed_at": null,
+                "reviewer_name": null,
+                "rule_reference": null,
+                "scoring_eligible": false,
+                "source_url": null,
+                "status": "evidenced",
+                "status_label": "Có minh chứng, chưa xác minh",
+                "submitted_at": "20/12/2026 13:51",
+                "version": 2
+              },
+              {
+                "claim": {
+                  "description": "QA claim",
+                  "name": "QA certificate",
+                  "year": "2026"
+                },
+                "files": [
+                  {
+                    "id": 1,
+                    "mime_type": "image/png",
+                    "name": "minh_chung.png",
+                    "size": 95,
+                    "url": "/api/profile/evidence/files/1"
+                  }
+                ],
+                "history": [
+                  {
+                    "action": "submitted",
+                    "actor": "QA student 1",
+                    "method": null,
+                    "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                    "reference": null,
+                    "time": "20/12/2026 13:51"
+                  },
+                  {
+                    "action": "verified",
+                    "actor": "QA lecturer 10",
+                    "method": "official_lookup",
+                    "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                    "reference": "QA university issuer record CERT-2026",
+                    "time": "20/12/2026 13:51"
+                  },
+                  {
+                    "action": "invalidated",
+                    "actor": "QA student 1",
+                    "method": null,
+                    "reason": "Minh chứng được thay thế bằng phiên bản mới.",
+                    "reference": null,
+                    "time": "20/12/2026 13:51"
+                  }
+                ],
+                "id": 1,
+                "is_current": false,
+                "issuer": "QA issuing university",
+                "item_id": 1,
+                "kind": "achievement",
+                "kind_label": "Thành tích / chứng nhận",
+                "owner_id": 1,
+                "owner_name": "QA student 1",
+                "reference_code": "QA-CERT-2026",
+                "review_method": "official_lookup",
+                "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                "review_reference": "QA university issuer record CERT-2026",
+                "review_requested": false,
+                "reviewed_at": "20/12/2026 13:51",
+                "reviewer_name": "QA lecturer 10",
+                "rule_reference": null,
+                "scoring_eligible": false,
+                "source_url": "https://example.edu/verify/QA-CERT-2026",
+                "status": "verified",
+                "status_label": "Đã xác minh",
+                "submitted_at": "20/12/2026 13:51",
+                "version": 1
+              }
+            ],
+            "official": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:no-op edit preserves verification",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/achievements/1",
+          "status": 200,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Đã xác minh",
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "verified"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:name and GPA changes invalidate related evidence",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/user/upload-transcript",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "full_name": "QA student 1",
+                "gpa": null,
+                "student_id": "SV0001"
+              },
+              "files": [
+                {
+                  "id": 2,
+                  "mime_type": "application/pdf",
+                  "name": "transcript.pdf",
+                  "size": 431,
+                  "url": "/api/profile/evidence/files/2"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 2,
+              "is_current": true,
+              "issuer": "",
+              "item_id": null,
+              "kind": "transcript",
+              "kind_label": "Bảng điểm",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
+            "transcript_url": "uploads/profile-evidence/30586ef19d0348c28824ad22c2541e35.pdf",
+            "verification": {
+              "evidence_id": 2,
+              "issuer": "",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/2/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "full_name": "QA student 1",
+                "gpa": null,
+                "student_id": "SV0001"
+              },
+              "files": [
+                {
+                  "id": 2,
+                  "mime_type": "application/pdf",
+                  "name": "transcript.pdf",
+                  "size": 431,
+                  "url": "/api/profile/evidence/files/2"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 2,
+              "is_current": true,
+              "issuer": "",
+              "item_id": null,
+              "kind": "transcript",
+              "kind_label": "Bảng điểm",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật hồ sơ."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật hồ sơ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:delete retains provenance history",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/profile/achievements/1",
+          "status": 200,
+          "response": {
+            "message": "Đã xóa mục hồ sơ; lịch sử minh chứng được giữ lại."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 409,
+          "response": {
+            "error": "Minh chứng đã được thay thế hoặc nội dung đã thay đổi."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:review requires source method reason and authority",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Ghi rõ kết quả đối chiếu hoặc lý do từ chối (10–5.000 ký tự)."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Cần căn cứ đối chiếu: mã hồ sơ, nguồn tra cứu hoặc xác nhận của đơn vị cấp."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Chọn cách đối chiếu nguồn."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Quyết định xác minh không hợp lệ."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Không nhập điểm tùy ý qua thao tác xác minh."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Chỉ Khoa xác định thành tích đủ điều kiện tính điểm khi đã xác minh và ghi quy chế áp dụng."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 400,
+          "response": {
+            "error": "Chỉ Khoa xác định thành tích đủ điều kiện tính điểm khi đã xác minh và ghi quy chế áp dụng."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:official scoring requires faculty verification and school rule",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA faculty 20",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA faculty 20",
+              "rule_reference": "Quy chế NCKH QA-2026, Điều 5",
+              "scoring_eligible": true,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/skills",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 2,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/2/review",
+          "status": 400,
+          "response": {
+            "error": "Chỉ Khoa xác định thành tích đủ điều kiện tính điểm khi đã xác minh và ghi quy chế áp dụng."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA faculty 20",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "rejected",
+                  "actor": "QA faculty 20",
+                  "method": "official_lookup",
+                  "reason": "Đơn vị cấp đã thu hồi xác nhận theo thông báo chính thức.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đơn vị cấp đã thu hồi xác nhận theo thông báo chính thức.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA faculty 20",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "rejected",
+              "status_label": "Bị từ chối xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:admin handles fraud without approving profiles",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/fraud",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/fraud",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/fraud",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/fraud",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "fraud_rejected",
+                  "actor": "QA admin 21",
+                  "method": "fraud_report",
+                  "reason": "Đã xác định nội dung giả mạo theo hồ sơ gốc.",
+                  "reference": "QA Fraud Case 2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "fraud_report",
+              "review_note": "Đã xác định nội dung giả mạo theo hồ sơ gốc.",
+              "review_reference": "QA Fraud Case 2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA admin 21",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "rejected",
+              "status_label": "Bị từ chối xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã ghi nhận xử lý gian lận và lưu lịch sử."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:valid PNG JPEG WEBP PDF accepted without auto-authentication",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 201,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "photo.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 201,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 2,
+                  "mime_type": "image/png",
+                  "name": "photo.jpg",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/2"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 2,
+              "is_current": true,
+              "issuer": "",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 2
+            },
+            "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 201,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 3,
+                  "mime_type": "image/png",
+                  "name": "photo.webp",
+                  "size": 120,
+                  "url": "/api/profile/evidence/files/3"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 3,
+              "is_current": true,
+              "issuer": "",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 3
+            },
+            "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/user/upload-transcript",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "full_name": "QA student 1",
+                "gpa": null,
+                "student_id": "SV0001"
+              },
+              "files": [
+                {
+                  "id": 4,
+                  "mime_type": "application/pdf",
+                  "name": "bang_diem.pdf",
+                  "size": 431,
+                  "url": "/api/profile/evidence/files/4"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 4,
+              "is_current": true,
+              "issuer": "",
+              "item_id": null,
+              "kind": "transcript",
+              "kind_label": "Bảng điểm",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
+            "transcript_url": "uploads/profile-evidence/0952112554284471847f0ed1883a60ca.pdf",
+            "verification": {
+              "evidence_id": 4,
+              "issuer": "",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:failed upload rolls back claim",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 400,
+          "response": {
+            "error": "Tệp không chứa ảnh PNG/JPEG/WEBP hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:file counts and sizes enforced",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Mỗi mục tối đa 5 ảnh/PDF minh chứng."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Mỗi minh chứng tối đa 10 MB."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:public source metadata with no network fetch",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Link nguồn phải là địa chỉ HTTPS công khai, không chứa thông tin đăng nhập."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 201,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://issuer.example.edu/check",
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 201,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 2,
+              "is_current": true,
+              "issuer": "QA official issuer",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "CERT2026",
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 2
+            },
+            "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:claim ownership enforced",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/achievements/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/profile/achievements/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:client cannot forge verification or points",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 400,
+          "response": {
+            "error": "Trạng thái xác minh và điểm chính thức do hệ thống quản lý."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 400,
+          "response": {
+            "error": "Trạng thái xác minh và điểm chính thức do hệ thống quản lý."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 400,
+          "response": {
+            "error": "Trạng thái xác minh và điểm chính thức do hệ thống quản lý."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 400,
+          "response": {
+            "error": "Trạng thái xác minh và điểm chính thức do hệ thống quản lý."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Trạng thái xác minh và điểm chính thức do hệ thống quản lý."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:official facts derive from approved and published records",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "profile-evidence:all roles render labels and export controls",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA lecturer 10",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA lecturer 10",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/faculty/verification",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/verification",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/faculty/verification",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/queue",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:lecturer profile also supports evidence",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/profile/10",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "description": "QA claim",
+                "name": "QA certificate",
+                "year": "2026"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "image/png",
+                  "name": "minh_chung.png",
+                  "size": 95,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA lecturer 10",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:51"
+                },
+                {
+                  "action": "verified",
+                  "actor": "QA faculty 20",
+                  "method": "official_lookup",
+                  "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+                  "reference": "QA university issuer record CERT-2026",
+                  "time": "20/12/2026 13:51"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "QA issuing university",
+              "item_id": 1,
+              "kind": "achievement",
+              "kind_label": "Thành tích / chứng nhận",
+              "owner_id": 10,
+              "owner_name": "QA lecturer 10",
+              "reference_code": "QA-CERT-2026",
+              "review_method": "official_lookup",
+              "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
+              "review_reference": "QA university issuer record CERT-2026",
+              "review_requested": false,
+              "reviewed_at": "20/12/2026 13:51",
+              "reviewer_name": "QA faculty 20",
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": "https://example.edu/verify/QA-CERT-2026",
+              "status": "verified",
+              "status_label": "Đã xác minh",
+              "submitted_at": "20/12/2026 13:51",
+              "version": 1
+            },
+            "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:detail rendering escapes all supplied text",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:active PDF fixture rejected",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "PDF không hợp lệ, có nội dung chủ động, bị khóa hoặc vượt 100 trang."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:optional request reports absence of authorized reviewer",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "status": 200,
+          "response": {
+            "message": "Đã ghi nhận đề nghị. Hiện chưa có giảng viên/Khoa có thẩm quyền trong hệ thống để nhận thông báo.",
+            "reviewers_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:legacy transcript is never implicitly authenticated",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/profile/1",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:normalized static aliases cannot bypass evidence ownership",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "QA issuing university",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/PROFILE-EVIDENCE/6be5dee76fd940169a85ad3eae2ee054.png",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/PROFILE-EVIDENCE/6be5dee76fd940169a85ad3eae2ee054.png",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/avatars/../profile-evidence/6be5dee76fd940169a85ad3eae2ee054.png",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/avatars/../profile-evidence/6be5dee76fd940169a85ad3eae2ee054.png",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/assets/../uploads/profile-evidence/6be5dee76fd940169a85ad3eae2ee054.png",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/assets/../uploads/profile-evidence/6be5dee76fd940169a85ad3eae2ee054.png",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:reject renamed script",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Tệp không chứa ảnh PNG/JPEG/WEBP hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:reject corrupt PDF",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "PDF không hợp lệ, có nội dung chủ động, bị khóa hoặc vượt 100 trang."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile-evidence:reject unsupported SVG",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Minh chứng chỉ nhận ảnh PNG/JPEG/WEBP hoặc PDF."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -47,12 +47,13 @@ def get_topics():
         else:
             query = query.filter(Topic.group_id == group_id)
             
-    topics = query.all()
+    from security import topic_access
+    topics = [t for t in query.all() if topic_access(t)]
     result = []
     for topic in topics:
         result.append({
             'id': topic.id,
-            'name': topic.name,
+            'name': topic.title,
             'description': topic.description,
             'batch_id': topic.batch_id,
             'mentor_id': topic.mentor_id,
@@ -203,7 +204,7 @@ def get_my_topic():
         }
     }), 200
 
-# Task 3: Lấy danh sách mentor
+# Lấy danh sách mentor
 mentors_bp = Blueprint('mentors', __name__, url_prefix='/api/mentors')
 
 @mentors_bp.route('', methods=['GET'])
@@ -284,6 +285,20 @@ def register_topic():
             group_id = 0
 
         members_list = data.get('members', [])
+        from business_rules import now_local, validate_mentor, validate_members
+        batch = db.session.get(Batch, batch_id)
+        if not batch or batch.status != 'active' or (batch.start_date and now_local() < batch.start_date) or (batch.end_date and now_local().date() > batch.end_date.date()):
+            return jsonify(error='Đợt NCKH chưa mở hoặc đã kết thúc.'), 400
+        if session.get('role') != 'student':
+            return jsonify(error='Chỉ sinh viên được đăng ký nhóm.'), 403
+        if not isinstance(members_list, list):
+            return jsonify(error='Danh sách thành viên không hợp lệ.'), 400
+        members_list = sorted({int(mid) for mid in members_list if mid and str(mid) != str(user_id)})
+        prior = Group.query.filter_by(leader_id=user_id, batch_id=batch_id).with_for_update().first()
+        if prior and Topic.query.filter_by(group_id=prior.id, batch_id=batch_id).first():
+            return jsonify(error='Nhóm đã đăng ký đề tài trong đợt này.'), 409
+        validate_members({user_id, *members_list}, batch_id, prior.id if prior else None)
+        validate_mentor(data['mentor_id'], batch_id)
         topic_title = data.get('name', '').strip() or 'Đề tài NCKH (Chưa đặt tên)'
 
         # 1. Xác định target_group hợp lệ (bảo vệ tuyệt đối khỏi ForeignKeyViolation)
@@ -303,12 +318,12 @@ def register_topic():
                 target_group.mentor_id = data['mentor_id']
                 target_group.status = 'pending_mentor'
                 if topic_title != 'Đề tài NCKH (Chưa đặt tên)':
-                    target_group.name = f"Nhóm {topic_title}"
+                    target_group.name = f"Nhóm {topic_title}"[:100]
             else:
                 # Auto-create group mới
                 group_name = f"Nhóm {topic_title}" if topic_title != 'Đề tài NCKH (Chưa đặt tên)' else f"Nhóm NCKH - SV{user_id}"
                 target_group = Group(
-                    name=group_name,
+                    name=group_name[:100],
                     batch_id=batch_id,
                     leader_id=user_id,
                     mentor_id=data['mentor_id'],
@@ -332,7 +347,7 @@ def register_topic():
             target_group.mentor_id = data['mentor_id']
             target_group.status = 'pending_mentor'
             if topic_title != 'Đề tài NCKH (Chưa đặt tên)':
-                target_group.name = f"Nhóm {topic_title}"
+                target_group.name = f"Nhóm {topic_title}"[:100]
 
         # Đảm bảo Trưởng nhóm luôn có mặt trong bảng group_members với trạng thái hợp lệ
         leader_gm = GroupMember.query.filter_by(group_id=group_id, student_id=user_id).first()
@@ -409,7 +424,7 @@ def register_topic():
                     # Gửi email cho thành viên
                     if invited_user.email:
                         from email_utils import send_email_async
-                        email_link = f"http://127.0.0.1:5000/student/chat"
+                        email_link = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/chat"
                         email_html = (
                             f"<div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>"
                             f"<h2 style='color: #4f46e5;'>Lời mời tham gia nhóm NCKH</h2>"
@@ -449,7 +464,8 @@ def register_topic():
             final_desc = " | ".join(desc_parts) if desc_parts else (raw_desc or 'Chờ nhóm và GVHD thảo luận thống nhất tên đề tài.')
 
         new_topic = Topic(
-            title=topic_title,
+            field=(data.get('domain') or data.get('field') or data.get('major') or '')[:100],
+            title=topic_title[:200],
             description=final_desc,
             batch_id=batch_id,
             mentor_id=data['mentor_id'],
@@ -501,7 +517,7 @@ def register_topic():
             
             from email_utils import send_email_async
             if mentor and mentor.email:
-                email_link = f"http://127.0.0.1:5000/lecturer/approve"
+                email_link = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/approve"
                 email_desc_html = (
                     f"<div style='background: #f1f5f9; border-left: 4px solid #4f46e5; padding: 14px 18px; margin: 14px 0; border-radius: 6px;'>"
                     f"<strong style='color: #312e81; display: block; margin-bottom: 8px;'>Mô tả đề tài / Ý tưởng nghiên cứu từ sinh viên:</strong>"
@@ -537,6 +553,8 @@ def register_topic():
                 
         return jsonify({'message': 'Topic registered successfully', 'topic_id': new_topic.id, 'status': topic_status, 'group_id': group_id}), 201
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -552,6 +570,8 @@ def handle_invitation():
     action = data.get('action') # 'accepted' or 'rejected'
     msg_id = data.get('msg_id')
     
+    if action not in ('accepted', 'rejected') or (action == 'rejected' and not str(data.get('reason') or '').strip()):
+        return jsonify(error='Chọn đồng ý/từ chối hợp lệ và nhập lý do khi từ chối.'), 400
     if not raw_group_id or not action:
         return jsonify({'error': 'Missing parameters'}), 400
         
@@ -589,6 +609,9 @@ def handle_invitation():
                     return jsonify({'error': f'Tài khoản {user_label} đã từ chối lời mời này.'}), 400
             return jsonify({'error': f'Không tìm thấy lời mời nhóm #{group_id} cho tài khoản {user_label}. Vui lòng kiểm tra lại tài khoản sinh viên đang đăng nhập!'}), 404
             
+        if action == 'accepted':
+            from business_rules import validate_members
+            validate_members({user_id}, member.group.batch_id, group_id)
         if action == 'rejected':
             member.status = 'rejected'
         else:
@@ -677,7 +700,7 @@ def handle_invitation():
                             f"<p>Xin chào <strong>{leader_user.full_name}</strong>,</p>"
                             f"<p>Sinh viên <strong>{responder_name}</strong> đã <strong style='color: #10b981;'>đồng ý</strong> tham gia nhóm <strong>{group_name}</strong> (Đề tài: {topic_title}).</p>"
                             f"<p>Bạn có thể vào hệ thống để kiểm tra danh sách thành viên nhóm và tiến độ đề tài.</p>"
-                            f"<a href='http://127.0.0.1:5000/student#s-register' style='display: inline-block; padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Xem nhóm NCKH</a>"
+                            f"<a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student#s-register' style='display: inline-block; padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Xem nhóm NCKH</a>"
                             f"<br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>"
                             f"</div>"
                         )
@@ -702,7 +725,7 @@ def handle_invitation():
                             f"<li><strong>Lựa chọn 1:</strong> Hủy đăng ký đề tài hiện tại để đăng ký mới và mời thành viên khác thay thế.</li>"
                             f"<li><strong>Lựa chọn 2:</strong> Tiếp tục gửi hồ sơ đề tài lên Giảng viên hướng dẫn / Khoa với số lượng thành viên hiện tại (sau khi đã loại bỏ người từ chối ra khỏi nhóm).</li>"
                             f"</ul>"
-                            f"<a href='http://127.0.0.1:5000/student#s-register' style='display: inline-block; padding: 10px 22px; background-color: #ef4444; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 10px;'>Vào hệ thống xử lý đề tài</a>"
+                            f"<a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student#s-register' style='display: inline-block; padding: 10px 22px; background-color: #ef4444; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 10px;'>Vào hệ thống xử lý đề tài</a>"
                             f"<br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống Quản lý Nghiên cứu Khoa học Sinh viên HOU S-RIMS</p>"
                             f"</div>"
                         )
@@ -751,7 +774,7 @@ def handle_invitation():
                 
                 from email_utils import send_email_async
                 if mentor and mentor.email:
-                    email_link = f"http://127.0.0.1:5000/lecturer/approve"
+                    email_link = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/approve"
                     email_html = (
                         f"<div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>"
                         f"<h2 style='color: #4f46e5;'>Yêu cầu Hướng dẫn Đề tài NCKH</h2>"
@@ -789,7 +812,7 @@ def handle_invitation():
                                 f"<p>Xin chào <strong>{leader_user.full_name}</strong>,</p>"
                                 f"<p>Tất cả các thành viên bạn mời đã đồng ý tham gia nhóm <strong>{group_name}</strong>.</p>"
                                 f"<p>Hồ sơ đề tài <strong>{topic.title}</strong> đã chính thức được chuyển tới Giảng viên hướng dẫn <strong>{mentor.full_name if mentor else ''}</strong> để phê duyệt.</p>"
-                                f"<a href='http://127.0.0.1:5000/student#s-register' style='display: inline-block; padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Xem tiến độ đề tài</a>"
+                                f"<a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student#s-register' style='display: inline-block; padding: 10px 20px; background-color: #10b981; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Xem tiến độ đề tài</a>"
                                 f"<br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>"
                                 f"</div>"
                             )
@@ -798,6 +821,8 @@ def handle_invitation():
         db.session.commit()
         return jsonify({'message': 'Successfully processed invitation'}), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -868,7 +893,7 @@ def proceed_without_declined(topic_id):
 
                 if mentor.email:
                     from email_utils import send_email_async
-                    email_link = f"http://127.0.0.1:5000/lecturer/approve"
+                    email_link = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/approve"
                     email_html = (
                         f"<div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>"
                         f"<h2 style='color: #4f46e5;'>Yêu cầu Hướng dẫn Đề tài NCKH</h2>"
@@ -899,182 +924,99 @@ def proceed_without_declined(topic_id):
             }), 200
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @topics_bp.route('/<int:topic_id>', methods=['DELETE'])
 def cancel_topic(topic_id):
     from flask import session
-    from models import Topic, TopicRegistration, Group, GroupMember, Evaluation, Meeting, Milestone, Submission, Message
-    
-    user_id = session.get('user_id')
-    if not user_id:
-        return jsonify({'error': 'Unauthorized'}), 401
-        
+    from models import Group, GroupMember, Message
+    from business_rules import delete_topic_data, audit
+    import json
+    topic = db.session.get(Topic, topic_id)
+    if not topic:
+        return jsonify(error='Không tìm thấy đề tài.'), 404
+    group = topic.group
+    if not group or group.leader_id != session['user_id']:
+        return jsonify(error='Chỉ trưởng nhóm được hủy đăng ký.'), 403
+    if topic.status == 'approved':
+        return jsonify(error='Đề tài đã phê duyệt chính thức, không thể tự hủy.'), 400
     try:
-        topic = None
-        if topic_id and topic_id != 0:
-            topic = Topic.query.get(topic_id)
-            
-        if not topic:
-            # Fallback: Tìm đề tài chưa được duyệt chính thức của user_id (với vai trò Trưởng nhóm)
-            user_groups = Group.query.filter_by(leader_id=user_id).order_by(Group.id.desc()).all()
-            for g in user_groups:
-                t = Topic.query.filter_by(group_id=g.id).filter(Topic.status != 'approved').order_by(Topic.id.desc()).first()
-                if t:
-                    topic = t
-                    break
-
-        if not topic:
-            return jsonify({'error': 'Không tìm thấy hồ sơ đề tài cần hủy (Topic not found)'}), 404
-            
-        group = Group.query.get(topic.group_id) if topic.group_id else None
-        if group and group.leader_id != user_id:
-            return jsonify({'error': 'Chỉ trưởng nhóm mới có quyền hủy đăng ký đề tài này'}), 403
-            
-        if topic.status == 'approved':
-            return jsonify({'error': 'Đề tài đã được Khoa phê duyệt chính thức nên không thể tự ý hủy!'}), 400
-            
-        # 1. Xóa các đăng ký đề tài (TopicRegistration)
-        TopicRegistration.query.filter_by(topic_id=topic.id).delete()
-        if group:
-            TopicRegistration.query.filter_by(group_id=group.id).delete()
-        
-        # 2. Xóa các dữ liệu liên quan (Evaluation, Meeting, Milestone, Submission)
-        try:
-            Evaluation.query.filter_by(topic_id=topic.id).delete()
-        except Exception:
-            pass
-        try:
-            Meeting.query.filter_by(topic_id=topic.id).delete()
-        except Exception:
-            pass
-        try:
-            Milestone.query.filter_by(topic_id=topic.id).delete()
-        except Exception:
-            pass
-        try:
-            Submission.query.filter_by(topic_id=topic.id).delete()
-        except Exception:
-            pass
-        
-        # 3. Xóa các tin nhắn chat trong nhóm & các tin nhắn lời mời liên quan tới nhóm này
-        if group:
-            try:
-                Message.query.filter_by(group_id=group.id).delete()
-                # Xóa các lời mời liên quan group_id
-                invitations = Message.query.filter(Message.message_type == 'invitation').all()
-                for inv in invitations:
-                    if inv.meta_data and (f'"group_id": {group.id}' in inv.meta_data or f'"group_id":{group.id}' in inv.meta_data):
-                        db.session.delete(inv)
-            except Exception:
-                pass
-            
-            # 4. Xóa thành viên nhóm
-            GroupMember.query.filter_by(group_id=group.id).delete()
-
-        # 5. Xóa topic
-        db.session.delete(topic)
-        
-        # 6. Xóa nhóm nghiên cứu (để trưởng nhóm có thể tạo nhóm/mời thành viên mới)
-        if group:
+        gid = group.id
+        audit('cancel_topic', 'topic', topic.id, {'title': topic.title, 'group_id': gid})
+        delete_topic_data(topic)
+        if not Topic.query.filter_by(group_id=gid).first():
+            from models import AvailabilitySlot
+            AvailabilitySlot.query.filter_by(group_id=gid).update({'group_id':None,'booked_by_id':None,'booked_at':None,'meeting_id':None,'status':'open'})
+            Message.query.filter_by(group_id=gid).delete(synchronize_session=False)
+            for inv in Message.query.filter_by(message_type='invitation').all():
+                meta = json.loads(inv.meta_data or '{}')
+                if meta.get('invite_group_id', meta.get('group_id')) == gid:
+                    db.session.delete(inv)
+            GroupMember.query.filter_by(group_id=gid).delete(synchronize_session=False)
+            db.session.expire(group)
             db.session.delete(group)
-        
         db.session.commit()
-        return jsonify({'message': 'Hủy đăng ký đề tài thành công'}), 200
-        
-    except Exception as e:
+        return jsonify(message='Hủy đăng ký đề tài thành công.'), 200
+    except Exception:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        raise
 
 @topics_bp.route('/<int:topic_id>', methods=['PUT'])
 def update_topic(topic_id):
-    """
-    Update topic details (title, description, mentor_id)
-    """
-    from flask import session
-    if session.get('role') not in ['faculty', 'admin']:
-        return jsonify({'error': 'Unauthorized'}), 403
-        
-    data = request.get_json()
-    if not data:
-        return jsonify({'error': 'No data provided'}), 400
-        
+    from security import role
+    from business_rules import validate_mentor,group_confirmed,audit
+    if role() not in ('faculty','admin'):return jsonify(error='Không có quyền.'),403
+    data=request.get_json(silent=True) or {}
+    if not data:return jsonify(error='Không có dữ liệu cập nhật.'),400
+    topic=Topic.query.get_or_404(topic_id)
     try:
-        topic = Topic.query.get(topic_id)
-        if not topic:
-            return jsonify({'error': 'Topic not found'}), 404
-            
+        if data.get('batch_id') and int(data['batch_id'])!=topic.batch_id:
+            return jsonify(error='Không chuyển đợt của đề tài đã đăng ký; cần quy trình hồ sơ riêng.'),400
+        if data.get('mentor_id') and int(data['mentor_id'])!=topic.mentor_id:
+            replacement=validate_mentor(data['mentor_id'],topic.batch_id,topic.id,topic)
+            from API.routes.assignment import _release_group_slots
+            _release_group_slots(topic.group_id,topic.mentor_id)
+            topic.mentor_id=replacement.id
+            if topic.group:topic.group.mentor_id=replacement.id
+        elif 'mentor_id' in data and not data['mentor_id']:
+            return jsonify(error='Đề tài đăng ký phải có giảng viên hướng dẫn.'),400
+        if 'status' in data and data['status']!=topic.status:
+            desired=data['status']
+            if desired not in ('pending','waiting_for_members','faculty_pending','approved','rejected'):return jsonify(error='Trạng thái không hợp lệ.'),400
+            if desired in ('approved','faculty_pending') and not group_confirmed(topic.group):return jsonify(error='Nhóm chưa xác nhận đầy đủ.'),400
+            if desired=='approved':validate_mentor(topic.mentor_id,topic.batch_id,topic.id)
+            if desired=='rejected' and not str(data.get('reason') or '').strip():return jsonify(error='Cần lý do từ chối.'),400
+            if topic.status=='approved':return jsonify(error='Không hạ trạng thái hồ sơ đã phê duyệt bằng form chỉnh sửa.'),409
+            topic.status=desired
         if 'title' in data:
-            topic.title = data['title']
-        if 'description' in data:
-            topic.description = data['description']
-        if 'mentor_id' in data:
-            topic.mentor_id = data['mentor_id'] if data['mentor_id'] else None
-        if 'batch_id' in data:
-            topic.batch_id = data['batch_id'] if data['batch_id'] else None
-        if 'status' in data:
-            topic.status = data['status']
-            
+            title=str(data['title'] or '').strip()
+            if not 1<=len(title)<=200:return jsonify(error='Tên đề tài phải từ 1 đến 200 ký tự.'),400
+            topic.title=title
+            if topic.group:topic.group.name=('Nhóm '+title)[:100]
+        if 'description' in data:topic.description=str(data['description'] or '')[:20000]
+        audit('edit_topic','topic',topic.id,{'fields':list(data)})
         db.session.commit()
-        return jsonify({'message': 'Topic updated successfully'}), 200
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify(message='Đã cập nhật đề tài.'),200
+    except Exception as exc:
+        from api_errors import classify_error
+        classify_error(exc)
 @topics_bp.route('/<int:topic_id>/quota-info', methods=['GET'])
 def get_topic_mentor_quota_info(topic_id):
-    """
-    Get current mentor quota and list of available replacement mentors
-    """
-    try:
-        topic = Topic.query.get(topic_id)
-        if not topic:
-            return jsonify({'error': 'Topic not found'}), 404
-            
-        from models import User
-        mentor = User.query.get(topic.mentor_id) if topic.mentor_id else None
-        
-        current_count = 0
-        if mentor:
-            current_count = Topic.query.filter(
-                Topic.mentor_id == mentor.id,
-                Topic.status == 'approved'
-            ).count()
-            
-        max_allowed = 3
-        is_exceeded = (current_count >= max_allowed)
-        
-        from sqlalchemy import func
-        all_lecturers = User.query.filter(func.lower(User.role) == 'lecturer').all()
-        available_mentors = []
-        for m in all_lecturers:
-            m_count = Topic.query.filter(
-                Topic.mentor_id == m.id,
-                Topic.status == 'approved'
-            ).count()
-            available_mentors.append({
-                'id': m.id,
-                'name': m.full_name,
-                'faculty': m.faculty or 'Khoa CNTT',
-                'email': m.email or '',
-                'active_groups': m_count,
-                'max_allowed': max_allowed,
-                'is_available': m_count < max_allowed
-            })
-            
-        return jsonify({
-            'current_mentor': {
-                'id': mentor.id if mentor else None,
-                'name': mentor.full_name if mentor else 'Chưa phân công',
-                'faculty': mentor.faculty if mentor else '',
-                'active_groups': current_count,
-                'max_allowed': max_allowed,
-                'is_exceeded': is_exceeded
-            },
-            'available_mentors': available_mentors
-        }), 200
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    from business_rules import mentor_quota, mentor_count
+    topic = Topic.query.get_or_404(topic_id)
+    def summary(user):
+        count = mentor_count(user.id,topic.batch_id,topic.id)
+        return dict(id=user.id,name=user.full_name,faculty=user.faculty,email=user.email,
+            active_groups=count,max_allowed=mentor_quota(user),is_available=count<mentor_quota(user))
+    mentor = db.session.get(User,topic.mentor_id) if topic.mentor_id else None
+    current = summary(mentor) if mentor else None
+    if current: current['is_exceeded']=not current['is_available']
+    from mentor_suggest import suggest_mentors
+    matches = {m['id'] for m in suggest_mentors(topic,topic.batch.academic_year)}
+    return jsonify(current_mentor=current,available_mentors=[summary(m) for m in User.query.filter(User.role.ilike('lecturer')).all() if m.id in matches])
 
 
 @topics_bp.route('/<int:topic_id>/faculty-approve', methods=['POST'])
@@ -1109,6 +1051,14 @@ def faculty_approve_topic(topic_id):
                 topic.mentor_id = new_mentor.id
                 reassigned = True
                 
+        from business_rules import group_confirmed, validate_mentor, audit
+        if not group_confirmed(topic.group):
+            return jsonify(error='Nhóm chưa xác nhận đầy đủ thành viên.'), 400
+        if new_mentor_id:
+            validate_mentor(new_mentor_id, topic.batch_id, topic.id, topic)
+        if topic.status not in ('faculty_pending','approved'):
+            return jsonify(error='Đề tài phải được GVHD đồng ý trước khi Khoa duyệt.'),400
+        audit('faculty_approve_topic', 'topic', topic.id)
         topic.status = 'approved'
         if topic.group_id:
             group = Group.query.get(topic.group_id)
@@ -1152,7 +1102,7 @@ def faculty_approve_topic(topic_id):
             db.session.add(new_notif)
             
             if assigned_mentor.email:
-                email_link_mentor = f"http://127.0.0.1:5000/lecturer/progress"
+                email_link_mentor = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/progress"
                 html_content_mentor = f"""
                 <div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>
                     <h2 style='color: #10b981;'>Khoa đã Phê duyệt & Phân công Hướng dẫn Đề tài NCKH</h2>
@@ -1183,7 +1133,7 @@ def faculty_approve_topic(topic_id):
                 db.session.add(new_notif)
                 
                 if student.email:
-                    email_link_student = f"http://127.0.0.1:5000/student/chat"
+                    email_link_student = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/chat"
                     html_content_student = f"""
                     <div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>
                         <h2 style='color: #10b981;'>Đề tài NCKH của bạn đã được Khoa phê duyệt</h2>
@@ -1212,6 +1162,8 @@ def faculty_approve_topic(topic_id):
         db.session.commit()
         return jsonify({'message': 'Topic approved by faculty', 'reassigned': reassigned}), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -1246,7 +1198,7 @@ def update_topic_title(topic_id):
         
         # Check permissions: student in group, leader, mentor, or faculty/admin
         allowed = False
-        if user_role in ['faculty', 'admin', 'lecturer']:
+        if user_role in ['faculty', 'admin'] or (user_role == 'lecturer' and topic.mentor_id == user_id):
             allowed = True
         elif group:
             if group.leader_id == user_id:
@@ -1256,12 +1208,16 @@ def update_topic_title(topic_id):
         if not allowed:
             return jsonify({'error': 'Bạn không có quyền cập nhật tên đề tài này'}), 403
             
+        if not new_title or len(new_title) > 200:
+            return jsonify(error='Tên đề tài phải từ 1 đến 200 ký tự.'), 400
+        from business_rules import audit
+        audit('rename_topic', 'topic', topic.id, {'before':topic.title,'after':new_title})
         topic.title = new_title
         if new_desc:
             topic.description = new_desc
             
         if group:
-            group.name = f"Nhóm {new_title}"
+            group.name = f"Nhóm {new_title}"[:100]
             
         # Post system message into group chat
         from models import Message, User
@@ -1288,6 +1244,8 @@ def update_topic_title(topic_id):
             'group_name': group.name if group else None
         }), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -1367,6 +1325,8 @@ def faculty_reject_topic(topic_id):
         db.session.commit()
         return jsonify({'message': 'Topic rejected by faculty'}), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -1411,7 +1371,19 @@ def approve_topic(topic_id):
         if data['status'] not in ['faculty_pending', 'approved', 'rejected']:
             return jsonify({'error': 'Invalid status'}), 400
             
-        topic.status = data['status']
+        from flask import session
+        from business_rules import group_confirmed, audit
+        desired = data['status']
+        if desired == 'approved' and session.get('role') not in ('faculty', 'admin'):
+            return jsonify(error='Chỉ Khoa được phê duyệt chính thức.'), 403
+        if desired == 'rejected' and not str(data.get('reason') or '').strip():
+            return jsonify(error='Vui lòng nhập lý do từ chối.'), 400
+        if desired in ('approved', 'faculty_pending') and not group_confirmed(topic.group):
+            return jsonify(error='Nhóm còn thành viên chưa xác nhận hoặc đã từ chối.'), 400
+        if topic.status == 'approved':
+            return jsonify(error='Đề tài đã phê duyệt, cần quy trình điều chỉnh của Khoa.'), 409
+        audit('topic_decision', 'topic', topic.id, {'before':topic.status,'after':desired})
+        topic.status = desired
         if topic.status == 'approved' and topic.group_id:
             from models import Group, GroupMember
             group = Group.query.get(topic.group_id)
@@ -1447,7 +1419,7 @@ def approve_topic(topic_id):
                     db.session.add(new_notif)
                     
                     if student.email:
-                        email_link_student = f"http://127.0.0.1:5000/student/progress"
+                        email_link_student = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/progress"
                         html_content_student = f"""
                         <div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>
                             <h2 style='color: #3b82f6;'>Giảng viên đã đồng ý Hướng dẫn</h2>
@@ -1479,7 +1451,7 @@ def approve_topic(topic_id):
                         <p>Xin chào <strong>{fac.full_name}</strong>,</p>
                         <p>Đề tài <strong>{topic.title}</strong> đã được Giảng viên hướng dẫn đồng ý và chuyển lên chờ Hội đồng Khoa thẩm định.</p>
                         {desc_fac_html}
-                        <a href='http://127.0.0.1:5000/faculty/topics' style='display: inline-block; padding: 10px 20px; background-color: #f59e0b; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Xem & Phê duyệt</a>
+                        <a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/faculty/topics' style='display: inline-block; padding: 10px 20px; background-color: #f59e0b; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Xem & Phê duyệt</a>
                         <br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>
                     </div>
                     """
@@ -1500,7 +1472,7 @@ def approve_topic(topic_id):
                 db.session.add(new_notif)
                 
                 if mentor.email:
-                    email_link_mentor = f"http://127.0.0.1:5000/lecturer/progress"
+                    email_link_mentor = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/progress"
                     html_content_mentor = f"""
                     <div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>
                         <h2 style='color: #10b981;'>Khoa đã Phê duyệt Đề tài NCKH</h2>
@@ -1527,7 +1499,7 @@ def approve_topic(topic_id):
                     db.session.add(new_notif)
                     
                     if student.email:
-                        email_link_student = f"http://127.0.0.1:5000/student/progress"
+                        email_link_student = f"{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/progress"
                         html_content_student = f"""
                         <div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>
                             <h2 style='color: #10b981;'>Đề tài NCKH của bạn đã được phê duyệt</h2>
@@ -1573,7 +1545,7 @@ def approve_topic(topic_id):
                             <p>Giảng viên <strong>{mentor_name}</strong> đã từ chối yêu cầu hướng dẫn cho đề tài NCKH: <strong>{topic.title}</strong> của nhóm bạn.</p>
                             {email_reason}
                             <p>Nhóm bạn không cần phải đăng ký lại từ đầu. Bạn có thể đăng nhập vào hệ thống để <strong>chọn lại một Giảng viên hướng dẫn khác</strong> phù hợp hơn.</p>
-                            <a href='http://127.0.0.1:5000/student#s-register' style='display: inline-block; padding: 10px 20px; background-color: #f59e0b; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px; font-weight: bold;'>Chọn Giảng viên mới</a>
+                            <a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student#s-register' style='display: inline-block; padding: 10px 20px; background-color: #f59e0b; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px; font-weight: bold;'>Chọn Giảng viên mới</a>
                             <br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>
                         </div>
                         """
@@ -1582,6 +1554,8 @@ def approve_topic(topic_id):
         db.session.commit()
         return jsonify({'message': 'Topic status updated successfully'}), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -1623,8 +1597,10 @@ def change_mentor(topic_id):
 
     try:
         # Cập nhật thông tin mentor và trạng thái đề tài
+        from business_rules import validate_mentor, group_confirmed
+        validate_mentor(new_mentor.id, topic.batch_id, topic.id)
         topic.mentor_id = new_mentor.id
-        topic.status = 'pending' # Đưa đề tài trở lại ĐANG CHỜ GV DUYỆT
+        topic.status = 'pending' if group_confirmed(group) else 'waiting_for_members' # # Đưa đề tài trở lại ĐANG CHỜ GV DUYỆT
         group.mentor_id = new_mentor.id
         group.status = 'pending_mentor'
 
@@ -1668,7 +1644,7 @@ def change_mentor(topic_id):
                 f"<p>Nhóm sinh viên <strong>{group.name}</strong> vừa gửi yêu cầu nhờ bạn hướng dẫn đề tài NCKH: <strong>{topic.title}</strong>.</p>"
                 f"{email_desc_html}"
                 f"<p>Vui lòng đăng nhập hệ thống để xem chi tiết và Quyết định Phê duyệt / Từ chối.</p>"
-                f"<a href='http://127.0.0.1:5000/lecturer/approve' style='display: inline-block; padding: 10px 20px; background-color: #4f46e5; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Phê duyệt Đề tài</a>"
+                f"<a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/approve' style='display: inline-block; padding: 10px 20px; background-color: #4f46e5; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Phê duyệt Đề tài</a>"
                 f"<br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>"
                 f"</div>"
             )
@@ -1715,6 +1691,8 @@ def change_mentor(topic_id):
             }
         }), 200
     except Exception as ex:
+        from api_errors import classify_error
+        classify_error(ex)
         db.session.rollback()
         return jsonify({'error': str(ex)}), 500
 

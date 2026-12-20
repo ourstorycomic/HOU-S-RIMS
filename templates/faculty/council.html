@@ -8,11 +8,11 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
                     <div>
                         <h5 class="fw-bold text-primary mb-1"><i class="fa-solid fa-gavel me-2"></i> QUẢN LÝ HỘI ĐỒNG ĐÁNH GIÁ & NGHIỆM THU</h5>
-                        <small class="text-muted">Thành lập hội đồng, gom nhóm theo lĩnh vực, chấm điểm và upload biên bản scan</small>
+                        <small class="text-muted">Thành lập hội đồng, phân nhóm theo lĩnh vực, chấm điểm và tải lên biên bản</small>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <button class="btn btn-outline-primary fw-bold rounded-pill px-3 shadow-xs" onclick="openAutoGroupModal()">
-                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> TỰ ĐỘNG CHIA HỘI ĐỒNG
+                            <i class="fa-solid fa-list-check me-1"></i> TỰ ĐỘNG CHIA HỘI ĐỒNG
                         </button>
                         <button class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAddCouncil">
                             <i class="fa-solid fa-plus me-2"></i> THÀNH LẬP HỘI ĐỒNG
@@ -36,7 +36,7 @@
                                 </small>
                             </div>
                             <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto justify-content-start justify-content-md-end">
-                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="event.stopPropagation(); openUploadMinutesModal({{ c.id }}, '{{ c.name }}', '{{ c.minute_file_url or '' }}');" title="Upload Biên bản cứng">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="event.stopPropagation(); openUploadMinutesModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, {{ (c.minute_file_url or '')|tojson|forceescape }});" title="Upload Biên bản cứng">
                                     <i class="fa-solid fa-file-arrow-up me-1"></i> {% if c.minute_file_url %}Biên bản cứng (Đã có){% else %}Upload Biên bản scan{% endif %}
                                 </button>
                                 <button class="btn btn-sm btn-outline-primary rounded-circle border-0" onclick="event.stopPropagation(); editCouncil({{ c.id }});" title="Sửa"><i class="fa-solid fa-pen"></i></button>
@@ -69,14 +69,14 @@
                                                 {% else %}
                                                     <div class="d-flex align-items-center justify-content-between bg-warning-subtle border border-warning-subtle p-2 rounded-3">
                                                         <span class="small text-warning-emphasis fw-semibold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Chưa upload bản cứng scan</span>
-                                                        <button class="btn btn-xs btn-warning rounded-pill px-2 py-1 fw-bold" onclick="openUploadMinutesModal({{ c.id }}, '{{ c.name }}', '');">
+                                                        <button class="btn btn-xs btn-warning rounded-pill px-2 py-1 fw-bold" onclick="openUploadMinutesModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, '');">
                                                             <i class="fa-solid fa-upload me-1"></i> Tải lên
                                                         </button>
                                                     </div>
                                                 {% endif %}
                                             </div>
 
-                                            <!-- TASK 2.4: QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG -->
+                                            <!-- QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG -->
                                             <div class="pt-2 border-top mt-2">
                                                 <div class="small fw-bold text-muted mb-1"><i class="fa-solid fa-stamp text-primary me-1"></i> Quyết định thành lập Hội đồng:</div>
                                                 {% if c.decision_file_url %}
@@ -86,7 +86,7 @@
                                                             <a href="{{ url_for('static', filename=c.decision_file_url) }}" target="_blank" class="btn btn-xs btn-primary rounded-pill px-2 py-1 fw-bold text-white text-decoration-none">
                                                                 <i class="fa-solid fa-eye me-1"></i> Xem file
                                                             </a>
-                                                            <button class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 fw-bold" onclick="openUploadDecisionModal({{ c.id }}, '{{ c.name }}', '{{ c.decision_file_url }}');">
+                                                            <button class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 fw-bold" onclick="openUploadDecisionModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, {{ (c.decision_file_url)|tojson|forceescape }});">
                                                                 <i class="fa-solid fa-rotate me-1"></i> Đổi
                                                             </button>
                                                         </div>
@@ -94,7 +94,7 @@
                                                 {% else %}
                                                     <div class="d-flex align-items-center justify-content-between bg-light border p-2 rounded-3">
                                                         <span class="small text-muted fw-semibold"><i class="fa-solid fa-file-circle-question me-1"></i> Chưa upload file Quyết định</span>
-                                                        <button class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 fw-bold" onclick="openUploadDecisionModal({{ c.id }}, '{{ c.name }}', '');">
+                                                        <button class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 fw-bold" onclick="openUploadDecisionModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, '');">
                                                             <i class="fa-solid fa-upload me-1"></i> Tải lên
                                                         </button>
                                                     </div>
@@ -173,7 +173,7 @@
                                                         </div>
 
                                                         <div class="d-flex justify-content-end align-items-center gap-2 pt-2 border-top">
-                                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="openUpdateTopicResultModal({{ c.id }}, {{ t.id }}, '{{ t.title|replace('\'', '\\\'') }}', '{{ t.defense_status or 'pending' }}', '{{ t.defense_score or '' }}')">
+                                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="openUpdateTopicResultModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.defense_status or 'pending')|tojson|forceescape }}, {{ (t.defense_score or '')|tojson|forceescape }})">
                                                                 <i class="fa-solid fa-stamp me-1"></i> Cập nhật kết luận Đạt/Không đạt
                                                             </button>
                                                         </div>
@@ -206,7 +206,7 @@
                 <div class="space-y-3 small">
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">1</div>
-                        <div><strong>Gom nhóm theo lĩnh vực:</strong> Phân loại đề tài theo chuyên ngành và gán vào Hội đồng tương ứng.</div>
+                        <div><strong>Gom nhóm theo lĩnh vực:</strong> Phân loại đề tài theo hướng nghiên cứu và gán vào Hội đồng tương ứng.</div>
                     </div>
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">2</div>
@@ -270,7 +270,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
                         <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-layer-group me-2"></i> GOM NHÓM BÁO CÁO THEO LĨNH VỰC</h6>
-                        <small class="text-muted">Chọn các nhóm đề tài theo chuyên ngành và phân khung giờ báo cáo</small>
+                        <small class="text-muted">Chọn các nhóm đề tài theo hướng nghiên cứu; dùng giờ họp chung của hội đồng</small>
                     </div>
                     <!-- Bộ lọc lĩnh vực nhanh -->
                     <div class="d-flex gap-1" id="fieldFilterTabs">
@@ -326,7 +326,7 @@
                                         </div>
                                     </label>
                                 </div>
-                                <div class="mt-2 pt-2 border-top topic-time-row" id="timeRow{{ t.id }}" style="display: none;">
+                                <div class="mt-2 pt-2 border-top topic-time-row d-none" id="timeRow{{ t.id }}" style="display: none;">
                                     <div class="d-flex align-items-center gap-2">
                                         <small class="text-muted fw-semibold">Giờ báo cáo:</small>
                                         <input type="time" class="form-control form-control-sm topic-time-input" data-topic-id="{{ t.id }}" placeholder="--:--">
@@ -339,7 +339,7 @@
                 </div>
 
                 <hr class="my-4">
-                <!-- TASK 2.2: CHẶN GVHD THAM GIA HỘI ĐỒNG & TASK 2.3: ƯU TIÊN GỢI Ý GV THEO HƯỚNG NCKH -->
+                <!-- CHẶN GVHD THAM GIA HỘI ĐỒNG & ƯU TIÊN GỢI Ý GV THEO HƯỚNG NCKH -->
                 <div class="card p-3 rounded-4 bg-light border mb-4">
                     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
                         <div>
@@ -379,7 +379,7 @@
                     <div class="col-md-4" id="section-{{ role_id }}">
                         <div class="p-3 border rounded-4 bg-light h-100">
                             <label class="form-label fw-bold mb-1" style="font-size:13px;">{{ role_label }}</label>
-                            <select class="form-select form-select-sm mb-2" id="picker-{{ role_id }}" onchange="addCouncilMember('{{ role_id }}', '{{ badge_class }}')">
+                            <select class="form-select form-select-sm mb-2" id="picker-{{ role_id }}" onchange="addCouncilMember({{ (role_id)|tojson|forceescape }}, {{ (badge_class)|tojson|forceescape }})">
                                 <option value="">-- Chọn giảng viên --</option>
                                 {% for m in mentors %}
                                 <option value="{{ m.id }}" data-name="{{ m.full_name }}" data-base-name="{{ m.full_name }}" data-faculty="{{ m.faculty or 'CNTT' }}" data-bio="{{ m.bio or '' }}">{{ m.full_name }} ({{ m.faculty or 'CNTT' }})</option>
@@ -426,7 +426,8 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Điểm tổng kết Hội đồng (Thang 10)</label>
-                    <input type="number" step="0.1" min="0" max="10" class="form-control" id="resDefenseScore" placeholder="VD: 8.5">
+                    <input type="number" step="0.01" min="0" max="10" class="form-control" id="resDefenseScore" readonly aria-label="Điểm trung bình từ các phiếu chấm">
+                    <small class="text-muted">Điểm được tính từ tất cả phiếu chấm; chỉ công bố sau khi đủ phiếu.</small>
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
@@ -494,7 +495,7 @@ window.COUNCILS_DATA = {};
             name: {{ c.name|tojson }},
             decision_number: {{ (c.decision_number or '')|tojson }},
             meeting_date: {{ (c.meeting_date|string if c.meeting_date else '')|tojson }},
-            meeting_time: {{ (c.meeting_time|string)[:5]|tojson if c.meeting_time else '""' }},
+            meeting_time: {{ ((c.meeting_time|string)[:5] if c.meeting_time else '')|tojson }},
             location: {{ (c.location or '')|tojson }},
             minute_file_url: {{ (c.minute_file_url or '')|tojson }},
             president: [{% for m in c.members if m.role == 'president' %}{id: {{ m.mentor_id }}, name: {{ m.mentor.full_name|tojson }}},{% endfor %}],
@@ -877,8 +878,8 @@ async function createCouncil() {
             // 2. Thông báo thành công và tự động tải lại trang để hiển thị ngay Hội đồng mới
             await Swal.fire({
                 icon: 'success',
-                title: 'Thành công!',
-                text: _editingCouncilId ? 'Đã cập nhật Hội đồng thành công!' : 'Đã thành lập Hội đồng mới thành công!',
+                title: 'Thành công',
+                text: _editingCouncilId ? 'Đã cập nhật Hội đồng thành công.' : 'Đã thành lập Hội đồng mới thành công.',
                 timer: 1200,
                 showConfirmButton: false
             });
@@ -1014,9 +1015,7 @@ async function deleteCouncil(id) {
     }
 }
 
-// =======================================================
 // CẬP NHẬT KẾT QUẢ ĐẠT / KHÔNG ĐẠT CỦA ĐỀ TÀI
-// =======================================================
 function openUpdateTopicResultModal(councilId, topicId, topicTitle, curStatus, curScore) {
     document.getElementById('resCouncilId').value = councilId;
     document.getElementById('resTopicId').value = topicId;
@@ -1051,9 +1050,7 @@ async function submitTopicResult() {
     }
 }
 
-// =======================================================
 // UPLOAD BIÊN BẢN CỨNG SCAN (PDF/JPG)
-// =======================================================
 function openUploadMinutesModal(councilId, councilName, curFile) {
     document.getElementById('uploadMinutesCouncilId').value = councilId;
     document.getElementById('uploadMinutesCouncilName').textContent = councilName;
@@ -1093,7 +1090,7 @@ async function doUploadMinutes() {
         });
         const data = await res.json();
         if (res.ok) {
-            Swal.fire('Thành công', 'Đã tải lên biên bản scan cứng thành công!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã tải lên biên bản scan cứng thành công.', 'success').then(() => location.reload());
         } else {
             btn.disabled = false;
             btn.textContent = 'Tải lên & Lưu';
@@ -1108,7 +1105,7 @@ async function doUploadMinutes() {
 </script>
 
 <!-- ======================================================= -->
-<!-- TASK 2.4: MODAL UPLOAD QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG -->
+<!-- MODAL UPLOAD QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG -->
 <!-- ======================================================= -->
 <div class="modal fade" id="modalUploadDecision" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -1143,13 +1140,13 @@ async function doUploadMinutes() {
 </div>
 
 <!-- ======================================================= -->
-<!-- TASK 2.1: MODAL TỰ ĐỘNG CHIA HỘI ĐỒNG THÔNG MINH -->
+<!-- MODAL TỰ ĐỘNG CHIA HỘI ĐỒNG THÔNG MINH -->
 <!-- ======================================================= -->
 <div class="modal fade" id="modalAutoGroup" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header bg-gradient bg-primary text-white">
-                <h5 class="modal-title fw-bold"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Thuật toán Tự động Tính & Chia Hội đồng</h5>
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-list-check me-2"></i> Thuật toán Tự động Tính & Chia Hội đồng</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
@@ -1168,7 +1165,7 @@ async function doUploadMinutes() {
                         <label class="form-label fw-bold text-dark small">NGÀY HỌP DỰ KIẾN</label>
                         <input type="date" id="autoMeetingDate" class="form-control"
                             value="{{ active_batch.end_date.strftime('%Y-%m-%d') if active_batch and active_batch.end_date else '' }}">
-                        <small class="text-muted">Mặc định áp dụng ngày họp cho các Hội đồng được tạo.</small>
+                        <label for="autoMeetingTime" class="form-label small mt-2">Giờ họp</label><input type="time" id="autoMeetingTime" class="form-control" value="09:00" required><small class="text-muted">Chọn phiên họp; các giảng viên không được trùng lịch.</small>
                     </div>
                     <div class="col-md-3 d-flex align-items-end">
                         <button type="button" class="btn btn-primary fw-bold w-100 py-2 rounded-3 shadow-sm" onclick="calcAutoGroupPreview()">
@@ -1181,7 +1178,7 @@ async function doUploadMinutes() {
                 <div id="autoGroupResultContainer">
                     <div class="text-center py-5 text-muted">
                         <i class="fa-solid fa-brain fs-1 d-block mb-3 opacity-25 text-primary"></i>
-                        <h6 class="fw-bold text-dark mb-1">Hệ thống phân bổ Hội đồng thông minh</h6>
+                        <h6 class="fw-bold text-dark mb-1">Phân bổ hội đồng theo lĩnh vực</h6>
                         <p class="small text-muted mb-0">Nhấn <strong>"Tính toán phân bổ"</strong> để hệ thống tự động gom nhóm đề tài theo Hướng nghiên cứu,<br>loại trừ GVHD và đề xuất Hội đồng tối ưu.</p>
                     </div>
                 </div>

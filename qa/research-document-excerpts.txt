@@ -1,0 +1,25 @@
+3.1 Mục tiêu nghiên cứu PAGEREF _Toc225772233 \h 9
+
+ TOC \f F \h \z \t "bảng" \c Bảng 1.1. So sánh hệ thống HOU DATA ANALYTICS với các công cụ truyền thống PAGEREF _Toc225885625 \h 8
+
+HOU DATA ANALYTICS (Hệ thống đề xuất)
+
+Bảng 1.1. So sánh hệ thống HOU DATA ANALYTICS với các công cụ truyền thống
+
+3.1 Mục tiêu nghiên cứu
+
+Đối tượng khảo sát và phân tích cốt lõi của đề tài là sinh viên ngành Công nghệ Thông tin từ năm thứ 2 trở lên, hiện đang theo học tại Trường Đại học Mở Hà Nội (HOU). Việc giới hạn mẫu khảo sát từ sinh viên năm thứ 2 giúp đảm bảo tính khách quan và độ tin cậy của dữ liệu. Đây là nhóm sinh viên đã trải qua giai đoạn thích nghi với môi trường đại học, bắt đầu tiếp cận các môn học chuyên ngành và đã có những nhận thức, trải nghiệm bước đầu với các hoạt động phong trào, học thuật do Khoa và Nhà trường tổ chức.
+
+Kết quả nghiên cứu của đề tài là việc thiết kế và xây dựng thành công một hệ thống phần mềm phân tích dữ liệu chuyên biệt dành cho sinh viên. Đối với sinh viên ngành Công nghệ Thông tin, việc tiếp cận với các phần mềm thống kê truyền thống như SPSS thường gặp khó khăn do giao diện phức tạp và rào cản chi phí.
+
+Theo tiêu chuẩn hàn lâm, một thang đo được đánh giá là tốt khi hệ số tổng thể đạt . Đồng thời, hệ số tương quan biến tổng (Corrected Item-Total Correlation) của từng biến quan sát phải đạt mức > 0.3. Nếu một biến có giá trị tương quan này nhỏ hơn 0.3, nó được coi là biến rác và hệ thống sẽ đề xuất loại bỏ để cải thiện độ tin cậy.
+
+Thanh Top Bar (Không gian Quản trị vĩ mô): Nơi chứa Logo định danh "HOU DATA ANALYTICS". Khu vực này có menu thả xuống cho phép quản trị viên lọc toàn bộ dữ liệu theo "Năm học" (ví dụ: 2025-2026). Góc phải chứa hệ thống thông báo nhắc nhở (có chấm đỏ cảnh báo) dành riêng cho sinh viên và ảnh đại diện Avatar của người dùng.
+
+Thông qua quá trình triển khai, xây dựng và thực nghiệm hệ thống, đề tài đã hoàn thành xuất sắc các mục tiêu nghiên cứu ban đầu được đề ra, mang lại những kết quả tích cực và đóng góp thiết thực cho cộng đồng sinh viên ngành Công nghệ Thông tin (CNTT).
+
+Thay vì tiếp cận theo lối mòn sử dụng các phần mềm thống kê đóng gói như SPSS hay AMOS, đề tài đã xây dựng thành công một nền tảng phân tích dữ liệu Web-based (HOU DATA ANALYTICS). Nền tảng này được thiết kế và lập trình hoàn toàn bằng ngôn ngữ Python, ứng dụng sâu rộng thư viện Pandas và các giao thức API RESTful để thực hiện tiền xử lý, làm sạch và trực quan hóa dữ liệu tự động.
+
+Đánh giá những đóng góp mới của đề tài: 
+
+Triển khai áp dụng nội bộ tại Khoa: Đề xuất Khoa CNTT đưa nền tảng HOU DATA ANALYTICS vào ứng dụng thử nghiệm làm công cụ hỗ trợ trực tiếp cho sinh viên năm 3, năm 4 trong các học phần Phương pháp nghiên cứu khoa học, Xác suất thống kê, Đồ án chuyên ngành và Khóa luận tốt nghiệp.

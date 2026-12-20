@@ -1,113 +1,27 @@
-from flask import Blueprint, request, jsonify, session
-from models import User, db
-
+"""Account registration; login/logout live in routes.auth."""
+import re
+from flask import Blueprint, request, jsonify
+from sqlalchemy import func
+from werkzeug.security import generate_password_hash
+from models import db, User
 auth_bp = Blueprint('auth_api', __name__, url_prefix='/api/auth')
-
-@auth_bp.route('/login', methods=['POST'])
-def login():
-    """
-    Login a user
-    ---
-    tags:
-      - Authentication
-    parameters:
-      - in: body
-        name: body
-        required: true
-        schema:
-          type: object
-          properties:
-            username:
-              type: string
-            password:
-              type: string
-    responses:
-      200:
-        description: Login successful
-      401:
-        description: Invalid credentials
-    """
-    data = request.get_json()
-    if not data or 'username' not in data or 'password' not in data:
-        return jsonify({'error': 'Missing credentials'}), 400
-        
-    user = User.query.filter_by(username=data['username']).first()
-    
-    # In a real app, use hashed passwords (e.g., werkzeug.security.check_password_hash)
-    # Here we simulate with plain or mock logic
-    if user:
-        # Mock successful login
-        session['user_id'] = user.id
-        session['role'] = user.role
-        return jsonify({
-            'message': 'Login successful',
-            'user': {
-                'id': user.id,
-                'username': user.username,
-                'full_name': user.full_name,
-                'role': user.role
-            }
-        }), 200
-        
-    return jsonify({'error': 'Invalid username or password'}), 401
-
-@auth_bp.route('/logout', methods=['POST'])
-def logout():
-    """
-    Logout current user
-    ---
-    tags:
-      - Authentication
-    responses:
-      200:
-        description: Logout successful
-    """
-    session.clear()
-    return jsonify({'message': 'Logged out successfully'}), 200
-
 @auth_bp.route('/register', methods=['POST'])
 def register():
-    """
-    Register a new user
-    ---
-    tags:
-      - Authentication
-    parameters:
-      - in: body
-        name: body
-        required: true
-        schema:
-          type: object
-          properties:
-            username:
-              type: string
-            password:
-              type: string
-            full_name:
-              type: string
-            role:
-              type: string
-              example: Student
-    responses:
-      201:
-        description: User created
-      400:
-        description: User exists
-    """
-    data = request.get_json()
-    if not data or 'username' not in data:
-        return jsonify({'error': 'Missing data'}), 400
-        
-    if User.query.filter_by(username=data['username']).first():
-        return jsonify({'error': 'Username already exists'}), 400
-        
-    new_user = User(
-        username=data['username'],
-        full_name=data.get('full_name', ''),
-        role=data.get('role', 'Student'),
-        email=data.get('email', '')
-    )
-    db.session.add(new_user)
+    data = request.get_json(silent=True) or {}
+    username = str(data.get('username') or '').strip()
+    password = data.get('password') or ''
+    name = str(data.get('full_name') or '').strip()
+    email = str(data.get('email') or '').strip().lower()
+    if not re.fullmatch(r'[A-Za-z0-9_.-]{3,50}', username) or not name or len(name) > 100:
+        return jsonify(error='Tên tài khoản hoặc họ tên không hợp lệ.'), 400
+    if not isinstance(password, str) or not 8<=len(password)<=256 or len(email)>120 or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
+        return jsonify(error='Mật khẩu tối thiểu 8 ký tự và email phải hợp lệ.'), 400
+    if str(data.get('role', 'student')).lower() != 'student':
+        return jsonify(error='Tài khoản giảng viên/Khoa phải do quản trị cấp.'), 403
+    if User.query.filter((func.lower(User.username) == username.lower()) | (func.lower(User.email) == email)).first():
+        return jsonify(error='Tài khoản hoặc email đã tồn tại.'), 409
+    user = User(username=username, password_hash=generate_password_hash(password), full_name=name,
+                email=email, role='student', student_id=str(data.get('student_id') or '')[:20] or None)
+    db.session.add(user)
     db.session.commit()
-    
-    return jsonify({'message': 'User registered successfully', 'id': new_user.id}), 201
+    return jsonify(message='Đã tạo tài khoản sinh viên.', id=user.id), 201

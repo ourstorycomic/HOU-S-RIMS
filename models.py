@@ -1,7 +1,62 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+from sqlalchemy.orm import validates
 
 db = SQLAlchemy()
+
+class UserSettings(db.Model):
+    __tablename__ = 'user_settings'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    values_json = db.Column(db.Text, nullable=False, default='{}')
+
+class AuditEvent(db.Model):
+    __tablename__ = 'audit_events'
+    id = db.Column(db.Integer, primary_key=True)
+    actor_id = db.Column(db.Integer, nullable=True)
+    action = db.Column(db.String(80), nullable=False)
+    entity_type = db.Column(db.String(50), nullable=False)
+    entity_id = db.Column(db.String(100), nullable=False)
+    details_json = db.Column(db.Text, nullable=False, default='{}')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+class OutgoingEmail(db.Model):
+    __tablename__ = 'outgoing_emails'
+    id = db.Column(db.Integer,primary_key=True)
+    recipient = db.Column(db.String(120),nullable=False)
+    subject = db.Column(db.String(255),nullable=False)
+    payload_json = db.Column(db.Text,nullable=False)
+    status = db.Column(db.String(20),nullable=False,default='pending',index=True)
+    attempts = db.Column(db.Integer,nullable=False,default=0)
+    available_at = db.Column(db.DateTime,nullable=False,default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime,nullable=False,default=datetime.utcnow)
+
+class RevokedToken(db.Model):
+    __tablename__ = 'revoked_tokens'
+    jti = db.Column(db.String(64),primary_key=True)
+    expires_at = db.Column(db.DateTime,nullable=False,index=True)
+
+class MilestonePolicy(db.Model):
+    __tablename__ = 'milestone_policies'
+    milestone_id = db.Column(db.Integer, db.ForeignKey('milestones.id', ondelete='CASCADE'), primary_key=True)
+    required = db.Column(db.Boolean, nullable=False, default=False)
+
+class ProgressRound(db.Model):
+    __tablename__ = 'progress_rounds'
+    id = db.Column(db.Integer, primary_key=True)
+    batch_id = db.Column(db.Integer, db.ForeignKey('batches.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    deadline = db.Column(db.DateTime, nullable=False)
+    required = db.Column(db.Boolean, nullable=False, default=True)
+    description = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class RoundMilestone(db.Model):
+    __tablename__ = 'round_milestones'
+    __table_args__ = (db.UniqueConstraint('round_id', 'topic_id', name='uq_round_topic'),)
+    id = db.Column(db.Integer, primary_key=True)
+    round_id = db.Column(db.Integer, db.ForeignKey('progress_rounds.id'), nullable=False)
+    topic_id = db.Column(db.Integer, db.ForeignKey('topics.id'), nullable=False)
+    milestone_id = db.Column(db.Integer, db.ForeignKey('milestones.id'), nullable=False, unique=True)
 
 class User(db.Model):
     __tablename__ = 'users'
@@ -26,6 +81,13 @@ class User(db.Model):
     address = db.Column(db.String(255), nullable=True)     # Noi o hien nay
     gpa = db.Column(db.String(10), nullable=True)          # Diem GPA tich luy
     
+    @validates('role')
+    def normalize_role(self,key,value):
+        value=(value or '').lower()
+        if value not in ('student','lecturer','faculty','admin'):
+            raise ValueError('Vai trò không hợp lệ.')
+        return value
+
     # Relationships
     topics_mentored = db.relationship('Topic', backref='mentor', lazy=True)
     group_memberships = db.relationship('GroupMember', backref='student', lazy=True)
@@ -36,7 +98,8 @@ class User(db.Model):
 
     @password.setter
     def password(self, val):
-        self.password_hash = val
+        from werkzeug.security import generate_password_hash
+        self.password_hash = generate_password_hash(val)
 
     @property
     def name(self):
@@ -120,6 +183,7 @@ class Group(db.Model):
 
 class GroupMember(db.Model):
     __tablename__ = 'group_members'
+    __table_args__ = (db.UniqueConstraint('group_id', 'student_id', name='uq_group_student'),)
     id = db.Column(db.Integer, primary_key=True)
     group_id = db.Column(db.Integer, db.ForeignKey('groups.id'), nullable=False)
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -139,6 +203,7 @@ class GroupMember(db.Model):
 
 class Topic(db.Model):
     __tablename__ = 'topics'
+    __table_args__ = (db.UniqueConstraint('group_id', 'batch_id', name='uq_group_batch_topic'),)
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)   # renamed from 'name'
     description = db.Column(db.Text, nullable=True)
@@ -195,6 +260,14 @@ class Topic(db.Model):
         if latest_final.faculty_status != 'approved':
             return False, 'Báo cáo tổng kết đang chờ Khoa phê duyệt.'
 
+        for milestone in self.milestones:
+            policy = db.session.get(MilestonePolicy, milestone.id)
+            if not policy or not policy.required:
+                continue
+            reports = [s for s in subs if s.type == 'progress' and s.milestone_id == milestone.id]
+            latest = max(reports, key=lambda s: (s.version or 1, s.submitted_at or datetime.min)) if reports else None
+            if not latest or latest.status != 'approved' or latest.faculty_status != 'approved':
+                return False, f'Báo cáo tiến độ bắt buộc "{milestone.name}" chưa được GVHD và Khoa duyệt.'
         return True, 'Đủ điều kiện thành lập Hội đồng.'
 
 class TopicRegistration(db.Model):
@@ -339,7 +412,7 @@ class Submission(db.Model):
             'milestone_name': self.milestone.name if self.milestone else None,
             'uploader_id': self.uploader_id,
             'uploader_name': self.uploader.full_name if self.uploader else None,
-            'file_url': self.file_url,
+            'file_url': f'/api/submissions/download/{self.id}',
             'file_name': self.file_name or (os.path.basename(self.file_url) if self.file_url else 'Tài liệu'),
             'type': self.type,
             'external_link': self.external_link,
@@ -385,6 +458,7 @@ class Council(db.Model):
 
 class CouncilMember(db.Model):
     __tablename__ = 'council_members'
+    __table_args__ = (db.UniqueConstraint('council_id', 'mentor_id', name='uq_council_member'),)
     id = db.Column(db.Integer, primary_key=True)
     council_id = db.Column(db.Integer, db.ForeignKey('councils.id'), nullable=False)
     mentor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -401,6 +475,7 @@ class Rubric(db.Model):
 
 class Evaluation(db.Model):
     __tablename__ = 'evaluations'
+    __table_args__ = (db.UniqueConstraint('council_id', 'topic_id', 'evaluator_id', name='uq_independent_grade'),)
     id = db.Column(db.Integer, primary_key=True)
     council_id = db.Column(db.Integer, db.ForeignKey('councils.id'), nullable=False)
     topic_id = db.Column(db.Integer, db.ForeignKey('topics.id'), nullable=False)
@@ -445,6 +520,54 @@ class Experience(db.Model):
     duration = db.Column(db.String(100), nullable=True)
     description = db.Column(db.Text, nullable=True)
 
+class ProfileEvidence(db.Model):
+    __tablename__ = 'profile_evidence'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False,index=True)
+    kind = db.Column(db.String(30),nullable=False)
+    item_id = db.Column(db.Integer,nullable=True)
+    version = db.Column(db.Integer,nullable=False,default=1)
+    is_current = db.Column(db.Boolean,nullable=False,default=True,index=True)
+    issuer = db.Column(db.String(200),nullable=False)
+    reference_code = db.Column(db.String(150),nullable=True)
+    source_url = db.Column(db.String(1000),nullable=True)
+    claim_json = db.Column(db.Text,nullable=False,default='{}')
+    status = db.Column(db.String(20),nullable=False,default='evidenced',index=True)
+    review_requested = db.Column(db.Boolean,nullable=False,default=False,index=True)
+    scoring_eligible = db.Column(db.Boolean,nullable=False,default=False)
+    rule_reference = db.Column(db.String(1000),nullable=True)
+    submitted_at = db.Column(db.DateTime,nullable=False,default=datetime.utcnow)
+    reviewer_id = db.Column(db.Integer,db.ForeignKey('users.id'),nullable=True)
+    reviewed_at = db.Column(db.DateTime,nullable=True)
+    review_method = db.Column(db.String(30),nullable=True)
+    review_reference = db.Column(db.String(1000),nullable=True)
+    review_note = db.Column(db.Text,nullable=True)
+    owner = db.relationship('User',foreign_keys=[user_id])
+    reviewer = db.relationship('User',foreign_keys=[reviewer_id])
+    files = db.relationship('EvidenceFile',backref='evidence',lazy=True,cascade='all, delete-orphan')
+    reviews = db.relationship('EvidenceReview',backref='evidence',lazy=True,order_by='EvidenceReview.id')
+
+class EvidenceFile(db.Model):
+    __tablename__ = 'evidence_files'
+    id = db.Column(db.Integer,primary_key=True)
+    evidence_id = db.Column(db.Integer,db.ForeignKey('profile_evidence.id',ondelete='CASCADE'),nullable=False,index=True)
+    storage_name = db.Column(db.String(100),unique=True,nullable=False)
+    original_name = db.Column(db.String(255),nullable=False)
+    mime_type = db.Column(db.String(80),nullable=False)
+    size_bytes = db.Column(db.Integer,nullable=False)
+
+class EvidenceReview(db.Model):
+    __tablename__ = 'evidence_reviews'
+    id = db.Column(db.Integer,primary_key=True)
+    evidence_id = db.Column(db.Integer,db.ForeignKey('profile_evidence.id'),nullable=False,index=True)
+    actor_id = db.Column(db.Integer,db.ForeignKey('users.id'),nullable=False)
+    action = db.Column(db.String(30),nullable=False)
+    method = db.Column(db.String(30),nullable=True)
+    reference = db.Column(db.String(1000),nullable=True)
+    reason = db.Column(db.Text,nullable=False)
+    created_at = db.Column(db.DateTime,nullable=False,default=datetime.utcnow)
+    actor = db.relationship('User',foreign_keys=[actor_id])
+
 class Progress(db.Model):
     __tablename__ = 'progresses'
     id = db.Column(db.Integer, primary_key=True)
@@ -453,7 +576,7 @@ class Progress(db.Model):
     notes = db.Column(db.Text, nullable=True)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-# Task 1 - Le Van Dat: Lich hen noi bo (slot thoi gian ranh cua giang vien)
+# Lịch hẹn nội bộ của giảng viên. Tác giả: Le Van Dat.
 class AvailabilitySlot(db.Model):
     __tablename__ = 'availability_slots'
     id = db.Column(db.Integer, primary_key=True)

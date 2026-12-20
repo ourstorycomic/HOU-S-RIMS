@@ -1,8 +1,8 @@
 """
-Task 13 - Service gửi mail độc lập, kích hoạt theo sự kiện.
+Service gửi mail độc lập, kích hoạt theo sự kiện.
 
-Đặt cạnh app.py (cùng cấp với email_utils.py). Gửi mail qua email_utils.send_email_async
-có sẵn của dự án, nên cấu hình SMTP vẫn nằm ở email_utils/.env như cũ.
+Gửi email qua hàng đợi email_utils.send_email_async. Cấu hình SMTP được đọc
+từ biến môi trường; gọi emit sau khi giao dịch nghiệp vụ đã commit.
 
 Dùng trong route (GỌI SAU khi đã db.session.commit()):
 
@@ -256,9 +256,7 @@ def emit(event, *, inapp=True, **ctx):
         log.exception('emit(%s) thất bại', event)
 
 
-# =============================================================================
-# TASK 2.7: DỊCH VỤ NHẮC VIỆC TỰ ĐỘNG (DEADLINE & HỘI ĐỒNG REMINDER CRON)
-# =============================================================================
+# DỊCH VỤ NHẮC VIỆC TỰ ĐỘNG (DEADLINE & HỘI ĐỒNG REMINDER CRON)
 def check_and_send_deadline_reminders():
     """
     Dịch vụ nhắc việc tự động:
@@ -271,8 +269,10 @@ def check_and_send_deadline_reminders():
     from models import Milestone, Council, CouncilMember, Topic, User, Notification, GroupMember
 
     now = datetime.utcnow()
-    upcoming_3d = now + timedelta(days=3)
-    today = date.today()
+    from business_rules import now_local
+    local_now=now_local()
+    upcoming_3d = local_now + timedelta(days=3)
+    today = local_now.date()
     upcoming_council_days = today + timedelta(days=2)
 
     reminders_sent = []
@@ -281,7 +281,7 @@ def check_and_send_deadline_reminders():
     try:
         milestones = Milestone.query.filter(
             Milestone.status != 'completed',
-            Milestone.deadline >= now - timedelta(hours=12),
+            Milestone.deadline >= local_now - timedelta(hours=12),
             Milestone.deadline <= upcoming_3d
         ).all()
 
@@ -316,7 +316,7 @@ def check_and_send_deadline_reminders():
                         "Nộp báo cáo ngay"
                     )
                     # Gửi qua in-app và email
-                    db.session.add(Notification(user_id=s.id, content=_inapp_html(msg_obj) + f" <!-- {tag} -->"))
+                    db.session.add(Notification(user_id=s.id, content=_inapp_html(msg_obj) + f" <span class='reminder-tag'>{tag}</span>"))
                     db.session.commit()
                     try:
                         from email_utils import send_email_async
@@ -376,7 +376,7 @@ def check_and_send_deadline_reminders():
                         "/lecturer/council",
                         "Xem chi tiết Hội đồng"
                     )
-                    db.session.add(Notification(user_id=lec.id, content=_inapp_html(msg_obj) + f" <!-- {tag} -->"))
+                    db.session.add(Notification(user_id=lec.id, content=_inapp_html(msg_obj) + f" <span class='reminder-tag'>{tag}</span>"))
                     db.session.commit()
                     try:
                         from email_utils import send_email_async
@@ -392,7 +392,7 @@ def check_and_send_deadline_reminders():
                         'email': lec.email
                     })
 
-            # B. Nhắc Sinh viên các nhóm báo cáo (ẩn giờ chi tiết theo Task 2.5)
+            # B. Nhắc Sinh viên các nhóm báo cáo (ẩn giờ báo cáo chi tiết của từng nhóm)
             c_topics = Topic.query.filter_by(council_id=c.id).all()
             for top in c_topics:
                 if not top.group_id:
@@ -418,7 +418,7 @@ def check_and_send_deadline_reminders():
                             "/student#s-progress",
                             "Xem lịch báo cáo"
                         )
-                        db.session.add(Notification(user_id=s.id, content=_inapp_html(msg_obj) + f" <!-- {tag} -->"))
+                        db.session.add(Notification(user_id=s.id, content=_inapp_html(msg_obj) + f" <span class='reminder-tag'>{tag}</span>"))
                         db.session.commit()
                         try:
                             from email_utils import send_email_async

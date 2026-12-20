@@ -22,7 +22,7 @@ def inject_common_data():
     global_my_groups_count = Topic.query.filter(Topic.mentor_id == user_id, Topic.status == 'approved', Topic.group_id.isnot(None), Topic.batch_id == active_batch.id).count() if (user_id and active_batch) else 0
     
     from models import Notification
-    notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.created_at.desc()).all() if user_id else []
+    notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
     
     return dict(current_user=current_user, current_time=datetime.utcnow(), active_batch=active_batch, global_pending_topics_count=global_pending_topics_count, global_my_groups_count=global_my_groups_count, notifications=notifications)
 
@@ -145,7 +145,8 @@ def progress():
             if t.is_evaluated:
                 pct += 10
                 
-            t.total_progress = min(max(pct, 0), 100)
+            from business_rules import topic_progress
+            t.total_progress = topic_progress(t)
             
     return render_template('lecturer/progress.html', all_mentored_topics=my_topics, all_milestones=all_milestones)
 
@@ -185,3 +186,8 @@ def council():
     from models import Rubric
     active_rubric = Rubric.query.first()
     return render_template('lecturer/council.html', my_councils=my_councils, active_rubric=active_rubric)
+
+
+@lecturer_bp.route('/verification')
+def verification():
+    return render_template('profile_verification.html')

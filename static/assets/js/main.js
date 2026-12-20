@@ -19,7 +19,7 @@ async function registerTopic(data) {
         const result = await response.json();
         
         if (response.ok) {
-            Swal.fire('Thành công', 'Đăng ký đề tài thành công!', 'success');
+            Swal.fire('Thành công', 'Đăng ký đề tài thành công.', 'success');
             return result;
         } else {
             Swal.fire('Lỗi', result.error, 'error');
@@ -61,74 +61,4 @@ async function approveTopic(topicId, status) {
     }
 }
 
-// Khi DOM load xong, gán sự kiện cho các nút nếu có
-document.addEventListener('DOMContentLoaded', () => {
-// Lưu ý: Sự kiện đăng ký đề tài chính đã được xử lý đầy đủ cùng danh sách thành viên trong app.js
-    // Tránh gán đè trùng lặp tại đây gây tạo 2 đề tài song song
-
-    // Gán sự kiện cho nút Duyệt trong lecturer.html
-    const btnApprove = document.getElementById('btnApproveTopic');
-    if (btnApprove) {
-        btnApprove.addEventListener('click', () => {
-            // Giả sử duyệt topic số 1
-            approveTopic(1, 'approved').then(() => {
-                if(typeof showToast === 'function') showToast('Đã gọi API xác nhận hướng dẫn đề tài #1!');
-            });
-        });
-    }
-
-    // Gán sự kiện cho nút Từ chối
-    const btnReject = document.getElementById('btnRejectTopic');
-    if (btnReject) {
-        btnReject.addEventListener('click', () => {
-            const topicId = parseInt(document.getElementById('currentTopicId')?.value);
-            approveTopic(topicId, 'rejected');
-        });
-    }
-
-    // Gán sự kiện cho nút Nộp báo cáo trong student.html
-    const btnUpload = document.getElementById('btnUploadSubmission');
-    if (btnUpload) {
-        btnUpload.addEventListener('click', async () => {
-            const fileInput = document.getElementById('submissionFile');
-            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-                Swal.fire('Lỗi', 'Vui lòng chọn file để nộp!', 'warning');
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append('file', fileInput.files[0]);
-            formData.append('type', document.getElementById('submissionType').value);
-            formData.append('topic_id', document.getElementById('submissionTopicId').value);
-            formData.append('uploader_id', document.getElementById('submissionUploaderId').value);
-
-            try {
-                const response = await fetch('/api/submissions/upload', {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                const result = await response.json();
-                if (response.ok) {
-                    Swal.fire('Thành công', 'Nộp báo cáo/tài liệu thành công!', 'success');
-                } else {
-                    Swal.fire('Lỗi', result.error, 'error');
-                }
-            } catch (error) {
-                console.error('Lỗi khi nộp bài:', error);
-                Swal.fire('Lỗi', 'Đã xảy ra lỗi hệ thống khi nộp bài.', 'error');
-            }
-        });
-    }
-
-    // Global safety handler: tự động dọn dẹp lớp overlay backdrop bị kẹt khi đóng modal
-    document.addEventListener('hidden.bs.modal', () => {
-        if (!document.querySelector('.modal.show')) {
-            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-            document.body.classList.remove('modal-open');
-            document.body.style.removeProperty('overflow');
-            document.body.style.removeProperty('padding-right');
-        }
-    });
-});
-
+// Portal feature modules own their event listeners; no hard-coded topic bindings.

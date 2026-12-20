@@ -35,14 +35,19 @@ def upload_file():
     """
     Upload a submission file (outline, progress report, final report, slide)
     """
+    persisted=False
     try:
         user_id = session.get('user_id')
         topic_id = request.form.get('topic_id')
-        uploader_id = request.form.get('uploader_id') or user_id
+        uploader_id = user_id
         sub_type = request.form.get('type') or 'outline'
         milestone_id = request.form.get('milestone_id')
         external_link = (request.form.get('external_link') or '').strip()
+        from storage import valid_external_link
+        from html_safety import clean_html
+        if not valid_external_link(external_link):return jsonify(error='Link bổ trợ phải là URL HTTP/HTTPS hợp lệ, tối đa 500 ký tự.'),400
         notes = (request.form.get('notes') or '').strip()
+        notes=clean_html(notes)
 
         if not topic_id:
             return jsonify({'success': False, 'message': 'Thiếu thông tin Đề tài (topic_id).'}), 400
@@ -51,6 +56,18 @@ def upload_file():
         if not topic:
             return jsonify({'success': False, 'message': 'Không tìm thấy đề tài.'}), 404
 
+        from business_rules import now_local
+        if sub_type not in TYPE_LABELS:
+            return jsonify(error='Loại bài nộp không hợp lệ.'), 400
+        if topic.status != 'approved':
+            return jsonify(error='Đề tài phải được Khoa phê duyệt trước khi nộp báo cáo.'), 400
+        deadline = topic.batch.submission_deadline if topic.batch else None
+        if deadline and now_local() > deadline.replace(hour=23, minute=59, second=59):
+            return jsonify(error='Đã hết hạn nộp báo cáo.'), 400
+        if sub_type == 'final':
+            outline = Submission.query.filter_by(topic_id=topic.id,type='outline').order_by(Submission.version.desc(),Submission.id.desc()).first()
+            if not outline or outline.status != 'approved' or outline.faculty_status != 'approved':
+                return jsonify(error='Cần đề cương mới nhất được GVHD và Khoa duyệt trước khi nộp tổng kết.'), 409
         file = request.files.get('file')
         if not file or file.filename == '':
             return jsonify({'success': False, 'message': 'Vui lòng đính kèm file báo cáo/đề cương.'}), 400
@@ -58,69 +75,34 @@ def upload_file():
         if not allowed_file(file.filename):
             return jsonify({'success': False, 'message': 'Định dạng file không được hỗ trợ (chỉ nhận PDF, DOC, DOCX, PPTX, XLS, XLSX, ZIP).'}), 400
 
+        global SUBMISSIONS_UPLOAD_DIR
+        SUBMISSIONS_UPLOAD_DIR = str(__import__('storage').upload_directory('submissions'))
         original_filename = file.filename
+        if len(original_filename)>255:return jsonify(error='Tên tệp tối đa 255 ký tự.'),400
         safe_name = secure_filename(original_filename)
-        timestamp_prefix = int(time.time())
+        import uuid
+        timestamp_prefix = uuid.uuid4().hex
         saved_filename = f"{timestamp_prefix}_{safe_name}"
         save_path = os.path.join(SUBMISSIONS_UPLOAD_DIR, saved_filename)
         
-        file.save(save_path)
-        web_file_url = f"/{SUBMISSIONS_UPLOAD_DIR.replace(os.sep, '/')}/{saved_filename}"
+        web_file_url = os.path.abspath(save_path)
 
         # Calculate version
         latest_prev = Submission.query.filter_by(topic_id=topic.id, type=sub_type).order_by(Submission.version.desc()).first()
         version = (latest_prev.version + 1) if latest_prev and latest_prev.version else 1
 
-        # Xử lý an toàn cột mốc tiến độ (Milestone)
         assigned_milestone_id = None
         if sub_type == 'progress':
-            actual_milestone = None
-            if milestone_id and str(milestone_id).strip() not in ('', 'null', 'none', '0'):
-                try:
-                    ms_int = int(milestone_id)
-                    actual_milestone = Milestone.query.filter_by(id=ms_int, topic_id=topic.id).first()
-                    if not actual_milestone:
-                        topic_milestones = Milestone.query.filter_by(topic_id=topic.id).order_by(Milestone.id.asc()).all()
-                        if 1 <= ms_int <= len(topic_milestones):
-                            actual_milestone = topic_milestones[ms_int - 1]
-                except (ValueError, TypeError):
-                    actual_milestone = None
+            actual_milestone = Milestone.query.filter_by(id=int(milestone_id or 0),topic_id=topic.id).first()
+            if not actual_milestone:
+                from flask import abort
+                abort(400,description='Vui lòng chọn cột mốc báo cáo do Khoa/GVHD thiết lập.')
+            if now_local() > actual_milestone.deadline:
+                from flask import abort
+                abort(400,description='Đã hết hạn của cột mốc báo cáo.')
+            assigned_milestone_id = actual_milestone.id
 
-            # Nếu đề tài chưa có mốc nào trong DB, tự động khởi tạo 4 mốc chuẩn
-            existing_count = Milestone.query.filter_by(topic_id=topic.id).count()
-            if existing_count == 0:
-                default_names = [
-                    "Đợt 1: Khảo sát tài liệu & Đề cương sơ bộ",
-                    "Đợt 2: Thiết kế hệ thống & Thực nghiệm bước đầu",
-                    "Đợt 3: Thu thập dữ liệu & Đánh giá kết quả",
-                    "Đợt 4: Hoàn thiện bản thảo báo cáo toàn văn"
-                ]
-                created_ms = []
-                for idx, m_name in enumerate(default_names):
-                    dl = datetime.utcnow() + timedelta(days=30 * (idx + 1))
-                    m_item = Milestone(
-                        topic_id=topic.id,
-                        name=m_name,
-                        deadline=dl,
-                        status='completed' if idx == 0 else ('in_progress' if idx == 1 else 'pending')
-                    )
-                    db.session.add(m_item)
-                    created_ms.append(m_item)
-                db.session.commit()
-
-                # Gán milestone theo lựa chọn
-                try:
-                    c_idx = int(milestone_id) - 1 if milestone_id else 0
-                    if 0 <= c_idx < len(created_ms):
-                        actual_milestone = created_ms[c_idx]
-                    else:
-                        actual_milestone = created_ms[0]
-                except Exception:
-                    actual_milestone = created_ms[0]
-
-            if actual_milestone:
-                assigned_milestone_id = actual_milestone.id
-
+        file.save(save_path)
         new_submission = Submission(
             topic_id=topic.id,
             uploader_id=int(uploader_id) if uploader_id else user_id,
@@ -136,6 +118,7 @@ def upload_file():
         )
         db.session.add(new_submission)
         db.session.commit()
+        persisted=True
 
         # Send notification & email to mentor if assigned
         if topic.mentor_id:
@@ -193,6 +176,10 @@ def upload_file():
         }), 201
 
     except Exception as e:
+        if not persisted and 'save_path' in locals() and os.path.isfile(save_path):
+            os.remove(save_path)
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'success': False, 'message': f'Lỗi hệ thống khi nộp tài liệu: {str(e)}'}), 500
 
@@ -224,12 +211,15 @@ def get_topic_submissions(topic_id):
 @submissions_bp.route('/download/<int:sub_id>', methods=['GET'])
 def download_file(sub_id):
     sub = Submission.query.get_or_404(sub_id)
-    raw_path = sub.file_url.lstrip('/')
+    raw_path = sub.file_url if os.path.isabs(sub.file_url) and os.path.isfile(sub.file_url) else sub.file_url.lstrip('/')
     if not os.path.exists(raw_path):
         # Fallback to app upload folder if saved under older path
         from flask import current_app
         raw_path = os.path.join(current_app.config.get('UPLOAD_FOLDER', 'uploads'), os.path.basename(sub.file_url))
     
+    if not os.path.isfile(raw_path):
+        from flask import abort
+        abort(404,description='Tệp không còn trong kho lưu trữ.')
     download_name = sub.file_name or os.path.basename(sub.file_url)
     return send_file(os.path.abspath(raw_path), as_attachment=True, download_name=download_name)
 
@@ -274,9 +264,9 @@ def review_submission(sub_id):
         from werkzeug.utils import secure_filename
         filename = secure_filename(feedback_file.filename)
         if is_serverless:
-            upload_dir = os.path.join('/tmp', 'uploads', 'submissions', 'feedback')
+            upload_dir = str(__import__('storage').upload_directory('submissions/feedback'))
         else:
-            upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'submissions', 'feedback')
+            upload_dir = str(__import__('storage').upload_directory('submissions/feedback'))
         try:
             os.makedirs(upload_dir, exist_ok=True)
         except Exception:
@@ -291,6 +281,12 @@ def review_submission(sub_id):
     if new_status not in ['approved', 'revision_required', 'submitted']:
         return jsonify({"success": False, "message": "Trạng thái đánh giá không hợp lệ."}), 400
 
+    if new_status == 'revision_required' and not feedback_text:
+        return jsonify(error='Vui lòng nhập nội dung cần chỉnh sửa.'), 400
+    from business_rules import audit
+    audit('review_submission','submission',sub.id,{'before':sub.status,'after':new_status})
+    if new_status != 'approved':
+        sub.faculty_status = 'pending'
     sub.status = new_status
     sub.reviewer_id = user_id
     
@@ -341,6 +337,10 @@ def review_submission(sub_id):
             <a href="/student#s-submit" class="btn btn-outline-primary btn-sm rounded-pill mt-1">Xem Chi tiết</a>
             """
             db.session.add(Notification(user_id=s_id, content=notif_content))
+            student = db.session.get(User,s_id)
+            if student and student.email:
+                send_email_async(student.email, f'[HOU S-RIMS] {status_label}',
+                    f'{type_name}: {status_label}. {feedback_text}', notif_content)
         db.session.commit()
 
     return jsonify({
@@ -429,6 +429,15 @@ def faculty_review_submission(sub_id):
     feedback_text = (data.get('faculty_feedback') or '').strip()
     approve_topic_flag = data.get('approve_topic', True)
 
+    if new_status not in ('approved','revision_required'):
+        return jsonify(error='Trạng thái duyệt cấp Khoa không hợp lệ.'), 400
+    if new_status == 'revision_required' and not feedback_text:
+        return jsonify(error='Vui lòng nhập nội dung cần chỉnh sửa.'), 400
+    latest = Submission.query.filter_by(topic_id=sub.topic_id,type=sub.type,milestone_id=sub.milestone_id).order_by(Submission.version.desc(),Submission.id.desc()).first()
+    if latest.id != sub.id or sub.status != 'approved':
+        return jsonify(error='Chỉ duyệt phiên bản mới nhất đã được GVHD phê duyệt.'), 400
+    from business_rules import audit
+    audit('faculty_review','submission',sub.id,{'before':sub.faculty_status,'after':new_status})
     sub.faculty_status = new_status
     sub.faculty_reviewer_id = user_id
     sub.faculty_reviewed_at = datetime.utcnow()
@@ -445,8 +454,7 @@ def faculty_review_submission(sub_id):
 
     topic = Topic.query.get(sub.topic_id)
     # If approving outline, also ensure topic status is approved
-    if new_status == 'approved' and approve_topic_flag and topic and topic.status != 'approved':
-        topic.status = 'approved'
+    # Topic approval is a separate faculty decision; document review never bypasses it.
 
     db.session.commit()
 
@@ -611,6 +619,9 @@ def download_feedback_file(sub_id):
     if not sub.feedback_file_url:
         return jsonify({"error": "Không có file đính kèm phản hồi"}), 404
     file_path = os.path.join('static', sub.feedback_file_url)
+    if not os.path.isfile(file_path):
+        from flask import current_app
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], sub.feedback_file_url.removeprefix('uploads/'))
     if not os.path.exists(file_path):
         return jsonify({"error": "File không tồn tại trên hệ thống"}), 404
     return send_file(os.path.abspath(file_path), as_attachment=True, download_name=sub.feedback_file_name or os.path.basename(file_path))

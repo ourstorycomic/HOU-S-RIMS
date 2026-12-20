@@ -54,6 +54,9 @@ data/uploads/*
 *.ods
 # Keep example or default data
 !data/Tong_hop_du_lieu_khao_sat_day_du_sach_final.csv
+!qa/test-cases.csv
+!qa/issues.csv
+!qa/fix-test-cases.csv
 
 # Logs
 *.log
@@ -89,3 +92,8 @@ tmp/
 
 # Scratch directory
 scratch/
+
+# Private runtime files and local secrets (never commit user uploads).
+/uploads/
+/static/uploads/
+*.key

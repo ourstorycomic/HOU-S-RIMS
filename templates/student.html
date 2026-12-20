@@ -1,4 +1,3 @@
-<!--templates/student.html-->
 {% extends "base.html" %}
 
 {% block title %}Cổng Sinh Viên - HOU S-RIMS{% endblock %}
@@ -34,119 +33,7 @@
                     {{ unread_count + pending_inv_count }}
                 </span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg p-0 mt-3"
-                style="width: 330px; border-radius: 12px; overflow: hidden;">
-                <li class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
-                    <h6 class="fw-bold mb-0 text-dark">Thông báo</h6>
-                    <a href="javascript:void(0)" class="small text-primary fw-bold text-decoration-none"
-                        onclick="event.preventDefault(); window.showAllNotifications()">Xem tất cả</a>
-                </li>
-
-                <div id="notifDropdownList" style="max-height: 360px; overflow-y: auto;">
-                    {% for inv in received_invitations if inv.status in ['pending', 'invited'] %}
-                    {% set topic = inv.group.topics[0] if inv.group and inv.group.topics else None %}
-                    {% set is_pending = true %}
-                    {% set is_accepted = inv.status in ['accepted', 'joined'] %}
-                    <li>
-                        <div class="dropdown-item p-3 border-bottom {% if is_pending %}bg-warning-subtle{% else %}bg-white{% endif %}">
-                            <div class="d-flex gap-3 align-items-start">
-                                <div class="{% if is_accepted %}bg-success text-white{% elif is_pending %}bg-warning text-dark{% else %}bg-secondary-subtle text-secondary{% endif %} rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
-                                    <i class="fa-solid {% if is_accepted %}fa-check{% elif is_pending %}fa-users{% else %}fa-xmark{% endif %}"></i>
-                                </div>
-                                <div class="flex-grow-1" style="white-space: normal;">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="fw-bold small text-dark">Lời mời tham gia nhóm NCKH</span>
-                                        {% if is_accepted %}
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 10px;"><i class="fa-solid fa-check me-1"></i>Đã chấp nhận</span>
-                                        {% elif is_pending %}
-                                            <span class="badge bg-warning text-dark rounded-pill" style="font-size: 10px;">Chờ phản hồi</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary-subtle text-secondary rounded-pill" style="font-size: 10px;">Đã từ chối</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="small text-muted mb-2" style="line-height: 1.4;">
-                                        Bạn được mời vào nhóm <strong>{{ inv.group.name }}</strong>
-                                        {% if topic %} - Đề tài: <em>{{ topic.title }}</em>{% endif %}
-                                    </div>
-                                    {% if is_pending %}
-                                    <div class="d-flex gap-2">
-                                        <button class="btn btn-sm btn-dark rounded-pill px-3 py-1" style="font-size: 11px;" onclick="handleGroupInvitation({{ inv.group_id }}, 'accepted')">
-                                            <i class="fa-solid fa-check me-1"></i> Đồng ý
-                                        </button>
-                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 11px;" onclick="handleGroupInvitation({{ inv.group_id }}, 'rejected')">
-                                            <i class="fa-solid fa-xmark me-1"></i> Từ chối
-                                        </button>
-                                    </div>
-                                    {% elif is_accepted %}
-                                    <div class="text-success small fw-semibold" style="font-size: 11px;">
-                                        <i class="fa-solid fa-circle-check me-1"></i> Đã chấp nhận lời mời tham gia nhóm.
-                                    </div>
-                                    {% else %}
-                                    <div class="text-muted small fst-italic" style="font-size: 11px;">
-                                        <i class="fa-solid fa-ban me-1"></i> Đã từ chối lời mời này.
-                                    </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    {% endfor %}
-
-                    {% if notifications %}
-                        {% for notif in notifications %}
-                        {% set is_faculty_approved = 'Khoa' in notif.content and ('phê duyệt' in notif.content or 'ĐÃ PHÊ DUYỆT' in notif.content) %}
-                        {% set is_faculty_revision = 'Khoa' in notif.content and ('chỉnh sửa' in notif.content or 'YÊU CẦU' in notif.content) %}
-                        {% set is_lecturer_review = 'Giảng viên' in notif.content or 'GV' in notif.content or 'đánh giá' in notif.content or 'hướng dẫn' in notif.content %}
-                        <li>
-                            <a class="dropdown-item p-3 border-bottom d-flex gap-3 align-items-start notif-dropdown-item {% if not notif.is_read %}notif-unread{% else %}notif-read{% endif %}" 
-                               href="javascript:void(0)" 
-                               data-notif-id="{{ notif.id }}" 
-                               data-notif-content="{{ notif.content | e }}" 
-                               onclick="event.preventDefault(); window.handleNotifItemClick(this, event)">
-                                <div class="{% if is_faculty_approved %}bg-success-subtle text-success{% elif is_faculty_revision %}bg-danger-subtle text-danger{% elif is_lecturer_review %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %} rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
-                                    <i class="{% if is_faculty_approved %}fa-solid fa-stamp{% elif is_faculty_revision %}fa-solid fa-triangle-exclamation{% elif is_lecturer_review %}fa-solid fa-chalkboard-user{% else %}fa-regular fa-bell{% endif %}"></i>
-                                </div>
-                                <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="fw-bold small mb-1 d-flex align-items-center justify-content-between">
-                                        <span class="{% if is_faculty_approved %}text-success{% elif is_faculty_revision %}text-danger{% elif is_lecturer_review %}text-primary{% else %}text-dark{% endif %}">
-                                            {% if is_faculty_approved %}
-                                                <i class="fa-solid fa-circle-check me-1"></i>Khoa đã phê duyệt
-                                            {% elif is_faculty_revision %}
-                                                <i class="fa-solid fa-triangle-exclamation me-1"></i>Khoa yêu cầu sửa
-                                            {% elif is_lecturer_review %}
-                                                <i class="fa-solid fa-user-tie me-1"></i>Đánh giá từ GVHD
-                                            {% else %}
-                                                Thông báo hệ thống
-                                            {% endif %}
-                                        </span>
-                                        {% if not notif.is_read %}
-                                            <span class="badge bg-primary text-white rounded-pill px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size: 9.5px;">
-                                                <span style="width: 5px; height: 5px; border-radius: 50%; background-color: #ffffff; display: inline-block;"></span>Chưa đọc
-                                            </span>
-                                        {% else %}
-                                            <span class="text-muted d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size: 10px; font-weight: 500;">
-                                                <span style="width: 5px; height: 5px; border-radius: 50%; background-color: #cbd5e1; display: inline-block;"></span>Đã đọc
-                                            </span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="small text-muted mb-1" style="line-height: 1.4; white-space: normal;">{{ notif.content.split('|||')[0] | striptags | replace('\n', ' ') | truncate(95) }}</div>
-                                    <div class="text-muted" style="font-size: 10px;">{{ notif.created_at.strftime('%d/%m/%Y %H:%M') if notif.created_at else '' }}</div>
-                                </div>
-                            </a>
-                        </li>
-                        {% endfor %}
-                    {% endif %}
-
-                    {% if not notifications and not received_invitations %}
-                        <li class="p-4 text-center text-muted small">Không có thông báo nào</li>
-                    {% endif %}
-                </div>
-
-                <li class="p-2 bg-light text-center border-top d-flex justify-content-between px-3">
-                    <a href="javascript:void(0)" class="small text-muted fw-bold text-decoration-none" style="font-size: 11px;" onclick="event.preventDefault(); window.showAllNotifications()">Xem tất cả</a>
-                    <a href="javascript:void(0)" class="small text-danger fw-bold text-decoration-none" style="font-size: 11px;" onclick="event.preventDefault(); window.deleteAllReadNotifications()"><i class="fa-solid fa-trash me-1"></i> Xóa thư đã đọc</a>
-                </li>
-            </ul>
+            {% include 'components/notification_menu.html' %}
         </div>
 
         <div class="dropdown border-start ps-3">
@@ -157,16 +44,16 @@
                         {{ session.get('user_name', 'Sinh Viên') }}
                     </div>
                     <div class="fw-bold text-uppercase" style="font-size: 10px; color: #6366f1 !important;">
-                        K21-CNTT / SV001
+                        {{ current_user.class_name or 'Sinh viên' }} / {{ current_user.student_id or current_user.username }}
                     </div>
                 </div>
                 <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
                     style="width: 35px; height: 35px; font-size: 12px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;">
-                    {{ session.get('user_name', 'S')[0] | upper }}
+                    {% if current_user and current_user.avatar_url %}<img src="{{ url_for('static',filename=current_user.avatar_url) }}" alt="Ảnh đại diện" class="rounded-circle w-100 h-100 object-fit-cover">{% else %}{{ session.get('user_name', 'S')[0] | upper }}{% endif %}
                 </div>
             </div>
             <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
-                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalProfile"><i
+                <li><a class="dropdown-item" href="/student/profile"><i
                             class="fa-regular fa-id-badge me-2"></i> Hồ sơ cá nhân</a></li>
                 <li>
                     <hr class="dropdown-divider">
@@ -253,18 +140,18 @@
         </div>
         {% endif %}
 
-        <!-- HERO BANNER TÍCH HỢP AI CHATBOT VÀ GỢI Ý ĐỀ TÀI ĐỘNG TỪ DB -->
+        <!-- Research overview and topic exploration. -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white position-relative overflow-hidden"
             style="background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 45%, #38bdf8 100%);">
             <div class="position-relative z-1" style="max-width: 90%;">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge rounded-pill fw-semibold px-3 py-1" 
+                    <span class="badge rounded-pill fw-semibold px-3 py-1"
                         style="background: rgba(255,255,255,0.22); backdrop-filter: blur(8px); color: #ffffff; font-size: 11px; border: 1px solid rgba(255,255,255,0.35);">
                         <i class="fa-solid fa-graduation-cap me-1"></i> HỆ THỐNG CỐ VẤN NCKH
                     </span>
                     <span class="small text-white-50 font-medium">• Khoa Công nghệ thông tin</span>
                 </div>
-                
+
                 <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">
                     Khám phá ý tưởng & Định hướng đề tài
                 </h4>
@@ -275,7 +162,7 @@
                 <!-- Hướng nghiên cứu ngắn gọn -->
                 <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top" style="border-color: rgba(255,255,255,0.25) !important;">
                     <span class="small fw-semibold me-1 text-white" style="font-size: 12px;">Lĩnh vực trọng điểm:</span>
-                    
+
                     {% set key_fields = [
                         'Trí tuệ nhân tạo',
                         'An toàn thông tin',
@@ -283,23 +170,22 @@
                         'Xử lý ngôn ngữ tự nhiên',
                         'Hệ thống nhúng & IoT'
                     ] %}
-                    
+
                     {% for name in key_fields %}
                     <button type="button" class="btn btn-sm bg-white fw-bold rounded-pill px-3 py-1 shadow-sm border-0 transition"
                         style="font-size: 12px; color: #0284c7 !important;"
-                        onclick="askAiIdea('Gợi ý cho em 3 ý tưởng đề tài NCKH sinh viên thuộc hướng ' + '{{ name }}' + ' và Thầy/Cô phù hợp trong Khoa!')">
+                        onclick="askAiIdea('Gợi ý cho em 3 ý tưởng đề tài NCKH sinh viên thuộc hướng ' + {{ (name)|tojson|forceescape }} + ' và Thầy/Cô phù hợp trong Khoa!')">
                         {{ name }}
                     </button>
                     {% endfor %}
                 </div>
             </div>
-            <!-- Chìm họa tiết học đường năng động ở góc banner -->
-            <i class="fa-solid fa-lightbulb position-absolute text-white"
-                style="font-size: 160px; right: -25px; bottom: -35px; opacity: 0.12; pointer-events: none;"></i>
+
+
         </div>
 
         <div class="row g-4">
-            <!-- CỘT TRÁI: AI CHATBOX THÔNG MINH GỢI Ý ĐỀ TÀI -->
+            <!-- Research assistant. -->
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-column" style="min-height: 580px;">
                     <!-- Header Chatbox -->
@@ -307,12 +193,12 @@
                         <div class="d-flex align-items-center gap-3">
                             <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white shadow-xs"
                                 style="width: 38px; height: 38px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; font-size: 13px; font-weight: 700; border-radius: 10px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35); letter-spacing: 0.5px;">
-                                AI
+                                NC
                             </div>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark">Cố vấn Đề tài NCKH</h6>
+                                <h6 class="fw-bold mb-0 text-dark">Trợ lý nghiên cứu</h6>
                                 <small class="text-muted" style="font-size: 11.5px;">
-                                    Khoa Công nghệ thông tin • Trực tuyến
+                                    Hỗ trợ bằng AI · Nội dung tham khảo
                                 </small>
                             </div>
                         </div>
@@ -327,14 +213,14 @@
                         <div class="d-flex align-items-start gap-2.5 mb-3 fade-in">
                             <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 shadow-xs"
                                 style="width: 32px; height: 32px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 8px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);">
-                                AI
+                                NC
                             </div>
                             <div class="bg-white p-3.5 rounded-4 shadow-xs border text-dark" style="max-width: 88%; font-size: 13.5px; line-height: 1.6;">
                                 <p class="fw-semibold mb-2 text-dark">Xin chào {{ current_user.full_name }},</p>
-                                <p class="mb-2">Hệ thống Cố vấn NCKH hỗ trợ bạn tìm kiếm và hoàn thiện ý tưởng đề tài, định hướng công nghệ và kết nối với các Thầy/Cô hướng dẫn trong Khoa.</p>
+                                <p class="mb-2">Trao đổi về ý tưởng đề tài, phương pháp nghiên cứu hoặc hướng dẫn lựa chọn giảng viên phù hợp. Nội dung gợi ý cần được đối chiếu với tài liệu và người hướng dẫn.</p>
                                 <p class="mb-2 text-muted small">Bạn có thể hỏi về:</p>
                                 <ul class="mb-0 ps-3 text-muted small">
-                                    <li>Gợi ý ý tưởng theo chuyên ngành (Trí tuệ nhân tạo, An toàn thông tin, Phần mềm, IoT...).</li>
+                                    <li>Gợi ý ý tưởng theo hướng nghiên cứu (Trí tuệ nhân tạo, An toàn thông tin, Phần mềm, IoT...).</li>
                                     <li>Tìm đề tài phù hợp với định hướng của Thầy/Cô bạn muốn theo học.</li>
                                     <li>Phát triển mở rộng từ các đề tài đã được phê duyệt trong danh mục.</li>
                                 </ul>
@@ -346,7 +232,7 @@
                     <div class="px-4 py-2.5 bg-light border-top d-flex flex-wrap gap-2 align-items-center">
                         <span class="text-muted fw-medium" style="font-size: 11.5px;">Gợi ý câu hỏi:</span>
                         <button type="button" class="btn btn-white btn-sm border rounded-pill shadow-xs py-1 px-3 text-dark fw-medium" style="font-size: 12px;"
-                            onclick="askAiIdea('Gợi ý cho em 3 đề tài hot về Trí tuệ nhân tạo & Học sâu phù hợp sinh viên năm 3-4!')">
+                            onclick="askAiIdea('Gợi ý 3 đề tài về trí tuệ nhân tạo và học sâu phù hợp với sinh viên năm 3–4.')">
                             3 đề tài AI & Học sâu
                         </button>
                         <button type="button" class="btn btn-white btn-sm border rounded-pill shadow-xs py-1 px-3 text-dark fw-medium" style="font-size: 12px;"
@@ -377,10 +263,10 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <h6 class="fw-bold mb-0 text-dark">Giảng viên Khoa CNTT</h6>
-                        <span class="badge bg-primary-subtle text-primary rounded-pill">17 GVHD</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">{{ explore_mentors|length }} giảng viên</span>
                     </div>
-                    <p class="text-muted small mb-3">Các Thầy/Cô hướng dẫn tiêu biểu từ QĐ 1440. Bạn có thể nhờ AI tư vấn đề tài phù hợp với từng Thầy/Cô:</p>
-                    
+                    <p class="text-muted small mb-3">Tham khảo hồ sơ giảng viên và hướng nghiên cứu để lựa chọn đề tài phù hợp.</p>
+
                     <div class="d-flex flex-column gap-2.5 flex-grow-1 overflow-y-auto" style="max-height: 420px;">
                         {% if explore_mentors %}
                             {% for m in explore_mentors %}
@@ -400,14 +286,14 @@
                                 </div>
                                 <div class="mt-2 pt-2 border-top d-flex justify-content-end">
                                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-2.5 py-0.5 text-nowrap fw-semibold" style="font-size: 11px;"
-                                        onclick="askAiIdea('Em muốn đăng ký nghiên cứu với Thầy/Cô {{ m.full_name }} (chuyên môn: {{ m.bio }}). AI hãy gợi ý cho em 2 đề tài phù hợp!')">
+                                        onclick="askAiIdea({{ ('Em muốn đăng ký nghiên cứu với Thầy/Cô ' ~ m.full_name ~ ' (chuyên môn: ' ~ (m.bio or '') ~ '). Hãy gợi ý hai đề tài phù hợp.')|tojson|forceescape }})">
                                         Tư vấn đề tài
                                     </button>
                                 </div>
                             </div>
                             {% endfor %}
                         {% else %}
-                            <div class="text-muted small text-center py-4">Đang tải danh sách giảng viên...</div>
+                            <div class="text-muted small text-center py-4">Chưa có giảng viên trong danh sách.</div>
                         {% endif %}
                     </div>
 
@@ -422,10 +308,10 @@
         <!-- PHẦN DƯỚI: ĐỀ TÀI NCKH TIÊU BIỂU KHOA CNTT (LẤY TỪ DB) -->
         <div class="mt-4 pt-2">
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bold mb-0 text-dark">Đề tài NCKH Khoa CNTT (QĐ 1440/QĐ-ĐHM)</h5>
-                <span class="text-muted small">Cơ sở dữ liệu thực tế: <strong>23 đề tài</strong> đã phê duyệt</span>
+                <h5 class="fw-bold mb-0 text-dark">Danh mục đề tài nghiên cứu</h5>
+                <span class="text-muted small"><strong>{{ explore_topics|length }} đề tài</strong> đang hiển thị</span>
             </div>
-            
+
             <div class="row g-3">
                 {% if explore_topics %}
                     {% for t in explore_topics %}
@@ -445,7 +331,7 @@
                                      {{ t.mentor.full_name if t.mentor else 'Khoa CNTT' }}
                                 </span>
                                 <button type="button" class="btn btn-link btn-sm text-primary p-0 text-decoration-none fw-bold flex-shrink-0" style="font-size: 11.5px;"
-                                    onclick="askAiIdea('Hãy phân tích và gợi ý hướng mở rộng ý tưởng nghiên cứu mới mẻ từ đề tài: \'{{ t.title }}\'!')">
+                                    onclick="askAiIdea({{ ('Hãy phân tích và gợi ý hướng mở rộng ý tưởng nghiên cứu từ đề tài: ' ~ t.title)|tojson|forceescape }})">
                                     Gợi ý phát triển
                                 </button>
                             </div>
@@ -470,19 +356,19 @@
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;');
-                
+
                 // Headings
                 escaped = escaped.replace(/^### (.*$)/gim, '<h6 class="fw-bold text-primary mt-2 mb-1">$1</h6>');
                 escaped = escaped.replace(/^## (.*$)/gim, '<h5 class="fw-bold text-dark mt-2.5 mb-1.5">$1</h5>');
-                
+
                 // Bold & Italic
                 escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
                 escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
-                
+
                 // Bullet points
                 escaped = escaped.replace(/^\s*[•\-\*]\s+(.*$)/gim, '<li class="ms-3 mb-1">$1</li>');
                 escaped = escaped.replace(/(<li.*<\/li>)/s, '<ul class="mb-2 ps-2">$1</ul>');
-                
+
                 // Line breaks
                 escaped = escaped.replace(/\n/g, '<br>');
                 return escaped;
@@ -519,7 +405,7 @@
                     <div id="${loadingId}" class="d-flex align-items-start gap-2.5 mb-3 fade-in">
                         <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 shadow-xs"
                             style="width: 32px; height: 32px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 8px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);">
-                            AI
+                            NC
                         </div>
                         <div class="bg-white p-3 rounded-4 shadow-xs border text-muted" style="font-size: 13px;">
                             <div class="d-flex align-items-center gap-2">
@@ -557,7 +443,7 @@
                         aiChatHistory.push({ role: 'assistant', content: replyText });
                         if (aiChatHistory.length > 8) aiChatHistory = aiChatHistory.slice(-8);
                     } else {
-                        replyText = '⚠️ ' + (data.error || 'Có lỗi xảy ra khi kết nối tới AI. Vui lòng thử lại sau.');
+                        replyText = data.error || 'Dịch vụ trợ lý hiện chưa sẵn sàng. Vui lòng thử lại sau.';
                     }
 
                     // Render phản hồi AI
@@ -565,7 +451,7 @@
                         <div class="d-flex align-items-start gap-2.5 mb-3 fade-in">
                             <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 shadow-xs"
                                 style="width: 32px; height: 32px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 8px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);">
-                                AI
+                                NC
                             </div>
                             <div class="bg-white p-3.5 rounded-4 shadow-xs border text-dark" style="max-width: 88%; font-size: 13.5px; line-height: 1.6; border-bottom-left-radius: 4px;">
                                 ${formatMarkdown(replyText)}
@@ -585,7 +471,7 @@
                                 <i class="fa-solid fa-triangle-exclamation"></i>
                             </div>
                             <div class="bg-white p-3 rounded-4 shadow-xs border border-danger text-danger small">
-                                Không thể kết nối đến máy chủ AI. Vui lòng kiểm tra lại mạng hoặc thử lại.
+                                Không thể kết nối đến dịch vụ trợ lý. Vui lòng kiểm tra kết nối mạng và thử lại.
                             </div>
                         </div>
                     `;
@@ -617,7 +503,7 @@
                     <div class="d-flex align-items-start gap-2.5 mb-3 fade-in">
                         <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 shadow-xs"
                             style="width: 32px; height: 32px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 8px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);">
-                            AI
+                            NC
                         </div>
                         <div class="bg-white p-3.5 rounded-4 shadow-xs border text-dark" style="max-width: 88%; font-size: 13.5px; line-height: 1.6;">
                             <p class="fw-semibold mb-2 text-dark">Cuộc trò chuyện đã được làm mới</p>
@@ -767,7 +653,7 @@
         }
     </style>
 
-    <!-- VIEW: TÌM KIẾM MENTOR (DANH SÁCH GIẢNG VIÊN HƯỚNG DẪN) -->
+    <!-- VIEW: TÌM GIẢNG VIÊN HƯỚNG DẪN (DANH SÁCH GIẢNG VIÊN HƯỚNG DẪN) -->
     <div id="view-s-mentors" class="fade-in {% if current_active_tab != 's-mentors' %}hidden{% endif %} {% if my_topics %}has-registered-topic{% endif %}">
         <!-- 1. SUBVIEW: DANH SÁCH MENTORS -->
         <div id="s-mentors-list">
@@ -783,7 +669,7 @@
                         <span class="small text-white-50 font-medium">• Khoa Công nghệ thông tin</span>
                     </div>
                     <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">GIẢNG VIÊN HƯỚNG DẪN NCKH</h4>
-                    <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học 2025 - 2026 • Đồng hành và định hướng tiềm năng NCKH</p>
+                    <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học {{ active_batch.academic_year if active_batch else current_academic_year() }} • Đồng hành và định hướng tiềm năng NCKH</p>
                 </div>
                 <i class="fa-solid fa-chalkboard-user position-absolute text-white"
                     style="font-size: 130px; right: -15px; bottom: -25px; opacity: 0.12; pointer-events: none;"></i>
@@ -836,13 +722,13 @@
                     {% set clean_name = m.full_name.replace('PGS. TS. ', '').replace('PGS.TS. ', '').replace('PGS. ', '').replace('TS. ', '').replace('ThS. ', '').strip() %}
                     {% set parts = clean_name.split(' ') %}
                     {% set initials = (parts[-2][0] + parts[-1][0]).upper() if parts|length >= 2 else (parts[0][:2]).upper() %}
-                    {% set count = m.topics_mentored|length if m.topics_mentored else 0 %}
-                    {% set is_full = count >= 5 %}
+                    {% set count = m.current_load %}
+                    {% set is_full = count >= m.current_quota %}
                     {% set bio_parts = m.bio.split(',') if m.bio else ['Công nghệ thông tin'] %}
                     {% set bio_tag = bio_parts[0].strip() %}
 
-                    <div class="col-lg-6 col-12 mentor-item" 
-                         data-name="{{ m.full_name }}" 
+                    <div class="col-lg-6 col-12 mentor-item"
+                         data-name="{{ m.full_name }}"
                          data-dept="{{ m.faculty or 'Khoa Công nghệ thông tin' }}"
                          data-field="{{ m.bio or 'Công nghệ thông tin' }} {{ m.full_name }}">
                         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between hover-shadow transition">
@@ -891,11 +777,11 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                                 <div class="small text-muted font-medium">
-                                    Tải trọng: <strong class="{% if is_full %}text-secondary{% else %}text-dark{% endif %} fw-bold">{{ count }}/5 nhóm</strong>
+                                    Tải trọng: <strong class="{% if is_full %}text-secondary{% else %}text-dark{% endif %} fw-bold">{{ count }}/{{ m.current_quota }} nhóm</strong>
                                 </div>
                                 <div class="d-flex gap-2">
                                     <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 fw-medium px-3"
-                                        onclick="showStudentMentorDetail('{{ m.full_name }}', '{{ m.faculty or 'Khoa Công nghệ thông tin' }}', '{{ count }}/5 nhóm', '{{ 'Đã đủ chỉ tiêu' if is_full else 'Đang nhận thêm' }}', '{{ initials }}', '{{ (m.bio or '')|replace('\'', '\\\'') }}', '{{ bio_tag|replace('\'', '\\\'') }}')">
+                                        onclick="showStudentMentorDetail({{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or 'Khoa Công nghệ thông tin')|tojson|forceescape }}, '{{ count }}/{{ m.current_quota }} nhóm', {{ ('Đã đủ chỉ tiêu' if is_full else 'Đang nhận thêm')|tojson|forceescape }}, {{ (initials)|tojson|forceescape }}, {{ ((m.bio or ''))|tojson|forceescape }}, {{ (bio_tag)|tojson|forceescape }})">
                                         Chi tiết
                                     </button>
                                     {% if is_full %}
@@ -905,7 +791,7 @@
                                     {% else %}
                                     <button type="button" class="btn btn-primary btn-sm rounded-3 fw-medium px-3"
                                         style="background-color: #2563eb; border-color: #2563eb;"
-                                        onclick="applyForMentor('{{ m.full_name }}', '{{ m.faculty or 'Khoa Công nghệ thông tin' }}')">
+                                        onclick="applyForMentor({{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or 'Khoa Công nghệ thông tin')|tojson|forceescape }})">
                                         Chọn Mentor
                                     </button>
                                     {% endif %}
@@ -960,7 +846,7 @@
                             <div>
                                 <h3 id="detailMentorName" class="fw-bold mb-1 text-white">Giảng viên Hướng dẫn</h3>
                                 <div class="d-flex align-items-center gap-2 mb-2 text-white-50 small">
-                                    
+
                                     <span id="detailMentorDept">Khoa Công nghệ Thông tin</span>
                                 </div>
                                 <div>
@@ -974,7 +860,7 @@
                         <div class="p-3 rounded-4 shadow-sm"
                             style="background: rgba(255,255,255,0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); min-width: 200px;">
                             <div class="small text-white-50">Tải trọng hiện tại:</div>
-                            <div id="detailMentorLoad" class="h5 fw-bold text-white mb-2">2/5 nhóm</div>
+                            <div id="detailMentorLoad" class="h5 fw-bold text-white mb-2">Chưa tải thông tin</div>
                             <div class="pt-2 border-top border-white-50 d-flex align-items-center gap-2">
                                 <span class="p-1 bg-success rounded-circle"></span>
                                 <span id="detailMentorStatus" class="fw-bold small text-white">Đang nhận thêm</span>
@@ -1052,7 +938,7 @@
             style="background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 50%, #38bdf8 100%);">
             <div class="position-relative z-1">
                 <h4 class="fw-bold mb-1 text-uppercase tracking-wide">TÌM KIẾM THÀNH VIÊN GHÉP NHÓM NCKH</h4>
-                <p class="mb-0 text-white-50 small font-medium">KHOA CÔNG NGHỆ THÔNG TIN • NĂM HỌC 2025 - 2026 • KẾT NỐI ĐỒNG ĐỘI CÙNG ĐỊNH HƯỚNG</p>
+                <p class="mb-0 text-white-50 small font-medium">KHOA CÔNG NGHỆ THÔNG TIN • NĂM HỌC {{ active_batch.academic_year if active_batch else current_academic_year() }} • KẾT NỐI ĐỒNG ĐỘI CÙNG ĐỊNH HƯỚNG</p>
             </div>
         </div>
 
@@ -1148,7 +1034,7 @@
                                     {% endif %}
                                 </div>
                             </div>
-                            
+
                             <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 small fw-semibold">
                                     <i class="fa-solid fa-laptop-code me-1"></i> {{ st.major }}
@@ -1170,7 +1056,7 @@
                                 "{{ st.user.bio or 'Sinh viên tích cực, mong muốn tìm kiếm đồng đội để cùng đăng ký đề tài NCKH và hoàn thiện báo cáo đạt kết quả tốt nhất.' }}"
                             </p>
                         </div>
-                        
+
                         <div class="d-flex justify-content-between align-items-center pt-3 border-top gap-2">
                             <div class="d-flex gap-2">
                                 <a href="/profile/{{ st.user.student_id or st.user.id }}" class="btn btn-outline-secondary btn-sm rounded-3 fw-bold px-3">
@@ -1231,109 +1117,7 @@
     </div>
 
     <div id="view-s-profile" class="fade-in {% if current_active_tab != 's-profile' %}hidden{% endif %}">
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-            <div class="row align-items-center">
-                <div class="col-md-2 text-center">
-                    <div class="bg-primary text-white rounded-4 d-flex align-items-center justify-content-center mx-auto shadow"
-                        style="width: 100px; height: 100px; font-size: 40px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-                        {{ (current_user.full_name[:2] | upper) if current_user and current_user.full_name else 'SV' }}
-                    </div>
-                </div>
-                <div class="col-md-7">
-                    <h3 class="fw-bold mb-1">{{ current_user.full_name | upper if current_user else 'SINH VIÊN' }}</h3>
-                    <p class="text-muted fw-bold mb-3">{{ current_user.email if current_user else '' }} &bull; Mã SV: {{ current_user.student_id if current_user and current_user.student_id else (current_user.username if current_user else 'N/A') }}</p>
-                    <div class="d-flex gap-4">
-                        <div class="text-center bg-light rounded-3 p-2 px-3">
-                            <div class="small text-muted fw-bold">ĐỀ TÀI THAM GIA</div>
-                            <div class="h5 fw-bold mb-0">{{ my_topics | length if my_topics else 0 }}</div>
-                        </div>
-                        <div class="text-center bg-light rounded-3 p-2 px-3">
-                            <div class="small text-muted fw-bold">GIẢI THƯỞNG</div>
-                            <div class="h5 fw-bold text-success mb-0">{{ achievements | length if achievements else 0 }}</div>
-                        </div>
-                        <div class="text-center bg-light rounded-3 p-2 px-3">
-                            <div class="small text-muted fw-bold">ĐIỂM NCKH</div>
-                            <div class="h5 fw-bold text-primary mb-0">--</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 text-end">
-                    <button class="btn btn-outline-primary rounded-pill px-3 py-2 fw-bold mb-2 w-100" data-bs-toggle="modal" data-bs-target="#modalEditProfile">
-                        <i class="fa-solid fa-pen-to-square me-2"></i> CẬP NHẬT THÔNG TIN
-                    </button>
-                    <button class="btn btn-dark rounded-pill px-3 py-2 fw-bold w-100" onclick="window.print()">
-                        <i class="fa-solid fa-file-arrow-down me-2"></i> XUẤT PORTFOLIO (PDF)
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="fw-bold text-warning mb-0"><i class="fa-solid fa-medal me-2"></i> Chứng nhận & Giải thưởng</h6>
-                        <button class="btn btn-sm btn-light rounded-circle" data-bs-toggle="modal" data-bs-target="#modalAddAchievement"><i class="fa-solid fa-plus text-muted"></i></button>
-                    </div>
-                    <div class="d-flex flex-column gap-2">
-                        {% if achievements %}
-                            {% for ach in achievements %}
-                            <div class="p-2 border rounded-3 position-relative group-hover">
-                                <div class="fw-bold small">{{ ach.name }}</div>
-                                <div class="text-muted" style="font-size: 11px;">{{ ach.year }} - {{ ach.description }}</div>
-                                <button class="btn btn-sm text-danger position-absolute top-0 end-0 py-0" onclick="deletePortfolioItem('achievements', {{ ach.id }})"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="text-center text-muted py-4">
-                                <i class="fa-solid fa-award fs-1 mb-3 d-block opacity-25"></i>
-                                <div class="small">Chưa có giải thưởng.</div>
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="fw-bold text-success mb-0"><i class="fa-solid fa-briefcase me-2"></i> Kinh nghiệm dự án</h6>
-                        <button class="btn btn-sm btn-light rounded-circle" data-bs-toggle="modal" data-bs-target="#modalAddExperience"><i class="fa-solid fa-plus text-muted"></i></button>
-                    </div>
-                    <div class="d-flex flex-column gap-2">
-                        {% if experiences %}
-                            {% for exp in experiences %}
-                            <div class="p-2 border rounded-3 position-relative group-hover">
-                                <div class="fw-bold small">{{ exp.project_name }}</div>
-                                <div class="text-muted" style="font-size: 11px;">Vai trò: {{ exp.role }} | {{ exp.duration }}</div>
-                                <div class="text-muted mt-1" style="font-size: 11px;">{{ exp.description }}</div>
-                                <button class="btn btn-sm text-danger position-absolute top-0 end-0 py-0" onclick="deletePortfolioItem('experiences', {{ exp.id }})"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="text-center text-muted py-4">
-                                <i class="fa-solid fa-laptop-code fs-1 mb-3 d-block opacity-25"></i>
-                                <div class="small">Chưa có kinh nghiệm dự án.</div>
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                    <h6 class="fw-bold text-primary mb-3">Kỹ năng NCKH</h6>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        {% if skills %}
-                            {% for sk in skills %}
-                            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill position-relative pe-4">
-                                {{ sk.name }}
-                                <i class="fa-solid fa-xmark position-absolute top-50 translate-middle-y cursor-pointer text-danger" style="right: 8px;" onclick="deletePortfolioItem('skills', {{ sk.id }})"></i>
-                            </span>
-                            {% endfor %}
-                        {% endif %}
-                        <span class="badge bg-light text-muted border border-dashed px-3 py-2 rounded-pill cursor-pointer" data-bs-toggle="modal" data-bs-target="#modalAddSkill">+ Thêm kỹ năng</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {% with profile_user=current_user %}{% include 'components/profile_portfolio.html' %}{% endwith %}
     </div>
 
     <div id="view-s-register" class="fade-in {% if current_active_tab != 's-register' %}hidden{% endif %}">
@@ -1354,7 +1138,7 @@
                             <span class="small text-white-50 font-medium">• Đợt xét duyệt chính thức</span>
                         </div>
                         <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">THÔNG TIN NHÓM NGHIÊN CỨU KHOA HỌC</h4>
-                        <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học 2025 - 2026</p>
+                        <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học {{ active_batch.academic_year if active_batch else current_academic_year() }}</p>
                     </div>
                     <i class="fa-solid fa-users-gear position-absolute text-white"
                         style="font-size: 130px; right: -15px; bottom: -25px; opacity: 0.12; pointer-events: none;"></i>
@@ -1391,7 +1175,7 @@
                                 {% if current_group and current_group.leader %}
                                 <div class="mt-2">
                                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" style="font-size: 11px;"
-                                        onclick="openChatWithMember({{ current_group.leader.id }}, '{{ (current_group.leader.full_name or '') | replace('\'', '\\\'') }}')">
+                                        onclick="openChatWithMember({{ current_group.leader.id }}, {{ ((current_group.leader.full_name or '') | replace('\'', '\\\''))|tojson|forceescape }})">
                                         <i class="fa-regular fa-comment-dots me-1"></i> Nhắn tin Trưởng nhóm
                                     </button>
                                 </div>
@@ -1524,7 +1308,7 @@
                         </div>
                         <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">ĐĂNG KÝ ĐỀ TÀI NCKH TRỰC TUYẾN</h4>
                         <div class="d-flex flex-wrap justify-content-between align-items-center">
-                            <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học 2025 - 2026 • Đợt 1</p>
+                            <p class="mb-0 text-white-50 small font-medium">{{ active_batch.name if active_batch else 'Chưa có đợt NCKH đang mở' }}</p>
                             <div id="draftAutoSaveIndicator" class="small text-white-50 font-medium"></div>
                         </div>
                     </div>
@@ -1548,7 +1332,7 @@
                         <div class="col-12">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <label class="form-label small fw-bold text-muted mb-0">
-                                    <i class="fa-solid fa-align-left text-primary me-1"></i> MÔ TẢ ĐỀ TÀI / Ý TƯỞNG NGHIÊN CỨU 
+                                    <i class="fa-solid fa-align-left text-primary me-1"></i> MÔ TẢ ĐỀ TÀI / Ý TƯỞNG NGHIÊN CỨU
                                     <span class="badge bg-light text-muted fw-normal ms-1">Tùy chọn</span>
                                 </label>
                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle small fw-semibold" style="font-size: 11px;">
@@ -1712,9 +1496,9 @@
                                 <label class="form-label small fw-bold text-muted mb-0">
                                     <i class="fa-regular fa-calendar-check text-primary me-1"></i> ĐỢT ĐĂNG KÝ NCKH <span class="text-danger">*</span>
                                 </label>
-                                <a href="javascript:void(0)" id="btnDownloadGuidanceDoc" 
+                                <a href="javascript:void(0)" id="btnDownloadGuidanceDoc"
                                    class="small fw-bold text-primary text-decoration-none d-inline-flex align-items-center gap-1"
-                                   onclick="handleDownloadBatchGuidanceDoc()" 
+                                   onclick="handleDownloadBatchGuidanceDoc()"
                                    title="Bấm để tải về văn bản hướng dẫn NCKH của đợt này">
                                     <i class="fa-solid fa-file-arrow-down"></i> VĂN BẢN HD
                                 </a>
@@ -1727,7 +1511,7 @@
                                     onchange="onRegisterBatchSelectChange(this)">
                                     {% if batches %}
                                         {% for b in batches %}
-                                            <option value="{{ b.id }}" 
+                                            <option value="{{ b.id }}"
                                                     data-guidance="{{ b.guidance_doc or '' }}"
                                                     data-deadline="{{ b.submission_deadline.strftime('%d/%m/%Y') if b.submission_deadline else '' }}"
                                                     {% if loop.first %}selected{% endif %}>
@@ -1735,7 +1519,7 @@
                                             </option>
                                         {% endfor %}
                                     {% else %}
-                                        <option value="1">Đợt 1 NCKH Sinh viên 2025 - 2026</option>
+                                        <option value="">Chưa có đợt NCKH đang mở</option>
                                     {% endif %}
                                 </select>
                             </div>
@@ -2009,7 +1793,7 @@
                                         {% for m in mentors[:3] %}
                                         <div
                                             class="p-2 bg-white border rounded-3 d-flex align-items-center justify-content-between hover-shadow transition cursor-pointer"
-                                            onclick="selectRegMentor({{ m.id }}, '{{ m.full_name }}', '{{ m.faculty or 'Khoa CNTT' }}', '{{ m.email or '' }}', '{{ (m.bio or '') | replace('\'', '\\\'') | replace('\n', ' ') }}')"
+                                            onclick="selectRegMentor({{ m.id }}, {{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or 'Khoa CNTT')|tojson|forceescape }}, {{ (m.email or '')|tojson|forceescape }}, {{ ((m.bio or '') | replace('\'', '\\\'') | replace('\n', ' '))|tojson|forceescape }})"
                                             title="Bấm để chọn Thầy/Cô {{ m.full_name }}">
                                             <div class="d-flex align-items-center gap-2">
                                                 <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center"
@@ -2025,13 +1809,13 @@
                                             </div>
                                             <div class="d-flex gap-1 align-items-center">
                                                 <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2 py-0.5" style="font-size: 10px;"
-                                                    onclick="event.stopPropagation(); showMentorDetailInfo({{ m.id }}, '{{ m.full_name }}', '{{ m.faculty or '' }}', '{{ m.email or '' }}', '{{ (m.bio or '') | replace('\'', '\\\'') | replace('\n', ' ') }}')" title="Xem thông tin chi tiết">
+                                                    onclick="event.stopPropagation(); showMentorDetailInfo({{ m.id }}, {{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or '')|tojson|forceescape }}, {{ (m.email or '')|tojson|forceescape }}, {{ ((m.bio or '') | replace('\'', '\\\'') | replace('\n', ' '))|tojson|forceescape }})" title="Xem thông tin chi tiết">
                                                     <i class="fa-solid fa-circle-info"></i>
                                                 </button>
                                                 <button type="button"
                                                     class="btn btn-light btn-sm rounded-pill px-2.5 py-1 text-primary fw-bold"
                                                     style="font-size: 11px;"
-                                                    onclick="event.stopPropagation(); selectRegMentor({{ m.id }}, '{{ m.full_name }}', '{{ m.faculty or 'Khoa CNTT' }}', '{{ m.email or '' }}', '{{ (m.bio or '') | replace('\'', '\\\'') | replace('\n', ' ') }}')">
+                                                    onclick="event.stopPropagation(); selectRegMentor({{ m.id }}, {{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or 'Khoa CNTT')|tojson|forceescape }}, {{ (m.email or '')|tojson|forceescape }}, {{ ((m.bio or '') | replace('\'', '\\\'') | replace('\n', ' '))|tojson|forceescape }})">
                                                     Chọn
                                                 </button>
                                             </div>
@@ -2305,7 +2089,7 @@
                                 {% if t and t.status == 'faculty_pending' %}
                                 Giảng viên hướng dẫn đã đồng ý phê duyệt. Đang chờ Hội đồng Khoa/Viện ra quyết định cuối cùng.
                                 {% elif t and t.status == 'approved' %}
-                                Đề tài đã được Khoa/Viện phê duyệt thành công! Bạn có thể bắt đầu nghiên cứu.
+                                Đề tài đã được Khoa/Viện phê duyệt thành công. Bạn có thể bắt đầu nghiên cứu.
                                 {% elif t and t.status == 'rejected' %}
                                 Đề tài bị Giảng viên từ chối hướng dẫn. Bạn có thể bấm "Chọn Giảng viên khác" bên dưới để tiếp tục gửi phê duyệt.
                                 {% elif t and t.status == 'waiting_for_members' %}
@@ -2577,8 +2361,8 @@
                     </div>
                     {% if group_mentor %}
                     <button class="btn btn-primary w-100 rounded-pill fw-bold small py-2 shadow-sm"
-                        style="background-color: #0284c7;" 
-                        onclick="openPrivateChatWithUser({{ group_mentor.id }}, '{{ group_mentor.full_name | escape }}')">
+                        style="background-color: #0284c7;"
+                        onclick="openPrivateChatWithUser({{ group_mentor.id }}, {{ (group_mentor.full_name | escape)|tojson|forceescape }})">
                         <i class="fa-solid fa-comment-dots me-1"></i> Trao đổi cá nhân với Mentor
                     </button>
                     {% else %}
@@ -2639,7 +2423,7 @@
                                     class="list-group-item list-group-item-action border-0 p-3 chat-group-item"
                                     data-group-id="{{ g.id }}"
                                     data-is-approved="true"
-                                    onclick="updateChatHeader('{{ display_group_name | escape }}', {{ g.id }}, 'group', true)">
+                                    onclick="updateChatHeader({{ (display_group_name | escape)|tojson|forceescape }}, {{ g.id }}, 'group', true)">
                                     <div class="d-flex align-items-center gap-3">
                                         <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                                             style="width: 40px; height: 40px; background-color: #6366f1 !important;"><i
@@ -2674,8 +2458,8 @@
                                     <p class="small text-muted mb-3" style="line-height: 1.5; font-size: 12px;">
                                         Đề tài hiện đang trong quá trình thẩm định. Nhóm trao đổi chung chỉ được kích hoạt sau khi Đề tài được <strong>Khoa / Viện phê duyệt chính thức</strong>.
                                     </p>
-                                    <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs" 
-                                        onclick="{% if current_group and current_group.mentor %}startPrivateChat({{ current_group.mentor.id }}, '{{ current_group.mentor.full_name | escape }}'){% else %}document.getElementById('private-tab')?.click(){% endif %}" 
+                                    <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs"
+                                        onclick="{% if current_group and current_group.mentor %}startPrivateChat({{ current_group.mentor.id }}, {{ (current_group.mentor.full_name | escape)|tojson|forceescape }}){% else %}document.getElementById('private-tab')?.click(){% endif %}"
                                         style="background-color: #0284c7;">
                                         <i class="fa-solid fa-chalkboard-user me-1"></i> Trao đổi cá nhân với Giảng viên
                                     </button>
@@ -2971,7 +2755,7 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h6 class="fw-bold mb-0 text-dark">
-                            <i class="fa-regular fa-bell me-2 text-danger"></i> Thông báo mới
+                            Thông báo mới
                             {% if notifications %}
                             <span class="badge bg-danger rounded-pill ms-1" style="font-size: 10px;">{{ notifications|length }}</span>
                             {% endif %}
@@ -2981,20 +2765,9 @@
 
                     <div class="d-flex flex-column gap-2" id="studentCalNotifsList">
                         {% if notifications %}
-                            {% for notif in notifications[:4] %}
-                            <div class="p-3 rounded-3 border bg-light notif-card-item cursor-pointer" onclick="window.handleNotifItemClick(this, event)" data-notif-id="{{ notif.id }}" data-notif-content="{{ notif.content | e }}">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size: 9px;">HỆ THỐNG</span>
-                                    <small class="text-muted" style="font-size: 10px;">{{ notif.created_at.strftime('%d/%m %H:%M') if notif.created_at else '' }}</small>
-                                </div>
-                                <div class="fw-semibold text-dark small" style="line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                    {{ notif.content | striptags }}
-                                </div>
-                            </div>
-                            {% endfor %}
+                            {% include 'components/notification_cards.html' %}
                         {% else %}
                             <div class="text-center py-3 text-muted small">
-                                <i class="fa-regular fa-bell-slash fs-4 d-block mb-1 text-secondary opacity-50"></i>
                                 Chưa có thông báo mới nào
                             </div>
                         {% endif %}
@@ -3024,7 +2797,7 @@
                     style="background-color: #1e1b4b;">
                     <h5 class="fw-bold mb-1">HỖ TRỢ NCKH</h5>
                     <i class="fa-solid fa-headset fs-1 mb-3 text-white-50"></i>
-                    <p class="small opacity-75 mb-3 px-2" style="font-size: 11px;">"Mọi thắc mắc về quy chế NCKH hoặc cần trợ giúp đặt lịch, sinh viên có thể trao đổi với Giảng viên qua Chatgroups."</p>
+                    <p class="small opacity-75 mb-3 px-2" style="font-size: 11px;">"Mọi thắc mắc về quy chế NCKH hoặc cần trợ giúp đặt lịch, sinh viên có thể trao đổi với Giảng viên qua Trao đổi nhóm."</p>
                     <button class="btn btn-light text-primary fw-bold rounded-pill w-100 shadow-sm" onclick="switchTab('s-chat')">
                         <i class="fa-regular fa-comments me-1"></i> MỞ CHATGROUPS
                     </button>
@@ -3035,42 +2808,22 @@
         </div>
     </div>
 
-    <div id="view-s-templates" class="fade-in {% if current_active_tab != 's-templates' %}hidden{% endif %}">
-        <div class="bg-white p-4 rounded-4 shadow-sm mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="fw-bold mb-0">Tài liệu & Biểu mẫu</h5><input type="text"
-                    class="form-control rounded-pill bg-light border-0 px-4 small" placeholder="Tìm tài liệu..."
-                    style="width: 250px;">
-            </div>
-            <div class="row g-4">
-                <div class="col-md-3">
-                    <div class="card border-0 shadow-sm p-4 h-100 text-center hover-shadow">
-                        <div class="mb-3"><i class="fa-regular fa-file-word text-primary fs-1"></i></div>
-                        <div class="fw-bold mb-1">Mẫu thuyết minh</div><button
-                            class="btn btn-light btn-sm fw-bold w-100 text-primary"
-                            onclick="showToast('Đang tải xuống...')">Tải xuống</button>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card border-0 shadow-sm p-4 h-100 text-center hover-shadow">
-                        <div class="mb-3"><i class="fa-regular fa-file-pdf text-danger fs-1"></i></div>
-                        <div class="fw-bold mb-1">Quy định trình bày</div><button
-                            class="btn btn-light btn-sm fw-bold w-100 text-primary"
-                            onclick="showToast('Đang tải xuống...')">Tải xuống</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <div id="view-s-templates" class="fade-in {% if current_active_tab != 's-templates' %}hidden{% endif %}"><div class="bg-white p-4 rounded-4 shadow-sm mb-4">
+<h5>Tài liệu &amp; Biểu mẫu</h5><p class="text-muted">Các mẫu dưới đây dùng để tham khảo. Ưu tiên hướng dẫn do Khoa ban hành.</p>
+<div class="d-flex gap-2 flex-wrap mb-4">
+<a class="btn btn-outline-primary" href="/api/documents/templates/builtin/outline">Tải mẫu đề cương (Word)</a>
+<a class="btn btn-outline-primary" href="/api/documents/templates/builtin/progress">Tải mẫu tiến độ (Word)</a>
+<a class="btn btn-outline-primary" href="/api/documents/templates/builtin/final">Tải mẫu tổng kết (Word)</a></div>
+<h6>Tài liệu do Khoa ban hành</h6><div class="list-group" data-official-templates>Đang tải tài liệu...</div></div></div>
 
     <!-- SUBMISSION & REPORT VIEW -->
     <div id="view-s-submit" class="fade-in {% if current_active_tab != 's-submit' %}hidden{% endif %}">
         {% set active_topic = my_topics[0] if my_topics and my_topics|length > 0 else none %}
-        
+
         <!-- Header Banner (Compact & Sleek) -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 px-4 mb-3 text-white position-relative overflow-hidden" 
+        <div class="card border-0 shadow-sm rounded-4 p-3 px-4 mb-3 text-white position-relative overflow-hidden"
              style="background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 50%, #38bdf8 100%);">
-            <div class="position-absolute end-0 top-50 translate-middle-y me-4 text-white d-none d-md-block" 
+            <div class="position-absolute end-0 top-50 translate-middle-y me-4 text-white d-none d-md-block"
                  style="font-size: 85px; pointer-events: none; z-index: 1; opacity: 0.25;">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
             </div>
@@ -3082,38 +2835,38 @@
                     </span>
                     {% if active_topic %}
                         {% if active_topic.status == 'approved' %}
-                        <span class="badge rounded-pill fw-bold px-2.5 py-1 shadow-xs border border-white border-opacity-25" 
+                        <span class="badge rounded-pill fw-bold px-2.5 py-1 shadow-xs border border-white border-opacity-25"
                               style="background: rgba(16, 185, 129, 0.25); backdrop-filter: blur(8px); color: #ecfdf5; font-size: 10.5px;">
                             <i class="fa-solid fa-circle-check me-1" style="color: #6ee7b7;"></i> Khoa đã phê duyệt
                         </span>
                         {% elif active_topic.status == 'faculty_pending' %}
-                        <span class="badge rounded-pill fw-bold px-2.5 py-1 shadow-xs border border-white border-opacity-25" 
+                        <span class="badge rounded-pill fw-bold px-2.5 py-1 shadow-xs border border-white border-opacity-25"
                               style="background: rgba(245, 158, 11, 0.25); backdrop-filter: blur(8px); color: #fef3c7; font-size: 10.5px;">
                             <i class="fa-solid fa-hourglass-half me-1"></i> GV đã duyệt - Chờ Khoa
                         </span>
                         {% else %}
-                        <span class="badge rounded-pill fw-bold px-2.5 py-1 shadow-xs border border-white border-opacity-25" 
+                        <span class="badge rounded-pill fw-bold px-2.5 py-1 shadow-xs border border-white border-opacity-25"
                               style="background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px); color: #fff; font-size: 10.5px;">
                             <i class="fa-solid fa-clock me-1"></i> Chờ GVHD duyệt
                         </span>
                         {% endif %}
                     {% endif %}
                 </div>
-                
+
                 {% if active_topic %}
                 <h5 class="fw-bold mb-1.5 text-white text-truncate" style="letter-spacing: -0.2px;">
                     {{ active_topic.name_vn or active_topic.title or 'Đề tài nghiên cứu khoa học' }}
                 </h5>
                 <div class="d-flex flex-wrap align-items-center gap-2" style="font-size: 11.5px;">
-                    <span class="d-inline-flex align-items-center px-2 py-0.5 rounded-pill text-white" 
+                    <span class="d-inline-flex align-items-center px-2 py-0.5 rounded-pill text-white"
                           style="background: rgba(255,255,255,0.18);">
                         <i class="fa-solid fa-hashtag me-1 opacity-75"></i> Mã: <strong>#{{ active_topic.id }}</strong>
                     </span>
-                    <span class="d-inline-flex align-items-center px-2 py-0.5 rounded-pill text-white" 
+                    <span class="d-inline-flex align-items-center px-2 py-0.5 rounded-pill text-white"
                           style="background: rgba(255,255,255,0.18);">
                         <i class="fa-solid fa-user-tie me-1 opacity-75"></i> GVHD: <strong>{{ active_topic.mentor.full_name if active_topic.mentor else 'Chưa phân công' }}</strong>
                     </span>
-                    <span class="d-inline-flex align-items-center px-2 py-0.5 rounded-pill text-white" 
+                    <span class="d-inline-flex align-items-center px-2 py-0.5 rounded-pill text-white"
                           style="background: rgba(255,255,255,0.18);">
                         <i class="fa-solid fa-users me-1 opacity-75"></i> Nhóm: <strong>{{ active_topic.group.name if active_topic.group else (current_group.name if current_group else 'Cá nhân') }}</strong>
                     </span>
@@ -3149,28 +2902,28 @@
         <div class="card border-0 shadow-sm rounded-4 p-1.5 mb-3">
             <ul class="nav nav-pills nav-fill gap-2" id="submission-type-tabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link submission-type-pill active py-1.5 rounded-3 fw-bold text-start text-sm-center" 
+                    <button class="nav-link submission-type-pill active py-1.5 rounded-3 fw-bold text-start text-sm-center"
                             id="tab-btn-outline" data-type="outline" type="button" onclick="selectSubmissionType('outline')">
                         <i class="fa-solid fa-book-bookmark me-1.5 text-primary"></i>
                         <span>1. Đề cương chi tiết</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link submission-type-pill py-1.5 rounded-3 fw-bold text-start text-sm-center" 
+                    <button class="nav-link submission-type-pill py-1.5 rounded-3 fw-bold text-start text-sm-center"
                             id="tab-btn-progress" data-type="progress" type="button" onclick="selectSubmissionType('progress')">
                         <i class="fa-solid fa-bars-progress me-1.5 text-warning"></i>
                         <span>2. Báo cáo tiến độ</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link submission-type-pill py-1.5 rounded-3 fw-bold text-start text-sm-center" 
+                    <button class="nav-link submission-type-pill py-1.5 rounded-3 fw-bold text-start text-sm-center"
                             id="tab-btn-final" data-type="final" type="button" onclick="selectSubmissionType('final')">
                         <i class="fa-solid fa-award me-1.5 text-success"></i>
                         <span>3. Báo cáo tổng kết</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link submission-type-pill py-1.5 rounded-3 fw-bold text-start text-sm-center" 
+                    <button class="nav-link submission-type-pill py-1.5 rounded-3 fw-bold text-start text-sm-center"
                             id="tab-btn-slide" data-type="slide" type="button" onclick="selectSubmissionType('slide')">
                         <i class="fa-solid fa-file-powerpoint me-1.5 text-danger"></i>
                         <span>4. Slide & Phụ lục</span>
@@ -3207,12 +2960,7 @@
                                 {% for ms in active_topic.milestones %}
                                 <option value="{{ ms.id }}">{{ ms.name }}</option>
                                 {% endfor %}
-                            {% else %}
-                                <option value="1">Đợt 1: Khảo sát tài liệu & Đề cương sơ bộ</option>
-                                <option value="2">Đợt 2: Thiết kế hệ thống & Thực nghiệm bước đầu</option>
-                                <option value="3">Đợt 3: Thu thập dữ liệu & Đánh giá kết quả</option>
-                                <option value="4">Đợt 4: Hoàn thiện bản thảo báo cáo toàn văn</option>
-                            {% endif %}
+                            {% else %}<option value="">Khoa/GVHD chưa mở mốc báo cáo</option>{% endif %}
                         </select>
                     </div>
 
@@ -3221,15 +2969,15 @@
                         <label class="form-label small fw-bold text-muted mb-1">
                             <i class="fa-solid fa-paperclip me-1 text-primary"></i> TỆP TẢI LÊN <span class="text-danger">*</span>
                         </label>
-                        <div id="submission-dropzone" 
+                        <div id="submission-dropzone"
                              class="p-3 rounded-4 text-center cursor-pointer transition-all position-relative"
                              style="border: 2px dashed #cbd5e1; background-color: #f8fafc; cursor: pointer; transition: all 0.2s ease;">
-                            <input type="file" id="submission-file-input" class="d-none" 
+                            <input type="file" id="submission-file-input" class="d-none"
                                    accept=".pdf,.doc,.docx,.zip,.rar,.7z,.ppt,.pptx">
-                            
+
                             <!-- State 1: Chưa chọn file -->
                             <div id="submission-dropzone-content" style="pointer-events: none;">
-                                <div class="mx-auto bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center mb-1.5" 
+                                <div class="mx-auto bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center mb-1.5"
                                      style="width: 44px; height: 44px;">
                                     <i class="fa-solid fa-cloud-arrow-up fs-5"></i>
                                 </div>
@@ -3256,8 +3004,8 @@
                                             </span>
                                         </div>
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle flex-shrink-0" 
-                                            onclick="event.stopPropagation(); clearSubmissionFile();" 
+                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle flex-shrink-0"
+                                            onclick="event.stopPropagation(); clearSubmissionFile();"
                                             title="Xóa tệp / Chọn lại" style="width: 28px; height: 28px; padding: 0;">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
@@ -3273,8 +3021,8 @@
                         </label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-0 text-muted"><i class="fa-solid fa-globe"></i></span>
-                            <input type="url" id="submission-external-link" 
-                                   class="form-control bg-light border-0 py-1.5 small" 
+                            <input type="url" id="submission-external-link"
+                                   class="form-control bg-light border-0 py-1.5 small"
                                    placeholder="https://drive.google.com/... hoặc Github, Overleaf">
                         </div>
                     </div>
@@ -3409,7 +3157,7 @@
 
                     <!-- Submit Button -->
                     <div class="mt-auto">
-                        <button type="button" id="btn-submit-report" 
+                        <button type="button" id="btn-submit-report"
                                 onclick="submitCurrentReport()"
                                 class="btn btn-primary w-100 py-2.5 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
                                 style="background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); border: none;">
@@ -3433,7 +3181,7 @@
                                 <p class="text-muted small mb-0" style="font-size: 11px;">Cuộn để xem chi tiết phản hồi từ GVHD & Cấp Khoa</p>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-sm btn-light text-muted rounded-pill px-3" 
+                        <button type="button" class="btn btn-sm btn-light text-muted rounded-pill px-3"
                                 onclick="window.loadSubmissionsData ? window.loadSubmissionsData() : null" title="Làm mới">
                             <i class="fa-solid fa-rotate-right me-1"></i> Làm mới
                         </button>
@@ -3673,7 +3421,7 @@
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="d-flex justify-content-between align-items-start mb-1">
                                         <h6 class="fw-bold text-dark mb-0 text-truncate cursor-pointer"
-                                            onclick="showMentorDetailInfo({{ m.id }}, '{{ m.full_name }}', '{{ m.faculty or '' }}', '{{ m.email or '' }}', '{{ (m.bio or '') | replace('\'', '\\\'') | replace('\n', ' ') }}')"
+                                            onclick="showMentorDetailInfo({{ m.id }}, {{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or '')|tojson|forceescape }}, {{ (m.email or '')|tojson|forceescape }}, {{ ((m.bio or '') | replace('\'', '\\\'') | replace('\n', ' '))|tojson|forceescape }})"
                                             title="Bấm để xem thông tin chi tiết">
                                             {{ m.full_name }}
                                         </h6>
@@ -3701,11 +3449,11 @@
                             </div>
                             <div class="d-flex gap-2 justify-content-end pt-2 border-top mt-2">
                                 <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3"
-                                    onclick="showMentorDetailInfo({{ m.id }}, '{{ m.full_name }}', '{{ m.faculty or '' }}', '{{ m.email or '' }}', '{{ (m.bio or '') | replace('\'', '\\\'') | replace('\n', ' ') }}')">
+                                    onclick="showMentorDetailInfo({{ m.id }}, {{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or '')|tojson|forceescape }}, {{ (m.email or '')|tojson|forceescape }}, {{ ((m.bio or '') | replace('\'', '\\\'') | replace('\n', ' '))|tojson|forceescape }})">
                                     <i class="fa-solid fa-circle-info me-1"></i> Xem thông tin
                                 </button>
                                 <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold"
-                                    onclick="selectRegMentorFromModal({{ m.id }}, '{{ m.full_name }}', '{{ m.faculty or '' }}', '{{ m.email or '' }}', '{{ (m.bio or '') | replace('\'', '\\\'') | replace('\n', ' ') }}')"
+                                    onclick="selectRegMentorFromModal({{ m.id }}, {{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or '')|tojson|forceescape }}, {{ (m.email or '')|tojson|forceescape }}, {{ ((m.bio or '') | replace('\'', '\\\'') | replace('\n', ' '))|tojson|forceescape }})"
                                     style="background-color: #0284c7;">
                                     <i class="fa-solid fa-check me-1"></i> Chọn Mentor
                                 </button>
@@ -3805,7 +3553,7 @@
                             {% if active_batch %}
                             <option value="{{ active_batch.id }}" selected>{{ active_batch.name }}</option>
                             {% else %}
-                            <option value="10" selected>Đợt 1 NCKH Sinh viên 2025 - 2026</option>
+                            <option value="" selected>Chưa có đợt NCKH đang mở</option>
                             {% endif %}
                             {% endfor %}
                         </select>
@@ -3862,62 +3610,6 @@
     </div>
 </div>
 
-<div class="modal fade" id="modalProfile" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom-0">
-                <h5 class="modal-title fw-bold">Hồ sơ Sinh viên</h5><button type="button" class="btn-close"
-                    data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div class="mb-3"><label class="form-label small fw-bold text-muted">Họ tên</label><input type="text"
-                        class="form-control"
-                        value="{{ current_user.full_name if current_user else session.get('user_name', 'Sinh Viên') }}"
-                        readonly></div>
-                <div class="mb-3"><label class="form-label small fw-bold text-muted">Mã sinh viên</label><input
-                        type="text" class="form-control"
-                        value="{{ current_user.student_id if current_user and current_user.student_id else (current_user.username if current_user else session.get('username', 'SV001')) }}"
-                        readonly></div>
-                <div class="mb-3"><label class="form-label small fw-bold text-muted">Khoa / Viện</label><input
-                        type="text" class="form-control"
-                        value="{{ current_user.faculty if current_user and current_user.faculty else 'Khoa Công nghệ Thông tin' }}"
-                        readonly></div>
-            </div>
-            <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-primary w-100 fw-bold"
-                    onclick="showToast('Thông tin hồ sơ sinh viên chính xác!')" data-bs-dismiss="modal">Đóng</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-        <div class="modal fade" id="modalEditProfile" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-                <div class="modal-header border-bottom-0">
-                    <h5 class="modal-title fw-bold">Cập nhật Hồ sơ Sinh viên</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <input type="hidden" id="editProfileId" value="{{ current_user.id if current_user else '' }}">
-                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Họ tên</label><input type="text" id="editProfileName" class="form-control" value="{{ current_user.full_name if current_user else '' }}"></div>
-                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Email</label><input type="email" id="editProfileEmail" class="form-control" value="{{ current_user.email if current_user else '' }}"></div>
-                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Số điện thoại</label><input type="text" id="editProfilePhone" class="form-control" value="{{ current_user.phone if current_user else '' }}"></div>
-                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Giới thiệu bản thân (Bio)</label><textarea id="editProfileBio" class="form-control" rows="3">{{ current_user.bio if current_user else '' }}</textarea></div>
-                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Khoa/Ngành</label><input type="text" id="editProfileFaculty" class="form-control" value="{{ current_user.faculty if current_user else '' }}"></div>
-                </div>
-                <div class="modal-footer border-0 px-4 pb-4">
-                    <button class="btn btn-primary w-100 fw-bold" onclick="submitEditProfile()">Lưu thay đổi</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="modalAddSkill" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4"><div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold">Thêm Kỹ năng NCKH</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="mb-3"><label class="form-label small fw-bold text-muted">Tên kỹ năng</label><input type="text" id="skillName" class="form-control" placeholder="Ví dụ: Lập trình Python, Data Analysis..." required></div></div><div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary fw-bold px-4" onclick="submitAddSkill()">Lưu</button></div></div></div></div>
-
-    <div class="modal fade" id="modalAddAchievement" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4"><div class="modal-header bg-warning"><h5 class="modal-title fw-bold text-dark">Thêm Giải thưởng/Chứng nhận</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="mb-3"><label class="form-label small fw-bold text-muted">Tên giải thưởng/chứng nhận</label><input type="text" id="achName" class="form-control" placeholder="Ví dụ: Giải Nhất NCKH cấp Trường" required></div><div class="mb-3"><label class="form-label small fw-bold text-muted">Năm đạt được</label><input type="text" id="achYear" class="form-control" placeholder="Ví dụ: 2025"></div><div class="mb-0"><label class="form-label small fw-bold text-muted">Mô tả thêm (Tùy chọn)</label><textarea id="achDesc" class="form-control" rows="2" placeholder="Ghi chú thêm..."></textarea></div></div><div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy</button><button class="btn btn-warning fw-bold text-dark px-4" onclick="submitAddAchievement()">Lưu</button></div></div></div></div>
-
-    <div class="modal fade" id="modalAddExperience" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4"><div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold">Thêm Kinh nghiệm dự án</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="mb-3"><label class="form-label small fw-bold text-muted">Tên dự án/Đề tài</label><input type="text" id="expName" class="form-control" placeholder="Ví dụ: Hệ thống quản lý..." required></div><div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label small fw-bold text-muted">Vai trò</label><input type="text" id="expRole" class="form-control" placeholder="Ví dụ: Leader, Coder..."></div><div class="col-md-6"><label class="form-label small fw-bold text-muted">Thời gian</label><input type="text" id="expDuration" class="form-control" placeholder="Ví dụ: 3 tháng"></div></div><div class="mb-0"><label class="form-label small fw-bold text-muted">Mô tả công việc</label><textarea id="expDesc" class="form-control" rows="3" placeholder="Mô tả ngắn gọn..."></textarea></div></div><div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy</button><button class="btn btn-success fw-bold px-4" onclick="submitAddExperience()">Lưu</button></div></div></div></div>
-
-
 <!-- MODAL CẬP NHẬT TÊN ĐỀ TÀI -->
 <div class="modal fade" id="modalUpdateTopicTitle" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -3965,9 +3657,7 @@
 
 {% block extra_js %}
 <script>
-    // ==========================================
     // TOPIC REGISTRATION JAVASCRIPT LOGIC
-    // ==========================================
     window.currentGroupId = {{ current_group.id if current_group else 0 }};
     window.currentUserId = {{ current_user.id if current_user else 0 }};
 
@@ -4002,9 +3692,7 @@
         : [];
     window.regSelectedMentor = window.serverGroupMentor || null;
 
-    // ==========================================
     // REAL-TIME AUTO-SAVE & RESTORE DRAFT LOGIC
-    // ==========================================
     const DRAFT_STORAGE_KEY = 'hou_s_rims_topic_draft_' + (window.currentUserId || 0);
     let _draftDebounceTimer = null;
 
@@ -4136,12 +3824,15 @@
             faculty: {{ (m.faculty or 'Khoa CNTT') | tojson }},
             email: {{ (m.email or '') | tojson }},
             bio: {{ (m.bio or '') | tojson }},
+            current_load: {{ m.current_load }},
+            current_quota: {{ m.current_quota }},
             topics: [
-                {% for t in m.topics_mentored %}
+                {% for t in m.topics_mentored if t.status == 'approved' and t.batch and t.batch.status != 'hidden' %}
                 {
                     title: {{ t.title | tojson }},
                     desc: {{ (t.description or 'Đề tài nghiên cứu khoa học sinh viên theo QĐ 1440/QĐ-ĐHM.') | tojson }},
                     field: {{ (t.field or 'Công nghệ thông tin') | tojson }}
+                    ,academic_year: {{ (t.batch.academic_year if t.batch else '')|tojson }}
                 }{% if not loop.last %},{% endif %}
                 {% endfor %}
             ]
@@ -4150,9 +3841,7 @@
         {% endif %}
     ];
 
-    // ==========================================
     // WORD-LIKE RICH TEXT EDITOR FUNCTIONS
-    // ==========================================
     window.syncTopicDescFromEditor = function () {
         const editor = document.getElementById('registerTopicDescEditor');
         const textarea = document.getElementById('registerTopicDesc');
@@ -4212,7 +3901,7 @@
         if (!size) return;
         const editor = document.getElementById(targetEditorId);
         if (editor) editor.focus();
-        
+
         const selection = window.getSelection();
         if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
             const range = selection.getRangeAt(0);
@@ -4263,33 +3952,31 @@
         }
     });
 
-    // ==========================================
     // CHUYÊN NGÀNH <-> GIẢNG VIÊN TIÊU BIỂU (2 CHIỀU)
-    // ==========================================
     window.MAJOR_MENTOR_CRITERIA = {
         'Công nghệ phần mềm': {
             keywords: ['phần mềm', 'software', 'di động', 'mobile', 'flutter', 'react', 'web', 'app', 'devops', 'cloud', 'vi dịch vụ', 'microservices', 'kiểm thử'],
-            priorityMentors: ['TS. Trương Tiến Tùng', 'ThS. Nguyễn Thùy Linh', 'ThS. Trần Duy Hùng', 'TS. Đinh Tuấn Long']
+            priorityMentors: []
         },
         'Hệ thống thông tin': {
             keywords: ['hệ thống thông tin', 'gis', 'mis', 'cơ sở dữ liệu', 'database', 'chuyển đổi số', 'phân tán', 'quy hoạch', 'quản lý', 'web gis'],
-            priorityMentors: ['ThS. Nguyễn Thùy Linh', 'TS. Trương Tiến Tùng', 'TS. Đinh Tuấn Long']
+            priorityMentors: []
         },
         'Mạng máy tính & An toàn thông tin': {
             keywords: ['an toàn', 'an ninh', 'mạng', 'bảo mật', 'blockchain', 'mật mã', 'cyber', 'iot', 'nhúng', 'smart contract', 'ddos', 'lorawan', 'vi điều khiển', 'hạ tầng'],
-            priorityMentors: ['ThS. Đỗ Duy Trinh', 'ThS. Lê Hữu Dũng', 'TS. Vũ Xuân Hạnh']
+            priorityMentors: []
         },
         'Trí tuệ nhân tạo & Khoa học dữ liệu': {
             keywords: ['trí tuệ nhân tạo', 'ai', 'dữ liệu', 'data', 'machine learning', 'deep learning', 'học sâu', 'thị giác', 'computer vision', 'transformer', 'llm', 'rag', 'phobert', 'nlp', 'big data'],
-            priorityMentors: ['ThS. Đinh Thị Việt Nga', 'ThS. Nguyễn Thành Huy', 'ThS. Nguyễn Đức Hiếu', 'ThS. Nguyễn Thị Thanh Thủy', 'TS. Lương Cao Đông', 'ThS. Lê Ngọc An', 'ThS. Nguyễn Thị Tâm', 'ThS. Trịnh Thị Xuân']
+            priorityMentors: []
         },
         'Khoa học máy tính': {
             keywords: ['khoa học máy tính', 'thuật toán', 'tối ưu', 'học sâu', 'ai', 'computer science', 'cơ sở lý thuyết', 'xử lý ảnh'],
-            priorityMentors: ['ThS. Đinh Thị Việt Nga', 'ThS. Lê Thị Thanh Thùy', 'TS. Vũ Xuân Hạnh', 'ThS. Lê Hữu Dũng']
+            priorityMentors: []
         },
         'Đồ họa đa phương tiện': {
             keywords: ['đồ họa', 'đa phương tiện', 'ui/ux', 'multimedia', 'thiết kế', 'game', 'truyền thông số', '3d', 'animation'],
-            priorityMentors: ['ThS. Trương Hữu Thành', 'ThS. Lê Ngọc An', 'TS. Lương Cao Đông', 'ThS. Trần Duy Hùng']
+            priorityMentors: []
         }
     };
 
@@ -4382,28 +4069,28 @@
             const tagBadge = profile && profile.tag ? `<span class="badge bg-light text-primary border border-primary-subtle" style="font-size: 9px;">${profile.tag}</span>` : '';
             return `
                 <div class="p-2 bg-white border rounded-3 d-flex align-items-center justify-content-between hover-shadow transition cursor-pointer"
-                    onclick="selectRegMentor(${m.id}, '${m.name.replace(/'/g, "\\'")}', '${(m.faculty || '').replace(/'/g, "\\'")}', '${m.email || ''}', '${(m.bio || '').replace(/'/g, "\\'")}')"
-                    title="Bấm để chọn Thầy/Cô ${m.name}">
+                    onclick="selectRegMentor(${m.id}, ${uiArgument(m.name)}, ${uiArgument((m.faculty || ''))}, ${uiArgument(m.email || '')}, ${uiArgument((m.bio || ''))})"
+                    title="Bấm để chọn Thầy/Cô ${uiText(m.name)}">
                     <div class="d-flex align-items-center gap-2">
                         <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center"
                             style="width: 36px; height: 36px; min-width: 36px; font-size: 12px; background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%) !important;">
                             ${(m.name || 'G')[0].toUpperCase()}
                         </div>
                         <div>
-                            <div class="fw-bold text-dark small" style="line-height: 1.2;">${m.name}</div>
+                            <div class="fw-bold text-dark small" style="line-height: 1.2;">${uiText(m.name)}</div>
                             <div class="d-flex align-items-center gap-1 mt-0.5">
-                                <small class="text-muted" style="font-size: 10px;">${m.faculty || 'Khoa CNTT'}</small>
+                                <small class="text-muted" style="font-size: 10px;">${uiText(m.faculty || 'Khoa CNTT')}</small>
                                 ${tagBadge}
                             </div>
                         </div>
                     </div>
                     <div class="d-flex gap-1 align-items-center">
                         <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2 py-0.5" style="font-size: 10px;"
-                            onclick="event.stopPropagation(); showMentorDetailInfo(${m.id}, '${m.name.replace(/'/g, "\\'")}', '${(m.faculty || '').replace(/'/g, "\\'")}', '${m.email || ''}', '${(m.bio || '').replace(/'/g, "\\'")}')" title="Xem thông tin chi tiết">
+                            onclick="event.stopPropagation(); showMentorDetailInfo(${m.id}, ${uiArgument(m.name)}, ${uiArgument((m.faculty || ''))}, ${uiArgument(m.email || '')}, ${uiArgument((m.bio || ''))})" title="Xem thông tin chi tiết">
                             <i class="fa-solid fa-circle-info"></i>
                         </button>
                         <button type="button" class="btn btn-light btn-sm rounded-pill px-2.5 py-1 text-primary fw-bold" style="font-size: 11px; background-color: #eef2ff;"
-                            onclick="event.stopPropagation(); selectRegMentor(${m.id}, '${m.name.replace(/'/g, "\\'")}', '${(m.faculty || '').replace(/'/g, "\\'")}', '${m.email || ''}', '${(m.bio || '').replace(/'/g, "\\'")}')">
+                            onclick="event.stopPropagation(); selectRegMentor(${m.id}, ${uiArgument(m.name)}, ${uiArgument((m.faculty || ''))}, ${uiArgument(m.email || '')}, ${uiArgument((m.bio || ''))})">
                             <i class="fa-solid fa-check me-1"></i> Chọn
                         </button>
                     </div>
@@ -4446,7 +4133,7 @@
         const majorSelect = document.getElementById('registerMajorSelect');
         if (majorSelect && detectedMajor) {
             majorSelect.value = detectedMajor;
-            // Cập nhật lại gợi ý tiêu biểu theo chuyên ngành đó
+            // Cập nhật lại gợi ý tiêu biểu theo hướng nghiên cứu đó
             updateQuickMentorsByMajor(detectedMajor);
         }
 
@@ -4455,7 +4142,7 @@
         }
 
         if (!suppressToast && typeof showToast === 'function') {
-            showToast(`Đã chọn Thầy/Cô ${name} (Chuyên ngành: ${detectedMajor || 'CNTT'})`);
+            showToast(`Đã chọn Thầy/Cô ${name} (Hướng nghiên cứu: ${detectedMajor || 'CNTT'})`);
         }
     };
 
@@ -4625,7 +4312,7 @@
         document.body.style.removeProperty('overflow');
         document.body.style.removeProperty('padding-right');
 
-        // 2. Chuyển sang tab Tìm kiếm Mentor (s-mentors)
+        // 2. Chuyển sang tab Tìm giảng viên hướng dẫn (s-mentors)
         const mentorsNav = document.querySelector('a[href*="s-mentors"]') || document.querySelector('[onclick*="s-mentors"]');
         if (typeof switchTab === 'function') {
             switchTab('s-mentors', mentorsNav);
@@ -4703,7 +4390,7 @@
                             window._changeMentorForTopicId = null;
                             await Swal.fire({
                                 icon: 'success',
-                                title: 'Thành công!',
+                                title: 'Thành công',
                                 text: data.message || `Đã gửi yêu cầu hướng dẫn tới Giảng viên ${name}!`,
                                 timer: 2000,
                                 showConfirmButton: false
@@ -4873,7 +4560,7 @@
 
         const membersHtml = window.regInvitedMembers.map(m => {
             const isJoined = (m.status === 'joined' || m.status === 'accepted');
-            const statusBadge = isJoined 
+            const statusBadge = isJoined
                 ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-circle-check me-1"></i> Đã tham gia</span>`
                 : `<span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-clock me-1"></i> Chờ xác nhận</span>`;
 
@@ -4886,13 +4573,13 @@
                                 ${(m.full_name || 'SV')[0].toUpperCase()}
                             </div>
                             <div>
-                                <div class="fw-bold small text-dark">${m.full_name || 'Sinh viên'}</div>
-                                <div class="text-muted" style="font-size: 10px;">${m.email || ''}</div>
+                                <div class="fw-bold small text-dark">${uiText(m.full_name || 'Sinh viên')}</div>
+                                <div class="text-muted" style="font-size: 10px;">${uiText(m.email || '')}</div>
                             </div>
                         </div>
                     </td>
-                    <td class="small font-monospace fw-semibold">${m.student_id || '-'}</td>
-                    <td class="small text-muted">${m.faculty || 'Khoa CNTT'}</td>
+                    <td class="small font-monospace fw-semibold">${uiText(m.student_id || '-')}</td>
+                    <td class="small text-muted">${uiText(m.faculty || 'Khoa CNTT')}</td>
                     <td>${statusBadge}</td>
                     <td class="text-end">
                         <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle"
@@ -5088,12 +4775,12 @@
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Gửi hồ sơ thành công!',
+                        title: 'Gửi hồ sơ thành công.',
                         html: `Yêu cầu hướng dẫn đề tài đã được gửi đến Thầy/Cô <strong>${window.regSelectedMentor.name}</strong>.<br>Hệ thống sẽ thông báo ngay khi Giảng viên và Khoa phê duyệt!`,
                         confirmButtonText: 'Xem tiến độ'
                     });
                 } else if (typeof showToast === 'function') {
-                    showToast('Gửi hồ sơ đăng ký đề tài thành công!');
+                    showToast('Gửi hồ sơ đăng ký đề tài thành công.');
                 }
                 if (typeof window.checkAndLoadMyTopic === 'function') {
                     await window.checkAndLoadMyTopic();
@@ -5191,7 +4878,7 @@
                         showConfirmButton: false
                     });
                 } else if (typeof showToast === 'function') {
-                    showToast('Cập nhật tên đề tài thành công!');
+                    showToast('Cập nhật tên đề tài thành công.');
                 }
             } else {
                 if (typeof Swal !== 'undefined') Swal.fire('Lỗi', data.error || 'Không thể cập nhật tên đề tài!', 'error');
@@ -5255,8 +4942,8 @@
             const bioParts = (m.bio || 'Công nghệ thông tin').split(',');
             const tag = bioParts[0].trim();
             const tList = m.topics || [];
-            const isFull = tList.length >= 5;
-            
+            const isFull = Number(m.current_load || 0) >= Number(m.current_quota || 5);
+
             let icon = 'fa-graduation-cap';
             const bLow = (m.bio || '').toLowerCase();
             if (bLow.includes('trí tuệ nhân tạo') || bLow.includes('ai') || bLow.includes('thị giác') || bLow.includes('llm')) {
@@ -5277,12 +4964,12 @@
                 tag: tag,
                 icon: icon,
                 avatar: av,
-                load: `${tList.length}/5 nhóm`,
+                load: `${m.current_load || 0}/${m.current_quota || 5} nhóm`,
                 status: isFull ? 'Đã đủ chỉ tiêu' : 'Đang nhận thêm',
                 bio: m.bio || 'Giảng viên giàu kinh nghiệm hướng dẫn nghiên cứu khoa học sinh viên tại Khoa Công nghệ thông tin.',
                 projects: tList.map(t => ({
                     title: t.title,
-                    year: 2026,
+                    year: t.academic_year || 'Chưa cập nhật năm',
                     desc: t.desc || `Lĩnh vực: ${t.field}`,
                     badges: [{ text: t.field || "Khoa CNTT", bg: "primary", icon: "fa-book" }]
                 }))
@@ -5303,7 +4990,7 @@
             if (backListBtn) backListBtn.classList.add('d-none');
             if (backRegBtn) backRegBtn.classList.remove('d-none');
         } else {
-            // Mở từ mục Tìm kiếm Mentor -> Chỉ hiển thị nút "Quay lại danh sách", ẩn nút "Quay lại Đăng ký Đề tài"
+            // Mở từ mục Tìm giảng viên hướng dẫn -> Chỉ hiển thị nút "Quay lại danh sách", ẩn nút "Quay lại Đăng ký Đề tài"
             if (backListBtn) backListBtn.classList.remove('d-none');
             if (backRegBtn) backRegBtn.classList.add('d-none');
         }
@@ -5349,7 +5036,7 @@
             if (foundM && foundM.topics && foundM.topics.length > 0) {
                 realProjects = foundM.topics.map(t => ({
                     title: t.title,
-                    year: 2026,
+                    year: t.academic_year || 'Chưa cập nhật năm',
                     desc: t.desc || `Lĩnh vực: ${t.field}`,
                     badges: [{ text: t.field || "Khoa CNTT", bg: "primary", icon: "fa-book" }]
                 }));
@@ -5358,7 +5045,7 @@
         const projects = (realProjects.length > 0) ? realProjects : ((profile.projects && profile.projects.length > 0) ? profile.projects : [
             {
                 title: `Nghiên cứu ứng dụng công nghệ trong lĩnh vực ${finalTag}`,
-                year: 2026,
+                year: t.academic_year || 'Chưa cập nhật năm',
                 desc: "Đề tài nghiên cứu khoa học sinh viên Khoa Công nghệ thông tin theo QĐ 1440/QĐ-ĐHM.",
                 badges: [{ text: "Đề tài phê duyệt", bg: "primary", icon: "fa-award" }]
             }
@@ -5391,9 +5078,9 @@
                 <div class="p-4 bg-white border rounded-4 hover-shadow transition">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h6 class="fw-bold text-primary mb-1">
-                            ${p.title}
+                            ${uiText(p.title)}
                         </h6>
-                        <span class="badge bg-light text-secondary rounded px-2 py-1">${p.year}</span>
+                        <span class="badge bg-light text-secondary rounded px-2 py-1">${uiText(p.year)}</span>
                     </div>
                     <p class="text-muted small mb-3">
                         ${p.desc}
@@ -5728,7 +5415,7 @@
             let descParts = [];
             if (userDesc) descParts.push(userDesc);
             if (topicEn) descParts.push(`Tên tiếng Anh: ${topicEn}`);
-            if (major) descParts.push(`Chuyên ngành: ${major}`);
+            if (major) descParts.push(`Hướng nghiên cứu: ${major}`);
             const domain = document.querySelector('input[name="domain"]:checked');
             if (domain) descParts.push(`Lĩnh vực: ${domain.value || 'Kỹ thuật'}`);
             modalTopicDesc.value = descParts.join(' • ');
@@ -5753,9 +5440,7 @@
         }
     }
 
-    // ==========================================
     // THÊM & XÓA THÀNH VIÊN VÀO NHÓM BẰNG MÃ SV
-    // ==========================================
     window.selectedMembersForGroup = window.selectedMembersForGroup || [];
 
     async function doAddMemberByCode() {
@@ -5827,7 +5512,7 @@
                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small">
                                 <i class="fa-solid fa-check me-1"></i> Đã chọn
                             </span>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle" style="width:30px;height:30px;padding:0;" onclick="removeSelectedMember(${st.id}, '${st.full_name}')" title="Xóa thành viên">
+                            <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle" style="width:30px;height:30px;padding:0;" onclick="removeSelectedMember(${st.id}, ${uiArgument(st.full_name)})" title="Xóa thành viên">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -5908,10 +5593,8 @@
         }
     });
 
-    // ==========================================
     // QUẢN LÝ TRẠNG THÁI SPA CHO ĐĂNG KÝ ĐỀ TÀI
     // (Tự động chuyển giữa Form đăng ký & Tiến độ duyệt)
-    // ==========================================
     window.renderTopicStatusView = function (topic) {
         if (!topic) return;
         const formContainer = document.getElementById('registerTopicFormContainer');
@@ -5952,7 +5635,7 @@
         if (titleEl) titleEl.textContent = topic.title || '';
 
         const batchEl = document.getElementById('topicBatchDisplay');
-        if (batchEl) batchEl.textContent = topic.batch_name || 'Đợt 1 NCKH Sinh viên 2025 - 2026';
+        if (batchEl) batchEl.textContent = topic.batch_name || 'Chưa có thông tin đợt NCKH';
 
         const createdEl = document.getElementById('topicCreatedAtDisplay');
         if (createdEl) createdEl.textContent = topic.created_at || '';
@@ -6039,7 +5722,7 @@
                                 ${initial}
                             </div>
                             <div class="overflow-hidden">
-                                <div class="fw-bold text-dark text-truncate small">${m.full_name || 'Thành viên'}</div>
+                                <div class="fw-bold text-dark text-truncate small">${uiText(m.full_name || 'Thành viên')}</div>
                                 <div class="text-muted" style="font-size: 11px;">${m.student_code || ''}</div>
                             </div>
                         </div>
@@ -6084,7 +5767,7 @@
         if (noteEl) {
             let noteText = 'Hồ sơ đã nộp thành công và đang được Giảng viên hướng dẫn xem xét.';
             if (topic.status === 'faculty_pending') noteText = 'Giảng viên hướng dẫn đã đồng ý phê duyệt. Đang chờ Hội đồng Khoa/Viện ra quyết định cuối cùng.';
-            else if (topic.status === 'approved') noteText = 'Đề tài đã được Khoa/Viện phê duyệt thành công! Bạn có thể bắt đầu nghiên cứu.';
+            else if (topic.status === 'approved') noteText = 'Đề tài đã được Khoa/Viện phê duyệt thành công. Bạn có thể bắt đầu nghiên cứu.';
             else if (topic.status === 'rejected') noteText = 'Đề tài bị Giảng viên từ chối hướng dẫn. Bạn có thể bấm "Chọn Giảng viên khác" bên dưới để tiếp tục gửi phê duyệt.';
             else if (topic.status === 'waiting_for_members') {
                 if (topic.has_rejected_members) {
@@ -6129,7 +5812,7 @@
             }
         }
 
-        // 9. Cập nhật trạng thái đã đăng ký đề tài cho phần Tìm kiếm Mentor
+        // 9. Cập nhật trạng thái đã đăng ký đề tài cho phần Tìm giảng viên hướng dẫn
         window.setTopicRegisteredState(true);
     };
 
@@ -6164,7 +5847,7 @@
             if (resp.ok && data.success) {
                 await Swal.fire({
                     icon: 'success',
-                    title: 'Thành công!',
+                    title: 'Thành công',
                     text: data.message || 'Đã loại bỏ thành viên từ chối và tiếp tục xử lý đề tài.',
                     timer: 2200,
                     showConfirmButton: false,
@@ -6403,7 +6086,7 @@
             if (res.ok && data.success) {
                 await Swal.fire({
                     icon: 'success',
-                    title: 'Đã rời nhóm thành công!',
+                    title: 'Đã rời nhóm thành công.',
                     text: data.message || 'Bạn đã rời nhóm nghiên cứu thành công.',
                     confirmButtonColor: '#0284c7',
                     confirmButtonText: 'Đồng ý',
@@ -6437,28 +6120,26 @@
         }
     };
 
-    // ==========================================
     // TÌM KIẾM & GHÉP THÀNH VIÊN NHÓM NCKH
-    // ==========================================
     window.filterStudentMembers = function() {
         const searchVal = (document.getElementById('studentMemberSearch')?.value || '').toLowerCase().trim();
         const majorVal = document.getElementById('studentMemberMajor')?.value || 'all';
         const statusVal = document.getElementById('studentMemberStatus')?.value || 'all';
-        
+
         const items = document.querySelectorAll('.member-card-item');
         let visibleCount = 0;
-        
+
         items.forEach(item => {
             const name = item.getAttribute('data-name') || '';
             const code = item.getAttribute('data-code') || '';
             const major = item.getAttribute('data-major') || '';
             const status = item.getAttribute('data-status') || '';
             const skills = item.getAttribute('data-skills') || '';
-            
+
             const matchSearch = !searchVal || name.includes(searchVal) || code.includes(searchVal) || skills.includes(searchVal);
             const matchMajor = (majorVal === 'all') || (major === majorVal);
             const matchStatus = (statusVal === 'all') || (status === statusVal);
-            
+
             if (matchSearch && matchMajor && matchStatus) {
                 item.classList.remove('d-none');
                 visibleCount++;
@@ -6466,7 +6147,7 @@
                 item.classList.add('d-none');
             }
         });
-        
+
         const emptyState = document.getElementById('noStudentMembersFound');
         if (emptyState) {
             if (visibleCount === 0) {
@@ -6610,7 +6291,7 @@
                 faculty: studentFaculty || 'Khoa CNTT',
                 name: studentName
             });
-            
+
             // Cập nhật lại bảng thành viên trong tab Đăng ký đề tài
             if (typeof window.renderRegMembersTable === 'function') {
                 window.renderRegMembersTable();
@@ -6629,11 +6310,11 @@
             if (typeof syncNotificationsLive === 'function') {
                 syncNotificationsLive(true);
             }
-            
+
             // Cho người dùng lựa chọn: Tiếp tục tìm thêm thành viên hay Chuyển sang Đăng ký đề tài
             if (typeof Swal !== 'undefined') {
                 const choice = await Swal.fire({
-                    title: 'Đã gửi lời mời thành công!',
+                    title: 'Đã gửi lời mời thành công.',
                     html: `Hệ thống đã gửi lời mời tham gia nhóm tới bạn <strong>${studentName}</strong> (Mã SV: <strong>${studentCode}</strong>).<br><br>Thông báo xác nhận đã được gửi vào <strong>Hộp thư thông báo</strong> của bạn. Khi bạn ${studentName} đồng ý, hệ thống sẽ tự động cập nhật nhóm.`,
                     icon: 'success',
                     showDenyButton: true,
@@ -6642,7 +6323,7 @@
                     confirmButtonText: '<i class="fa-solid fa-users me-1"></i> Tiếp tục tìm thêm thành viên',
                     denyButtonText: '<i class="fa-solid fa-file-signature me-1"></i> Đến Đăng ký Đề tài'
                 });
-                
+
                 if (choice.isDenied) {
                     const regNav = document.querySelector('a[href*="s-register"]');
                     if (typeof switchTab === 'function') {
@@ -6749,9 +6430,7 @@
         } catch(e) {}
     });
 
-    // ==========================================
     // QUẢN LÝ LỊCH TRÌNH & ĐẶT LỊCH HỌP CHO SINH VIÊN
-    // ==========================================
     window.currentUserId = {{ current_user.id if current_user else 'null' }};
     window.studentCalCurrentDate = new Date();
     window.studentCalEvents = [];
@@ -6865,7 +6544,7 @@
                 const cellClass = isCurrentMonth ? (isToday ? 'bg-primary-subtle bg-opacity-25' : '') : 'bg-light text-muted opacity-50';
                 const circleClass = isToday ? 'calendar-day-circle active' : 'calendar-day-circle';
 
-                rowHtml += `<td class="${cellClass} align-top p-2 position-relative" style="height: 95px; cursor: pointer; transition: background 0.15s;" onclick="handleStudentCalCellClick('${cellDateStr}', event)">`;
+                rowHtml += `<td class="${cellClass} align-top p-2 position-relative" style="height: 95px; cursor: pointer; transition: background 0.15s;" onclick="handleStudentCalCellClick(${uiArgument(cellDateStr)}, event)">`;
                 rowHtml += `<div class="d-flex justify-content-between align-items-center mb-1">`;
                 rowHtml += `<span class="${circleClass}" style="font-size: 13px;">${dayNum}</span>`;
                 if (dayEvents.length > 0) {
@@ -6907,7 +6586,7 @@
                     const safeTitle = evTitle.replace(/"/g, '&quot;');
                     const evId = String(ev.id);
 
-                    rowHtml += `<div class="calendar-event-tag ${badgeClass} text-truncate" title="${safeTitle}" onclick="openStudentEventDetail('${evId}', event)">`;
+                    rowHtml += `<div class="calendar-event-tag ${badgeClass} text-truncate" title="${safeTitle}" onclick="openStudentEventDetail(${uiArgument(evId)}, event)">`;
                     rowHtml += `${iconHtml}<span>${evTitle}</span>`;
                     rowHtml += `</div>`;
                 });
@@ -6985,10 +6664,10 @@
             if (isLecturerMeetingPending) {
                 actionBtns = `
                     <div class="d-flex gap-2 mt-2 pt-2 border-top">
-                        <button class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold" style="font-size: 11px;" onclick="respondToMeeting('${ev.id}', 'approved', event)">
+                        <button class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold" style="font-size: 11px;" onclick="respondToMeeting(${uiArgument(ev.id)}, 'approved', event)">
                             <i class="fa-solid fa-check me-1"></i> Đồng ý
                         </button>
-                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold" style="font-size: 11px;" onclick="respondToMeeting('${ev.id}', 'rejected', event)">
+                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold" style="font-size: 11px;" onclick="respondToMeeting(${uiArgument(ev.id)}, 'rejected', event)">
                             <i class="fa-solid fa-xmark me-1"></i> Từ chối
                         </button>
                     </div>
@@ -6996,7 +6675,7 @@
             }
 
             html += `
-                <div class="p-3 rounded-3 border bg-white notif-card-item cursor-pointer shadow-xs" onclick="openStudentEventDetail('${ev.id}', event)">
+                <div class="p-3 rounded-3 border bg-white notif-card-item cursor-pointer shadow-xs" onclick="openStudentEventDetail(${uiArgument(ev.id)}, event)">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         ${badge}
                         <small class="text-muted" style="font-size: 11px;"><i class="fa-regular fa-clock me-1"></i>${timeStr}</small>
@@ -7116,7 +6795,7 @@
 
                 Swal.fire({
                     icon: 'success',
-                    title: 'Đặt lịch thành công!',
+                    title: 'Đặt lịch thành công.',
                     text: 'Yêu cầu hẹn đã được gửi tới Giảng viên hướng dẫn để phê duyệt.',
                     confirmButtonColor: '#4f46e5'
                 });
@@ -7238,10 +6917,10 @@
         if (isLecturerMeetingPending) {
             footerHtml = `
                 <div class="d-flex align-items-center gap-2 w-100 flex-wrap">
-                    <button type="button" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm" onclick="respondToMeeting('${ev.id}', 'approved')">
+                    <button type="button" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm" onclick="respondToMeeting(${uiArgument(ev.id)}, 'approved')">
                         <i class="fa-solid fa-check me-1"></i> Chấp nhận lịch họp
                     </button>
-                    <button type="button" class="btn btn-outline-danger fw-bold rounded-pill px-3" onclick="respondToMeeting('${ev.id}', 'rejected')">
+                    <button type="button" class="btn btn-outline-danger fw-bold rounded-pill px-3" onclick="respondToMeeting(${uiArgument(ev.id)}, 'rejected')">
                         <i class="fa-solid fa-xmark me-1"></i> Từ chối
                     </button>
                     <button type="button" class="btn btn-light fw-bold rounded-pill px-4 ms-auto" data-bs-dismiss="modal">Đóng</button>
@@ -7249,7 +6928,7 @@
             `;
         } else if (ev.status === 'pending' && !String(ev.id).startsWith('ms_')) {
             footerHtml = `
-                <button type="button" class="btn btn-outline-danger fw-bold rounded-pill px-3" onclick="cancelStudentMeeting('${ev.id}')">
+                <button type="button" class="btn btn-outline-danger fw-bold rounded-pill px-3" onclick="cancelStudentMeeting(${uiArgument(ev.id)})">
                     <i class="fa-regular fa-trash-can me-1"></i> Hủy yêu cầu đặt lịch
                 </button>
                 <button type="button" class="btn btn-light fw-bold rounded-pill px-4 ms-auto" data-bs-dismiss="modal">Đóng</button>
@@ -7269,8 +6948,8 @@
 
         const result = await Swal.fire({
             title: `Xác nhận ${actionText} lịch hẹn?`,
-            text: (newStatus === 'approved') 
-                ? 'Bạn sẽ xác nhận tham gia buổi làm việc này với Giảng viên.' 
+            text: (newStatus === 'approved')
+                ? 'Bạn sẽ xác nhận tham gia buổi làm việc này với Giảng viên.'
                 : 'Bạn sẽ từ chối lịch hẹn này. Giảng viên sẽ nhận được thông báo phản hồi.',
             icon: (newStatus === 'approved') ? 'question' : 'warning',
             showCancelButton: true,

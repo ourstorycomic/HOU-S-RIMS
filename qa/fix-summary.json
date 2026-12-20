@@ -1,0 +1,61 @@
+{
+  "total_checks": 541,
+  "passed": 541,
+  "failed": 0,
+  "suites": [
+    {
+      "suite": "audit_system.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 252
+      },
+      "render_or_route_issues": 0,
+      "result": "audit-results.json"
+    },
+    {
+      "suite": "audit_extended.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 183
+      },
+      "render_or_route_issues": 0,
+      "result": "audit-extended-results.json"
+    },
+    {
+      "suite": "audit_workflow.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 11
+      },
+      "render_or_route_issues": 0,
+      "result": "audit-workflow-results.json"
+    },
+    {
+      "suite": "regression_fixes.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 38
+      },
+      "render_or_route_issues": 0,
+      "result": "fix-regression-results.json"
+    },
+    {
+      "suite": "check_communications.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 24
+      },
+      "render_or_route_issues": 0,
+      "result": "communications-results.json"
+    },
+    {
+      "suite": "check_profile_evidence.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 33
+      },
+      "render_or_route_issues": 0,
+      "result": "profile-evidence-results.json"
+    }
+  ]
+}

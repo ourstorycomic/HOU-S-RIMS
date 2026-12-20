@@ -7,45 +7,26 @@ chat_bp = Blueprint('chat_bp', __name__, url_prefix='/api/chat')
 @chat_bp.route('/messages', methods=['POST'])
 @jwt_required()
 def create_message():
-    current_user_id = get_jwt_identity()
-    data = request.get_json()
-    
-    if not data or 'text' not in data:
-        return jsonify({"msg": "Thiếu nội dung tin nhắn (text)"}), 400
-    
-    new_message = Message(
-        user_id=current_user_id,
-        text=data['text']
-    )
-    db.session.add(new_message)
-    db.session.commit()
-    
-    return jsonify({
-        "msg": "Gửi tin nhắn thành công!",
-        "message": new_message.to_dict()
-    }), 201
+    from flask import session
+    data = request.get_json(silent=True) or {}
+    text = str(data.get('text') or '').strip()
+    if not text or not data.get('receiver_id'):
+        return jsonify(error='Cần nội dung và người nhận.'), 400
+    from models import User
+    receiver = db.session.get(User, int(data['receiver_id']))
+    if not receiver:
+        return jsonify(error='Không tìm thấy người nhận.'), 404
+    message = Message(sender_id=session['user_id'], receiver_id=receiver.id, content=text)
+    db.session.add(message); db.session.commit()
+    return jsonify(message=message.to_dict()), 201
 
 @chat_bp.route('/messages', methods=['GET'])
 @jwt_required()
 def get_messages():
-    current_user_id = get_jwt_identity()
-    
-    # Phân trang
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    
-    # Lấy tin nhắn của user hiện tại, sắp xếp mới nhất lên đầu
-    pagination = Message.query.filter_by(user_id=current_user_id)\
-                              .order_by(Message.created_at.desc())\
-                              .paginate(page=page, per_page=per_page, error_out=False)
-    
-    messages = [msg.to_dict() for msg in pagination.items]
-    
-    return jsonify({
-        "messages": messages,
-        "total": pagination.total,
-        "pages": pagination.pages,
-        "current_page": pagination.page,
-        "has_next": pagination.has_next,
-        "has_prev": pagination.has_prev
-    }), 200
+    from flask import session
+    from sqlalchemy import or_
+    uid = session['user_id']
+    page = max(request.args.get('page', 1, type=int), 1)
+    per_page = min(max(request.args.get('per_page', 20, type=int), 1), 100)
+    rows = Message.query.filter(Message.group_id.is_(None), or_(Message.sender_id == uid, Message.receiver_id == uid)).order_by(Message.timestamp.desc()).paginate(page=page, per_page=per_page, error_out=False)
+    return jsonify(messages=[m.to_dict() for m in rows.items], total=rows.total, pages=rows.pages, current_page=page), 200

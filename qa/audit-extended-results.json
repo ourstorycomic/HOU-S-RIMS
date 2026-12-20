@@ -1,0 +1,4003 @@
+{
+  "summary": {
+    "PASS": 183
+  },
+  "cases": [
+    {
+      "name": "auth:JWT student profile works",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "response": {
+            "access_token": "[QA credential omitted]",
+            "user": {
+              "address": null,
+              "avatar_url": null,
+              "bio": "Web, software engineering",
+              "class_name": null,
+              "dob": null,
+              "email": "qa1@example.invalid",
+              "faculty": "CNTT",
+              "full_name": "QA student 1",
+              "gender": null,
+              "gpa": null,
+              "hometown": null,
+              "id": 1,
+              "id_card": null,
+              "major": null,
+              "name": "QA student 1",
+              "phone": null,
+              "role": "student",
+              "student_id": "SV0001",
+              "transcript_url": null,
+              "username": "qa1"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/students/profile",
+          "status": 200,
+          "response": {
+            "address": null,
+            "avatar_url": null,
+            "bio": "Web, software engineering",
+            "class_name": null,
+            "dob": null,
+            "email": "qa1@example.invalid",
+            "faculty": "CNTT",
+            "full_name": "QA student 1",
+            "gender": null,
+            "gpa": null,
+            "hometown": null,
+            "id": 1,
+            "id_card": null,
+            "major": null,
+            "name": "QA student 1",
+            "phone": null,
+            "role": "student",
+            "student_id": "SV0001",
+            "transcript_url": null,
+            "username": "qa1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "legacy:JWT chat GET works",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "response": {
+            "access_token": "[QA credential omitted]",
+            "user": {
+              "address": null,
+              "avatar_url": null,
+              "bio": "Web, software engineering",
+              "class_name": null,
+              "dob": null,
+              "email": "qa1@example.invalid",
+              "faculty": "CNTT",
+              "full_name": "QA student 1",
+              "gender": null,
+              "gpa": null,
+              "hometown": null,
+              "id": 1,
+              "id_card": null,
+              "major": null,
+              "name": "QA student 1",
+              "phone": null,
+              "role": "student",
+              "student_id": "SV0001",
+              "transcript_url": null,
+              "username": "qa1"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/messages",
+          "status": 200,
+          "response": {
+            "current_page": 1,
+            "messages": [],
+            "pages": 0,
+            "total": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "legacy:JWT chat POST works",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "response": {
+            "access_token": "[QA credential omitted]",
+            "user": {
+              "address": null,
+              "avatar_url": null,
+              "bio": "Web, software engineering",
+              "class_name": null,
+              "dob": null,
+              "email": "qa1@example.invalid",
+              "faculty": "CNTT",
+              "full_name": "QA student 1",
+              "gender": null,
+              "gpa": null,
+              "hometown": null,
+              "id": 1,
+              "id_card": null,
+              "major": null,
+              "name": "QA student 1",
+              "phone": null,
+              "role": "student",
+              "student_id": "SV0001",
+              "transcript_url": null,
+              "username": "qa1"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/messages",
+          "status": 201,
+          "response": {
+            "message": {
+              "content": "QA JWT test",
+              "created_at": "2026-12-20 06:49:58",
+              "file_name": null,
+              "file_url": null,
+              "group_id": null,
+              "id": 2,
+              "is_read": false,
+              "message_type": "text",
+              "receiver_id": 2,
+              "sender_id": 1,
+              "text": "QA JWT test",
+              "user_id": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:anonymous cannot approve someone elses topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:student cannot approve someone elses topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:unrelated lecturer cannot approve someone elses topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:lecturer rejection requires reason",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập lý do từ chối."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:unrelated lecturer cannot review report",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/review",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:revision request requires feedback",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/review",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập nội dung cần chỉnh sửa."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:faculty review validates status enum",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/faculty-review",
+          "status": 400,
+          "response": {
+            "error": "Trạng thái duyệt cấp Khoa không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:faculty cannot approve superseded version",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/faculty-review",
+          "status": 400,
+          "response": {
+            "error": "Chỉ duyệt phiên bản mới nhất đã được GVHD phê duyệt."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:faculty must wait for mentor approval",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/faculty-review",
+          "status": 400,
+          "response": {
+            "error": "Chỉ duyệt phiên bản mới nhất đã được GVHD phê duyệt."
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval:mentor report revision sends notification and mail",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/review",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật đánh giá bài nộp: GVHD YÊU CẦU CHỈNH SỬA",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": "[13:50:00 20/12/2026] QA please revise",
+              "feedback_at": "20/12/2026 06:50",
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [
+                {
+                  "text": "QA please revise",
+                  "time": "13:50:00 20/12/2026"
+                }
+              ],
+              "file_name": "example.pdf",
+              "file_url": "/api/submissions/download/1",
+              "id": 1,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": 10,
+              "reviewer_name": "QA lecturer 10",
+              "status": "revision_required",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 1
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:update still blocks supervisor",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/councils/1",
+          "status": 400,
+          "response": {
+            "error": "GVHD không được nghiệm thu đề tài do mình hướng dẫn khi bật chặn."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:update rechecks latest document eligibility",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/councils/1",
+          "status": 400,
+          "response": {
+            "error": "QA approved AI project: Báo cáo tổng kết đang bị Khoa yêu cầu sửa lại."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:auto grouping eligible topics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/auto-group-topics",
+          "status": 200,
+          "response": {
+            "councils": [
+              {
+                "field": "AI",
+                "members": [
+                  {
+                    "full_name": "QA lecturer 12",
+                    "id": 12
+                  }
+                ],
+                "name": "Hội đồng NCKH AI - 1",
+                "president": {
+                  "full_name": "QA lecturer 11",
+                  "id": 11
+                },
+                "secretary": {
+                  "full_name": "QA lecturer 13",
+                  "id": 13
+                },
+                "topics": [
+                  {
+                    "field": "AI",
+                    "id": 1,
+                    "mentor_id": 10,
+                    "title": "QA approved AI project"
+                  }
+                ]
+              }
+            ],
+            "total_councils": 1,
+            "total_topics": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:auto grouping must stop when every lecturer is supervisor",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/auto-group-topics",
+          "status": 400,
+          "response": {
+            "error": "Không đủ 3 giảng viên độc lập với GVHD; cần bổ sung giảng viên hoặc điều chỉnh nhóm đề tài."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:auto-created councils send participant notifications and mail",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/auto-group-topics",
+          "status": 201,
+          "response": {
+            "council_ids": [
+              1
+            ],
+            "councils": [
+              {
+                "field": "AI",
+                "members": [
+                  {
+                    "full_name": "QA lecturer 12",
+                    "id": 12
+                  }
+                ],
+                "name": "Hội đồng NCKH AI - 1",
+                "president": {
+                  "full_name": "QA lecturer 11",
+                  "id": 11
+                },
+                "secretary": {
+                  "full_name": "QA lecturer 13",
+                  "id": 13
+                },
+                "topics": [
+                  {
+                    "field": "AI",
+                    "id": 1,
+                    "mentor_id": 10,
+                    "title": "QA approved AI project"
+                  }
+                ]
+              }
+            ],
+            "message": "Đã thành lập hội đồng và gửi thông báo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "assignment:student denied",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/assignment/requests",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "assignment:faculty list",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/assignment/requests",
+          "status": 200,
+          "response": [
+            {
+              "code": "DT-002",
+              "created_at": "20/12/2026 06:50",
+              "description": null,
+              "group": {
+                "id": 2,
+                "members": [
+                  "QA student 3"
+                ],
+                "name": "QA Group pending"
+              },
+              "mentor": {
+                "current_topics": 1,
+                "department": "Bộ môn Khoa học máy tính",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 11",
+                "id": 11,
+                "quota": 5
+              },
+              "status": "pending",
+              "title": "QA pending web project",
+              "topic_id": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "assignment:student mentor change preserves pending invitations",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/change-mentor",
+          "status": 200,
+          "response": {
+            "message": "Đã gửi yêu cầu hướng dẫn thành công tới Giảng viên QA lecturer 10",
+            "topic": {
+              "description": "",
+              "group_id": 2,
+              "group_name": "QA Group pending",
+              "has_rejected_members": false,
+              "id": 2,
+              "members": [
+                {
+                  "faculty": "CNTT",
+                  "full_name": "QA student 3",
+                  "is_leader": true,
+                  "status": "accepted",
+                  "student_code": "SV0003",
+                  "student_id": 3
+                },
+                {
+                  "faculty": "CNTT",
+                  "full_name": "QA student 4",
+                  "is_leader": false,
+                  "status": "pending",
+                  "student_code": "SV0004",
+                  "student_id": 4
+                }
+              ],
+              "mentor_id": 10,
+              "mentor_name": "QA lecturer 10",
+              "pct": 0,
+              "rejected_names": [],
+              "status": "pending",
+              "status_label": "ĐANG CHỜ GV DUYỆT",
+              "step": 1,
+              "title": "QA pending web project"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:student mentor change enforces available capacity",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/change-mentor",
+          "status": 400,
+          "response": {
+            "error": "Giảng viên đã đủ chỉ tiêu hướng dẫn. Vui lòng chọn giảng viên khác."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:faculty reassign enforces research fit",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/assignment/reassign",
+          "status": 400,
+          "response": {
+            "error": "Hướng nghiên cứu của giảng viên chưa phù hợp với đề tài."
+          }
+        }
+      ]
+    },
+    {
+      "name": "group:create for new student",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/create",
+          "status": 201,
+          "response": {
+            "group": {
+              "batch_id": 1,
+              "created_at": "20/12/2026 06:50",
+              "id": 3,
+              "leader_id": 5,
+              "leader_name": "QA student 5",
+              "leader_student_id": "SV0005",
+              "members": [
+                {
+                  "email": "qa5@example.invalid",
+                  "faculty": "CNTT",
+                  "full_name": "QA student 5",
+                  "group_id": 3,
+                  "id": 5,
+                  "status": "joined",
+                  "student_id": "SV0005",
+                  "user_id": 5
+                }
+              ],
+              "mentor_faculty": null,
+              "mentor_id": null,
+              "mentor_name": null,
+              "name": "QA group",
+              "status": "draft",
+              "topic_id": null,
+              "topic_status": null,
+              "topic_title": null
+            },
+            "message": "Khởi tạo nhóm nghiên cứu thành công!",
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "group:duplicate active membership denied",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/create",
+          "status": 400,
+          "response": {
+            "error": "Sinh viên đã tham gia hoặc có lời mời đang chờ ở nhóm khác trong đợt này."
+          }
+        }
+      ]
+    },
+    {
+      "name": "group:outsider cannot rename",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/groups/1/name",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "group:outsider cannot invite",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/invite",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications:anonymous denied",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications:cannot mark others notification",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/notifications/1/read",
+          "status": 404,
+          "response": {
+            "error": "Not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications:sync returns role state",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:50",
+                "id": 1,
+                "last_message": "QA private group content",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 0
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": true,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [
+              {
+                "content": "QA notification",
+                "created_at": "20/12/2026 13:50",
+                "created_at_iso": "2026-12-20T06:50:02.395459+00:00",
+                "id": 1,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA notification</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA notification",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              }
+            ],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 1,
+            "unread_notifs_count": 1,
+            "user_role": "student"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sync:older submission faculty review must change system fingerprint",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [],
+            "faculty_pending_count": 0,
+            "group_data": null,
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "5c733653c6e7d1792b090a9ec40e1e92bbd10eb155c44b08a360bb4b8463932b",
+            "total_badge_count": 0,
+            "unread_notifs_count": 0,
+            "user_role": "faculty"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [],
+            "faculty_pending_count": 0,
+            "group_data": null,
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "8d33edb712af74f15d511035034dc94dbcae873ca96b04f1075814400dfef97f",
+            "total_badge_count": 0,
+            "unread_notifs_count": 0,
+            "user_role": "faculty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:deadline reminder emits once per 24h",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "reminders:anonymous cannot trigger email cron",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/cron/check-deadlines",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile:transcript upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/user/upload-transcript",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "full_name": "QA student 1",
+                "gpa": null,
+                "student_id": "SV0001"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "application/pdf",
+                  "name": "qa_transcript.pdf",
+                  "size": 431,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:50"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "",
+              "item_id": null,
+              "kind": "transcript",
+              "kind_label": "Bảng điểm",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:50",
+              "version": 1
+            },
+            "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
+            "transcript_url": "uploads/profile-evidence/bd6e43c5aefa4805978aca43f84a70f1.pdf",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile:avatar upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/user/upload-avatar",
+          "status": 200,
+          "response": {
+            "avatar_url": "uploads/avatars/avatar_1_86b3936712514425aba8de9112f4bafc.png",
+            "message": "Đã cập nhật ảnh đại diện."
+          }
+        }
+      ]
+    },
+    {
+      "name": "chat:anonymous cannot upload executable HTML",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/upload",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "documents:stored filesystem path downloads correctly",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/documents/templates/1/download",
+          "status": 200,
+          "response": {
+            "bytes": 11,
+            "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:uploaded report downloads",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_download.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "submitted",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 2
+            },
+            "success": true
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/submissions/download/3",
+          "status": 200,
+          "response": {
+            "bytes": 16,
+            "mimetype": "application/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "setup:init_db runs with current models",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "permission:anonymous cannot delete unused student",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/profile/6",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot delete closed batch",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/batches/2",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot replace rubric",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/rubrics",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council minutes emit result links to participants",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-minutes",
+          "status": 200,
+          "response": {
+            "filename": "bienban_hd_1_26391dd4076f4b7daf3c383322d7ec10.pdf",
+            "message": "Đã tải lên biên bản cứng và gửi thông báo kết quả thành công!",
+            "minute_file_url": "uploads/councils/minutes/bienban_hd_1_26391dd4076f4b7daf3c383322d7ec10.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council decision file upload supported",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-decision",
+          "status": 200,
+          "response": {
+            "decision_file_url": "uploads/councils/decisions/quyetdinh_hd_1_6c0ab53af2cc4073881033e22efac0cc.pdf",
+            "filename": "quyetdinh_hd_1_6c0ab53af2cc4073881033e22efac0cc.pdf",
+            "message": "Đã tải lên Quyết định thành lập Hội đồng thành công!"
+          }
+        }
+      ]
+    },
+    {
+      "name": "roles:AI mentor directory handles title-case Lecturer",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/ai/explore-data",
+          "status": 200,
+          "response": {
+            "fields": [
+              "AI",
+              "Web"
+            ],
+            "mentors": [
+              {
+                "bio": "AI, machine learning",
+                "email": "qa10@example.invalid",
+                "faculty": "CNTT",
+                "id": 10,
+                "name": "QA lecturer 10"
+              },
+              {
+                "bio": "AI, machine learning",
+                "email": "qa11@example.invalid",
+                "faculty": "CNTT",
+                "id": 11,
+                "name": "QA lecturer 11"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa12@example.invalid",
+                "faculty": "CNTT",
+                "id": 12,
+                "name": "QA lecturer 12"
+              },
+              {
+                "bio": "AI, machine learning",
+                "email": "qa13@example.invalid",
+                "faculty": "CNTT",
+                "id": 13,
+                "name": "QA lecturer 13"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa14@example.invalid",
+                "faculty": "CNTT",
+                "id": 14,
+                "name": "QA lecturer 14"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa15@example.invalid",
+                "faculty": "CNTT",
+                "id": 15,
+                "name": "QA lecturer 15"
+              }
+            ],
+            "success": true,
+            "topics": [
+              {
+                "description": "",
+                "field": "AI",
+                "id": 1,
+                "mentor_name": "QA lecturer 10",
+                "title": "QA approved AI project"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:numerical reference correlation regression mean alpha",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "analysis:constant columns produce valid JSON",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/correlation",
+          "status": 400,
+          "response": {
+            "error": "Cột hằng không có hệ số tương quan xác định."
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:first upload cannot fabricate completed milestone",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng chọn cột mốc báo cáo do Khoa/GVHD thiết lập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "ai:empty question rejected",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/ai/chat-ideas",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập nội dung câu hỏi hoặc yêu cầu ý tưởng.",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ai:missing provider key gives explicit failure status",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/ai/chat-ideas",
+          "status": 503,
+          "response": {
+            "error": "Dịch vụ gợi ý AI chưa sẵn sàng. Vui lòng thử lại sau.",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "export:Word report generates",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/generate_doc",
+          "status": 200,
+          "response": {
+            "bytes": 37753,
+            "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/powerbi/data",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/powerbi/data",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/students/profile",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/students/profile",
+          "status": 401,
+          "response": {
+            "msg": "Missing Authorization Header"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/students/lookup",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/students/lookup",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập Mã sinh viên!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/mentors/lookup",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/mentors/lookup",
+          "status": 200,
+          "response": {
+            "mentors": [
+              {
+                "email": "qa10@example.invalid",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 10",
+                "id": 10,
+                "username": "qa10"
+              },
+              {
+                "email": "qa11@example.invalid",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 11",
+                "id": 11,
+                "username": "qa11"
+              },
+              {
+                "email": "qa12@example.invalid",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 12",
+                "id": 12,
+                "username": "qa12"
+              },
+              {
+                "email": "qa13@example.invalid",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 13",
+                "id": 13,
+                "username": "qa13"
+              },
+              {
+                "email": "qa14@example.invalid",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 14",
+                "id": 14,
+                "username": "qa14"
+              },
+              {
+                "email": "qa15@example.invalid",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 15",
+                "id": 15,
+                "username": "qa15"
+              }
+            ],
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/messages",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/messages",
+          "status": 401,
+          "response": {
+            "msg": "Missing Authorization Header"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/groups/my_group",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/groups/my_group",
+          "status": 200,
+          "response": {
+            "group": null,
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/groups/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/groups/1",
+          "status": 200,
+          "response": {
+            "group": {
+              "batch_id": 1,
+              "created_at": "20/12/2026 06:50",
+              "id": 1,
+              "leader_id": 1,
+              "leader_name": "QA student 1",
+              "leader_student_id": "SV0001",
+              "members": [
+                {
+                  "email": "qa1@example.invalid",
+                  "faculty": "CNTT",
+                  "full_name": "QA student 1",
+                  "group_id": 1,
+                  "id": 1,
+                  "status": "accepted",
+                  "student_id": "SV0001",
+                  "user_id": 1
+                },
+                {
+                  "email": "qa2@example.invalid",
+                  "faculty": "CNTT",
+                  "full_name": "QA student 2",
+                  "group_id": 1,
+                  "id": 2,
+                  "status": "accepted",
+                  "student_id": "SV0002",
+                  "user_id": 2
+                }
+              ],
+              "mentor_faculty": "CNTT",
+              "mentor_id": 10,
+              "mentor_name": "QA lecturer 10",
+              "name": "QA Group approved",
+              "status": "approved",
+              "topic_id": 1,
+              "topic_status": "approved",
+              "topic_title": "QA approved AI project"
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/groups/mentors",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/groups/mentors",
+          "status": 200,
+          "response": {
+            "mentors": [
+              {
+                "bio": "AI, machine learning",
+                "email": "qa10@example.invalid",
+                "faculty": "CNTT",
+                "id": 10,
+                "name": "QA lecturer 10"
+              },
+              {
+                "bio": "AI, machine learning",
+                "email": "qa11@example.invalid",
+                "faculty": "CNTT",
+                "id": 11,
+                "name": "QA lecturer 11"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa12@example.invalid",
+                "faculty": "CNTT",
+                "id": 12,
+                "name": "QA lecturer 12"
+              },
+              {
+                "bio": "AI, machine learning",
+                "email": "qa13@example.invalid",
+                "faculty": "CNTT",
+                "id": 13,
+                "name": "QA lecturer 13"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa14@example.invalid",
+                "faculty": "CNTT",
+                "id": 14,
+                "name": "QA lecturer 14"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa15@example.invalid",
+                "faculty": "CNTT",
+                "id": 15,
+                "name": "QA lecturer 15"
+              }
+            ],
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/ai/explore-data",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/ai/explore-data",
+          "status": 200,
+          "response": {
+            "fields": [
+              "AI",
+              "Web"
+            ],
+            "mentors": [
+              {
+                "bio": "AI, machine learning",
+                "email": "qa10@example.invalid",
+                "faculty": "CNTT",
+                "id": 10,
+                "name": "QA lecturer 10"
+              },
+              {
+                "bio": "AI, machine learning",
+                "email": "qa11@example.invalid",
+                "faculty": "CNTT",
+                "id": 11,
+                "name": "QA lecturer 11"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa12@example.invalid",
+                "faculty": "CNTT",
+                "id": 12,
+                "name": "QA lecturer 12"
+              },
+              {
+                "bio": "AI, machine learning",
+                "email": "qa13@example.invalid",
+                "faculty": "CNTT",
+                "id": 13,
+                "name": "QA lecturer 13"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa14@example.invalid",
+                "faculty": "CNTT",
+                "id": 14,
+                "name": "QA lecturer 14"
+              },
+              {
+                "bio": "Web, software engineering",
+                "email": "qa15@example.invalid",
+                "faculty": "CNTT",
+                "id": 15,
+                "name": "QA lecturer 15"
+              }
+            ],
+            "success": true,
+            "topics": [
+              {
+                "description": "",
+                "field": "AI",
+                "id": 1,
+                "mentor_name": "QA lecturer 10",
+                "title": "QA approved AI project"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/profile/evidence",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence",
+          "status": 200,
+          "response": {
+            "can_handle_fraud": false,
+            "can_verify": false,
+            "items": [],
+            "official": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/profile/evidence/queue",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/queue",
+          "status": 200,
+          "response": {
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/profile/evidence/files/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/profile/evidence/files/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/progress-rounds",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/progress-rounds",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/batches",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/batches",
+          "status": 200,
+          "response": [
+            {
+              "end_date": "2027-03-20",
+              "id": 1,
+              "name": "QA NCKH active",
+              "start_date": "2026-12-10",
+              "status": "active"
+            },
+            {
+              "end_date": "2026-11-30",
+              "id": 2,
+              "name": "QA NCKH closed",
+              "start_date": "2026-09-11",
+              "status": "completed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/topics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/topics",
+          "status": 200,
+          "response": [
+            {
+              "batch_id": 1,
+              "created_at": "2026-12-20 06:50:07",
+              "description": null,
+              "group_id": 1,
+              "id": 1,
+              "mentor_id": 10,
+              "name": "QA approved AI project",
+              "status": "approved"
+            },
+            {
+              "batch_id": 1,
+              "created_at": "2026-12-20 06:50:07",
+              "description": null,
+              "group_id": 2,
+              "id": 2,
+              "mentor_id": 11,
+              "name": "QA pending web project",
+              "status": "pending"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/topics/my-topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/topics/my-topic",
+          "status": 200,
+          "response": {
+            "has_group": false,
+            "has_topic": false,
+            "topic": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/topics/1/quota-info",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/topics/1/quota-info",
+          "status": 200,
+          "response": {
+            "available_mentors": [
+              {
+                "active_groups": 1,
+                "email": "qa11@example.invalid",
+                "faculty": "CNTT",
+                "id": 11,
+                "is_available": true,
+                "max_allowed": 5,
+                "name": "QA lecturer 11"
+              },
+              {
+                "active_groups": 0,
+                "email": "qa13@example.invalid",
+                "faculty": "CNTT",
+                "id": 13,
+                "is_available": true,
+                "max_allowed": 5,
+                "name": "QA lecturer 13"
+              }
+            ],
+            "current_mentor": {
+              "active_groups": 0,
+              "email": "qa10@example.invalid",
+              "faculty": "CNTT",
+              "id": 10,
+              "is_available": true,
+              "is_exceeded": false,
+              "max_allowed": 5,
+              "name": "QA lecturer 10"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/mentors",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/mentors",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/submissions/topic/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/submissions/topic/1",
+          "status": 200,
+          "response": {
+            "submissions": [
+              {
+                "external_link": null,
+                "faculty_feedback": null,
+                "faculty_reviewed_at": null,
+                "faculty_reviewer_name": null,
+                "faculty_status": "approved",
+                "feedback": null,
+                "feedback_at": null,
+                "feedback_file_name": null,
+                "feedback_file_url": null,
+                "feedback_list": [],
+                "file_name": "example.pdf",
+                "file_url": "/api/submissions/download/2",
+                "id": 2,
+                "milestone_id": null,
+                "milestone_name": null,
+                "notes": null,
+                "reviewer_id": null,
+                "reviewer_name": null,
+                "status": "approved",
+                "submitted_at": "20/12/2026 06:50",
+                "topic_id": 1,
+                "type": "final",
+                "uploader_id": 1,
+                "uploader_name": "QA student 1",
+                "version": 1
+              },
+              {
+                "external_link": null,
+                "faculty_feedback": null,
+                "faculty_reviewed_at": null,
+                "faculty_reviewer_name": null,
+                "faculty_status": "approved",
+                "feedback": null,
+                "feedback_at": null,
+                "feedback_file_name": null,
+                "feedback_file_url": null,
+                "feedback_list": [],
+                "file_name": "example.pdf",
+                "file_url": "/api/submissions/download/1",
+                "id": 1,
+                "milestone_id": null,
+                "milestone_name": null,
+                "notes": null,
+                "reviewer_id": null,
+                "reviewer_name": null,
+                "status": "approved",
+                "submitted_at": "20/12/2026 06:50",
+                "topic_id": 1,
+                "type": "outline",
+                "uploader_id": 1,
+                "uploader_name": "QA student 1",
+                "version": 1
+              }
+            ],
+            "success": true,
+            "topic_id": 1,
+            "topic_title": "QA approved AI project"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/submissions/download/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/submissions/download/1",
+          "status": 404,
+          "response": {
+            "error": "Tệp không còn trong kho lưu trữ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/submissions/1/feedback-file",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/submissions/1/feedback-file",
+          "status": 404,
+          "response": {
+            "error": "Không có file đính kèm phản hồi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/documents/templates",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/documents/templates",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/documents/templates/1/download",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/documents/templates/1/download",
+          "status": 404,
+          "response": {
+            "error": "Template not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/documents/templates/builtin/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/documents/templates/builtin/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/rubrics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/rubrics",
+          "status": 200,
+          "response": {
+            "rubrics": [
+              {
+                "criteria": [
+                  {
+                    "id": 1,
+                    "max_score": 10,
+                    "name": "Quality"
+                  }
+                ],
+                "id": 1,
+                "name": "QA rubric",
+                "total_score": 10.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/councils/1/topics/1/evaluations",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/councils/1/topics/1/evaluations",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/topics/1/progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/topics/1/progress",
+          "status": 200,
+          "response": [
+            {
+              "deadline": "2026-12-30 13:50:08",
+              "milestone_id": 1,
+              "name": "Required progress QA",
+              "progress": [],
+              "required": false,
+              "status": "pending"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/dashboard/progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/dashboard/progress",
+          "status": 200,
+          "response": {
+            "overall_progress": 30,
+            "progress_kind": "research_workflow",
+            "topic_approval_percentage": 50,
+            "topics_approved": 1,
+            "topics_on_track": 1,
+            "topics_pending": 1,
+            "topics_rejected": 0,
+            "topics_waiting_members": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/dashboard/stats",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/dashboard/stats",
+          "status": 200,
+          "response": {
+            "total_groups": 2,
+            "total_mentors": 6,
+            "total_students": 6,
+            "total_topics": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/profile/1/portfolio",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/profile/1/portfolio",
+          "status": 200,
+          "response": "\n\n\n\n\n\n<div class=\"portfolio-scoring-note\">\n    <strong>0 thành tích đủ điều kiện xét điểm NCKH.</strong>\n    Thành tích tự khai hoặc chưa xác minh không được tí"
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/profile/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "achievements": [],
+            "bio": "Web, software engineering",
+            "email": "qa1@example.invalid",
+            "experiences": [],
+            "full_name": "QA student 1",
+            "gender": null,
+            "id": 1,
+            "official_records": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ],
+            "phone": null,
+            "role": "student",
+            "settings": {},
+            "skills": [],
+            "student_id": "SV0001",
+            "transcript_verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            },
+            "username": "qa1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/calendar/events",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/calendar/events",
+          "status": 200,
+          "response": [
+            {
+              "description": "Cột mốc NCKH: Required progress QA",
+              "end": "2026-12-30 13:50:09",
+              "id": "ms_1",
+              "start": "2026-12-30 13:50:09",
+              "status": "milestone",
+              "title": "🚩 Deadline: Required progress QA"
+            },
+            {
+              "description": "Cột mốc NCKH: Other topic milestone",
+              "end": "2027-01-04 13:50:09",
+              "id": "ms_2",
+              "start": "2027-01-04 13:50:09",
+              "status": "milestone",
+              "title": "🚩 Deadline: Other topic milestone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/notifications",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/notifications/sync",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [],
+            "faculty_pending_count": 0,
+            "group_data": null,
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "5c733653c6e7d1792b090a9ec40e1e92bbd10eb155c44b08a360bb4b8463932b",
+            "total_badge_count": 0,
+            "unread_notifs_count": 0,
+            "user_role": "faculty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/notifications/cron/check-deadlines",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/cron/check-deadlines",
+          "status": 200,
+          "response": {
+            "message": "Đã quét và gửi thành công 0 thông báo nhắc việc tự động!",
+            "reminders": [],
+            "reminders_count": 0,
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/1/messages",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/1/messages",
+          "status": 200,
+          "response": [
+            {
+              "content": "QA private group content",
+              "file_name": null,
+              "file_url": null,
+              "id": 1,
+              "message_type": "text",
+              "sender_id": 1,
+              "sender_name": "QA student 1",
+              "sender_role": "student",
+              "timestamp": "13:50 20/12/2026"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/1/media",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/1/media",
+          "status": 200,
+          "response": {
+            "files": [],
+            "images_videos": [],
+            "links": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/users/search",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/users/search",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/private/conversations",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/private/conversations",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/private/1/messages",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/private/1/messages",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/chat/private/1/media",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/private/1/media",
+          "status": 200,
+          "response": {
+            "files": [],
+            "images_videos": [],
+            "links": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/slots/mine",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/slots/mine",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/slots/mentors",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/slots/mentors",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/slots/available",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/slots/available",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/slots/my-bookings",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/slots/my-bookings",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/assignment/requests",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/assignment/requests",
+          "status": 200,
+          "response": [
+            {
+              "code": "DT-002",
+              "created_at": "20/12/2026 06:50",
+              "description": null,
+              "group": {
+                "id": 2,
+                "members": [
+                  "QA student 3"
+                ],
+                "name": "QA Group pending"
+              },
+              "mentor": {
+                "current_topics": 1,
+                "department": "Bộ môn Khoa học máy tính",
+                "faculty": "CNTT",
+                "full_name": "QA lecturer 11",
+                "id": 11,
+                "quota": 5
+              },
+              "status": "pending",
+              "title": "QA pending web project",
+              "topic_id": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/assignment/suggest",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/assignment/suggest",
+          "status": 404,
+          "response": {
+            "error": "Topic not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "api GET smoke:/api/assignment/mentor-stats",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/assignment/mentor-stats",
+          "status": 200,
+          "response": [
+            {
+              "approved": 1,
+              "available": true,
+              "current_topics": 1,
+              "department": "Bộ môn Khoa học máy tính",
+              "faculty": "CNTT",
+              "full_name": "QA lecturer 10",
+              "id": 10,
+              "pending": 0,
+              "quota": 5
+            },
+            {
+              "approved": 0,
+              "available": true,
+              "current_topics": 1,
+              "department": "Bộ môn Khoa học máy tính",
+              "faculty": "CNTT",
+              "full_name": "QA lecturer 11",
+              "id": 11,
+              "pending": 1,
+              "quota": 5
+            },
+            {
+              "approved": 0,
+              "available": true,
+              "current_topics": 0,
+              "department": "Bộ môn Khoa học máy tính",
+              "faculty": "CNTT",
+              "full_name": "QA lecturer 12",
+              "id": 12,
+              "pending": 0,
+              "quota": 5
+            },
+            {
+              "approved": 0,
+              "available": true,
+              "current_topics": 0,
+              "department": "Bộ môn Khoa học máy tính",
+              "faculty": "CNTT",
+              "full_name": "QA lecturer 13",
+              "id": 13,
+              "pending": 0,
+              "quota": 5
+            },
+            {
+              "approved": 0,
+              "available": true,
+              "current_topics": 0,
+              "department": "Bộ môn Khoa học máy tính",
+              "faculty": "CNTT",
+              "full_name": "QA lecturer 14",
+              "id": 14,
+              "pending": 0,
+              "quota": 5
+            },
+            {
+              "approved": 0,
+              "available": true,
+              "current_topics": 0,
+              "department": "Bộ môn Khoa học máy tính",
+              "faculty": "CNTT",
+              "full_name": "QA lecturer 15",
+              "id": 15,
+              "pending": 0,
+              "quota": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "status": 400,
+          "response": {
+            "error": "Không có file"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/plot",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/plot",
+          "status": 400,
+          "response": {
+            "error": "Thiếu dataset_id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/assistant",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/assistant",
+          "status": 400,
+          "response": {
+            "error": "Nhập câu hỏi từ 1 đến 10.000 ký tự."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/generate_doc",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/generate_doc",
+          "status": 200,
+          "response": {
+            "bytes": 37710,
+            "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/auth/login",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 400,
+          "response": {
+            "msg": "Missing JSON in request"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/auth/logout",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/logout",
+          "status": 200,
+          "response": {
+            "msg": "Đã đăng xuất."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/analysis/reliability",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/reliability",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/analysis/correlation",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/correlation",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/analysis/regression",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/regression",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/analysis/chi2",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/chi2",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/analysis/anova",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/anova",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/analysis/descriptive",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/powerbi/data",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/powerbi/data",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/powerbi/generate_info",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/powerbi/generate_info",
+          "status": 404,
+          "response": {
+            "error": "Dataset not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/clean",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "status": 400,
+          "response": {
+            "error": "Mã dữ liệu không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/students/profile",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/students/profile",
+          "status": 401,
+          "response": {
+            "msg": "Missing Authorization Header"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/students/lookup",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/students/lookup",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập Mã sinh viên!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/user/upload-avatar",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/user/upload-avatar",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng chọn ảnh."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/students/upload-avatar",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/students/upload-avatar",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng chọn ảnh."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/user/upload-transcript",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/user/upload-transcript",
+          "status": 400,
+          "response": {
+            "error": "Cần ảnh/PDF, link tra cứu hoặc đơn vị cấp kèm mã chứng nhận."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/students/upload-transcript",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/students/upload-transcript",
+          "status": 400,
+          "response": {
+            "error": "Cần ảnh/PDF, link tra cứu hoặc đơn vị cấp kèm mã chứng nhận."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/calendar/meetings",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/calendar/meetings",
+          "status": 400,
+          "response": {
+            "error": "Missing required fields (title, start_time)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/chat/messages",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/messages",
+          "status": 401,
+          "response": {
+            "msg": "Missing Authorization Header"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/groups/1/name",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/groups/1/name",
+          "status": 403,
+          "response": {
+            "error": "Chỉ trưởng nhóm mới có quyền đổi tên nhóm!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups/create",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/create",
+          "status": 403,
+          "response": {
+            "error": "Chỉ sinh viên được tạo nhóm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups/1/invite",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/invite",
+          "status": 403,
+          "response": {
+            "error": "Chỉ trưởng nhóm mới có quyền mời thành viên!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups/invite_direct",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/invite_direct",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng cung cấp thông tin sinh viên cần mời!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups/1/select_mentor",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/select_mentor",
+          "status": 403,
+          "response": {
+            "error": "Chỉ trưởng nhóm mới có quyền chọn Mentor hướng dẫn!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups/1/leave",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/leave",
+          "status": 400,
+          "response": {
+            "error": "Đề tài của nhóm đã được Khoa phê duyệt chính thức. Bạn không thể tự ý rời nhóm ở giai đoạn này!",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/ai/chat-ideas",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/ai/chat-ideas",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập nội dung câu hỏi hoặc yêu cầu ý tưởng.",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/evidence",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence",
+          "status": 400,
+          "response": {
+            "error": "Loại minh chứng không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/evidence/1/request",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/evidence/1/review",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/evidence/1/fraud",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/fraud",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/progress-rounds",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "status": 400,
+          "response": {
+            "error": "Tên, đợt và hạn báo cáo tương lai là bắt buộc."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/accounts",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/accounts",
+          "status": 400,
+          "response": {
+            "error": "Vai trò hoặc họ tên không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/batches",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 400,
+          "response": {
+            "error": "Thiếu trường bắt buộc: Tên đợt (name)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/batches/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/batches/1",
+          "status": 200,
+          "response": {
+            "message": "Batch updated successfully"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/register",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng chọn Giảng viên hướng dẫn"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/invitation",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "status": 400,
+          "response": {
+            "error": "Chọn đồng ý/từ chối hợp lệ và nhập lý do khi từ chối."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/proceed-without-declined",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/proceed-without-declined",
+          "status": 403,
+          "response": {
+            "error": "Chỉ trưởng nhóm mới có quyền quyết định luồng gửi đề tài này!"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/topics/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/topics/1",
+          "status": 400,
+          "response": {
+            "error": "Không có dữ liệu cập nhật."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/faculty-approve",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/faculty-approve",
+          "status": 200,
+          "response": {
+            "message": "Topic approved by faculty",
+            "reassigned": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/update-title",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/update-title",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập tên đề tài"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/faculty-reject",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/faculty-reject",
+          "status": 200,
+          "response": {
+            "message": "Topic rejected by faculty"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/approve",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/approve",
+          "status": 400,
+          "response": {
+            "error": "Missing status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/change-mentor",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/change-mentor",
+          "status": 403,
+          "response": {
+            "error": "Bạn không có quyền thay đổi giảng viên cho đề tài này"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups",
+          "status": 400,
+          "response": {
+            "error": "Missing required fields: name, batch_id, leader_id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/groups/1/members",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/members",
+          "status": 400,
+          "response": {
+            "error": "Missing student_id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/submissions/upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 400,
+          "response": {
+            "message": "Thiếu thông tin Đề tài (topic_id).",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/submissions/1/review",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/review",
+          "status": 400,
+          "response": {
+            "message": "Trạng thái đánh giá không hợp lệ.",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/submissions/1/feedback",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/feedback",
+          "status": 400,
+          "response": {
+            "message": "Nội dung ghi chú không được để trống.",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/submissions/1/faculty-review",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/faculty-review",
+          "status": 200,
+          "response": {
+            "message": "Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": "[13:50:18 20/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
+              "faculty_reviewed_at": "20/12/2026 06:50",
+              "faculty_reviewer_name": "QA faculty 20",
+              "faculty_status": "approved",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "example.pdf",
+              "file_url": "/api/submissions/download/1",
+              "id": 1,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "approved",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 1
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/documents/templates",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/documents/templates",
+          "status": 400,
+          "response": {
+            "error": "Cần tên tài liệu và tệp đính kèm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/councils",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Đợt NCKH không tồn tại hoặc đã kết thúc."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/councils/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/councils/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/councils/1/upload-minutes",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-minutes",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/councils/1/topics/1/result",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/rubrics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/rubrics",
+          "status": 400,
+          "response": {
+            "error": "Tên và danh sách tiêu chí hợp lệ là bắt buộc."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/councils/1/topics/1/grade",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/councils/1/upload-decision",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-decision",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/councils/auto-group-topics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/auto-group-topics",
+          "status": 200,
+          "response": {
+            "councils": [
+              {
+                "field": "AI",
+                "members": [
+                  {
+                    "full_name": "QA lecturer 12",
+                    "id": 12
+                  }
+                ],
+                "name": "Hội đồng NCKH AI - 1",
+                "president": {
+                  "full_name": "QA lecturer 11",
+                  "id": 11
+                },
+                "secretary": {
+                  "full_name": "QA lecturer 13",
+                  "id": 13
+                },
+                "topics": [
+                  {
+                    "field": "AI",
+                    "id": 1,
+                    "mentor_id": 10,
+                    "title": "QA approved AI project"
+                  }
+                ]
+              }
+            ],
+            "total_councils": 1,
+            "total_topics": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/progress",
+          "status": 400,
+          "response": {
+            "error": "Missing required fields"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/topics/1/milestones",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/milestones",
+          "status": 400,
+          "response": {
+            "error": "Missing required fields"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/auth/register",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/register",
+          "status": 400,
+          "response": {
+            "error": "Tên tài khoản hoặc họ tên không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/profile/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật hồ sơ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/skills",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/skills",
+          "status": 400,
+          "response": {
+            "error": "Tên mục hồ sơ không được để trống."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/profile/skills/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/skills/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/achievements",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 400,
+          "response": {
+            "error": "Tên mục hồ sơ không được để trống."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/profile/achievements/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/achievements/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/profile/experiences",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/experiences",
+          "status": 400,
+          "response": {
+            "error": "Tên mục hồ sơ không được để trống."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/profile/experiences/1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/experiences/1",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/calendar/events",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/calendar/events",
+          "status": 400,
+          "response": {
+            "error": "Missing required fields (title, start_time)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PUT /api/calendar/events/1/status",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/calendar/events/1/status",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:PATCH /api/notifications/1/read",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/notifications/1/read",
+          "status": 404,
+          "response": {
+            "error": "Not found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/notifications/cron/check-deadlines",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/notifications/cron/check-deadlines",
+          "status": 200,
+          "response": {
+            "message": "Đã quét và gửi thành công 0 thông báo nhắc việc tự động!",
+            "reminders": [],
+            "reminders_count": 0,
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/chat/1/messages",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Tin nhắn tối đa 10.000 ký tự."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/chat/1/upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/upload",
+          "status": 400,
+          "response": {
+            "error": "Chọn tệp đính kèm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/chat/private/1/messages",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/private/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Tin nhắn tối đa 10.000 ký tự."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/chat/private/1/upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/private/1/upload",
+          "status": 400,
+          "response": {
+            "error": "Chọn tệp đính kèm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/slots",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/slots/1/book",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/slots/1/cancel",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/slots/1/cancel",
+          "status": 404,
+          "response": {
+            "error": "Không tìm thấy khung giờ"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body:POST /api/assignment/reassign",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/assignment/reassign",
+          "status": 400,
+          "response": {
+            "error": "Thiếu topic_id hoặc new_mentor_id"
+          }
+        }
+      ]
+    }
+  ],
+  "rendered_pages": [
+    {
+      "page": "/repository",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/analysis",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/explore",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/dashboard",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/mentors",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/members",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/profile",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/portfolio",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/register",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/group",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/progress",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/calendar",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/book-slot",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/chat",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/result",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/templates",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/student/submit",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/dashboard",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/approve",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/progress",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/chat",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/calendar",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/slots",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/council",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/lecturer/verification",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/dashboard",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/batches",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/topics",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/lecturers",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/students",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/council",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/rubric",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/stats",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/assignment",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    },
+    {
+      "page": "/faculty/verification",
+      "script_errors": [],
+      "duplicate_ids": [],
+      "missing_assets": []
+    }
+  ],
+  "static_js": [
+    {
+      "path": "static\\tool\\js\\main.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\app.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\chat.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\main.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\notifications.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\portal.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\profile_evidence.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\profile_verification.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\safe_ui.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\script.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "path": "static\\assets\\js\\submissions.js",
+      "ok": true,
+      "error": ""
+    }
+  ]
+}

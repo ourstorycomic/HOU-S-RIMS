@@ -45,7 +45,10 @@ def get_events():
     from models import Milestone, User
     meetings = Meeting.query.filter(Meeting.status.in_(['approved', 'pending'])).all()
     result = []
+    from security import topic_access, role
     for m in meetings:
+        if role() not in ('faculty', 'admin') and m.organizer_id != session['user_id'] and not topic_access(m.topic):
+            continue
         topic_title = m.topic.title if m.topic else None
         mentor_name = m.topic.mentor.full_name if (m.topic and m.topic.mentor) else None
         organizer = User.query.get(m.organizer_id) if m.organizer_id else None
@@ -68,6 +71,8 @@ def get_events():
 
     milestones = Milestone.query.all()
     for ms in milestones:
+        if role() not in ('faculty', 'admin') and not topic_access(db.session.get(__import__('models').Topic, ms.topic_id)):
+            continue
         result.append({
             'id': f'ms_{ms.id}',
             'title': f'🚩 Deadline: {ms.name}',
@@ -106,7 +111,7 @@ def create_event():
     if end <= start:
         return jsonify({'error': 'Giờ kết thúc phải sau giờ bắt đầu!'}), 400
 
-    # Task 3.7: Bắt lỗi khung giờ hành chính (07:30 - 17:30)
+    # Bắt lỗi khung giờ hành chính (07:30 - 17:30)
     from datetime import time as time_cls
     office_start = time_cls(7, 30)
     office_end = time_cls(17, 30)
@@ -131,6 +136,10 @@ def create_event():
                 mem_topic = Topic.query.filter_by(group_id=member_gm.group_id).order_by(Topic.id.desc()).first()
                 if mem_topic:
                     topic_id = mem_topic.id
+
+    from security import require_topic
+    if topic_id:
+        require_topic(topic_id)
 
     # Chống spam / trùng lặp (nếu sinh viên nhấp đúp hoặc gửi cùng 1 lịch hẹn)
     existing_dup = Meeting.query.filter_by(
@@ -198,6 +207,8 @@ def create_event():
 
         return jsonify({'message': 'Meeting created successfully', 'meeting_id': new_meeting.id}), 201
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -224,6 +235,8 @@ def delete_event(meeting_id):
         db.session.commit()
         return jsonify({'message': 'Meeting deleted successfully'}), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -270,7 +283,7 @@ def update_event_status(id):
     db.session.commit()
 
     from models import User, Notification
-    actor_name = session.get('full_name', 'Người dùng')
+    actor_name = session.get('user_name', 'Người dùng')
 
     # Nếu người duyệt là sinh viên -> gửi thông báo và email cho GVHD (người tổ chức)
     if user_role == 'student':
@@ -283,7 +296,7 @@ def update_event_status(id):
             db.session.commit()
             if lecturer and lecturer.email:
                 try:
-                    from email_utils import send_notification_email
+                    from email_utils import send_email_async as send_notification_email
                     send_notification_email(
                         to_email=lecturer.email,
                         subject=f"[HOU S-RIMS] Sinh viên đã {status_text} lịch hẹn",
@@ -310,7 +323,7 @@ HOU S-RIMS"""
             db.session.commit()
             if student.email:
                 try:
-                    from email_utils import send_notification_email
+                    from email_utils import send_email_async as send_notification_email
                     send_notification_email(
                         to_email=student.email,
                         subject=f"[HOU S-RIMS] Lịch hẹn đã được {status_text}",

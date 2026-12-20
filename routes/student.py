@@ -95,9 +95,7 @@ def lookup_mentors():
 
 
 
-# =========================================================================
-# TASK 3.4: UPLOAD AVATAR & BẢNG ĐIỂM (TRANSCRIPT)
-# =========================================================================
+# UPLOAD AVATAR & BẢNG ĐIỂM (TRANSCRIPT)
 import os
 from datetime import datetime
 from werkzeug.utils import secure_filename
@@ -106,98 +104,41 @@ from flask import session
 @student_bp.route('/api/students/upload-avatar', methods=['POST'])
 @student_bp.route('/api/user/upload-avatar', methods=['POST'])
 def upload_avatar():
-    uid = session.get('user_id')
-    user = User.query.get(uid) if uid else None
-    if not user:
-        return jsonify({'error': 'Vui lòng đăng nhập để thực hiện!'}), 401
-    
     import base64
-    is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
-    if is_serverless:
-        upload_dir = '/tmp/uploads/avatars'
-    else:
-        upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'avatars')
+    from uuid import uuid4
+    from storage import avatar_png,upload_directory
+    user=User.query.get_or_404(session['user_id'])
+    data=request.get_json(silent=True) or {}
+    encoded=data.get('avatar_base64') or data.get('image')
     try:
-        os.makedirs(upload_dir, exist_ok=True)
-    except Exception:
-        pass
-
-    # Check if base64 data URI was sent (e.g. from Cropper.js)
-    data = request.get_json(silent=True) or {}
-    base64_data = data.get('avatar_base64') or data.get('image')
-
-    if base64_data:
-        try:
-            if ',' in base64_data:
-                header, encoded = base64_data.split(',', 1)
-            else:
-                encoded = base64_data
-            img_bytes = base64.b64decode(encoded)
-            unique_name = f"avatar_{user.id}_{int(datetime.utcnow().timestamp())}.png"
-            save_path = os.path.join(upload_dir, unique_name)
-            with open(save_path, 'wb') as f:
-                f.write(img_bytes)
-        except Exception as e:
-            return jsonify({'error': f'Lỗi xử lý ảnh crop: {str(e)}'}), 400
-    else:
-        file = request.files.get('avatar') or request.files.get('file')
-        if not file or file.filename == '':
-            return jsonify({'error': 'Vui lòng chọn file ảnh tải lên!'}), 400
-            
-        filename = secure_filename(file.filename)
-        ext = os.path.splitext(filename)[1].lower()
-        if ext not in ['.jpg', '.jpeg', '.png', '.webp']:
-            return jsonify({'error': 'Chỉ chấp nhận file ảnh định dạng JPG, PNG hoặc WEBP!'}), 400
-        
-        unique_name = f"avatar_{user.id}_{int(datetime.utcnow().timestamp())}{ext}"
-        save_path = os.path.join(upload_dir, unique_name)
-        file.save(save_path)
-    
-    relative_path = f"uploads/avatars/{unique_name}"
-    user.avatar_url = relative_path
-    db.session.commit()
-    
-    return jsonify({
-        'message': 'Đã cập nhật ảnh đại diện thành công!',
-        'avatar_url': relative_path
-    }), 200
+        if encoded:
+            if not isinstance(encoded,str):raise ValueError('Dữ liệu ảnh không hợp lệ.')
+            raw=base64.b64decode(encoded.split(',',1)[-1],validate=True)
+        else:
+            file=request.files.get('avatar') or request.files.get('file')
+            if not file:raise ValueError('Vui lòng chọn ảnh.')
+            raw=file.read(5*1024*1024+1)
+        image=avatar_png(raw)
+        name=f'avatar_{user.id}_{uuid4().hex}.png'
+        (upload_directory('avatars')/name).write_bytes(image)
+        user.avatar_url=f'uploads/avatars/{name}'
+        db.session.commit()
+        return jsonify(message='Đã cập nhật ảnh đại diện.',avatar_url=user.avatar_url),200
+    except (ValueError,TypeError) as exc:
+        return jsonify(error=str(exc)),400
 
 @student_bp.route('/api/students/upload-transcript', methods=['POST'])
 @student_bp.route('/api/user/upload-transcript', methods=['POST'])
 def upload_transcript():
-    uid = session.get('user_id')
-    user = User.query.get(uid) if uid else None
-    if not user:
-        return jsonify({'error': 'Vui lòng đăng nhập để thực hiện!'}), 401
-    
-    file = request.files.get('transcript') or request.files.get('file')
-    if not file or file.filename == '':
-        return jsonify({'error': 'Vui lòng chọn file bảng điểm tải lên!'}), 400
-        
-    filename = secure_filename(file.filename)
-    ext = os.path.splitext(filename)[1].lower()
-    if ext not in ['.pdf', '.jpg', '.jpeg', '.png']:
-        return jsonify({'error': 'Chỉ chấp nhận file bảng điểm định dạng PDF, JPG hoặc PNG!'}), 400
-        
-    is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
-    if is_serverless:
-        upload_dir = '/tmp/uploads/transcripts'
-    else:
-        upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'transcripts')
+    from profile_evidence import attach,serialize,status_for
+    user=User.query.get_or_404(session['user_id']);paths=[]
+    files=request.files.getlist('transcript')+request.files.getlist('file')+request.files.getlist('files')
     try:
-        os.makedirs(upload_dir, exist_ok=True)
-    except Exception:
-        pass
-    
-    unique_name = f"transcript_{user.id}_{int(datetime.utcnow().timestamp())}{ext}"
-    save_path = os.path.join(upload_dir, unique_name)
-    file.save(save_path)
-    
-    relative_path = f"uploads/transcripts/{unique_name}"
-    user.transcript_url = relative_path
-    db.session.commit()
-    
-    return jsonify({
-        'message': 'Đã tải lên bảng điểm thành công!',
-        'transcript_url': relative_path
-    }), 200
+        row,paths=attach(user,'transcript',None,request.form,files)
+        db.session.commit()
+        return jsonify(message='Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.',transcript_url=user.transcript_url,
+            verification=status_for(user.id,'transcript'),evidence=serialize(row,True)),200
+    except Exception as error:
+        for path in paths:path.unlink(missing_ok=True)
+        from api_errors import classify_error
+        classify_error(error)

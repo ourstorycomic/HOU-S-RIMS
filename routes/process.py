@@ -9,20 +9,20 @@ def api_clean():
     data = request.get_json()
     dataset_id = data.get("dataset_id")
     
-    if not dataset_id or dataset_id not in DATASETS:
-        return jsonify({"error": "Dataset not found"}), 404
-    
-    df = DATASETS[dataset_id]['df']
+    from datasets import get_dataset, save_dataset
+    record = get_dataset(dataset_id)
+    df = record['df'].copy()
     old_len = len(df)
     
     if data.get("drop_na"):
-        df = df.dropna(how='all') # Xóa dòng trắng
+        df = df.dropna() # Match the selected "remove rows with missing values" operation.
     
     if data.get("drop_duplicates"):
         df = df.drop_duplicates()
         
     old_shape = [old_len, len(df.columns)]
-    DATASETS[dataset_id]['df'] = df
+    record['df'] = df
+    save_dataset(dataset_id, record)
     new_len = len(df)
     new_shape = [new_len, len(df.columns)]
     

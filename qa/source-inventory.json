@@ -1,0 +1,2562 @@
+{
+  "files": [
+    {
+      "path": ".env.example",
+      "lines": 7,
+      "bytes": 404
+    },
+    {
+      "path": "academic_year.py",
+      "lines": 24,
+      "bytes": 843
+    },
+    {
+      "path": "API\\__init__.py",
+      "lines": 0,
+      "bytes": 0
+    },
+    {
+      "path": "API\\analysis.py",
+      "lines": 107,
+      "bytes": 4649
+    },
+    {
+      "path": "API\\InsightEngine.py",
+      "lines": 94,
+      "bytes": 3393
+    },
+    {
+      "path": "API\\main.py",
+      "lines": 628,
+      "bytes": 26644
+    },
+    {
+      "path": "API\\routes\\__init__.py",
+      "lines": 37,
+      "bytes": 1409
+    },
+    {
+      "path": "API\\routes\\assignment.py",
+      "lines": 392,
+      "bytes": 19286
+    },
+    {
+      "path": "API\\routes\\auth.py",
+      "lines": 113,
+      "bytes": 2980
+    },
+    {
+      "path": "API\\routes\\batches.py",
+      "lines": 435,
+      "bytes": 20412
+    },
+    {
+      "path": "API\\routes\\calendar.py",
+      "lines": 330,
+      "bytes": 14114
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "lines": 447,
+      "bytes": 15661
+    },
+    {
+      "path": "API\\routes\\dashboard.py",
+      "lines": 65,
+      "bytes": 2625
+    },
+    {
+      "path": "API\\routes\\documents.py",
+      "lines": 51,
+      "bytes": 1328
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "lines": 916,
+      "bytes": 45546
+    },
+    {
+      "path": "API\\routes\\groups.py",
+      "lines": 114,
+      "bytes": 3337
+    },
+    {
+      "path": "API\\routes\\notifications.py",
+      "lines": 264,
+      "bytes": 11833
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "lines": 232,
+      "bytes": 8452
+    },
+    {
+      "path": "API\\routes\\progress.py",
+      "lines": 169,
+      "bytes": 6179
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "lines": 431,
+      "bytes": 16954
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "lines": 616,
+      "bytes": 33349
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "lines": 1721,
+      "bytes": 93965
+    },
+    {
+      "path": "API\\statistics.py",
+      "lines": 223,
+      "bytes": 7342
+    },
+    {
+      "path": "app.py",
+      "lines": 207,
+      "bytes": 8449
+    },
+    {
+      "path": "data_store.py",
+      "lines": 4,
+      "bytes": 81
+    },
+    {
+      "path": "email_utils.py",
+      "lines": 76,
+      "bytes": 3066
+    },
+    {
+      "path": "event_mailer.py",
+      "lines": 439,
+      "bytes": 21820
+    },
+    {
+      "path": "init_db.py",
+      "lines": 30,
+      "bytes": 954
+    },
+    {
+      "path": "mentor_suggest.py",
+      "lines": 153,
+      "bytes": 7297
+    },
+    {
+      "path": "models.py",
+      "lines": 494,
+      "bytes": 24641
+    },
+    {
+      "path": "requirements.txt",
+      "lines": 36,
+      "bytes": 473
+    },
+    {
+      "path": "routes\\__init__.py",
+      "lines": 44,
+      "bytes": 1408
+    },
+    {
+      "path": "routes\\ai_ideas.py",
+      "lines": 132,
+      "bytes": 6415
+    },
+    {
+      "path": "routes\\analysis.py",
+      "lines": 96,
+      "bytes": 3267
+    },
+    {
+      "path": "routes\\assistant.py",
+      "lines": 55,
+      "bytes": 2650
+    },
+    {
+      "path": "routes\\auth.py",
+      "lines": 135,
+      "bytes": 5109
+    },
+    {
+      "path": "routes\\calendar.py",
+      "lines": 22,
+      "bytes": 683
+    },
+    {
+      "path": "routes\\chat.py",
+      "lines": 51,
+      "bytes": 1652
+    },
+    {
+      "path": "routes\\cleaning.py",
+      "lines": 53,
+      "bytes": 1807
+    },
+    {
+      "path": "routes\\document.py",
+      "lines": 282,
+      "bytes": 14720
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "lines": 213,
+      "bytes": 8777
+    },
+    {
+      "path": "routes\\group.py",
+      "lines": 680,
+      "bytes": 29151
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "lines": 187,
+      "bytes": 9887
+    },
+    {
+      "path": "routes\\plot.py",
+      "lines": 42,
+      "bytes": 1267
+    },
+    {
+      "path": "routes\\powerbi.py",
+      "lines": 113,
+      "bytes": 4294
+    },
+    {
+      "path": "routes\\process.py",
+      "lines": 36,
+      "bytes": 1007
+    },
+    {
+      "path": "routes\\student.py",
+      "lines": 203,
+      "bytes": 7525
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "lines": 107,
+      "bytes": 3786
+    },
+    {
+      "path": "routes\\submissions.py",
+      "lines": 124,
+      "bytes": 4622
+    },
+    {
+      "path": "routes\\upload.py",
+      "lines": 57,
+      "bytes": 1813
+    },
+    {
+      "path": "routes\\web.py",
+      "lines": 260,
+      "bytes": 11793
+    },
+    {
+      "path": "run.bat",
+      "lines": 25,
+      "bytes": 560
+    },
+    {
+      "path": "scripts\\reset_batch_for_demo.py",
+      "lines": 112,
+      "bytes": 5207
+    },
+    {
+      "path": "scripts\\sync_decision_1440_to_supabase.py",
+      "lines": 894,
+      "bytes": 38622
+    },
+    {
+      "path": "setup_db.py",
+      "lines": 41,
+      "bytes": 6633
+    },
+    {
+      "path": "static\\assets\\css\\style.css",
+      "lines": 1350,
+      "bytes": 35925
+    },
+    {
+      "path": "static\\assets\\js\\app.js",
+      "lines": 2593,
+      "bytes": 129191
+    },
+    {
+      "path": "static\\assets\\js\\chat.js",
+      "lines": 1032,
+      "bytes": 47772
+    },
+    {
+      "path": "static\\assets\\js\\main.js",
+      "lines": 134,
+      "bytes": 5241
+    },
+    {
+      "path": "static\\assets\\js\\script.js",
+      "lines": 930,
+      "bytes": 37781
+    },
+    {
+      "path": "static\\assets\\js\\submissions.js",
+      "lines": 623,
+      "bytes": 32249
+    },
+    {
+      "path": "static\\tool\\css\\style.css",
+      "lines": 137,
+      "bytes": 12026
+    },
+    {
+      "path": "static\\tool\\js\\main.js",
+      "lines": 674,
+      "bytes": 32108
+    },
+    {
+      "path": "templates\\admin.html",
+      "lines": 961,
+      "bytes": 75492
+    },
+    {
+      "path": "templates\\analysis.html",
+      "lines": 509,
+      "bytes": 26709
+    },
+    {
+      "path": "templates\\base.html",
+      "lines": 78,
+      "bytes": 3696
+    },
+    {
+      "path": "templates\\components\\sidebar.html",
+      "lines": 165,
+      "bytes": 12150
+    },
+    {
+      "path": "templates\\faculty\\assignment.html",
+      "lines": 244,
+      "bytes": 14142
+    },
+    {
+      "path": "templates\\faculty\\batches.html",
+      "lines": 109,
+      "bytes": 7449
+    },
+    {
+      "path": "templates\\faculty\\council.html",
+      "lines": 1199,
+      "bytes": 73753
+    },
+    {
+      "path": "templates\\faculty\\dashboard.html",
+      "lines": 119,
+      "bytes": 9776
+    },
+    {
+      "path": "templates\\faculty\\lecturers.html",
+      "lines": 339,
+      "bytes": 18855
+    },
+    {
+      "path": "templates\\faculty\\rubric.html",
+      "lines": 228,
+      "bytes": 11404
+    },
+    {
+      "path": "templates\\faculty\\stats.html",
+      "lines": 40,
+      "bytes": 3777
+    },
+    {
+      "path": "templates\\faculty\\students.html",
+      "lines": 136,
+      "bytes": 8494
+    },
+    {
+      "path": "templates\\faculty\\topics.html",
+      "lines": 988,
+      "bytes": 67609
+    },
+    {
+      "path": "templates\\group_registration.html",
+      "lines": 974,
+      "bytes": 60264
+    },
+    {
+      "path": "templates\\index.html",
+      "lines": 0,
+      "bytes": 0
+    },
+    {
+      "path": "templates\\layouts\\faculty_layout.html",
+      "lines": 344,
+      "bytes": 26170
+    },
+    {
+      "path": "templates\\layouts\\lecturer_layout.html",
+      "lines": 566,
+      "bytes": 42407
+    },
+    {
+      "path": "templates\\layouts\\student_layout.html",
+      "lines": 576,
+      "bytes": 37844
+    },
+    {
+      "path": "templates\\lecturer\\approve.html",
+      "lines": 57,
+      "bytes": 4423
+    },
+    {
+      "path": "templates\\lecturer\\calendar.html",
+      "lines": 355,
+      "bytes": 18354
+    },
+    {
+      "path": "templates\\lecturer\\chat.html",
+      "lines": 354,
+      "bytes": 29153
+    },
+    {
+      "path": "templates\\lecturer\\council.html",
+      "lines": 370,
+      "bytes": 20108
+    },
+    {
+      "path": "templates\\lecturer\\dashboard.html",
+      "lines": 100,
+      "bytes": 8199
+    },
+    {
+      "path": "templates\\lecturer\\progress.html",
+      "lines": 856,
+      "bytes": 68803
+    },
+    {
+      "path": "templates\\lecturer\\slots.html",
+      "lines": 177,
+      "bytes": 9595
+    },
+    {
+      "path": "templates\\login.html",
+      "lines": 74,
+      "bytes": 4729
+    },
+    {
+      "path": "templates\\mentor_detail.html",
+      "lines": 357,
+      "bytes": 23789
+    },
+    {
+      "path": "templates\\mentors.html",
+      "lines": 1097,
+      "bytes": 77329
+    },
+    {
+      "path": "templates\\profile.html",
+      "lines": 213,
+      "bytes": 12985
+    },
+    {
+      "path": "templates\\repository.html",
+      "lines": 314,
+      "bytes": 24796
+    },
+    {
+      "path": "templates\\student\\book_slot.html",
+      "lines": 103,
+      "bytes": 5734
+    },
+    {
+      "path": "templates\\student\\calendar.html",
+      "lines": 176,
+      "bytes": 8418
+    },
+    {
+      "path": "templates\\student\\chat.html",
+      "lines": 357,
+      "bytes": 28908
+    },
+    {
+      "path": "templates\\student\\dashboard.html",
+      "lines": 107,
+      "bytes": 8289
+    },
+    {
+      "path": "templates\\student\\portfolio.html",
+      "lines": 99,
+      "bytes": 8061
+    },
+    {
+      "path": "templates\\student\\progress.html",
+      "lines": 314,
+      "bytes": 25735
+    },
+    {
+      "path": "templates\\student\\register.html",
+      "lines": 239,
+      "bytes": 19561
+    },
+    {
+      "path": "templates\\student\\result.html",
+      "lines": 101,
+      "bytes": 5258
+    },
+    {
+      "path": "templates\\student\\submit.html",
+      "lines": 371,
+      "bytes": 25656
+    },
+    {
+      "path": "templates\\student\\templates.html",
+      "lines": 13,
+      "bytes": 1389
+    },
+    {
+      "path": "templates\\student.html",
+      "lines": 7354,
+      "bytes": 461208
+    }
+  ],
+  "total_lines": 41425,
+  "route_functions": [
+    {
+      "path": "API\\routes\\assignment.py",
+      "line": 47,
+      "name": "list_requests",
+      "decorators": [
+        "assignment_bp.route('/requests', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\assignment.py",
+      "line": 96,
+      "name": "suggest",
+      "decorators": [
+        "assignment_bp.route('/suggest', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\assignment.py",
+      "line": 115,
+      "name": "stats",
+      "decorators": [
+        "assignment_bp.route('/mentor-stats', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\assignment.py",
+      "line": 139,
+      "name": "reassign",
+      "decorators": [
+        "assignment_bp.route('/reassign', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\auth.py",
+      "line": 7,
+      "name": "login",
+      "decorators": [
+        "auth_bp.route('/login', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\auth.py",
+      "line": 55,
+      "name": "logout",
+      "decorators": [
+        "auth_bp.route('/logout', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\auth.py",
+      "line": 69,
+      "name": "register",
+      "decorators": [
+        "auth_bp.route('/register', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\batches.py",
+      "line": 8,
+      "name": "create_batch",
+      "decorators": [
+        "batches_bp.route('', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\batches.py",
+      "line": 230,
+      "name": "get_batches",
+      "decorators": [
+        "batches_bp.route('', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\batches.py",
+      "line": 253,
+      "name": "update_batch",
+      "decorators": [
+        "batches_bp.route('/<int:batch_id>', methods=['PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\batches.py",
+      "line": 424,
+      "name": "delete_batch",
+      "decorators": [
+        "batches_bp.route('/<int:batch_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\calendar.py",
+      "line": 30,
+      "name": "get_events",
+      "decorators": [
+        "calendar_bp.route('/events', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\calendar.py",
+      "line": 84,
+      "name": "create_event",
+      "decorators": [
+        "calendar_bp.route('/events', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\calendar.py",
+      "line": 206,
+      "name": "delete_event",
+      "decorators": [
+        "calendar_bp.route('/events/<int:meeting_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\calendar.py",
+      "line": 232,
+      "name": "update_event_status",
+      "decorators": [
+        "calendar_bp.route('/events/<int:id>/status', methods=['PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 17,
+      "name": "get_messages",
+      "decorators": [
+        "chat_bp.route('/<int:group_id>/messages', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 47,
+      "name": "get_media",
+      "decorators": [
+        "chat_bp.route('/<int:group_id>/media', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 95,
+      "name": "send_message",
+      "decorators": [
+        "chat_bp.route('/<int:group_id>/messages', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 146,
+      "name": "upload_file",
+      "decorators": [
+        "chat_bp.route('/<int:group_id>/upload', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 179,
+      "name": "search_users",
+      "decorators": [
+        "chat_bp.route('/users/search', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 200,
+      "name": "get_private_conversations",
+      "decorators": [
+        "chat_bp.route('/private/conversations', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 302,
+      "name": "get_private_messages",
+      "decorators": [
+        "chat_bp.route('/private/<int:user_id>/messages', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 342,
+      "name": "send_private_message",
+      "decorators": [
+        "chat_bp.route('/private/<int:user_id>/messages', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 382,
+      "name": "get_private_media",
+      "decorators": [
+        "chat_bp.route('/private/<int:user_id>/media', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\chat.py",
+      "line": 431,
+      "name": "upload_private_file",
+      "decorators": [
+        "chat_bp.route('/private/<int:user_id>/upload', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\dashboard.py",
+      "line": 8,
+      "name": "get_progress_dashboard",
+      "decorators": [
+        "dashboard_bp.route('/progress', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\dashboard.py",
+      "line": 38,
+      "name": "get_stats",
+      "decorators": [
+        "dashboard_bp.route('/stats', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\documents.py",
+      "line": 8,
+      "name": "get_templates",
+      "decorators": [
+        "documents_bp.route('/templates', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\documents.py",
+      "line": 30,
+      "name": "download_template",
+      "decorators": [
+        "documents_bp.route('/templates/<int:template_id>/download', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 11,
+      "name": "create_council",
+      "decorators": [
+        "evaluation_bp.route('/councils', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 208,
+      "name": "delete_council",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 241,
+      "name": "update_council",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>', methods=['PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 394,
+      "name": "upload_council_minutes",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>/upload-minutes', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 497,
+      "name": "update_topic_result",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/result', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 538,
+      "name": "get_rubrics",
+      "decorators": [
+        "evaluation_bp.route('/rubrics', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 556,
+      "name": "manage_rubrics",
+      "decorators": [
+        "evaluation_bp.route('/rubrics', methods=['POST', 'PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 591,
+      "name": "grade_topic",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/grade', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 670,
+      "name": "get_topic_evaluations",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/evaluations', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 698,
+      "name": "upload_council_decision",
+      "decorators": [
+        "evaluation_bp.route('/councils/<int:council_id>/upload-decision', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\evaluation.py",
+      "line": 744,
+      "name": "auto_group_topics",
+      "decorators": [
+        "evaluation_bp.route('/councils/auto-group-topics', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\groups.py",
+      "line": 7,
+      "name": "create_group",
+      "decorators": [
+        "groups_bp.route('', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\groups.py",
+      "line": 64,
+      "name": "add_member",
+      "decorators": [
+        "groups_bp.route('/<int:group_id>/members', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\notifications.py",
+      "line": 7,
+      "name": "get_notifications",
+      "decorators": [
+        "notifications_bp.route('', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\notifications.py",
+      "line": 34,
+      "name": "mark_read",
+      "decorators": [
+        "notifications_bp.route('/<int:notif_id>/read', methods=['PATCH'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\notifications.py",
+      "line": 49,
+      "name": "delete_read_notifications",
+      "decorators": [
+        "notifications_bp.route('/read', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\notifications.py",
+      "line": 60,
+      "name": "sync_notifications",
+      "decorators": [
+        "notifications_bp.route('/sync', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\notifications.py",
+      "line": 250,
+      "name": "trigger_deadline_reminders",
+      "decorators": [
+        "notifications_bp.route('/cron/check-deadlines', methods=['GET', 'POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 7,
+      "name": "get_profile",
+      "decorators": [
+        "profile_bp.route('/<int:user_id>', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 46,
+      "name": "update_profile",
+      "decorators": [
+        "profile_bp.route('/<int:user_id>', methods=['PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 122,
+      "name": "add_skill",
+      "decorators": [
+        "profile_bp.route('/skills', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 138,
+      "name": "delete_skill",
+      "decorators": [
+        "profile_bp.route('/skills/<int:skill_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 153,
+      "name": "add_achievement",
+      "decorators": [
+        "profile_bp.route('/achievements', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 174,
+      "name": "add_experience",
+      "decorators": [
+        "profile_bp.route('/experiences', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 196,
+      "name": "delete_achievement",
+      "decorators": [
+        "profile_bp.route('/achievements/<int:id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 211,
+      "name": "delete_experience",
+      "decorators": [
+        "profile_bp.route('/experiences/<int:id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\profile.py",
+      "line": 226,
+      "name": "delete_user",
+      "decorators": [
+        "profile_bp.route('/<int:user_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\progress.py",
+      "line": 38,
+      "name": "get_progress",
+      "decorators": [
+        "progress_bp.route('/<int:topic_id>/progress', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\progress.py",
+      "line": 67,
+      "name": "update_progress",
+      "decorators": [
+        "progress_bp.route('/<int:topic_id>/progress', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\progress.py",
+      "line": 145,
+      "name": "add_milestone",
+      "decorators": [
+        "progress_bp.route('/<int:topic_id>/milestones', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 145,
+      "name": "create_slots",
+      "decorators": [
+        "slots_bp.route('', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 238,
+      "name": "my_slots",
+      "decorators": [
+        "slots_bp.route('/mine', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 251,
+      "name": "delete_slot",
+      "decorators": [
+        "slots_bp.route('/<int:slot_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 274,
+      "name": "my_mentors",
+      "decorators": [
+        "slots_bp.route('/mentors', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 286,
+      "name": "available_slots",
+      "decorators": [
+        "slots_bp.route('/available', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 307,
+      "name": "book_slot",
+      "decorators": [
+        "slots_bp.route('/<int:slot_id>/book', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 383,
+      "name": "my_bookings",
+      "decorators": [
+        "slots_bp.route('/my-bookings', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\slots.py",
+      "line": 399,
+      "name": "cancel_booking",
+      "decorators": [
+        "slots_bp.route('/<int:slot_id>/cancel', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 34,
+      "name": "upload_file",
+      "decorators": [
+        "submissions_bp.route('/upload', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 201,
+      "name": "get_topic_submissions",
+      "decorators": [
+        "submissions_bp.route('/topic/<int:topic_id>', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 225,
+      "name": "download_file",
+      "decorators": [
+        "submissions_bp.route('/download/<int:sub_id>', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 238,
+      "name": "review_submission",
+      "decorators": [
+        "submissions_bp.route('/<int:sub_id>/review', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 354,
+      "name": "add_feedback",
+      "decorators": [
+        "submissions_bp.route('/<int:sub_id>/feedback', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 416,
+      "name": "faculty_review_submission",
+      "decorators": [
+        "submissions_bp.route('/<int:sub_id>/faculty-review', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\submissions.py",
+      "line": 609,
+      "name": "download_feedback_file",
+      "decorators": [
+        "submissions_bp.route('/<int:sub_id>/feedback-file', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 7,
+      "name": "get_topics",
+      "decorators": [
+        "topics_bp.route('', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 66,
+      "name": "get_my_topic",
+      "decorators": [
+        "topics_bp.route('/my-topic', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 210,
+      "name": "get_mentors",
+      "decorators": [
+        "mentors_bp.route('', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 234,
+      "name": "register_topic",
+      "decorators": [
+        "topics_bp.route('/register', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 544,
+      "name": "handle_invitation",
+      "decorators": [
+        "topics_bp.route('/invitation', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 805,
+      "name": "proceed_without_declined",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/proceed-without-declined', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 906,
+      "name": "cancel_topic",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 991,
+      "name": "update_topic",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>', methods=['PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 1025,
+      "name": "get_topic_mentor_quota_info",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/quota-info', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 1081,
+      "name": "faculty_approve_topic",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/faculty-approve', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 1220,
+      "name": "update_topic_title",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/update-title', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 1295,
+      "name": "faculty_reject_topic",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/faculty-reject', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 1374,
+      "name": "approve_topic",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/approve', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "API\\routes\\topics.py",
+      "line": 1589,
+      "name": "change_mentor",
+      "decorators": [
+        "topics_bp.route('/<int:topic_id>/change-mentor', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "app.py",
+      "line": 105,
+      "name": "index",
+      "decorators": [
+        "app.route('/')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "app.py",
+      "line": 108,
+      "name": "view_profile",
+      "decorators": [
+        "app.route('/profile/<string:identifier>')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "app.py",
+      "line": 154,
+      "name": "serve_static_uploads_fallback",
+      "decorators": [
+        "app.route('/static/uploads/<path:filename>')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "app.py",
+      "line": 198,
+      "name": "serve_static",
+      "decorators": [
+        "app.route('/<path:filename>')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\ai_ideas.py",
+      "line": 9,
+      "name": "get_explore_data",
+      "decorators": [
+        "ai_ideas_bp.route('/api/ai/explore-data', methods=['GET'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\ai_ideas.py",
+      "line": 51,
+      "name": "chat_ideas",
+      "decorators": [
+        "ai_ideas_bp.route('/api/ai/chat-ideas', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\analysis.py",
+      "line": 11,
+      "name": "api_reliability",
+      "decorators": [
+        "analysis_bp.route('/api/analysis/reliability', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\analysis.py",
+      "line": 26,
+      "name": "api_correlation",
+      "decorators": [
+        "analysis_bp.route('/api/analysis/correlation', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\analysis.py",
+      "line": 41,
+      "name": "api_regression",
+      "decorators": [
+        "analysis_bp.route('/api/analysis/regression', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\analysis.py",
+      "line": 56,
+      "name": "api_chi2",
+      "decorators": [
+        "analysis_bp.route('/api/analysis/chi2', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\analysis.py",
+      "line": 71,
+      "name": "api_anova",
+      "decorators": [
+        "analysis_bp.route('/api/analysis/anova', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\analysis.py",
+      "line": 86,
+      "name": "api_descriptive",
+      "decorators": [
+        "analysis_bp.route('/api/analysis/descriptive', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\assistant.py",
+      "line": 9,
+      "name": "api_assistant",
+      "decorators": [
+        "assistant_bp.route('/api/assistant', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\auth.py",
+      "line": 12,
+      "name": "login",
+      "decorators": [
+        "auth_bp.route('/login', methods=['GET', 'POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\auth.py",
+      "line": 97,
+      "name": "logout",
+      "decorators": [
+        "auth_bp.route('/logout')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\auth.py",
+      "line": 103,
+      "name": "api_login",
+      "decorators": [
+        "auth_bp.route('/api/auth/login', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\auth.py",
+      "line": 133,
+      "name": "api_logout",
+      "decorators": [
+        "auth_bp.route('/api/auth/logout', methods=['POST'])",
+        "jwt_required()"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": true
+    },
+    {
+      "path": "routes\\calendar.py",
+      "line": 7,
+      "name": "create_meeting",
+      "decorators": [
+        "calendar_bp.route('/meetings', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\chat.py",
+      "line": 9,
+      "name": "create_message",
+      "decorators": [
+        "chat_bp.route('/messages', methods=['POST'])",
+        "jwt_required()"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": true
+    },
+    {
+      "path": "routes\\chat.py",
+      "line": 30,
+      "name": "get_messages",
+      "decorators": [
+        "chat_bp.route('/messages', methods=['GET'])",
+        "jwt_required()"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": true
+    },
+    {
+      "path": "routes\\cleaning.py",
+      "line": 9,
+      "name": "api_clean",
+      "decorators": [
+        "clean_bp.route('/api/clean', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\document.py",
+      "line": 71,
+      "name": "generate_doc",
+      "decorators": [
+        "document_bp.route('/api/generate_doc', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 60,
+      "name": "index",
+      "decorators": [
+        "faculty_bp.route('/')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 64,
+      "name": "dashboard",
+      "decorators": [
+        "faculty_bp.route('/dashboard')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 88,
+      "name": "batches",
+      "decorators": [
+        "faculty_bp.route('/batches')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 94,
+      "name": "topics",
+      "decorators": [
+        "faculty_bp.route('/topics')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 166,
+      "name": "lecturers",
+      "decorators": [
+        "faculty_bp.route('/lecturers')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 173,
+      "name": "students",
+      "decorators": [
+        "faculty_bp.route('/students')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 178,
+      "name": "council",
+      "decorators": [
+        "faculty_bp.route('/council')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 190,
+      "name": "rubric",
+      "decorators": [
+        "faculty_bp.route('/rubric')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 197,
+      "name": "stats_page",
+      "decorators": [
+        "faculty_bp.route('/stats')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 203,
+      "name": "set_academic_year",
+      "decorators": [
+        "faculty_bp.route('/set-academic-year', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\faculty_bp.py",
+      "line": 212,
+      "name": "assignment",
+      "decorators": [
+        "faculty_bp.route('/assignment')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 20,
+      "name": "group_registration_page",
+      "decorators": [
+        "group_bp.route('/student/group-registration')",
+        "group_bp.route('/group/register')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 26,
+      "name": "get_my_group",
+      "decorators": [
+        "group_bp.route('/api/groups/my_group', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 59,
+      "name": "update_group_name",
+      "decorators": [
+        "group_bp.route('/api/groups/<int:group_id>/name', methods=['PUT'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 90,
+      "name": "create_group",
+      "decorators": [
+        "group_bp.route('/api/groups/create', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 165,
+      "name": "invite_member",
+      "decorators": [
+        "group_bp.route('/api/groups/<int:group_id>/invite', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 289,
+      "name": "invite_member_direct",
+      "decorators": [
+        "group_bp.route('/api/groups/invite_direct', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 476,
+      "name": "select_mentor",
+      "decorators": [
+        "group_bp.route('/api/groups/<int:group_id>/select_mentor', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 553,
+      "name": "get_group_detail",
+      "decorators": [
+        "group_bp.route('/api/groups/<int:group_id>', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 563,
+      "name": "remove_member",
+      "decorators": [
+        "group_bp.route('/api/groups/<int:group_id>/members/<int:member_id>', methods=['DELETE'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 604,
+      "name": "leave_group",
+      "decorators": [
+        "group_bp.route('/api/groups/<int:group_id>/leave', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\group.py",
+      "line": 666,
+      "name": "get_mentors_list",
+      "decorators": [
+        "group_bp.route('/api/groups/mentors', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 30,
+      "name": "index",
+      "decorators": [
+        "lecturer_bp.route('/')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 34,
+      "name": "dashboard",
+      "decorators": [
+        "lecturer_bp.route('/dashboard')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 38,
+      "name": "approve",
+      "decorators": [
+        "lecturer_bp.route('/approve')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 51,
+      "name": "progress",
+      "decorators": [
+        "lecturer_bp.route('/progress')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 153,
+      "name": "chat",
+      "decorators": [
+        "lecturer_bp.route('/chat')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 168,
+      "name": "calendar",
+      "decorators": [
+        "lecturer_bp.route('/calendar')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 174,
+      "name": "slots",
+      "decorators": [
+        "lecturer_bp.route('/slots')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\lecturer_bp.py",
+      "line": 178,
+      "name": "council",
+      "decorators": [
+        "lecturer_bp.route('/council')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\plot.py",
+      "line": 10,
+      "name": "api_plot",
+      "decorators": [
+        "plot_bp.route('/api/plot', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\powerbi.py",
+      "line": 17,
+      "name": "api_powerbi_data",
+      "decorators": [
+        "powerbi_bp.route('/api/powerbi/data', methods=['GET', 'POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\powerbi.py",
+      "line": 94,
+      "name": "api_generate_pbi_info",
+      "decorators": [
+        "powerbi_bp.route('/api/powerbi/generate_info', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\process.py",
+      "line": 8,
+      "name": "api_clean",
+      "decorators": [
+        "process_bp.route('/api/clean', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student.py",
+      "line": 10,
+      "name": "student_profile",
+      "decorators": [
+        "student_bp.route('/api/students/profile', methods=['GET', 'PUT'])",
+        "jwt_required()"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": true
+    },
+    {
+      "path": "routes\\student.py",
+      "line": 40,
+      "name": "lookup_student",
+      "decorators": [
+        "student_bp.route('/api/students/lookup', methods=['GET', 'POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student.py",
+      "line": 75,
+      "name": "lookup_mentors",
+      "decorators": [
+        "student_bp.route('/api/mentors/lookup', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student.py",
+      "line": 108,
+      "name": "upload_avatar",
+      "decorators": [
+        "student_bp.route('/api/students/upload-avatar', methods=['POST'])",
+        "student_bp.route('/api/user/upload-avatar', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student.py",
+      "line": 167,
+      "name": "upload_transcript",
+      "decorators": [
+        "student_bp.route('/api/students/upload-transcript', methods=['POST'])",
+        "student_bp.route('/api/user/upload-transcript', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 55,
+      "name": "index",
+      "decorators": [
+        "student_bp.route('/')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 60,
+      "name": "dashboard",
+      "decorators": [
+        "student_bp.route('/dashboard')",
+        "student_bp.route('/explore')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 64,
+      "name": "mentors",
+      "decorators": [
+        "student_bp.route('/mentors')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 68,
+      "name": "members",
+      "decorators": [
+        "student_bp.route('/members')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 73,
+      "name": "portfolio",
+      "decorators": [
+        "student_bp.route('/portfolio')",
+        "student_bp.route('/profile')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 77,
+      "name": "register",
+      "decorators": [
+        "student_bp.route('/register')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 82,
+      "name": "progress",
+      "decorators": [
+        "student_bp.route('/progress')",
+        "student_bp.route('/group')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 86,
+      "name": "calendar",
+      "decorators": [
+        "student_bp.route('/calendar')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 90,
+      "name": "book_slot",
+      "decorators": [
+        "student_bp.route('/book-slot')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 94,
+      "name": "chat",
+      "decorators": [
+        "student_bp.route('/chat')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 98,
+      "name": "result",
+      "decorators": [
+        "student_bp.route('/result')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 102,
+      "name": "templates_page",
+      "decorators": [
+        "student_bp.route('/templates')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\student_bp.py",
+      "line": 106,
+      "name": "submit",
+      "decorators": [
+        "student_bp.route('/submit')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\submissions.py",
+      "line": 20,
+      "name": "upload_submission_file",
+      "decorators": [
+        "submissions_bp.route('/api/submissions/upload', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\submissions.py",
+      "line": 50,
+      "name": "add_submission_feedback",
+      "decorators": [
+        "submissions_bp.route('/api/submissions/<int:sub_id>/feedback', methods=['POST'])"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\submissions.py",
+      "line": 113,
+      "name": "download_submission",
+      "decorators": [
+        "submissions_bp.route('/api/submissions/download/<int:sub_id>', methods=['GET'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\upload.py",
+      "line": 13,
+      "name": "api_upload",
+      "decorators": [
+        "upload_bp.route('/api/upload', methods=['POST'])"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 13,
+      "name": "home",
+      "decorators": [
+        "web_bp.route('/')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 22,
+      "name": "admin_page",
+      "decorators": [
+        "web_bp.route('/admin')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 35,
+      "name": "repository_page",
+      "decorators": [
+        "web_bp.route('/repository')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 39,
+      "name": "analysis_page",
+      "decorators": [
+        "web_bp.route('/analysis')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 44,
+      "name": "student_page",
+      "decorators": [
+        "web_bp.route('/student')",
+        "web_bp.route('/student/<string:tab_name>')"
+      ],
+      "has_session_reference": true,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 253,
+      "name": "mentors_page",
+      "decorators": [
+        "web_bp.route('/mentors')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    },
+    {
+      "path": "routes\\web.py",
+      "line": 259,
+      "name": "mentor_detail_page",
+      "decorators": [
+        "web_bp.route('/mentor/detail')",
+        "web_bp.route('/mentor/<int:mentor_id>')"
+      ],
+      "has_session_reference": false,
+      "has_jwt_decorator": false
+    }
+  ],
+  "local_database": {
+    "counts": {
+      "users": 39,
+      "batches": 0,
+      "documents": 0,
+      "rubrics": 1,
+      "groups": 0,
+      "notifications": 422,
+      "councils": 0,
+      "skills": 39,
+      "achievements": 0,
+      "experiences": 0,
+      "group_members": 0,
+      "topics": 0,
+      "messages": 0,
+      "council_members": 0,
+      "topic_registrations": 0,
+      "meetings": 0,
+      "evaluations": 0,
+      "milestones": 0,
+      "submissions": 0,
+      "progresses": 0,
+      "availability_slots": 0
+    },
+    "foreign_key_errors": [],
+    "roles": [
+      [
+        "Lecturer",
+        29
+      ],
+      [
+        "Student",
+        2
+      ],
+      [
+        "admin",
+        1
+      ],
+      [
+        "faculty",
+        1
+      ],
+      [
+        "student",
+        6
+      ]
+    ],
+    "indexes": {
+      "topics": [],
+      "group_members": [],
+      "evaluations": [],
+      "council_members": [],
+      "availability_slots": [
+        [
+          0,
+          "ix_availability_slots_lecturer_id",
+          0,
+          "c",
+          0
+        ],
+        [
+          1,
+          "ix_availability_slots_start_time",
+          0,
+          "c",
+          0
+        ]
+      ]
+    },
+    "columns": {
+      "users": [
+        "id",
+        "username",
+        "password_hash",
+        "full_name",
+        "email",
+        "phone",
+        "bio",
+        "role",
+        "student_id",
+        "faculty",
+        "avatar_url",
+        "transcript_url",
+        "dob",
+        "gender",
+        "hometown",
+        "class_name",
+        "major",
+        "id_card",
+        "address",
+        "gpa",
+        "accumulated_credits",
+        "required_credits",
+        "academic_rank",
+        "last_synced_at",
+        "sync_verified"
+      ],
+      "batches": [
+        "id",
+        "name",
+        "type",
+        "start_date",
+        "end_date",
+        "submission_deadline",
+        "status",
+        "academic_year",
+        "guidance_doc",
+        "description",
+        "created_at"
+      ],
+      "documents": [
+        "id",
+        "name",
+        "file_url",
+        "type"
+      ],
+      "rubrics": [
+        "id",
+        "name",
+        "criteria_json",
+        "total_score"
+      ],
+      "groups": [
+        "id",
+        "name",
+        "batch_id",
+        "leader_id",
+        "mentor_id",
+        "status",
+        "created_at"
+      ],
+      "notifications": [
+        "id",
+        "user_id",
+        "content",
+        "is_read",
+        "created_at"
+      ],
+      "councils": [
+        "id",
+        "name",
+        "decision_number",
+        "meeting_date",
+        "meeting_time",
+        "location",
+        "decision_file_url",
+        "minute_file_url",
+        "batch_id",
+        "established_date"
+      ],
+      "skills": [
+        "id",
+        "student_id",
+        "name"
+      ],
+      "achievements": [
+        "id",
+        "student_id",
+        "name",
+        "year",
+        "description"
+      ],
+      "experiences": [
+        "id",
+        "student_id",
+        "project_name",
+        "role",
+        "duration",
+        "description"
+      ],
+      "group_members": [
+        "id",
+        "group_id",
+        "student_id",
+        "status"
+      ],
+      "topics": [
+        "id",
+        "title",
+        "description",
+        "batch_id",
+        "mentor_id",
+        "group_id",
+        "council_id",
+        "presentation_time",
+        "status",
+        "field",
+        "defense_status",
+        "defense_score",
+        "created_at"
+      ],
+      "messages": [
+        "id",
+        "sender_id",
+        "receiver_id",
+        "group_id",
+        "content",
+        "message_type",
+        "file_url",
+        "file_name",
+        "meta_data",
+        "is_read",
+        "read_at",
+        "timestamp"
+      ],
+      "council_members": [
+        "id",
+        "council_id",
+        "mentor_id",
+        "role"
+      ],
+      "topic_registrations": [
+        "id",
+        "topic_id",
+        "group_id",
+        "mentor_id",
+        "status",
+        "created_at"
+      ],
+      "meetings": [
+        "id",
+        "title",
+        "description",
+        "start_time",
+        "end_time",
+        "organizer_id",
+        "topic_id",
+        "status"
+      ],
+      "evaluations": [
+        "id",
+        "council_id",
+        "topic_id",
+        "evaluator_id",
+        "rubric_id",
+        "score",
+        "criteria_scores",
+        "comments"
+      ],
+      "milestones": [
+        "id",
+        "topic_id",
+        "name",
+        "deadline",
+        "description",
+        "status"
+      ],
+      "submissions": [
+        "id",
+        "topic_id",
+        "milestone_id",
+        "uploader_id",
+        "file_url",
+        "file_name",
+        "type",
+        "external_link",
+        "notes",
+        "status",
+        "version",
+        "reviewer_id",
+        "submitted_at",
+        "feedback",
+        "feedback_at",
+        "feedback_file_url",
+        "feedback_file_name",
+        "faculty_status",
+        "faculty_feedback",
+        "faculty_reviewed_at",
+        "faculty_reviewer_id"
+      ],
+      "progresses": [
+        "id",
+        "milestone_id",
+        "percentage",
+        "notes",
+        "updated_at"
+      ],
+      "availability_slots": [
+        "id",
+        "lecturer_id",
+        "start_time",
+        "end_time",
+        "location",
+        "note",
+        "status",
+        "group_id",
+        "booked_by_id",
+        "booked_at",
+        "meeting_id",
+        "created_at"
+      ]
+    }
+  }
+}

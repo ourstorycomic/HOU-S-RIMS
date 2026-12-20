@@ -1348,3 +1348,5 @@ a { text-decoration: none !important; }
 .notif-dropdown-item.notif-read:hover {
     background-color: #f8fafc !important;
 }
+
+.reminder-tag { display: none; }

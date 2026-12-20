@@ -1,0 +1,280 @@
+"""Focused regressions for new behavior added while repairing the system audit."""
+from audit_system import *
+from audit_extended import add_council,PageParser
+import subprocess,sqlite3,shutil
+from sqlalchemy import create_engine
+
+def run_regressions():
+    with app.app_context():
+        db.create_all()
+        case('profile:quota degree gender persist',profile_settings)
+        case('accounts:faculty creates lecturer with hashed password',account_create)
+        case('accounts:student cannot create staff',lambda:expect(req(client(1),'POST','/api/accounts',json={'role':'lecturer'}),[403]))
+        case('progress:faculty creates mandatory reporting round',progress_round)
+        case('progress:student cannot create reporting round',lambda:expect(req(client(1),'POST','/api/progress-rounds',json={}),[403]))
+        case('council:mandatory progress requires both reviews',mandatory_report)
+        case('council:complete grading then explicit publication',publication)
+        case('council:editing a valid existing council',council_update)
+        case('council:grades stay blind before publication',blind_grades)
+        case('topic:metadata-only edit has no missing-status failure',lambda:expect(req(client(20),'PUT','/api/topics/1',json={'title':'QA new title'}),[200]))
+        case('dataset:clean survives empty process cache',dataset_restore)
+        case('dataset:other user cannot read persisted snapshot',dataset_owner)
+        case('mail:durable outbox delivers via fake SMTP adapter',outbox_delivery)
+        case('mail:failed delivery retained for retry',outbox_retry)
+        case('schema:migration on copy preserves local database rows',migration_copy)
+        case('schema:duplicate preflight refuses before mutation',migration_duplicates)
+        case('security:rich text stays inert after database load',rich_text)
+        case('security:chat rejects invalid media URLs and dangerous formats',media_upload)
+        case('documents:reference Word template is an actual DOCX',word_template)
+        case('storage:protected transcript file readable only by owner or authorized staff',transcript_access)
+        case('ui:apostrophes and quotes do not break inline event handlers',quote_handlers)
+        case('security:JWT logout revokes token',token_logout)
+        case('security:private uploads stay protected through static aliases',static_aliases)
+        case('security:chat validates message types and file ownership',message_validation)
+        case('security:JSON arrays are rejected at API boundary',lambda:expect(req(client(1),'POST','/api/chat/1/messages',json=[]),[400]))
+        case('ai:provider context excludes unapproved projects and email addresses',ai_context)
+        case('groups:nonstudents cannot create groups',lambda:expect(req(client(10),'POST','/api/groups/create',json={}),[403]))
+        case('mail:successful HTTP operation persists its queued mail',request_outbox)
+        case('dataset:other worker snapshot replaces stale cached version',dataset_worker)
+        case('ui:generated chat HTML quotes and names stay inert',generated_chat)
+        case('schema:PostgreSQL driver and schema compilation work without connection',postgres_schema)
+        case('submission:unsafe supplemental URLs rejected before saving files',submission_link)
+        case('analysis:Word report includes reliability item diagnostics',reliability_report)
+        case('calendar:response queues email without calling SMTP in request',calendar_outbox)
+        for uid in (1,10,20,21):
+            case(f'analysis:real account header and notifications for role {uid}',lambda user_id=uid:analysis_role_header(user_id))
+        result={'summary':dict(Counter(c['status'] for c in RESULTS)),'cases':RESULTS}
+        (QA/'fix-regression-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+        print(json.dumps({'summary':result['summary'],'failures':[dict(name=c['name'],error=c['error']) for c in RESULTS if c['status']=='FAIL']},ensure_ascii=False,indent=2))
+
+def profile_settings():
+    expect(req(client(20),'PUT','/api/profile/10',json={'quota':8,'degree':'Tiến sĩ','gender':'Nam'}),[200])
+    r=req(client(20),'GET','/api/profile/10');expect(r,[200]);assert r.json['settings']['quota']==8 and r.json['gender']=='Nam'
+    from business_rules import mentor_quota
+    assert mentor_quota(db.session.get(User,10))==8
+
+def analysis_role_header(uid):
+    marker=f'QA analysis real notification {uid}'
+    db.session.add(Notification(user_id=uid,content=marker));db.session.commit()
+    response=req(client(uid),'GET','/analysis');expect(response,[200])
+    body=response.get_data(as_text=True)
+    assert marker in body and 'HOU S-RIMS · Phân tích dữ liệu' in body
+    assert 'Hạn nộp báo cáo tiến độ còn 2 ngày.' not in body and 'K21-CNTT / SV001' not in body
+    assert 'lecturer_bp.calendar' not in body and f'/profile/{uid}' in body
+    if uid==10:assert '/lecturer/calendar' in body
+    parser=PageParser();parser.feed(body)
+    assert not [value for value,total in Counter(parser.ids).items() if total>1]
+
+def account_create():
+    r=req(client(20),'POST','/api/accounts',json={'role':'lecturer','username':'qa_added','full_name':'QA Added','email':'added@example.invalid','password':PASSWORD,'quota':6});expect(r,[201])
+    from werkzeug.security import check_password_hash
+    u=db.session.get(User,r.json['id']);assert u.password_hash!=PASSWORD and check_password_hash(u.password_hash,PASSWORD)
+    expect(req(client(),'POST','/api/auth/login',json={'username':'qa_added','password':PASSWORD}),[200])
+
+def progress_round():
+    r=req(client(20),'POST','/api/progress-rounds',json={'name':'QA round','batch_id':1,'deadline':(datetime.now()+timedelta(days=7)).isoformat(timespec='minutes'),'required':True});expect(r,[201])
+    row=RoundMilestone.query.filter_by(round_id=r.json['id']).one();assert db.session.get(MilestonePolicy,row.milestone_id).required
+    assert Notification.query.filter_by(user_id=1).count()>1 and MAIL
+    assert not db.session.get(Topic,1).check_council_eligibility()[0]
+
+def mandatory_report():
+    db.session.add(MilestonePolicy(milestone_id=1,required=True));db.session.commit()
+    assert not db.session.get(Topic,1).check_council_eligibility()[0]
+    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','milestone_id':'1','file':(io.BytesIO(b'%PDF QA required'),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
+    expect(req(client(10),'POST',f'/api/submissions/{sid}/review',json={'status':'approved'}),[200])
+    assert not db.session.get(Topic,1).check_council_eligibility()[0]
+    expect(req(client(20),'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200])
+    assert db.session.get(Topic,1).check_council_eligibility()[0]
+
+def publication():
+    add_council()
+    for uid,score in [(11,8),(12,7),(13,9)]:expect(req(client(uid),'POST','/api/councils/1/topics/1/grade',json={'rubric_id':1,'criteria_scores':{'1':score}}),[200])
+    assert db.session.get(Topic,1).defense_status=='pending'
+    expect(req(client(20),'POST','/api/councils/1/topics/1/result',json={'defense_status':'passed','defense_score':8}),[200])
+    expect(req(client(11),'POST','/api/councils/1/topics/1/grade',json={'rubric_id':1,'total_score':2}),[409])
+    assert db.session.get(Topic,1).defense_score==8
+
+def blind_grades():
+    add_council();expect(req(client(11),'POST','/api/councils/1/topics/1/grade',json={'rubric_id':1,'total_score':8}),[200])
+    r=req(client(12),'GET','/api/councils/1/topics/1/evaluations');expect(r,[200]);assert r.json['evaluations']==[]
+
+def council_update():
+    r=req(client(20),'POST','/api/councils',json=council_payload());expect(r,[201])
+    expect(req(client(20),'PUT',f'/api/councils/{r.json["id"]}',json={'location':'QA new room'}),[200])
+    assert db.session.get(Council,r.json['id']).location=='QA new room'
+
+def upload_dataset():
+    r=req(client(1),'POST','/api/upload',data={'file':(io.BytesIO(b'x,y\n1,2\n1,2\n2,4\n'),'qa_restore.csv')});expect(r,[200]);return r.json['dataset_id']
+def dataset_restore():
+    did=upload_dataset();expect(req(client(1),'POST','/api/clean',json={'dataset_id':did,'drop_duplicates':True}),[200])
+    from data_store import DATASETS
+    DATASETS.clear();r=req(client(1),'POST','/api/analysis/descriptive',json={'dataset_id':did,'cols':['x']});expect(r,[200]);assert r.json['stats'][0]['n']==2
+def dataset_owner():
+    did=upload_dataset();expect(req(client(2),'POST','/api/analysis/descriptive',json={'dataset_id':did,'cols':['x']}),[403])
+
+def outbox_delivery():
+    from email_utils import enqueue_mail,drain_outbox
+    enqueue_mail('qa1@example.invalid','QA subject','QA body');db.session.commit()
+    assert drain_outbox()==1
+    assert OutgoingEmail.query.one().status=='sent'
+def outbox_retry():
+    from email_utils import enqueue_mail,drain_outbox
+    from unittest.mock import patch
+    enqueue_mail('qa1@example.invalid','QA subject','QA body');db.session.commit()
+    with patch('email_utils.send_notification_email',return_value=False):assert drain_outbox()==0
+    row=OutgoingEmail.query.one();assert row.status=='pending' and row.attempts==1 and row.available_at>datetime.utcnow()
+
+def migration_copy():
+    from scripts.migrate_schema import migrate
+    target=QA/'migration_copy.db'
+    if target.exists():target.unlink()
+    clone=sqlite3.connect(target)
+    source_path=ROOT/'instance/database.db'
+    if source_path.exists():
+        source=sqlite3.connect(f'file:{source_path.as_posix()}?mode=ro',uri=True)
+        source.backup(clone);source.close()
+    else:
+        from sqlalchemy.schema import CreateTable
+        from sqlalchemy.dialects.sqlite import dialect
+        clone.execute(str(CreateTable(User.__table__).compile(dialect=dialect())))
+        clone.execute("INSERT INTO users(username,password_hash,full_name,email,role) VALUES('qa_legacy','qa_fake_hash','QA Legacy','legacy@example.invalid','Student')");clone.commit()
+    before=clone.execute('SELECT COUNT(*) FROM users').fetchone()[0];clone.close()
+    engine=create_engine('sqlite:///'+target.as_posix())
+    try:
+        migrate(engine,db.metadata,True)
+        with engine.connect() as connection:assert connection.exec_driver_sql('SELECT COUNT(*) FROM users').scalar()==before
+        migrate(engine,db.metadata,True)
+    finally:engine.dispose()
+def migration_duplicates():
+    from scripts.migrate_schema import migrate
+    target=QA/'migration_duplicates.db'
+    if target.exists():target.unlink()
+    engine=create_engine('sqlite:///'+target.as_posix())
+    try:
+        with engine.begin() as c:
+            c.exec_driver_sql('CREATE TABLE group_members (group_id INTEGER,student_id INTEGER)');c.exec_driver_sql('INSERT INTO group_members VALUES(1,2),(1,2)')
+        try:migrate(engine,db.metadata,True)
+        except RuntimeError:pass
+        else:raise AssertionError('Duplicate preflight did not stop migration')
+        from sqlalchemy import inspect
+        assert inspect(engine).get_table_names()==['group_members']
+    finally:engine.dispose()
+
+def rich_text():
+    t=db.session.get(Topic,1);t.description='<p>QA <strong>bold</strong><script>QA script text</script><img src=x onerror="QA"></p>';db.session.commit();db.session.expire_all()
+    text=db.session.get(Topic,1).description;assert '<strong>bold</strong>' in text and '<script' not in text and '<img' not in text and 'onerror' not in text
+def media_upload():
+    expect(req(client(1),'POST','/api/chat/1/upload',data={'file':(io.BytesIO(b'<p>QA</p>'),'qa.html')}),[400])
+    expect(req(client(1),'POST','/api/chat/1/messages',json={'content':'QA','file_url':'javascript:QA'}),[400])
+def word_template():
+    r=client(1).get('/api/documents/templates/builtin/outline');expect(r,[200]);assert r.data[:2]==b'PK'
+def transcript_access():
+    r=req(client(1),'POST','/api/user/upload-transcript',data={'file':(io.BytesIO(qa_pdf_bytes()),'qa_transcript.pdf')});expect(r,[200]);url='/static/'+r.json['transcript_url']
+    expect(req(client(1),'GET',url),[200]);expect(req(client(3),'GET',url),[403]);expect(req(client(),'GET',url),[401]);expect(req(client(20),'GET',url),[200])
+
+def quote_handlers():
+    for user in User.query.all():user.full_name='QA O\'Neil "quoted"'
+    db.session.get(Topic,1).title='QA O\'Neil "quoted"';db.session.commit()
+    add_council();db.session.get(Council,1).name='QA O\'Neil "quoted" council';db.session.commit()
+    scripts=[]
+    for uid,path in [(1,'/student'),(20,'/faculty/topics'),(20,'/faculty/council'),(10,'/lecturer/approve'),(20,'/faculty/lecturers')]:
+        r=req(client(uid),'GET',path);expect(r,[200]);parser=PageParser();parser.feed(r.get_data(as_text=True))
+        for key,value in parser.handlers:scripts.append({'name':path+' '+key,'code':'function handler(event){'+value+'\n}'})
+        for js in parser.scripts:scripts.append({'name':path,'code':js})
+    compiler="let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{let errors=[];for(const x of JSON.parse(s)){try{new (require('vm').Script)(x.code)}catch(e){errors.push({name:x.name,error:e.message,code:x.code.slice(0,300)})}}process.stdout.write(JSON.stringify(errors))});"
+    output=subprocess.run(['node','-e',compiler],input=json.dumps(scripts),capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    errors=json.loads(output.stdout);assert not errors,errors[:8]
+
+def token_logout():
+    c=client();r=req(c,'POST','/api/auth/login',json={'username':'qa1','password':PASSWORD});expect(r,[200]);token=r.json['access_token']
+    expect(req(c,'POST','/api/auth/logout',json={},headers={'Authorization':'Bearer '+token}),[200])
+    assert RevokedToken.query.count()==1
+    expect(req(client(),'GET','/api/chat/1/messages',headers={'Authorization':'Bearer '+token}),[401])
+
+def static_aliases():
+    from storage import upload_directory
+    target=upload_directory('chat')/'1_qa_protected.txt';target.write_text('QA private',encoding='utf-8')
+    db.session.add(Message(sender_id=1,group_id=1,content='QA',message_type='file',file_url='/static/uploads/chat/1_qa_protected.txt'));db.session.commit()
+    for path in ['/static/uploads/chat/1_qa_protected.txt','/static/./uploads/chat/1_qa_protected.txt','/static/uploads/avatars/../chat/1_qa_protected.txt','/static/UPLOADS/chat/1_qa_protected.txt']:
+        expect(req(client(),'GET',path),[401]);expect(req(client(3),'GET',path),[403])
+    expect(req(client(1),'GET','/static/uploads/chat/1_qa_protected.txt'),[200])
+
+def message_validation():
+    for payload in [{'content':1},{'content':'QA','message_type':'invitation'},{'content':'QA','file_url':'/static/uploads/chat/3_qa_other.txt'},{'content':'QA','file_url':'https://[invalid'},{'content':''}]:
+        expect(req(client(1),'POST','/api/chat/1/messages',json=payload),[400])
+    expect(req(client(1),'POST','/api/chat/private/99999/messages',json={'content':'QA'}),[404])
+
+def ai_context():
+    from unittest.mock import patch
+    db.session.get(Topic,2).title='QA_UNAPPROVED_PRIVATE';db.session.commit()
+    with patch('routes.ai_ideas.chat_groq_ideas',return_value='QA generated reply') as adapter:
+        expect(req(client(1),'POST','/api/ai/chat-ideas',json={'message':'QA idea'}),[200])
+        prompt=adapter.call_args.kwargs['system_prompt']
+        assert 'QA_UNAPPROVED_PRIVATE' not in prompt and '@example.invalid' not in prompt
+    expect(req(client(1),'POST','/api/ai/chat-ideas',json={'message':'QA','history':[{'role':'system','content':'QA'}]}),[400])
+
+def request_outbox():
+    from audit_runtime import REAL_SEND_EMAIL_ASYNC
+    from unittest.mock import patch
+    with patch('API.routes.submissions.send_email_async',REAL_SEND_EMAIL_ASYNC):
+        r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(b'%PDF QA'),'qa.pdf')});expect(r,[201])
+    assert OutgoingEmail.query.count()>0
+    assert {row.status for row in OutgoingEmail.query.all()}=={'pending'}
+    assert Submission.query.filter_by(topic_id=1,type='outline').count()==2
+
+def dataset_worker():
+    did=upload_dataset()
+    from data_store import DATASETS
+    import copy
+    old=copy.deepcopy(DATASETS[did])
+    expect(req(client(1),'POST','/api/clean',json={'dataset_id':did,'drop_duplicates':True}),[200])
+    DATASETS[did]=old
+    r=req(client(1),'POST','/api/analysis/descriptive',json={'dataset_id':did,'cols':['x']});expect(r,[200]);assert r.json['stats'][0]['n']==2
+
+def generated_chat():
+    # Execute the actual renderer against a minimal DOM; this is not a browser test.
+    script=r'''const vm=require('vm'),fs=require('fs');
+    const rendered=[];const container={innerHTML:'',appendChild(e){rendered.push(e.innerHTML)}};
+    const context={document:{getElementById(id){return id==='chat-messages-container'?container:null},querySelector(){return null},querySelectorAll(){return []},addEventListener(){},createElement(){return {innerHTML:'',className:''}}},window:{addEventListener(){}},setInterval(){},setTimeout(){},console};
+    vm.createContext(context);vm.runInContext(fs.readFileSync('static/assets/js/safe_ui.js','utf8'),context);
+    vm.runInContext(fs.readFileSync('static/assets/js/chat.js','utf8'),context);
+    context.getCurrentUserId=()=>1;context.renderChatMessages([{id:1,sender_id:2,sender_name:'QA O\'Neil "quoted" <img src=x onerror=QA>',sender_role:'student',content:'QA text',message_type:'text',timestamp:'09:00 01/01/2030'}]);
+    process.stdout.write(JSON.stringify({html:rendered.join(''),argument:context.uiArgument('QA O\'Neil "quoted"')}));'''
+    output=subprocess.run(['node','-e',script],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    result=json.loads(output.stdout);assert '<img src=x' not in result['html'] and '&lt;img' in result['html']
+    import html
+    decoded=html.unescape(result['argument']);assert json.loads(decoded)=='QA O\'Neil "quoted"'
+
+def postgres_schema():
+    import psycopg2
+    from sqlalchemy.dialects.postgresql import dialect
+    from sqlalchemy.schema import CreateTable
+    for table in db.metadata.sorted_tables:
+        assert 'CREATE TABLE' in str(CreateTable(table).compile(dialect=dialect()))
+
+def submission_link():
+    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','external_link':'javascript:QA','file':(io.BytesIO(b'%PDF QA'),'qa.pdf')})
+    expect(r,[400]);assert Submission.query.count()==2
+
+def reliability_report():
+    from API.statistics import calculate_reliability
+    from docx import Document
+    import pandas as pd
+    frame=pd.DataFrame({'x':[1,2,3,4,5,6],'y':[2,4,6,8,10,12]})
+    stats=calculate_reliability(frame,['x','y'])
+    assert stats['item_diagnostics'][0]['corrected_item_total_correlation']==1
+    r=req(client(1),'POST','/api/generate_doc',json={'stats_type':'reliability','stats_data':stats});expect(r,[200])
+    doc=Document(io.BytesIO(r.data));cells=' '.join(cell.text for table in doc.tables for row in table.rows for cell in row.cells)
+    assert 'Tương quan biến–tổng hiệu chỉnh' in cells and 'Alpha nếu bỏ biến' in cells
+
+def calendar_outbox():
+    from audit_runtime import REAL_SEND_EMAIL_ASYNC
+    from unittest.mock import patch
+    db.session.add(Meeting(id=1,title='QA mentor proposal',start_time=datetime.now()+timedelta(days=1),end_time=datetime.now()+timedelta(days=1,hours=1),organizer_id=10,topic_id=1,status='pending'));db.session.commit()
+    with patch('email_utils.send_email_async',REAL_SEND_EMAIL_ASYNC),patch('email_utils.send_notification_email',side_effect=AssertionError('SMTP called within request')):
+        expect(req(client(1),'PUT','/api/calendar/events/1/status',json={'status':'approved'}),[200])
+    assert OutgoingEmail.query.filter_by(recipient='qa10@example.invalid').count()==1
+
+if __name__=='__main__':run_regressions()

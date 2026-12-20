@@ -1,0 +1,1087 @@
+{
+  "summary": {
+    "PASS": 38
+  },
+  "cases": [
+    {
+      "name": "profile:quota degree gender persist",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/10",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật hồ sơ."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/10",
+          "status": 200,
+          "response": {
+            "achievements": [],
+            "bio": "AI, machine learning",
+            "email": "qa10@example.invalid",
+            "experiences": [],
+            "full_name": "QA lecturer 10",
+            "gender": "Nam",
+            "id": 10,
+            "official_records": [],
+            "phone": null,
+            "role": "lecturer",
+            "settings": {
+              "degree": "Tiến sĩ",
+              "quota": 8
+            },
+            "skills": [],
+            "student_id": null,
+            "transcript_verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            },
+            "username": "qa10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "accounts:faculty creates lecturer with hashed password",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/accounts",
+          "status": 201,
+          "response": {
+            "id": 22,
+            "message": "Đã tạo tài khoản. Hãy bàn giao mật khẩu qua kênh riêng."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "response": {
+            "access_token": "[QA credential omitted]",
+            "user": {
+              "address": null,
+              "avatar_url": null,
+              "bio": "",
+              "class_name": null,
+              "dob": null,
+              "email": "added@example.invalid",
+              "faculty": "",
+              "full_name": "QA Added",
+              "gender": "",
+              "gpa": null,
+              "hometown": null,
+              "id": 22,
+              "id_card": null,
+              "major": null,
+              "name": "QA Added",
+              "phone": "",
+              "role": "lecturer",
+              "student_id": null,
+              "transcript_url": null,
+              "username": "qa_added"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "accounts:student cannot create staff",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/accounts",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:faculty creates mandatory reporting round",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã tạo đợt báo cáo và gửi thông báo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:student cannot create reporting round",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:mandatory progress requires both reviews",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Nộp Báo cáo tiến độ thành công (Phiên bản 1)!",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_required.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": 1,
+              "milestone_name": "Required progress QA",
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "submitted",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "progress",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 1
+            },
+            "success": true
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/review",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật đánh giá bài nộp: GVHD ĐÃ PHÊ DUYỆT (ĐẠT)",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_required.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": 1,
+              "milestone_name": "Required progress QA",
+              "notes": null,
+              "reviewer_id": 10,
+              "reviewer_name": "QA lecturer 10",
+              "status": "approved",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "progress",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 1
+            },
+            "success": true
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/faculty-review",
+          "status": 200,
+          "response": {
+            "message": "Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": "[13:50:53 20/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
+              "faculty_reviewed_at": "20/12/2026 06:50",
+              "faculty_reviewer_name": "QA faculty 20",
+              "faculty_status": "approved",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_required.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": 1,
+              "milestone_name": "Required progress QA",
+              "notes": null,
+              "reviewer_id": 10,
+              "reviewer_name": "QA lecturer 10",
+              "status": "approved",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "progress",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 1
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:complete grading then explicit publication",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 8.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 8.0
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 7.5,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 7.0
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 8.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 9.0
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "status": 200,
+          "response": {
+            "defense_score": 8.0,
+            "defense_status": "passed",
+            "message": "Đã cập nhật kết quả."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 409,
+          "response": {
+            "error": "Kết quả đã chốt. Khoa cần mở lại trước khi chỉnh điểm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:editing a valid existing council",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Council created"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/councils/1",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật hội đồng."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:grades stay blind before publication",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 8.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 8.0
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/councils/1/topics/1/evaluations",
+          "status": 200,
+          "response": {
+            "evaluations": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "topic:metadata-only edit has no missing-status failure",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/topics/1",
+          "status": 200,
+          "response": {
+            "message": "Đã cập nhật đề tài."
+          }
+        }
+      ]
+    },
+    {
+      "name": "dataset:clean survives empty process cache",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "status": 200,
+          "response": {
+            "col_count": 2,
+            "columns": [
+              "x",
+              "y"
+            ],
+            "dataset_id": "26025b67718148d282eff27ea3fdf3bf.csv",
+            "message": "Upload thành công",
+            "original_filename": "qa_restore.csv",
+            "row_count": 3
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "status": 200,
+          "response": {
+            "columns": [
+              "x",
+              "y"
+            ],
+            "message": "Cleaned",
+            "new_shape": [
+              2,
+              2
+            ],
+            "old_shape": [
+              3,
+              2
+            ],
+            "remaining": 2,
+            "removed": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "status": 200,
+          "response": {
+            "stats": [
+              {
+                "column": "x",
+                "kurtosis": null,
+                "max": 2.0,
+                "mean": 1.5,
+                "median": 1.5,
+                "min": 1.0,
+                "n": 2,
+                "skewness": null,
+                "std": 0.707
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dataset:other user cannot read persisted snapshot",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "status": 200,
+          "response": {
+            "col_count": 2,
+            "columns": [
+              "x",
+              "y"
+            ],
+            "dataset_id": "a12899be528e46eca0b55611158bcb51.csv",
+            "message": "Upload thành công",
+            "original_filename": "qa_restore.csv",
+            "row_count": 3
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "status": 403,
+          "response": {
+            "error": "Bạn không có quyền truy cập bộ dữ liệu này."
+          }
+        }
+      ]
+    },
+    {
+      "name": "mail:durable outbox delivers via fake SMTP adapter",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "mail:failed delivery retained for retry",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "schema:migration on copy preserves local database rows",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "schema:duplicate preflight refuses before mutation",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "security:rich text stays inert after database load",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "security:chat rejects invalid media URLs and dangerous formats",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/upload",
+          "status": 400,
+          "response": {
+            "error": "Định dạng tệp không được hỗ trợ."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Nhập tin nhắn hoặc chọn tệp đính kèm hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "documents:reference Word template is an actual DOCX",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "storage:protected transcript file readable only by owner or authorized staff",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/user/upload-transcript",
+          "status": 200,
+          "response": {
+            "evidence": {
+              "claim": {
+                "full_name": "QA student 1",
+                "gpa": null,
+                "student_id": "SV0001"
+              },
+              "files": [
+                {
+                  "id": 1,
+                  "mime_type": "application/pdf",
+                  "name": "qa_transcript.pdf",
+                  "size": 431,
+                  "url": "/api/profile/evidence/files/1"
+                }
+              ],
+              "history": [
+                {
+                  "action": "submitted",
+                  "actor": "QA student 1",
+                  "method": null,
+                  "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
+                  "reference": null,
+                  "time": "20/12/2026 13:50"
+                }
+              ],
+              "id": 1,
+              "is_current": true,
+              "issuer": "",
+              "item_id": null,
+              "kind": "transcript",
+              "kind_label": "Bảng điểm",
+              "owner_id": 1,
+              "owner_name": "QA student 1",
+              "reference_code": null,
+              "review_method": null,
+              "review_note": null,
+              "review_reference": null,
+              "review_requested": false,
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "source_url": null,
+              "status": "evidenced",
+              "status_label": "Có minh chứng, chưa xác minh",
+              "submitted_at": "20/12/2026 13:50",
+              "version": 1
+            },
+            "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
+            "transcript_url": "uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+            "verification": {
+              "evidence_id": 1,
+              "issuer": "",
+              "label": "Có minh chứng, chưa xác minh",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "evidenced"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "status": 200,
+          "response": {
+            "bytes": 431,
+            "mimetype": "application/pdf"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "status": 200,
+          "response": {
+            "bytes": 431,
+            "mimetype": "application/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ui:apostrophes and quotes do not break inline event handlers",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/faculty/topics",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/faculty/council",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/approve",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        },
+        {
+          "method": "GET",
+          "path": "/faculty/lecturers",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "security:JWT logout revokes token",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "response": {
+            "access_token": "[QA credential omitted]",
+            "user": {
+              "address": null,
+              "avatar_url": null,
+              "bio": "Web, software engineering",
+              "class_name": null,
+              "dob": null,
+              "email": "qa1@example.invalid",
+              "faculty": "CNTT",
+              "full_name": "QA student 1",
+              "gender": null,
+              "gpa": null,
+              "hometown": null,
+              "id": 1,
+              "id_card": null,
+              "major": null,
+              "name": "QA student 1",
+              "phone": null,
+              "role": "student",
+              "student_id": "SV0001",
+              "transcript_url": null,
+              "username": "qa1"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/logout",
+          "status": 200,
+          "response": {
+            "msg": "Đã đăng xuất."
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/1/messages",
+          "status": 401,
+          "response": {
+            "msg": "Token has been revoked"
+          }
+        }
+      ]
+    },
+    {
+      "name": "security:private uploads stay protected through static aliases",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/static/uploads/chat/1_qa_protected.txt",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/chat/1_qa_protected.txt",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/./uploads/chat/1_qa_protected.txt",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/./uploads/chat/1_qa_protected.txt",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/avatars/../chat/1_qa_protected.txt",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/avatars/../chat/1_qa_protected.txt",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/UPLOADS/chat/1_qa_protected.txt",
+          "status": 401,
+          "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
+        },
+        {
+          "method": "GET",
+          "path": "/static/UPLOADS/chat/1_qa_protected.txt",
+          "status": 403,
+          "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
+        },
+        {
+          "method": "GET",
+          "path": "/static/uploads/chat/1_qa_protected.txt",
+          "status": 200,
+          "response": "QA private"
+        }
+      ]
+    },
+    {
+      "name": "security:chat validates message types and file ownership",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Tin nhắn tối đa 10.000 ký tự."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Loại tin nhắn không hợp lệ."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Tệp đính kèm phải do bạn tải lên."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Nhập tin nhắn hoặc chọn tệp đính kèm hợp lệ."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Nhập tin nhắn hoặc chọn tệp đính kèm hợp lệ."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/private/99999/messages",
+          "status": 404,
+          "response": {
+            "error": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again."
+          }
+        }
+      ]
+    },
+    {
+      "name": "security:JSON arrays are rejected at API boundary",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 400,
+          "response": {
+            "error": "Nội dung JSON phải là một đối tượng."
+          }
+        }
+      ]
+    },
+    {
+      "name": "ai:provider context excludes unapproved projects and email addresses",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/ai/chat-ideas",
+          "status": 200,
+          "response": {
+            "reply": "QA generated reply",
+            "success": true
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/ai/chat-ideas",
+          "status": 400,
+          "response": {
+            "error": "Lịch sử hội thoại không hợp lệ.",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "groups:nonstudents cannot create groups",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/create",
+          "status": 403,
+          "response": {
+            "error": "Chỉ sinh viên được tạo nhóm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "mail:successful HTTP operation persists its queued mail",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "submitted",
+              "submitted_at": "20/12/2026 06:50",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 2
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "dataset:other worker snapshot replaces stale cached version",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "status": 200,
+          "response": {
+            "col_count": 2,
+            "columns": [
+              "x",
+              "y"
+            ],
+            "dataset_id": "cae4b39e6d234254b922b5683e380712.csv",
+            "message": "Upload thành công",
+            "original_filename": "qa_restore.csv",
+            "row_count": 3
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "status": 200,
+          "response": {
+            "columns": [
+              "x",
+              "y"
+            ],
+            "message": "Cleaned",
+            "new_shape": [
+              2,
+              2
+            ],
+            "old_shape": [
+              3,
+              2
+            ],
+            "remaining": 2,
+            "removed": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "status": 200,
+          "response": {
+            "stats": [
+              {
+                "column": "x",
+                "kurtosis": null,
+                "max": 2.0,
+                "mean": 1.5,
+                "median": 1.5,
+                "min": 1.0,
+                "n": 2,
+                "skewness": null,
+                "std": 0.707
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ui:generated chat HTML quotes and names stay inert",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "schema:PostgreSQL driver and schema compilation work without connection",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "submission:unsafe supplemental URLs rejected before saving files",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 400,
+          "response": {
+            "error": "Link bổ trợ phải là URL HTTP/HTTPS hợp lệ, tối đa 500 ký tự."
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:Word report includes reliability item diagnostics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/generate_doc",
+          "status": 200,
+          "response": {
+            "bytes": 38062,
+            "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "calendar:response queues email without calling SMTP in request",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/calendar/events/1/status",
+          "status": 200,
+          "response": {
+            "message": "Status updated successfully",
+            "status": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:real account header and notifications for role 1",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/analysis",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "analysis:real account header and notifications for role 10",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/analysis",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "analysis:real account header and notifications for role 20",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/analysis",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "analysis:real account header and notifications for role 21",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/analysis",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    }
+  ]
+}

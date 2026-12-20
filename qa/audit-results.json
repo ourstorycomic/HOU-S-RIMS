@@ -1,0 +1,4237 @@
+{
+  "summary": {
+    "PASS": 252
+  },
+  "cases": [
+    {
+      "name": "syntax:academic_year.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:api_errors.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:app.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:business_rules.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:chat_state.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:communications.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:council_service.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:datasets.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:data_store.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:email_utils.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:event_mailer.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:html_safety.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:init_db.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:mentor_suggest.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:models.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:profile_evidence.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:security.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:serialization.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:setup_db.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:storage.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\ai_ideas.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\analysis.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\assistant.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\auth.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\calendar.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\chat.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\cleaning.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\document.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\faculty_bp.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\group.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\lecturer_bp.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\plot.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\powerbi.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\process.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\student.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\student_bp.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\submissions.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\upload.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\web.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:routes\\__init__.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\analysis.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\InsightEngine.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\main.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\statistics.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\__init__.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\accounts.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\assignment.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\auth.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\batches.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\calendar.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\chat.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\dashboard.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\documents.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\evaluation.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\groups.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\notifications.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\profile.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\profile_evidence.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\progress.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\progress_rounds.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\slots.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\submissions.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\topics.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:API\\routes\\__init__.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:scripts\\migrate_schema.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:scripts\\reset_batch_for_demo.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:scripts\\run_maintenance.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:scripts\\sync_decision_1440_to_supabase.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:login.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:profile.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:base.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/footer.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/approve.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/stats.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/chat.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/progress.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/submit.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/oauth2-redirect.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/swagger.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/top.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/calendar.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/custom_head.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/slots.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:mentor_detail.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/head.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/topics.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/dashboard.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/students.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:group_registration.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:admin.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/dashboard.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:profile_verification.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/calendar.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/progress.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/profile_portfolio.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/result.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:layouts/faculty_layout.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/register.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/batches.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/index.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/assignment.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:analysis.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:layouts/student_layout.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:repository.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/notification_cards.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/rubric.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/dashboard.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/body_scripts.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/council.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/notification_menu.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:index.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/portfolio_items.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/council.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:layouts/lecturer_layout.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/lecturers.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/book_slot.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/templates.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/sidebar.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/portfolio.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:mentors.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/chat.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "page:/oauth2-redirect.html",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/oauth2-redirect.html",
+          "status": 200,
+          "response": "<!doctype html>\n<html lang=\"en-US\">\n<body onload=\"run()\">\n</body>\n</html>\n<script>\n    'use strict';\n    function run () {\n        var oauth2 = window.opener.sw"
+        }
+      ]
+    },
+    {
+      "name": "page:/",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/stud"
+        }
+      ]
+    },
+    {
+      "name": "page:/admin",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/admin",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/facu"
+        }
+      ]
+    },
+    {
+      "name": "page:/repository",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/repository",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/analysis",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/analysis",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/mentors",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/mentors",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/stud"
+        }
+      ]
+    },
+    {
+      "name": "page:/login",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/stud"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/explore",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/explore",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/dashboard",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/dashboard",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/mentors",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/mentors",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/members",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/members",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/profile",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/profile",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/portfolio",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/portfolio",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/register",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/register",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/group",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/group",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/progress",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/calendar",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/calendar",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/book-slot",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/book-slot",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/chat",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/chat",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/result",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/result",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/templates",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/templates",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/submit",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/submit",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/lect"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/dashboard",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/dashboard",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/approve",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/approve",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/progress",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/chat",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/chat",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/calendar",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/calendar",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/slots",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/slots",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/council",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/council",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/lecturer/verification",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/lecturer/verification",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/facu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/dashboard",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/dashboard",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/batches",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/batches",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/topics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/topics",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/lecturers",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/lecturers",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/students",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/students",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/council",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/council",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/rubric",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/rubric",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/stats",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/stats",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/assignment",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/assignment",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/verification",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/verification",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/group/register",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/group/register",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/stud"
+        }
+      ]
+    },
+    {
+      "name": "page:/student/group-registration",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/student/group-registration",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/stud"
+        }
+      ]
+    },
+    {
+      "name": "auth:form valid login session",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 302,
+          "response": "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href=\"/stud"
+        },
+        {
+          "method": "GET",
+          "path": "/student/dashboard",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "auth:wrong password denied",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 401,
+          "response": {
+            "msg": "Sai tên đăng nhập hoặc mật khẩu"
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth:API login grants working session",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "response": {
+            "access_token": "[QA credential omitted]",
+            "user": {
+              "address": null,
+              "avatar_url": null,
+              "bio": "Web, software engineering",
+              "class_name": null,
+              "dob": null,
+              "email": "qa1@example.invalid",
+              "faculty": "CNTT",
+              "full_name": "QA student 1",
+              "gender": null,
+              "gpa": null,
+              "hometown": null,
+              "id": 1,
+              "id_card": null,
+              "major": null,
+              "name": "QA student 1",
+              "phone": null,
+              "role": "student",
+              "student_id": "SV0001",
+              "transcript_url": null,
+              "username": "qa1"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/student/dashboard",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "auth:register account stores password",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/register",
+          "status": 201,
+          "response": {
+            "id": 22,
+            "message": "Đã tạo tài khoản sinh viên."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot create batch",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot create council",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot modify other profile",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/3",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot update progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/progress",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot publish result",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:student cannot create batch",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:student cannot create council",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:student cannot modify other profile",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/3",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:student cannot update progress",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/progress",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:student cannot publish result",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot read group chat",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/1/messages",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:nonmember cannot read group chat",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/1/messages",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:nonmember cannot post group chat",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot impersonate group sender",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot read submissions",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/submissions/topic/1",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "permission:anonymous cannot create legacy group",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:stale group id cancel and reregister",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 201,
+          "response": {
+            "group_id": 3,
+            "message": "Topic registered successfully",
+            "status": "pending",
+            "topic_id": 3
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/topics/3",
+          "status": 200,
+          "response": {
+            "message": "Hủy đăng ký đề tài thành công."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 201,
+          "response": {
+            "group_id": 3,
+            "message": "Topic registered successfully",
+            "status": "pending",
+            "topic_id": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:invitation rejection cancel and reregister",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 201,
+          "response": {
+            "group_id": 3,
+            "message": "Topic registered successfully",
+            "status": "waiting_for_members",
+            "topic_id": 3
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "status": 200,
+          "response": {
+            "message": "Successfully processed invitation"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/topics/3",
+          "status": 200,
+          "response": {
+            "message": "Hủy đăng ký đề tài thành công."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 201,
+          "response": {
+            "group_id": 3,
+            "message": "Topic registered successfully",
+            "status": "waiting_for_members",
+            "topic_id": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:duplicate without group_id blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 201,
+          "response": {
+            "group_id": 3,
+            "message": "Topic registered successfully",
+            "status": "pending",
+            "topic_id": 3
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 409,
+          "response": {
+            "error": "Nhóm đã đăng ký đề tài trong đợt này."
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:existing member cannot lead second group",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Sinh viên đã tham gia hoặc có lời mời đang chờ ở nhóm khác trong đợt này."
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:completed batch blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Đợt NCKH chưa mở hoặc đã kết thúc."
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:student cannot be mentor",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Giảng viên hướng dẫn không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:lecturer cannot be group member",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Thành viên phải là sinh viên hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:already joined member cannot join second group",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Sinh viên đã tham gia hoặc có lời mời đang chờ ở nhóm khác trong đợt này."
+          }
+        }
+      ]
+    },
+    {
+      "name": "registration:more than five members blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "status": 400,
+          "response": {
+            "error": "Nhóm tối đa 5 thành viên, bao gồm trưởng nhóm."
+          }
+        }
+      ]
+    },
+    {
+      "name": "invitation:rejection needs reason",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "status": 400,
+          "response": {
+            "error": "Chọn đồng ý/từ chối hợp lệ và nhập lý do khi từ chối."
+          }
+        }
+      ]
+    },
+    {
+      "name": "invitation:invalid action blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "status": 400,
+          "response": {
+            "error": "Chọn đồng ý/từ chối hợp lệ và nhập lý do khi từ chối."
+          }
+        }
+      ]
+    },
+    {
+      "name": "group:lowercase student accepted by member API",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/members",
+          "status": 201,
+          "response": {
+            "message": "Member added successfully"
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:cancel topic with milestone progress preserves FK integrity",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/topics/2",
+          "status": 200,
+          "response": {
+            "message": "Hủy đăng ký đề tài thành công."
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancellation:nonexistent topic must not delete different topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/topics/999999",
+          "status": 404,
+          "response": {
+            "error": "Không tìm thấy đề tài."
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancellation:approved project protected",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/topics/1",
+          "status": 400,
+          "response": {
+            "error": "Đề tài đã phê duyệt chính thức, không thể tự hủy."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:valid eligible project",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Council created"
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council supervisor blocked when enabled",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "GVHD không được nghiệm thu đề tài do mình hướng dẫn khi bật chặn."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council supervisor allowed when disabled",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Council created"
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council blocks missing final",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "QA approved AI project: Chưa nộp Báo cáo tổng kết."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council checks latest submission version",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "QA approved AI project: Báo cáo tổng kết chưa được GVHD phê duyệt đạt."
+          }
+        }
+      ]
+    },
+    {
+      "name": "historical:council requires assigned progress report approval",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "QA approved AI project: Báo cáo tiến độ bắt buộc \"Required progress QA\" chưa được GVHD và Khoa duyệt."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject past meeting",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Thời gian họp phải ở tương lai."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject no meeting time",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Vui lòng nhập ngày và giờ họp hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject same lecturer twice",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Mỗi giảng viên chỉ giữ một vai trò trong hội đồng."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject student as president",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Thành viên hội đồng phải là giảng viên hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject no ordinary member",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Cần một Chủ tịch, một Thư ký và ít nhất một Ủy viên."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject topic from another batch",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Đợt NCKH không tồn tại hoặc đã kết thúc."
+          }
+        }
+      ]
+    },
+    {
+      "name": "council:reject partly nonexistent topics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "status": 400,
+          "response": {
+            "error": "Danh sách có đề tài không tồn tại."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:valid score",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 8.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 8.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:score above rubric blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 400,
+          "response": {
+            "error": "Điểm phải từ 0 đến 10.0."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:negative score blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 400,
+          "response": {
+            "error": "Điểm phải từ 0 đến 10.0."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:total must match criteria sum",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 400,
+          "response": {
+            "error": "Tổng điểm không khớp tổng các tiêu chí."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:cannot grade another councils topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/2/grade",
+          "status": 400,
+          "response": {
+            "error": "Đề tài không thuộc hội đồng."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:one grade must not finalize full council result",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 8.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 8.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "grading:passed status consistent after score falls below threshold",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 8.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 8.0
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "status": 200,
+          "response": {
+            "avg_score": 2.0,
+            "defense_status": "pending",
+            "message": "Đã lưu phiếu chấm.",
+            "score": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:past deadline blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/milestones",
+          "status": 400,
+          "response": {
+            "error": "Hạn chót phải sau thời điểm hiện tại (tính cả giờ)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:future deadline accepted",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/milestones",
+          "status": 201,
+          "response": {
+            "id": 3,
+            "message": "Milestone created"
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:percentage cannot exceed 100",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/progress",
+          "status": 400,
+          "response": {
+            "error": "Cột mốc không thuộc đề tài hoặc tiến độ ngoài khoảng 0–100%."
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress:milestone must belong to URL topic",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/progress",
+          "status": 400,
+          "response": {
+            "error": "Cột mốc không thuộc đề tài hoặc tiến độ ngoài khoảng 0–100%."
+          }
+        }
+      ]
+    },
+    {
+      "name": "calendar:past meeting blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/calendar/events",
+          "status": 400,
+          "response": {
+            "error": "Không thể đặt lịch hẹn trong quá khứ (tính cả giờ)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "calendar:end before start blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/calendar/events",
+          "status": 400,
+          "response": {
+            "error": "Giờ kết thúc phải sau giờ bắt đầu!"
+          }
+        }
+      ]
+    },
+    {
+      "name": "calendar:outside office hours blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/calendar/events",
+          "status": 400,
+          "response": {
+            "error": "Lịch hẹn phải nằm trong khung giờ hành chính (từ 07:30 đến 17:30)!"
+          }
+        }
+      ]
+    },
+    {
+      "name": "calendar:legacy meeting endpoint works",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/calendar/meetings",
+          "status": 201,
+          "response": {
+            "meeting_id": 1,
+            "message": "Meeting created successfully"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots:create book double-book blocked cancel releases meeting",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "status": 201,
+          "response": {
+            "created": 2,
+            "message": "Đã tạo 2 khung giờ",
+            "skipped_overlap": 0,
+            "skipped_past": 0,
+            "slots": [
+              {
+                "booked_by_id": null,
+                "booked_by_name": null,
+                "date": "2030-01-01",
+                "end": "09:30",
+                "end_time": "2030-01-01 09:30",
+                "group_id": null,
+                "group_name": null,
+                "id": 1,
+                "lecturer_id": 10,
+                "lecturer_name": "QA lecturer 10",
+                "location": "QA101",
+                "note": null,
+                "start": "09:00",
+                "start_time": "2030-01-01 09:00",
+                "status": "open"
+              },
+              {
+                "booked_by_id": null,
+                "booked_by_name": null,
+                "date": "2030-01-01",
+                "end": "10:00",
+                "end_time": "2030-01-01 10:00",
+                "group_id": null,
+                "group_name": null,
+                "id": 2,
+                "lecturer_id": 10,
+                "lecturer_name": "QA lecturer 10",
+                "location": "QA101",
+                "note": null,
+                "start": "09:30",
+                "start_time": "2030-01-01 09:30",
+                "status": "open"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "status": 200,
+          "response": {
+            "message": "Đăng ký thành công",
+            "slot": {
+              "booked_by_id": 1,
+              "booked_by_name": "QA student 1",
+              "date": "2030-01-01",
+              "end": "09:30",
+              "end_time": "2030-01-01 09:30",
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "id": 1,
+              "lecturer_id": 10,
+              "lecturer_name": "QA lecturer 10",
+              "location": "QA101",
+              "note": null,
+              "start": "09:00",
+              "start_time": "2030-01-01 09:00",
+              "status": "booked"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "status": 409,
+          "response": {
+            "error": "Nhóm đã có lịch báo cáo sắp tới với giảng viên này. Hãy hủy lịch cũ trước khi đặt lịch mới."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/cancel",
+          "status": 200,
+          "response": {
+            "message": "Đã hủy lịch",
+            "slot": {
+              "booked_by_id": null,
+              "booked_by_name": null,
+              "date": "2030-01-01",
+              "end": "09:30",
+              "end_time": "2030-01-01 09:30",
+              "group_id": null,
+              "group_name": null,
+              "id": 1,
+              "lecturer_id": 10,
+              "lecturer_name": "QA lecturer 10",
+              "location": "QA101",
+              "note": null,
+              "start": "09:00",
+              "start_time": "2030-01-01 09:00",
+              "status": "open"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots:student cannot create availability",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "status": 403,
+          "response": {
+            "error": "Permission denied"
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:valid upload",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_report.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "submitted",
+              "submitted_at": "20/12/2026 06:49",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 2
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:unrelated student blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 403,
+          "response": {
+            "error": "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server."
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:anonymous spoof uploader blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 401,
+          "response": {
+            "error": "Vui lòng đăng nhập."
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:invalid type blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 400,
+          "response": {
+            "error": "Loại bài nộp không hợp lệ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:deadline enforced",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 400,
+          "response": {
+            "error": "Đã hết hạn nộp báo cáo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission:same filename same second preserves both versions",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_report.pdf",
+              "file_url": "/api/submissions/download/3",
+              "id": 3,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "submitted",
+              "submitted_at": "20/12/2026 06:49",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 2
+            },
+            "success": true
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 3)!",
+            "submission": {
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_report.pdf",
+              "file_url": "/api/submissions/download/4",
+              "id": 4,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": null,
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "status": "submitted",
+              "submitted_at": "20/12/2026 06:49",
+              "topic_id": 1,
+              "type": "outline",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 3
+            },
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile:invalid calendar DOB blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 400,
+          "response": {
+            "error": "Ngày sinh không hợp lệ; người dùng phải từ 16 đến 100 tuổi."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile:invalid GPA blocked",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/profile/1",
+          "status": 400,
+          "response": {
+            "error": "GPA phải từ 0 đến 4."
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile:achievement added",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "status": 201,
+          "response": {
+            "id": 1,
+            "message": "Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.",
+            "verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "chat:member send and search",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/chat/1/messages",
+          "status": 201,
+          "response": {
+            "data": {
+              "content": "QA hello",
+              "file_name": null,
+              "file_url": null,
+              "id": 2,
+              "message_type": "text",
+              "sender_id": 1,
+              "sender_name": "QA student 1",
+              "sender_role": "student",
+              "timestamp": "13:49 20/12/2026"
+            },
+            "message": "Sent successfully"
+          }
+        }
+      ]
+    },
+    {
+      "name": "documents:template list",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/documents/templates",
+          "status": 200,
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "analysis:cleaned data must reach downstream statistics",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "status": 200,
+          "response": {
+            "col_count": 3,
+            "columns": [
+              "x",
+              "y",
+              "g"
+            ],
+            "dataset_id": "d0d7c0ae6a5b455fb239c6dfe2cd98a6.csv",
+            "message": "Upload thành công",
+            "original_filename": "qa.csv",
+            "row_count": 5
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "status": 200,
+          "response": {
+            "columns": [
+              "x",
+              "y",
+              "g"
+            ],
+            "message": "Cleaned",
+            "new_shape": [
+              4,
+              3
+            ],
+            "old_shape": [
+              5,
+              3
+            ],
+            "remaining": 4,
+            "removed": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:descriptive valid sample",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "status": 200,
+          "response": {
+            "stats": [
+              {
+                "column": "x",
+                "kurtosis": -1.2,
+                "max": 6.0,
+                "mean": 3.5,
+                "median": 3.5,
+                "min": 1.0,
+                "n": 6,
+                "skewness": 0.0,
+                "std": 1.871
+              },
+              {
+                "column": "y",
+                "kurtosis": -1.2,
+                "max": 12.0,
+                "mean": 7.0,
+                "median": 7.0,
+                "min": 2.0,
+                "n": 6,
+                "skewness": 0.0,
+                "std": 3.742
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:correlation valid sample",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/correlation",
+          "status": 200,
+          "response": {
+            "columns": [
+              "x",
+              "y"
+            ],
+            "matrix": [
+              {
+                "column": "x",
+                "x": 1.0,
+                "y": 1.0
+              },
+              {
+                "column": "y",
+                "x": 1.0,
+                "y": 1.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:reliability valid sample",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/reliability",
+          "status": 200,
+          "response": {
+            "alpha": 0.908,
+            "interpretation_note": "Chỉ số tham khảo; việc loại biến cần xem nội dung thang đo và đánh giá chuyên môn.",
+            "item_count": 3,
+            "item_diagnostics": [
+              {
+                "alpha_if_deleted": 0.822,
+                "column": "x",
+                "corrected_item_total_correlation": 0.983,
+                "review_item": false
+              },
+              {
+                "alpha_if_deleted": 0.921,
+                "column": "y",
+                "corrected_item_total_correlation": 0.961,
+                "review_item": false
+              },
+              {
+                "alpha_if_deleted": 0.889,
+                "column": "z",
+                "corrected_item_total_correlation": 0.854,
+                "review_item": false
+              }
+            ],
+            "item_stats": {
+              "x": {
+                "25%": 2.25,
+                "50%": 3.5,
+                "75%": 4.75,
+                "count": 6.0,
+                "max": 6.0,
+                "mean": 3.5,
+                "min": 1.0,
+                "std": 1.87
+              },
+              "y": {
+                "25%": 4.5,
+                "50%": 7.0,
+                "75%": 9.5,
+                "count": 6.0,
+                "max": 12.0,
+                "mean": 7.0,
+                "min": 2.0,
+                "std": 3.74
+              },
+              "z": {
+                "25%": 2.25,
+                "50%": 3.5,
+                "75%": 4.75,
+                "count": 6.0,
+                "max": 7.0,
+                "mean": 3.83,
+                "min": 2.0,
+                "std": 1.94
+              }
+            },
+            "sample_size": 6,
+            "status": "Rất tốt"
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:regression valid sample",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/regression",
+          "status": 200,
+          "response": {
+            "adj_r_squared": 1.0,
+            "coefficients": [
+              {
+                "coefficient": -0.0,
+                "p_value": 0.2323,
+                "sig": "",
+                "std_err": 0.0,
+                "variable": "const"
+              },
+              {
+                "coefficient": 2.0,
+                "p_value": 0.0,
+                "sig": "*",
+                "std_err": 0.0,
+                "variable": "x"
+              }
+            ],
+            "f_pvalue": 0.0,
+            "r_squared": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:chi2 valid sample",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/chi2",
+          "status": 200,
+          "response": {
+            "chi2": 6.0,
+            "col1": "g",
+            "col2": "z",
+            "columns": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "7"
+            ],
+            "dof": 4,
+            "matrix": [
+              {
+                "2": 2,
+                "3": 1,
+                "4": 0,
+                "5": 0,
+                "7": 0,
+                "row": "A"
+              },
+              {
+                "2": 0,
+                "3": 0,
+                "4": 1,
+                "5": 1,
+                "7": 1,
+                "row": "B"
+              }
+            ],
+            "p_value": 0.1991482734714558,
+            "sig": "Không có ý nghĩa"
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:anova valid sample",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/anova",
+          "status": 200,
+          "response": {
+            "f_statistic": 13.5,
+            "group_col": "g",
+            "group_stats": [
+              {
+                "group": "A",
+                "mean": 2.0,
+                "n": 3,
+                "std": 1.0
+              },
+              {
+                "group": "B",
+                "mean": 5.0,
+                "n": 3,
+                "std": 1.0
+              }
+            ],
+            "p_value": 0.0213,
+            "sig": "Có ý nghĩa",
+            "value_col": "x"
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis:unknown column produces controlled validation error",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/analysis/correlation",
+          "status": 400,
+          "response": {
+            "error": "Cột được chọn không tồn tại trong dữ liệu."
+          }
+        }
+      ]
+    }
+  ],
+  "route_collisions": [],
+  "routes": [
+    {
+      "path": "/static/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "static"
+    },
+    {
+      "path": "/flasgger_static/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "flasgger.static"
+    },
+    {
+      "path": "/apidocs/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "flasgger.apidocs"
+    },
+    {
+      "path": "/oauth2-redirect.html",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "flasgger.oauth_redirect"
+    },
+    {
+      "path": "/apidocs/index.html",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "flasgger.<lambda>"
+    },
+    {
+      "path": "/apispec_1.json",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "flasgger.apispec_1"
+    },
+    {
+      "path": "/api/upload",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "upload.api_upload"
+    },
+    {
+      "path": "/api/plot",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "plot.api_plot"
+    },
+    {
+      "path": "/api/assistant",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "assistant.api_assistant"
+    },
+    {
+      "path": "/api/generate_doc",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "document.generate_doc"
+    },
+    {
+      "path": "/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.home"
+    },
+    {
+      "path": "/admin",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.admin_page"
+    },
+    {
+      "path": "/repository",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.repository_page"
+    },
+    {
+      "path": "/analysis",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.analysis_page"
+    },
+    {
+      "path": "/student/<string:tab_name>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.student_page"
+    },
+    {
+      "path": "/student",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.student_page"
+    },
+    {
+      "path": "/mentors",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.mentors_page"
+    },
+    {
+      "path": "/mentor/<int:mentor_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.mentor_detail_page"
+    },
+    {
+      "path": "/mentor/detail",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "web.mentor_detail_page"
+    },
+    {
+      "path": "/login",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "endpoint": "auth.login"
+    },
+    {
+      "path": "/logout",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "auth.logout"
+    },
+    {
+      "path": "/api/auth/login",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "auth.api_login"
+    },
+    {
+      "path": "/api/auth/logout",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "auth.api_logout"
+    },
+    {
+      "path": "/api/analysis/reliability",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "analysis_bp.api_reliability"
+    },
+    {
+      "path": "/api/analysis/correlation",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "analysis_bp.api_correlation"
+    },
+    {
+      "path": "/api/analysis/regression",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "analysis_bp.api_regression"
+    },
+    {
+      "path": "/api/analysis/chi2",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "analysis_bp.api_chi2"
+    },
+    {
+      "path": "/api/analysis/anova",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "analysis_bp.api_anova"
+    },
+    {
+      "path": "/api/analysis/descriptive",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "analysis_bp.api_descriptive"
+    },
+    {
+      "path": "/api/powerbi/data",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "endpoint": "powerbi.api_powerbi_data"
+    },
+    {
+      "path": "/api/powerbi/generate_info",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "powerbi.api_generate_pbi_info"
+    },
+    {
+      "path": "/api/clean",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "process.api_clean"
+    },
+    {
+      "path": "/student/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.index"
+    },
+    {
+      "path": "/student/explore",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.dashboard"
+    },
+    {
+      "path": "/student/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.dashboard"
+    },
+    {
+      "path": "/student/mentors",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.mentors"
+    },
+    {
+      "path": "/student/members",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.members"
+    },
+    {
+      "path": "/student/profile",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.portfolio"
+    },
+    {
+      "path": "/student/portfolio",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.portfolio"
+    },
+    {
+      "path": "/student/register",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.register"
+    },
+    {
+      "path": "/student/group",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.progress"
+    },
+    {
+      "path": "/student/progress",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.progress"
+    },
+    {
+      "path": "/student/calendar",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.calendar"
+    },
+    {
+      "path": "/student/book-slot",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.book_slot"
+    },
+    {
+      "path": "/student/chat",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.chat"
+    },
+    {
+      "path": "/student/result",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.result"
+    },
+    {
+      "path": "/student/templates",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.templates_page"
+    },
+    {
+      "path": "/student/submit",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student.submit"
+    },
+    {
+      "path": "/lecturer/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.index"
+    },
+    {
+      "path": "/lecturer/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.dashboard"
+    },
+    {
+      "path": "/lecturer/approve",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.approve"
+    },
+    {
+      "path": "/lecturer/progress",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.progress"
+    },
+    {
+      "path": "/lecturer/chat",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.chat"
+    },
+    {
+      "path": "/lecturer/calendar",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.calendar"
+    },
+    {
+      "path": "/lecturer/slots",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.slots"
+    },
+    {
+      "path": "/lecturer/council",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.council"
+    },
+    {
+      "path": "/lecturer/verification",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "lecturer.verification"
+    },
+    {
+      "path": "/faculty/",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.index"
+    },
+    {
+      "path": "/faculty/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.dashboard"
+    },
+    {
+      "path": "/faculty/batches",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.batches"
+    },
+    {
+      "path": "/faculty/topics",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.topics"
+    },
+    {
+      "path": "/faculty/lecturers",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.lecturers"
+    },
+    {
+      "path": "/faculty/students",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.students"
+    },
+    {
+      "path": "/faculty/council",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.council"
+    },
+    {
+      "path": "/faculty/rubric",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.rubric"
+    },
+    {
+      "path": "/faculty/stats",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.stats_page"
+    },
+    {
+      "path": "/faculty/set-academic-year",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "faculty.set_academic_year"
+    },
+    {
+      "path": "/faculty/assignment",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.assignment"
+    },
+    {
+      "path": "/faculty/verification",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.verification"
+    },
+    {
+      "path": "/api/students/profile",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "endpoint": "student_api.student_profile"
+    },
+    {
+      "path": "/api/students/lookup",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "endpoint": "student_api.lookup_student"
+    },
+    {
+      "path": "/api/mentors/lookup",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "student_api.lookup_mentors"
+    },
+    {
+      "path": "/api/user/upload-avatar",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "student_api.upload_avatar"
+    },
+    {
+      "path": "/api/students/upload-avatar",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "student_api.upload_avatar"
+    },
+    {
+      "path": "/api/user/upload-transcript",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "student_api.upload_transcript"
+    },
+    {
+      "path": "/api/students/upload-transcript",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "student_api.upload_transcript"
+    },
+    {
+      "path": "/api/calendar/meetings",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "calendar_bp.create_meeting"
+    },
+    {
+      "path": "/api/chat/messages",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "chat_bp.create_message"
+    },
+    {
+      "path": "/api/chat/messages",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_bp.get_messages"
+    },
+    {
+      "path": "/group/register",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "group_registration.group_registration_page"
+    },
+    {
+      "path": "/student/group-registration",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "group_registration.group_registration_page"
+    },
+    {
+      "path": "/api/groups/my_group",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "group_registration.get_my_group"
+    },
+    {
+      "path": "/api/groups/<int:group_id>/name",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "group_registration.update_group_name"
+    },
+    {
+      "path": "/api/groups/create",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "group_registration.create_group"
+    },
+    {
+      "path": "/api/groups/<int:group_id>/invite",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "group_registration.invite_member"
+    },
+    {
+      "path": "/api/groups/invite_direct",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "group_registration.invite_member_direct"
+    },
+    {
+      "path": "/api/groups/<int:group_id>/select_mentor",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "group_registration.select_mentor"
+    },
+    {
+      "path": "/api/groups/<int:group_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "group_registration.get_group_detail"
+    },
+    {
+      "path": "/api/groups/<int:group_id>/members/<int:member_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "group_registration.remove_member"
+    },
+    {
+      "path": "/api/groups/<int:group_id>/leave",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "group_registration.leave_group"
+    },
+    {
+      "path": "/api/groups/mentors",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "group_registration.get_mentors_list"
+    },
+    {
+      "path": "/api/ai/explore-data",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "ai_ideas.get_explore_data"
+    },
+    {
+      "path": "/api/ai/chat-ideas",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "ai_ideas.chat_ideas"
+    },
+    {
+      "path": "/api/profile/evidence",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "profile_evidence.list_evidence"
+    },
+    {
+      "path": "/api/profile/evidence/queue",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "profile_evidence.verification_queue"
+    },
+    {
+      "path": "/api/profile/evidence",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_evidence.upload_evidence"
+    },
+    {
+      "path": "/api/profile/evidence/<int:evidence_id>/request",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_evidence.request_verification"
+    },
+    {
+      "path": "/api/profile/evidence/<int:evidence_id>/review",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_evidence.review_evidence"
+    },
+    {
+      "path": "/api/profile/evidence/<int:evidence_id>/fraud",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_evidence.reject_fraud"
+    },
+    {
+      "path": "/api/profile/evidence/files/<int:file_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "profile_evidence.evidence_file"
+    },
+    {
+      "path": "/api/progress-rounds",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "endpoint": "progress_rounds.rounds"
+    },
+    {
+      "path": "/api/accounts",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "accounts.create"
+    },
+    {
+      "path": "/api/batches",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "batches.create_batch"
+    },
+    {
+      "path": "/api/batches",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "batches.get_batches"
+    },
+    {
+      "path": "/api/batches/<int:batch_id>",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "batches.update_batch"
+    },
+    {
+      "path": "/api/batches/<int:batch_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "batches.delete_batch"
+    },
+    {
+      "path": "/api/topics",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "topics.get_topics"
+    },
+    {
+      "path": "/api/topics/my-topic",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "topics.get_my_topic"
+    },
+    {
+      "path": "/api/topics/register",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.register_topic"
+    },
+    {
+      "path": "/api/topics/invitation",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.handle_invitation"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/proceed-without-declined",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.proceed_without_declined"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "topics.cancel_topic"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "topics.update_topic"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/quota-info",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "topics.get_topic_mentor_quota_info"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/faculty-approve",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.faculty_approve_topic"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/update-title",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.update_topic_title"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/faculty-reject",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.faculty_reject_topic"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/approve",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.approve_topic"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/change-mentor",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "topics.change_mentor"
+    },
+    {
+      "path": "/api/mentors",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "mentors.get_mentors"
+    },
+    {
+      "path": "/api/groups",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "groups.create_group"
+    },
+    {
+      "path": "/api/groups/<int:group_id>/members",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "groups.add_member"
+    },
+    {
+      "path": "/api/submissions/upload",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submissions_api.upload_file"
+    },
+    {
+      "path": "/api/submissions/topic/<int:topic_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submissions_api.get_topic_submissions"
+    },
+    {
+      "path": "/api/submissions/download/<int:sub_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submissions_api.download_file"
+    },
+    {
+      "path": "/api/submissions/<int:sub_id>/review",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submissions_api.review_submission"
+    },
+    {
+      "path": "/api/submissions/<int:sub_id>/feedback",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submissions_api.add_feedback"
+    },
+    {
+      "path": "/api/submissions/<int:sub_id>/faculty-review",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submissions_api.faculty_review_submission"
+    },
+    {
+      "path": "/api/submissions/<int:sub_id>/feedback-file",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submissions_api.download_feedback_file"
+    },
+    {
+      "path": "/api/documents/templates",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "documents_api.get_templates"
+    },
+    {
+      "path": "/api/documents/templates/<int:template_id>/download",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "documents_api.download_template"
+    },
+    {
+      "path": "/api/documents/templates/builtin/<string:kind>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "documents_api.builtin_template"
+    },
+    {
+      "path": "/api/documents/templates",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "documents_api.upload_template"
+    },
+    {
+      "path": "/api/councils",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "evaluation_api.create_council"
+    },
+    {
+      "path": "/api/councils/<int:council_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "evaluation_api.delete_council"
+    },
+    {
+      "path": "/api/councils/<int:council_id>",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "evaluation_api.update_council"
+    },
+    {
+      "path": "/api/councils/<int:council_id>/upload-minutes",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "evaluation_api.upload_council_minutes"
+    },
+    {
+      "path": "/api/councils/<int:council_id>/topics/<int:topic_id>/result",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "evaluation_api.update_topic_result"
+    },
+    {
+      "path": "/api/rubrics",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "evaluation_api.get_rubrics"
+    },
+    {
+      "path": "/api/rubrics",
+      "methods": [
+        "POST",
+        "PUT"
+      ],
+      "endpoint": "evaluation_api.manage_rubrics"
+    },
+    {
+      "path": "/api/councils/<int:council_id>/topics/<int:topic_id>/grade",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "evaluation_api.grade_topic"
+    },
+    {
+      "path": "/api/councils/<int:council_id>/topics/<int:topic_id>/evaluations",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "evaluation_api.get_topic_evaluations"
+    },
+    {
+      "path": "/api/councils/<int:council_id>/upload-decision",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "evaluation_api.upload_council_decision"
+    },
+    {
+      "path": "/api/councils/auto-group-topics",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "evaluation_api.auto_group_topics"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/progress",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "progress_api.get_progress"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/progress",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "progress_api.update_progress"
+    },
+    {
+      "path": "/api/topics/<int:topic_id>/milestones",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "progress_api.add_milestone"
+    },
+    {
+      "path": "/api/dashboard/progress",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "dashboard_api.get_progress_dashboard"
+    },
+    {
+      "path": "/api/dashboard/stats",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "dashboard_api.get_stats"
+    },
+    {
+      "path": "/api/auth/register",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "auth_api.register"
+    },
+    {
+      "path": "/api/profile/<int:user_id>/portfolio",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "profile_api.portfolio_fragment"
+    },
+    {
+      "path": "/api/profile/<int:user_id>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "profile_api.get_profile"
+    },
+    {
+      "path": "/api/profile/<int:user_id>",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "profile_api.update_profile"
+    },
+    {
+      "path": "/api/profile/skills",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_api.add_skill"
+    },
+    {
+      "path": "/api/profile/skills/<int:item_id>",
+      "methods": [
+        "DELETE",
+        "PUT"
+      ],
+      "endpoint": "profile_api.edit_skill"
+    },
+    {
+      "path": "/api/profile/achievements",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_api.add_achievement"
+    },
+    {
+      "path": "/api/profile/achievements/<int:item_id>",
+      "methods": [
+        "DELETE",
+        "PUT"
+      ],
+      "endpoint": "profile_api.edit_achievement"
+    },
+    {
+      "path": "/api/profile/experiences",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "profile_api.add_experience"
+    },
+    {
+      "path": "/api/profile/experiences/<int:item_id>",
+      "methods": [
+        "DELETE",
+        "PUT"
+      ],
+      "endpoint": "profile_api.edit_experience"
+    },
+    {
+      "path": "/api/profile/<int:user_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "profile_api.delete_user"
+    },
+    {
+      "path": "/api/calendar/events",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "calendar_api.get_events"
+    },
+    {
+      "path": "/api/calendar/events",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "calendar_api.create_event"
+    },
+    {
+      "path": "/api/calendar/events/<int:meeting_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "calendar_api.delete_event"
+    },
+    {
+      "path": "/api/calendar/events/<int:id>/status",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "calendar_api.update_event_status"
+    },
+    {
+      "path": "/api/notifications",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "notifications_api.get_notifications"
+    },
+    {
+      "path": "/api/notifications/<int:notif_id>/read",
+      "methods": [
+        "PATCH"
+      ],
+      "endpoint": "notifications_api.mark_read"
+    },
+    {
+      "path": "/api/notifications/read",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "notifications_api.delete_read_notifications"
+    },
+    {
+      "path": "/api/notifications/sync",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "notifications_api.sync_notifications"
+    },
+    {
+      "path": "/api/notifications/cron/check-deadlines",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "endpoint": "notifications_api.trigger_deadline_reminders"
+    },
+    {
+      "path": "/api/chat/<int:group_id>/messages",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_api.get_messages"
+    },
+    {
+      "path": "/api/chat/<int:group_id>/media",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_api.get_media"
+    },
+    {
+      "path": "/api/chat/<int:group_id>/messages",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "chat_api.send_message"
+    },
+    {
+      "path": "/api/chat/<int:group_id>/upload",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "chat_api.upload_file"
+    },
+    {
+      "path": "/api/chat/users/search",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_api.search_users"
+    },
+    {
+      "path": "/api/chat/private/conversations",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_api.get_private_conversations"
+    },
+    {
+      "path": "/api/chat/private/<int:user_id>/messages",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_api.get_private_messages"
+    },
+    {
+      "path": "/api/chat/private/<int:user_id>/messages",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "chat_api.send_private_message"
+    },
+    {
+      "path": "/api/chat/private/<int:user_id>/media",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "chat_api.get_private_media"
+    },
+    {
+      "path": "/api/chat/private/<int:user_id>/upload",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "chat_api.upload_private_file"
+    },
+    {
+      "path": "/api/slots",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "slots_api.create_slots"
+    },
+    {
+      "path": "/api/slots/mine",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "slots_api.my_slots"
+    },
+    {
+      "path": "/api/slots/<int:slot_id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "slots_api.delete_slot"
+    },
+    {
+      "path": "/api/slots/mentors",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "slots_api.my_mentors"
+    },
+    {
+      "path": "/api/slots/available",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "slots_api.available_slots"
+    },
+    {
+      "path": "/api/slots/<int:slot_id>/book",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "slots_api.book_slot"
+    },
+    {
+      "path": "/api/slots/my-bookings",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "slots_api.my_bookings"
+    },
+    {
+      "path": "/api/slots/<int:slot_id>/cancel",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "slots_api.cancel_booking"
+    },
+    {
+      "path": "/api/assignment/requests",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "assignment_api.list_requests"
+    },
+    {
+      "path": "/api/assignment/suggest",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "assignment_api.suggest"
+    },
+    {
+      "path": "/api/assignment/mentor-stats",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "assignment_api.stats"
+    },
+    {
+      "path": "/api/assignment/reassign",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "assignment_api.reassign"
+    },
+    {
+      "path": "/profile/<string:identifier>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "view_profile"
+    },
+    {
+      "path": "/static/uploads/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_static_uploads_fallback"
+    },
+    {
+      "path": "/<path:filename>",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "serve_static"
+    }
+  ]
+}

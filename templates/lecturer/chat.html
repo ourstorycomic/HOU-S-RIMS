@@ -32,7 +32,7 @@
                                         {% set topic_title = topic.title if (topic and topic.title) else '' %}
                                         {% set is_approved = (g.status == 'approved') or (topic and topic.status == 'approved') %}
                                         {% set display_group_name = ('Nhóm ' ~ topic_title) if topic_title else (g.name if (g.name and not g.name.startswith('Nhóm ID:')) else ('Nhóm ID: ' ~ g.id)) %}
-                                        <a href="#" class="list-group-item list-group-item-action border-0 p-3 chat-group-item" data-group-id="{{ g.id }}" data-is-approved="{{ 'true' if is_approved else 'false' }}" onclick="updateChatHeader('{{ display_group_name | escape }}', {{ g.id }}, 'group', {{ 'true' if is_approved else 'false' }})">
+                                        <a href="#" class="list-group-item list-group-item-action border-0 p-3 chat-group-item" data-group-id="{{ g.id }}" data-is-approved="{{ 'true' if is_approved else 'false' }}" onclick="updateChatHeader({{ (display_group_name | escape)|tojson|forceescape }}, {{ g.id }}, 'group', {{ 'true' if is_approved else 'false' }})">
                                             <div class="d-flex align-items-center gap-3">
                                                 <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background-color: #6366f1 !important;"><i class="fa-solid fa-users"></i></div>
                                                 <div class="overflow-hidden">

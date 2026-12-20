@@ -10,6 +10,9 @@
                             {% set approved_topics = topics | selectattr('status', 'equalto', 'approved') | list | length %}
                             {% set faculty_pending_topics = topics | selectattr('status', 'equalto', 'faculty_pending') | list | length %}
                             {% set pending_topics = topics | selectattr('status', 'equalto', 'pending') | list | length %}
+                            {% set waiting_topics = topics | selectattr('status','equalto','waiting_for_members') | list | length %}
+                            {% set rejected_topics = topics | selectattr('status','equalto','rejected') | list | length %}
+                            <div class="alert alert-light small">Chờ thành viên xác nhận: {{ waiting_topics }} · Bị từ chối: {{ rejected_topics }}</div>
                             
                             <div class="mb-4"><div class="d-flex justify-content-between mb-1"><span class="fw-bold small">ĐÃ PHÊ DUYỆT CẤP KHOA</span><span class="fw-bold small">{{ approved_topics }} ĐỀ TÀI ({{ (approved_topics / total_topics * 100)|round|int if total_topics else 0 }}%)</span></div><div class="progress" style="height: 10px; border-radius: 5px;"><div class="progress-bar bg-success" style="width: {{ (approved_topics / total_topics * 100)|round|int if total_topics else 0 }}%"></div></div></div>
                             <div class="mb-4"><div class="d-flex justify-content-between mb-1"><span class="fw-bold small">CHỜ KHOA PHÊ DUYỆT</span><span class="fw-bold small">{{ faculty_pending_topics }} ĐỀ TÀI ({{ (faculty_pending_topics / total_topics * 100)|round|int if total_topics else 0 }}%)</span></div><div class="progress" style="height: 10px; border-radius: 5px;"><div class="progress-bar bg-warning" style="width: {{ (faculty_pending_topics / total_topics * 100)|round|int if total_topics else 0 }}%"></div></div></div>

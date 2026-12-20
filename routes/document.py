@@ -88,16 +88,8 @@ def generate_doc():
         
         df = None
         if dataset_id:
-            path = os.path.join(os.getcwd(), 'uploads', dataset_id)
-            if not os.path.exists(path):
-                for ext in ['.xlsx', '.csv', '.sav']:
-                    if os.path.exists(path + ext): path += ext; break
-            if os.path.exists(path):
-                if path.endswith('.csv'): df = pd.read_csv(path)
-                elif path.endswith('.sav'): 
-                    import pyreadstat
-                    df, _ = pyreadstat.read_sav(path)
-                else: df = pd.read_excel(path, engine='openpyxl')
+            from datasets import get_dataset
+            df = get_dataset(dataset_id)['df']
 
         doc = Document()
         for s in doc.sections:
@@ -155,7 +147,7 @@ def generate_doc():
                             r = t.add_row().cells; r[0].text, r[1].text, r[2].text = item
         add_ai_paragraphs(doc, analysis_ii)
 
-        # III. NÂNG CẤP
+        # III. Phương pháp và tổng quan dữ liệu.
         add_heading(doc, 'PHƯƠNG PHÁP & TỔNG QUAN DỮ LIỆU', 1, "III.")
         doc.add_heading('3.1. Tổng quan cấu trúc bộ dữ liệu', level=2)
         table = doc.add_table(rows=4, cols=2); table.style = 'Table Grid'
@@ -170,7 +162,7 @@ def generate_doc():
         add_ai_paragraphs(doc, analysis_meth)
 
         if stats_type and stats_data:
-            doc.add_heading('3.3. Kết quả các kiểm định SPSS nâng cao', level=2)
+            doc.add_heading('3.3. Kết quả phân tích thống kê', level=2)
             
             if stats_type == 'descriptive':
                 doc.add_paragraph("Bảng: Thống kê mô tả chi tiết các biến định lượng").bold = True
@@ -227,7 +219,14 @@ def generate_doc():
                 t.cell(1, 0).text = "Số biến quan sát"
                 t.cell(1, 1).text = str(stats_data.get('item_count'))
                 for i in range(2): set_cell_background(t.cell(i, 0), "F2F2F2")
-                doc.add_paragraph(f"Kết luận: Thang đo đạt mức độ '{stats_data.get('status')}'.")
+                doc.add_paragraph(f"Phân loại tham khảo hệ số alpha: '{stats_data.get('status')}'.")
+                table=doc.add_table(rows=1,cols=4);table.style='Table Grid'
+                for cell,label in zip(table.rows[0].cells,['Biến','Tương quan biến–tổng hiệu chỉnh','Alpha nếu bỏ biến','Cần xem lại']):cell.text=label
+                for item in stats_data.get('item_diagnostics',[]):
+                    cells=table.add_row().cells
+                    values=[item.get('column'),item.get('corrected_item_total_correlation'),item.get('alpha_if_deleted'),'Có' if item.get('review_item') else '—']
+                    for cell,value in zip(cells,values):cell.text='Không xác định' if value is None else str(value)
+                doc.add_paragraph(stats_data.get('interpretation_note') or 'Cần kiểm tra nội dung thang đo và đánh giá chuyên môn; hệ số alpha không tự chứng nhận tính hợp lệ.')
 
             elif stats_type == 'correlation':
                 doc.add_heading('Ma trận hệ số tương quan Pearson', level=3)
@@ -279,4 +278,6 @@ def generate_doc():
         return send_file(f, as_attachment=True, download_name=f'Bao_cao_NCKH_HOU_Full.docx', mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         return {"error": str(e)}, 500

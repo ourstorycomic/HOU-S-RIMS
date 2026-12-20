@@ -21,6 +21,8 @@ def api_upload():
     try:
         filename = secure_filename(file.filename)
         ext = os.path.splitext(filename)[1].lower()
+        if ext not in ('.csv', '.xlsx', '.sav'):
+            return jsonify(error='Chỉ hỗ trợ CSV, XLSX hoặc SPSS SAV.'), 400
         
         # Tạo tên file ngẫu nhiên để tránh trùng
         new_name = f"{uuid.uuid4().hex}{ext}"
@@ -41,6 +43,8 @@ def api_upload():
         DATASETS[new_name] = {'df': df, 'filename': filename}
         if ext == '.sav' and 'meta' in locals():
             DATASETS[new_name]['meta'] = meta
+        from datasets import save_dataset
+        save_dataset(new_name, DATASETS[new_name])
         
         cols = df.columns.tolist()
 
@@ -54,4 +58,6 @@ def api_upload():
         })
 
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         return jsonify({"error": str(e)}), 500

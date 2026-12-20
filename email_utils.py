@@ -8,15 +8,17 @@ from email.mime.base import MIMEBase
 from email import encoders
 
 def send_notification_email(to_email, subject, content, html_content=None, attachment_paths=None):
+    from communications import email_document
+    html_content=email_document(subject,content,html_content,attachment_paths)
     # Cấu hình email tại đây hoặc qua biến môi trường
     SMTP_SERVER = 'smtp.gmail.com'
     SMTP_PORT = 587
     
     # ĐIỀN EMAIL CỦA BẠN VÀO DÒNG BÊN DƯỚI
-    SENDER_EMAIL = (os.environ.get('MAIL_USERNAME') or 'kastanland1169@gmail.com').strip()
+    SENDER_EMAIL = (os.environ.get('MAIL_USERNAME') or '').strip()
     
     # Mật khẩu ứng dụng (tự động xóa khoảng trắng nếu người dùng copy cả dấu cách)
-    raw_password = os.environ.get('MAIL_PASSWORD') or 'sjvggmnrnygsfkxx'
+    raw_password = os.environ.get('MAIL_PASSWORD') or ''
     SENDER_PASSWORD = raw_password.replace(' ', '').strip() 
     
     if not SENDER_EMAIL or not SENDER_PASSWORD:
@@ -57,7 +59,7 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
                     )
                     msg.attach(part)
             
-        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
         server.starttls()
         server.login(SENDER_EMAIL, SENDER_PASSWORD)
         server.send_message(msg)
@@ -68,9 +70,53 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
         print(f'Error sending email: {e}')
         return False
 
-import threading
 def send_email_async(to_email, subject, content, html_content=None, attachment_paths=None):
-    thread = threading.Thread(target=send_notification_email, args=(to_email, subject, content, html_content, attachment_paths))
-    thread.daemon = True
-    thread.start()
+    """Queue durable mail. The maintenance worker delivers with bounded retries."""
+    from flask import has_request_context, g
+    from models import db
+    payload=(to_email,subject,content,html_content,attachment_paths)
+    if has_request_context():
+        if not hasattr(g,'outgoing_email_queue'):g.outgoing_email_queue=[]
+        g.outgoing_email_queue.append(payload)
+    else:
+        enqueue_mail(*payload)
+        db.session.commit()
+    return True
+
+def enqueue_mail(to_email, subject, content, html_content=None, attachment_paths=None):
+    from models import db,OutgoingEmail
+    import json
+    if to_email:
+        db.session.add(OutgoingEmail(recipient=to_email,subject=subject[:255],payload_json=json.dumps(
+            {'content':content,'html_content':html_content,'attachment_paths':attachment_paths},ensure_ascii=False)))
+
+def install_mail_outbox(app):
+    @app.after_request
+    def persist_mail(response):
+        from flask import g
+        from models import db
+        pending=g.pop('outgoing_email_queue',[])
+        if pending and response.status_code<400:
+            db.session.rollback()
+            for payload in pending:enqueue_mail(*payload)
+            db.session.commit()
+        return response
+
+def drain_outbox(limit=50):
+    from models import db,OutgoingEmail
+    from datetime import datetime,timedelta
+    import json
+    now=datetime.utcnow()
+    OutgoingEmail.query.filter(OutgoingEmail.status=='processing',OutgoingEmail.updated_at<now-timedelta(minutes=10)).update({'status':'pending'})
+    db.session.commit()
+    delivered=0
+    for _ in range(limit):
+        row=OutgoingEmail.query.filter(OutgoingEmail.status=='pending',OutgoingEmail.available_at<=datetime.utcnow()).order_by(OutgoingEmail.id).with_for_update(skip_locked=True).first()
+        if not row:break
+        row.status='processing';row.attempts+=1;row.updated_at=datetime.utcnow();db.session.commit()
+        success=send_notification_email(row.recipient,row.subject,**json.loads(row.payload_json))
+        row.status='sent' if success else ('failed' if row.attempts>=5 else 'pending')
+        row.updated_at=datetime.utcnow();row.available_at=datetime.utcnow()+timedelta(minutes=min(60,2**row.attempts))
+        db.session.commit();delivered+=int(success)
+    return delivered
 

@@ -1,0 +1,487 @@
+﻿suite,name,status
+audit_system.py,syntax:academic_year.py,PASS
+audit_system.py,syntax:api_errors.py,PASS
+audit_system.py,syntax:app.py,PASS
+audit_system.py,syntax:business_rules.py,PASS
+audit_system.py,syntax:chat_state.py,PASS
+audit_system.py,syntax:communications.py,PASS
+audit_system.py,syntax:council_service.py,PASS
+audit_system.py,syntax:datasets.py,PASS
+audit_system.py,syntax:data_store.py,PASS
+audit_system.py,syntax:email_utils.py,PASS
+audit_system.py,syntax:event_mailer.py,PASS
+audit_system.py,syntax:html_safety.py,PASS
+audit_system.py,syntax:init_db.py,PASS
+audit_system.py,syntax:mentor_suggest.py,PASS
+audit_system.py,syntax:models.py,PASS
+audit_system.py,syntax:security.py,PASS
+audit_system.py,syntax:serialization.py,PASS
+audit_system.py,syntax:setup_db.py,PASS
+audit_system.py,syntax:storage.py,PASS
+audit_system.py,syntax:routes\ai_ideas.py,PASS
+audit_system.py,syntax:routes\analysis.py,PASS
+audit_system.py,syntax:routes\assistant.py,PASS
+audit_system.py,syntax:routes\auth.py,PASS
+audit_system.py,syntax:routes\calendar.py,PASS
+audit_system.py,syntax:routes\chat.py,PASS
+audit_system.py,syntax:routes\cleaning.py,PASS
+audit_system.py,syntax:routes\document.py,PASS
+audit_system.py,syntax:routes\faculty_bp.py,PASS
+audit_system.py,syntax:routes\group.py,PASS
+audit_system.py,syntax:routes\lecturer_bp.py,PASS
+audit_system.py,syntax:routes\plot.py,PASS
+audit_system.py,syntax:routes\powerbi.py,PASS
+audit_system.py,syntax:routes\process.py,PASS
+audit_system.py,syntax:routes\student.py,PASS
+audit_system.py,syntax:routes\student_bp.py,PASS
+audit_system.py,syntax:routes\submissions.py,PASS
+audit_system.py,syntax:routes\upload.py,PASS
+audit_system.py,syntax:routes\web.py,PASS
+audit_system.py,syntax:routes\__init__.py,PASS
+audit_system.py,syntax:API\analysis.py,PASS
+audit_system.py,syntax:API\InsightEngine.py,PASS
+audit_system.py,syntax:API\main.py,PASS
+audit_system.py,syntax:API\statistics.py,PASS
+audit_system.py,syntax:API\__init__.py,PASS
+audit_system.py,syntax:API\routes\accounts.py,PASS
+audit_system.py,syntax:API\routes\assignment.py,PASS
+audit_system.py,syntax:API\routes\auth.py,PASS
+audit_system.py,syntax:API\routes\batches.py,PASS
+audit_system.py,syntax:API\routes\calendar.py,PASS
+audit_system.py,syntax:API\routes\chat.py,PASS
+audit_system.py,syntax:API\routes\dashboard.py,PASS
+audit_system.py,syntax:API\routes\documents.py,PASS
+audit_system.py,syntax:API\routes\evaluation.py,PASS
+audit_system.py,syntax:API\routes\groups.py,PASS
+audit_system.py,syntax:API\routes\notifications.py,PASS
+audit_system.py,syntax:API\routes\profile.py,PASS
+audit_system.py,syntax:API\routes\progress.py,PASS
+audit_system.py,syntax:API\routes\progress_rounds.py,PASS
+audit_system.py,syntax:API\routes\slots.py,PASS
+audit_system.py,syntax:API\routes\submissions.py,PASS
+audit_system.py,syntax:API\routes\topics.py,PASS
+audit_system.py,syntax:API\routes\__init__.py,PASS
+audit_system.py,syntax:scripts\migrate_schema.py,PASS
+audit_system.py,syntax:scripts\reset_batch_for_demo.py,PASS
+audit_system.py,syntax:scripts\run_maintenance.py,PASS
+audit_system.py,syntax:scripts\sync_decision_1440_to_supabase.py,PASS
+audit_system.py,template:flasgger/head.html,PASS
+audit_system.py,template:flasgger/top.html,PASS
+audit_system.py,template:mentors.html,PASS
+audit_system.py,template:components/notification_cards.html,PASS
+audit_system.py,template:student/register.html,PASS
+audit_system.py,template:faculty/lecturers.html,PASS
+audit_system.py,template:login.html,PASS
+audit_system.py,template:lecturer/calendar.html,PASS
+audit_system.py,template:student/portfolio.html,PASS
+audit_system.py,template:lecturer/council.html,PASS
+audit_system.py,template:layouts/student_layout.html,PASS
+audit_system.py,template:student/progress.html,PASS
+audit_system.py,template:faculty/batches.html,PASS
+audit_system.py,template:faculty/topics.html,PASS
+audit_system.py,template:flasgger/body_scripts.html,PASS
+audit_system.py,template:faculty/dashboard.html,PASS
+audit_system.py,template:analysis.html,PASS
+audit_system.py,template:faculty/assignment.html,PASS
+audit_system.py,template:student/calendar.html,PASS
+audit_system.py,template:lecturer/slots.html,PASS
+audit_system.py,template:student/dashboard.html,PASS
+audit_system.py,template:faculty/rubric.html,PASS
+audit_system.py,template:flasgger/custom_head.html,PASS
+audit_system.py,template:lecturer/progress.html,PASS
+audit_system.py,template:group_registration.html,PASS
+audit_system.py,template:flasgger/swagger.html,PASS
+audit_system.py,template:student/chat.html,PASS
+audit_system.py,template:student/submit.html,PASS
+audit_system.py,template:mentor_detail.html,PASS
+audit_system.py,template:profile.html,PASS
+audit_system.py,template:lecturer/chat.html,PASS
+audit_system.py,template:lecturer/approve.html,PASS
+audit_system.py,template:repository.html,PASS
+audit_system.py,template:student/result.html,PASS
+audit_system.py,template:flasgger/index.html,PASS
+audit_system.py,template:admin.html,PASS
+audit_system.py,template:components/sidebar.html,PASS
+audit_system.py,template:lecturer/dashboard.html,PASS
+audit_system.py,template:faculty/students.html,PASS
+audit_system.py,template:index.html,PASS
+audit_system.py,template:flasgger/oauth2-redirect.html,PASS
+audit_system.py,template:faculty/stats.html,PASS
+audit_system.py,template:student/book_slot.html,PASS
+audit_system.py,template:flasgger/footer.html,PASS
+audit_system.py,template:base.html,PASS
+audit_system.py,template:layouts/faculty_layout.html,PASS
+audit_system.py,template:faculty/council.html,PASS
+audit_system.py,template:student/templates.html,PASS
+audit_system.py,template:student.html,PASS
+audit_system.py,template:components/notification_menu.html,PASS
+audit_system.py,template:layouts/lecturer_layout.html,PASS
+audit_system.py,page:/oauth2-redirect.html,PASS
+audit_system.py,page:/,PASS
+audit_system.py,page:/admin,PASS
+audit_system.py,page:/repository,PASS
+audit_system.py,page:/analysis,PASS
+audit_system.py,page:/student,PASS
+audit_system.py,page:/mentors,PASS
+audit_system.py,page:/login,PASS
+audit_system.py,page:/student/,PASS
+audit_system.py,page:/student/explore,PASS
+audit_system.py,page:/student/dashboard,PASS
+audit_system.py,page:/student/mentors,PASS
+audit_system.py,page:/student/members,PASS
+audit_system.py,page:/student/profile,PASS
+audit_system.py,page:/student/portfolio,PASS
+audit_system.py,page:/student/register,PASS
+audit_system.py,page:/student/group,PASS
+audit_system.py,page:/student/progress,PASS
+audit_system.py,page:/student/calendar,PASS
+audit_system.py,page:/student/book-slot,PASS
+audit_system.py,page:/student/chat,PASS
+audit_system.py,page:/student/result,PASS
+audit_system.py,page:/student/templates,PASS
+audit_system.py,page:/student/submit,PASS
+audit_system.py,page:/lecturer/,PASS
+audit_system.py,page:/lecturer/dashboard,PASS
+audit_system.py,page:/lecturer/approve,PASS
+audit_system.py,page:/lecturer/progress,PASS
+audit_system.py,page:/lecturer/chat,PASS
+audit_system.py,page:/lecturer/calendar,PASS
+audit_system.py,page:/lecturer/slots,PASS
+audit_system.py,page:/lecturer/council,PASS
+audit_system.py,page:/faculty/,PASS
+audit_system.py,page:/faculty/dashboard,PASS
+audit_system.py,page:/faculty/batches,PASS
+audit_system.py,page:/faculty/topics,PASS
+audit_system.py,page:/faculty/lecturers,PASS
+audit_system.py,page:/faculty/students,PASS
+audit_system.py,page:/faculty/council,PASS
+audit_system.py,page:/faculty/rubric,PASS
+audit_system.py,page:/faculty/stats,PASS
+audit_system.py,page:/faculty/assignment,PASS
+audit_system.py,page:/group/register,PASS
+audit_system.py,page:/student/group-registration,PASS
+audit_system.py,auth:form valid login session,PASS
+audit_system.py,auth:wrong password denied,PASS
+audit_system.py,auth:API login grants working session,PASS
+audit_system.py,auth:register account stores password,PASS
+audit_system.py,permission:anonymous cannot create batch,PASS
+audit_system.py,permission:anonymous cannot create council,PASS
+audit_system.py,permission:anonymous cannot modify other profile,PASS
+audit_system.py,permission:anonymous cannot update progress,PASS
+audit_system.py,permission:anonymous cannot publish result,PASS
+audit_system.py,permission:student cannot create batch,PASS
+audit_system.py,permission:student cannot create council,PASS
+audit_system.py,permission:student cannot modify other profile,PASS
+audit_system.py,permission:student cannot update progress,PASS
+audit_system.py,permission:student cannot publish result,PASS
+audit_system.py,permission:anonymous cannot read group chat,PASS
+audit_system.py,permission:nonmember cannot read group chat,PASS
+audit_system.py,permission:nonmember cannot post group chat,PASS
+audit_system.py,permission:anonymous cannot impersonate group sender,PASS
+audit_system.py,permission:anonymous cannot read submissions,PASS
+audit_system.py,permission:anonymous cannot create legacy group,PASS
+audit_system.py,historical:stale group id cancel and reregister,PASS
+audit_system.py,historical:invitation rejection cancel and reregister,PASS
+audit_system.py,registration:duplicate without group_id blocked,PASS
+audit_system.py,registration:existing member cannot lead second group,PASS
+audit_system.py,registration:completed batch blocked,PASS
+audit_system.py,registration:student cannot be mentor,PASS
+audit_system.py,registration:lecturer cannot be group member,PASS
+audit_system.py,registration:already joined member cannot join second group,PASS
+audit_system.py,registration:more than five members blocked,PASS
+audit_system.py,invitation:rejection needs reason,PASS
+audit_system.py,invitation:invalid action blocked,PASS
+audit_system.py,group:lowercase student accepted by member API,PASS
+audit_system.py,historical:cancel topic with milestone progress preserves FK integrity,PASS
+audit_system.py,cancellation:nonexistent topic must not delete different topic,PASS
+audit_system.py,cancellation:approved project protected,PASS
+audit_system.py,council:valid eligible project,PASS
+audit_system.py,historical:council supervisor blocked when enabled,PASS
+audit_system.py,historical:council supervisor allowed when disabled,PASS
+audit_system.py,historical:council blocks missing final,PASS
+audit_system.py,historical:council checks latest submission version,PASS
+audit_system.py,historical:council requires assigned progress report approval,PASS
+audit_system.py,council:reject past meeting,PASS
+audit_system.py,council:reject no meeting time,PASS
+audit_system.py,council:reject same lecturer twice,PASS
+audit_system.py,council:reject student as president,PASS
+audit_system.py,council:reject no ordinary member,PASS
+audit_system.py,council:reject topic from another batch,PASS
+audit_system.py,council:reject partly nonexistent topics,PASS
+audit_system.py,grading:valid score,PASS
+audit_system.py,grading:score above rubric blocked,PASS
+audit_system.py,grading:negative score blocked,PASS
+audit_system.py,grading:total must match criteria sum,PASS
+audit_system.py,grading:cannot grade another councils topic,PASS
+audit_system.py,grading:one grade must not finalize full council result,PASS
+audit_system.py,grading:passed status consistent after score falls below threshold,PASS
+audit_system.py,progress:past deadline blocked,PASS
+audit_system.py,progress:future deadline accepted,PASS
+audit_system.py,progress:percentage cannot exceed 100,PASS
+audit_system.py,progress:milestone must belong to URL topic,PASS
+audit_system.py,calendar:past meeting blocked,PASS
+audit_system.py,calendar:end before start blocked,PASS
+audit_system.py,calendar:outside office hours blocked,PASS
+audit_system.py,calendar:legacy meeting endpoint works,PASS
+audit_system.py,slots:create book double-book blocked cancel releases meeting,PASS
+audit_system.py,slots:student cannot create availability,PASS
+audit_system.py,submission:valid upload,PASS
+audit_system.py,submission:unrelated student blocked,PASS
+audit_system.py,submission:anonymous spoof uploader blocked,PASS
+audit_system.py,submission:invalid type blocked,PASS
+audit_system.py,submission:deadline enforced,PASS
+audit_system.py,submission:same filename same second preserves both versions,PASS
+audit_system.py,profile:invalid calendar DOB blocked,PASS
+audit_system.py,profile:invalid GPA blocked,PASS
+audit_system.py,profile:achievement added,PASS
+audit_system.py,chat:member send and search,PASS
+audit_system.py,documents:template list,PASS
+audit_system.py,analysis:cleaned data must reach downstream statistics,PASS
+audit_system.py,analysis:descriptive valid sample,PASS
+audit_system.py,analysis:correlation valid sample,PASS
+audit_system.py,analysis:reliability valid sample,PASS
+audit_system.py,analysis:regression valid sample,PASS
+audit_system.py,analysis:chi2 valid sample,PASS
+audit_system.py,analysis:anova valid sample,PASS
+audit_system.py,analysis:unknown column produces controlled validation error,PASS
+audit_extended.py,auth:JWT student profile works,PASS
+audit_extended.py,legacy:JWT chat GET works,PASS
+audit_extended.py,legacy:JWT chat POST works,PASS
+audit_extended.py,approval:anonymous cannot approve someone elses topic,PASS
+audit_extended.py,approval:student cannot approve someone elses topic,PASS
+audit_extended.py,approval:unrelated lecturer cannot approve someone elses topic,PASS
+audit_extended.py,approval:lecturer rejection requires reason,PASS
+audit_extended.py,approval:unrelated lecturer cannot review report,PASS
+audit_extended.py,approval:revision request requires feedback,PASS
+audit_extended.py,approval:faculty review validates status enum,PASS
+audit_extended.py,approval:faculty cannot approve superseded version,PASS
+audit_extended.py,approval:faculty must wait for mentor approval,PASS
+audit_extended.py,approval:mentor report revision sends notification and mail,PASS
+audit_extended.py,council:update still blocks supervisor,PASS
+audit_extended.py,council:update rechecks latest document eligibility,PASS
+audit_extended.py,council:auto grouping eligible topics,PASS
+audit_extended.py,council:auto grouping must stop when every lecturer is supervisor,PASS
+audit_extended.py,historical:auto-created councils send participant notifications and mail,PASS
+audit_extended.py,assignment:student denied,PASS
+audit_extended.py,assignment:faculty list,PASS
+audit_extended.py,assignment:student mentor change preserves pending invitations,PASS
+audit_extended.py,historical:student mentor change enforces available capacity,PASS
+audit_extended.py,historical:faculty reassign enforces research fit,PASS
+audit_extended.py,group:create for new student,PASS
+audit_extended.py,group:duplicate active membership denied,PASS
+audit_extended.py,group:outsider cannot rename,PASS
+audit_extended.py,group:outsider cannot invite,PASS
+audit_extended.py,notifications:anonymous denied,PASS
+audit_extended.py,notifications:cannot mark others notification,PASS
+audit_extended.py,notifications:sync returns role state,PASS
+audit_extended.py,sync:older submission faculty review must change system fingerprint,PASS
+audit_extended.py,historical:deadline reminder emits once per 24h,PASS
+audit_extended.py,reminders:anonymous cannot trigger email cron,PASS
+audit_extended.py,profile:transcript upload,PASS
+audit_extended.py,profile:avatar upload,PASS
+audit_extended.py,chat:anonymous cannot upload executable HTML,PASS
+audit_extended.py,documents:stored filesystem path downloads correctly,PASS
+audit_extended.py,submission:uploaded report downloads,PASS
+audit_extended.py,setup:init_db runs with current models,PASS
+audit_extended.py,permission:anonymous cannot delete unused student,PASS
+audit_extended.py,permission:anonymous cannot delete closed batch,PASS
+audit_extended.py,permission:anonymous cannot replace rubric,PASS
+audit_extended.py,historical:council minutes emit result links to participants,PASS
+audit_extended.py,historical:council decision file upload supported,PASS
+audit_extended.py,roles:AI mentor directory handles title-case Lecturer,PASS
+audit_extended.py,analysis:numerical reference correlation regression mean alpha,PASS
+audit_extended.py,analysis:constant columns produce valid JSON,PASS
+audit_extended.py,progress:first upload cannot fabricate completed milestone,PASS
+audit_extended.py,ai:empty question rejected,PASS
+audit_extended.py,ai:missing provider key gives explicit failure status,PASS
+audit_extended.py,export:Word report generates,PASS
+audit_extended.py,api GET smoke:/api/powerbi/data,PASS
+audit_extended.py,api GET smoke:/api/students/profile,PASS
+audit_extended.py,api GET smoke:/api/students/lookup,PASS
+audit_extended.py,api GET smoke:/api/mentors/lookup,PASS
+audit_extended.py,api GET smoke:/api/chat/messages,PASS
+audit_extended.py,api GET smoke:/api/groups/my_group,PASS
+audit_extended.py,api GET smoke:/api/groups/1,PASS
+audit_extended.py,api GET smoke:/api/groups/mentors,PASS
+audit_extended.py,api GET smoke:/api/ai/explore-data,PASS
+audit_extended.py,api GET smoke:/api/progress-rounds,PASS
+audit_extended.py,api GET smoke:/api/batches,PASS
+audit_extended.py,api GET smoke:/api/topics,PASS
+audit_extended.py,api GET smoke:/api/topics/my-topic,PASS
+audit_extended.py,api GET smoke:/api/topics/1/quota-info,PASS
+audit_extended.py,api GET smoke:/api/mentors,PASS
+audit_extended.py,api GET smoke:/api/submissions/topic/1,PASS
+audit_extended.py,api GET smoke:/api/submissions/download/1,PASS
+audit_extended.py,api GET smoke:/api/submissions/1/feedback-file,PASS
+audit_extended.py,api GET smoke:/api/documents/templates,PASS
+audit_extended.py,api GET smoke:/api/documents/templates/1/download,PASS
+audit_extended.py,api GET smoke:/api/documents/templates/builtin/1,PASS
+audit_extended.py,api GET smoke:/api/rubrics,PASS
+audit_extended.py,api GET smoke:/api/councils/1/topics/1/evaluations,PASS
+audit_extended.py,api GET smoke:/api/topics/1/progress,PASS
+audit_extended.py,api GET smoke:/api/dashboard/progress,PASS
+audit_extended.py,api GET smoke:/api/dashboard/stats,PASS
+audit_extended.py,api GET smoke:/api/profile/1,PASS
+audit_extended.py,api GET smoke:/api/calendar/events,PASS
+audit_extended.py,api GET smoke:/api/notifications,PASS
+audit_extended.py,api GET smoke:/api/notifications/sync,PASS
+audit_extended.py,api GET smoke:/api/notifications/cron/check-deadlines,PASS
+audit_extended.py,api GET smoke:/api/chat/1/messages,PASS
+audit_extended.py,api GET smoke:/api/chat/1/media,PASS
+audit_extended.py,api GET smoke:/api/chat/users/search,PASS
+audit_extended.py,api GET smoke:/api/chat/private/conversations,PASS
+audit_extended.py,api GET smoke:/api/chat/private/1/messages,PASS
+audit_extended.py,api GET smoke:/api/chat/private/1/media,PASS
+audit_extended.py,api GET smoke:/api/slots/mine,PASS
+audit_extended.py,api GET smoke:/api/slots/mentors,PASS
+audit_extended.py,api GET smoke:/api/slots/available,PASS
+audit_extended.py,api GET smoke:/api/slots/my-bookings,PASS
+audit_extended.py,api GET smoke:/api/assignment/requests,PASS
+audit_extended.py,api GET smoke:/api/assignment/suggest,PASS
+audit_extended.py,api GET smoke:/api/assignment/mentor-stats,PASS
+audit_extended.py,empty-body:POST /api/upload,PASS
+audit_extended.py,empty-body:POST /api/plot,PASS
+audit_extended.py,empty-body:POST /api/assistant,PASS
+audit_extended.py,empty-body:POST /api/generate_doc,PASS
+audit_extended.py,empty-body:POST /api/auth/login,PASS
+audit_extended.py,empty-body:POST /api/auth/logout,PASS
+audit_extended.py,empty-body:POST /api/analysis/reliability,PASS
+audit_extended.py,empty-body:POST /api/analysis/correlation,PASS
+audit_extended.py,empty-body:POST /api/analysis/regression,PASS
+audit_extended.py,empty-body:POST /api/analysis/chi2,PASS
+audit_extended.py,empty-body:POST /api/analysis/anova,PASS
+audit_extended.py,empty-body:POST /api/analysis/descriptive,PASS
+audit_extended.py,empty-body:POST /api/powerbi/data,PASS
+audit_extended.py,empty-body:POST /api/powerbi/generate_info,PASS
+audit_extended.py,empty-body:POST /api/clean,PASS
+audit_extended.py,empty-body:PUT /api/students/profile,PASS
+audit_extended.py,empty-body:POST /api/students/lookup,PASS
+audit_extended.py,empty-body:POST /api/user/upload-avatar,PASS
+audit_extended.py,empty-body:POST /api/students/upload-avatar,PASS
+audit_extended.py,empty-body:POST /api/user/upload-transcript,PASS
+audit_extended.py,empty-body:POST /api/students/upload-transcript,PASS
+audit_extended.py,empty-body:POST /api/calendar/meetings,PASS
+audit_extended.py,empty-body:POST /api/chat/messages,PASS
+audit_extended.py,empty-body:PUT /api/groups/1/name,PASS
+audit_extended.py,empty-body:POST /api/groups/create,PASS
+audit_extended.py,empty-body:POST /api/groups/1/invite,PASS
+audit_extended.py,empty-body:POST /api/groups/invite_direct,PASS
+audit_extended.py,empty-body:POST /api/groups/1/select_mentor,PASS
+audit_extended.py,empty-body:POST /api/groups/1/leave,PASS
+audit_extended.py,empty-body:POST /api/ai/chat-ideas,PASS
+audit_extended.py,empty-body:POST /api/progress-rounds,PASS
+audit_extended.py,empty-body:POST /api/accounts,PASS
+audit_extended.py,empty-body:POST /api/batches,PASS
+audit_extended.py,empty-body:PUT /api/batches/1,PASS
+audit_extended.py,empty-body:POST /api/topics/register,PASS
+audit_extended.py,empty-body:POST /api/topics/invitation,PASS
+audit_extended.py,empty-body:POST /api/topics/1/proceed-without-declined,PASS
+audit_extended.py,empty-body:PUT /api/topics/1,PASS
+audit_extended.py,empty-body:POST /api/topics/1/faculty-approve,PASS
+audit_extended.py,empty-body:POST /api/topics/1/update-title,PASS
+audit_extended.py,empty-body:POST /api/topics/1/faculty-reject,PASS
+audit_extended.py,empty-body:POST /api/topics/1/approve,PASS
+audit_extended.py,empty-body:POST /api/topics/1/change-mentor,PASS
+audit_extended.py,empty-body:POST /api/groups,PASS
+audit_extended.py,empty-body:POST /api/groups/1/members,PASS
+audit_extended.py,empty-body:POST /api/submissions/upload,PASS
+audit_extended.py,empty-body:POST /api/submissions/1/review,PASS
+audit_extended.py,empty-body:POST /api/submissions/1/feedback,PASS
+audit_extended.py,empty-body:POST /api/submissions/1/faculty-review,PASS
+audit_extended.py,empty-body:POST /api/documents/templates,PASS
+audit_extended.py,empty-body:POST /api/councils,PASS
+audit_extended.py,empty-body:PUT /api/councils/1,PASS
+audit_extended.py,empty-body:POST /api/councils/1/upload-minutes,PASS
+audit_extended.py,empty-body:POST /api/councils/1/topics/1/result,PASS
+audit_extended.py,empty-body:POST /api/rubrics,PASS
+audit_extended.py,empty-body:POST /api/councils/1/topics/1/grade,PASS
+audit_extended.py,empty-body:POST /api/councils/1/upload-decision,PASS
+audit_extended.py,empty-body:POST /api/councils/auto-group-topics,PASS
+audit_extended.py,empty-body:POST /api/topics/1/progress,PASS
+audit_extended.py,empty-body:POST /api/topics/1/milestones,PASS
+audit_extended.py,empty-body:POST /api/auth/register,PASS
+audit_extended.py,empty-body:PUT /api/profile/1,PASS
+audit_extended.py,empty-body:POST /api/profile/skills,PASS
+audit_extended.py,empty-body:POST /api/profile/achievements,PASS
+audit_extended.py,empty-body:POST /api/profile/experiences,PASS
+audit_extended.py,empty-body:POST /api/calendar/events,PASS
+audit_extended.py,empty-body:PUT /api/calendar/events/1/status,PASS
+audit_extended.py,empty-body:PATCH /api/notifications/1/read,PASS
+audit_extended.py,empty-body:POST /api/notifications/cron/check-deadlines,PASS
+audit_extended.py,empty-body:POST /api/chat/1/messages,PASS
+audit_extended.py,empty-body:POST /api/chat/1/upload,PASS
+audit_extended.py,empty-body:POST /api/chat/private/1/messages,PASS
+audit_extended.py,empty-body:POST /api/chat/private/1/upload,PASS
+audit_extended.py,empty-body:POST /api/slots,PASS
+audit_extended.py,empty-body:POST /api/slots/1/book,PASS
+audit_extended.py,empty-body:POST /api/slots/1/cancel,PASS
+audit_extended.py,empty-body:POST /api/assignment/reassign,PASS
+audit_workflow.py,integration:registration invitation mentor faculty reports council grades minutes,PASS
+audit_workflow.py,storage:dataset path cannot escape uploads directory,PASS
+audit_workflow.py,approval:faculty cannot force declined student into group,PASS
+audit_workflow.py,permission:unrelated lecturer cannot rename official project,PASS
+audit_workflow.py,workflow:final report must follow approved outline,PASS
+audit_workflow.py,storage:missing report returns 404 not 500,PASS
+audit_workflow.py,permission:anonymous cannot read private group membership,PASS
+audit_workflow.py,calendar:anonymous cannot read private events,PASS
+audit_workflow.py,calendar:student sees only own group events,PASS
+audit_workflow.py,calendar:unassigned lecturer cannot delete other groups event,PASS
+audit_workflow.py,calendar:student cannot create meeting on unrelated project,PASS
+regression_fixes.py,profile:quota degree gender persist,PASS
+regression_fixes.py,accounts:faculty creates lecturer with hashed password,PASS
+regression_fixes.py,accounts:student cannot create staff,PASS
+regression_fixes.py,progress:faculty creates mandatory reporting round,PASS
+regression_fixes.py,progress:student cannot create reporting round,PASS
+regression_fixes.py,council:mandatory progress requires both reviews,PASS
+regression_fixes.py,council:complete grading then explicit publication,PASS
+regression_fixes.py,council:editing a valid existing council,PASS
+regression_fixes.py,council:grades stay blind before publication,PASS
+regression_fixes.py,topic:metadata-only edit has no missing-status failure,PASS
+regression_fixes.py,dataset:clean survives empty process cache,PASS
+regression_fixes.py,dataset:other user cannot read persisted snapshot,PASS
+regression_fixes.py,mail:durable outbox delivers via fake SMTP adapter,PASS
+regression_fixes.py,mail:failed delivery retained for retry,PASS
+regression_fixes.py,schema:migration on copy preserves local database rows,PASS
+regression_fixes.py,schema:duplicate preflight refuses before mutation,PASS
+regression_fixes.py,security:rich text stays inert after database load,PASS
+regression_fixes.py,security:chat rejects invalid media URLs and dangerous formats,PASS
+regression_fixes.py,documents:reference Word template is an actual DOCX,PASS
+regression_fixes.py,storage:protected transcript file readable only by owner or authorized staff,PASS
+regression_fixes.py,ui:apostrophes and quotes do not break inline event handlers,PASS
+regression_fixes.py,security:JWT logout revokes token,PASS
+regression_fixes.py,security:private uploads stay protected through static aliases,PASS
+regression_fixes.py,security:chat validates message types and file ownership,PASS
+regression_fixes.py,security:JSON arrays are rejected at API boundary,PASS
+regression_fixes.py,ai:provider context excludes unapproved projects and email addresses,PASS
+regression_fixes.py,groups:nonstudents cannot create groups,PASS
+regression_fixes.py,mail:successful HTTP operation persists its queued mail,PASS
+regression_fixes.py,dataset:other worker snapshot replaces stale cached version,PASS
+regression_fixes.py,ui:generated chat HTML quotes and names stay inert,PASS
+regression_fixes.py,schema:PostgreSQL driver and schema compilation work without connection,PASS
+regression_fixes.py,submission:unsafe supplemental URLs rejected before saving files,PASS
+regression_fixes.py,analysis:Word report includes reliability item diagnostics,PASS
+regression_fixes.py,calendar:response queues email without calling SMTP in request,PASS
+check_communications.py,notifications:unread older items first and total counts beyond page limit,PASS
+check_communications.py,notifications:legacy dates descriptions and full attachments preserved,PASS
+check_communications.py,presentation:type batch,PASS
+check_communications.py,presentation:type invitation,PASS
+check_communications.py,presentation:type mentor_accepted,PASS
+check_communications.py,presentation:type faculty_pending,PASS
+check_communications.py,presentation:type approved,PASS
+check_communications.py,presentation:type revision,PASS
+check_communications.py,presentation:type submission,PASS
+check_communications.py,presentation:type meeting,PASS
+check_communications.py,presentation:type progress_round,PASS
+check_communications.py,presentation:type reminder,PASS
+check_communications.py,presentation:type council,PASS
+check_communications.py,presentation:type council_minutes,PASS
+check_communications.py,presentation:type result,PASS
+check_communications.py,presentation:type mentor_change,PASS
+check_communications.py,presentation:type member_declined,PASS
+check_communications.py,presentation:type meeting,PASS
+check_communications.py,presentation:type revision,PASS
+check_communications.py,chat:unread conversations ahead of newer read conversations,PASS
+check_communications.py,chat:group read positions independent per member,PASS
+check_communications.py,mail:actual SMTP adapter builds readable HTML and plain MIME parts,PASS
+check_communications.py,ui:shared inbox rendering sorts unread and keeps single scroll body,PASS
+check_communications.py,presentation:internal reminder markers stay hidden,PASS

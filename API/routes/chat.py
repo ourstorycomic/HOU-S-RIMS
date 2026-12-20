@@ -39,6 +39,9 @@ def get_messages(group_id):
             'file_name': msg.file_name,
             'timestamp': to_vn_time(msg.timestamp)
         })
+    if messages and not search_query:
+        from chat_state import mark_group_read
+        mark_group_read(session['user_id'],group_id,max(msg.id for msg in messages))
     return jsonify(result), 200
 
 import re
@@ -97,10 +100,9 @@ def send_message(group_id):
     Send a new message to a specific group
     """
     data = request.get_json()
-    if not data or 'content' not in data:
-        return jsonify({'error': 'Message content is required'}), 400
-        
-    sender_id = session.get('user_id') or data.get('sender_id')
+    from storage import chat_payload
+    payload = chat_payload(data)
+    sender_id = session.get('user_id')
     if not sender_id:
         return jsonify({'error': 'Unauthorized or missing sender_id'}), 401
         
@@ -108,10 +110,7 @@ def send_message(group_id):
     new_msg = Message(
         sender_id=sender_id,
         group_id=group_id,
-        content=data['content'],
-        message_type=data.get('message_type', 'text'),
-        file_url=data.get('file_url'),
-        file_name=data.get('file_name'),
+        **payload,
         timestamp=now_utc
     )
     db.session.add(new_msg)
@@ -144,26 +143,8 @@ else:
 
 @chat_bp.route('/<int:group_id>/upload', methods=['POST'])
 def upload_file(group_id):
-    """
-    Upload a file for chat
-    """
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file part'}), 400
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'error': 'No selected file'}), 400
-        
-    if file:
-        filename = secure_filename(file.filename)
-        # Ensure dir exists
-        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-        file_path = os.path.join(UPLOAD_FOLDER, filename)
-        file.save(file_path)
-        
-        return jsonify({
-            'file_url': f'/{UPLOAD_FOLDER}/{filename}',
-            'file_name': filename
-        }), 200
+    from storage import chat_upload
+    return chat_upload(str(__import__('storage').upload_directory('chat')))
 
 
 from sqlalchemy import or_, and_, desc
@@ -210,6 +191,11 @@ def get_private_conversations():
         and_(Message.group_id == None, or_(Message.sender_id == my_id, Message.receiver_id == my_id))
     ).order_by(Message.timestamp.desc()).all()
     
+    from communications import plain
+    unread_counts={}
+    for message in messages:
+        if message.receiver_id==my_id and not message.is_read:
+            unread_counts[message.sender_id]=unread_counts.get(message.sender_id,0)+1
     seen = set()
     result = []
     for msg in messages:
@@ -223,7 +209,9 @@ def get_private_conversations():
                     'id': other_user.id,
                     'name': other_user.full_name,
                     'role': other_user.role,
-                    'last_message': sub_text,
+                    'last_message': plain(sub_text),
+                    'unread_count':unread_counts.get(other_id,0),
+                    'last_message_id':msg.id,
                     'timestamp': to_vn_time(msg.timestamp, '%H:%M %d/%m')
                 })
 
@@ -296,6 +284,7 @@ def get_private_conversations():
                     'timestamp': ''
                 })
 
+    result.sort(key=lambda row:(not bool(row.get('unread_count',0)),-row.get('last_message_id',0),row['id']))
     return jsonify(result), 200
 
 @chat_bp.route('/private/<int:user_id>/messages', methods=['GET'])
@@ -340,11 +329,11 @@ def get_private_messages(user_id):
 
 @chat_bp.route('/private/<int:user_id>/messages', methods=['POST'])
 def send_private_message(user_id):
+    User.query.get_or_404(user_id)
     data = request.get_json()
-    if not data or 'content' not in data:
-        return jsonify({'error': 'Message content is required'}), 400
-        
-    sender_id = session.get('user_id') or data.get('sender_id')
+    from storage import chat_payload
+    payload = chat_payload(data)
+    sender_id = session.get('user_id')
     if not sender_id:
         return jsonify({'error': 'Unauthorized or missing sender_id'}), 401
         
@@ -353,10 +342,7 @@ def send_private_message(user_id):
         sender_id=sender_id,
         receiver_id=user_id,
         group_id=None,
-        content=data['content'],
-        message_type=data.get('message_type', 'text'),
-        file_url=data.get('file_url'),
-        file_name=data.get('file_name'),
+        **payload,
         timestamp=now_utc
     )
     db.session.add(new_msg)
@@ -429,19 +415,6 @@ def get_private_media(user_id):
 
 @chat_bp.route('/private/<int:user_id>/upload', methods=['POST'])
 def upload_private_file(user_id):
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file part'}), 400
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'error': 'No selected file'}), 400
-        
-    if file:
-        filename = secure_filename(file.filename)
-        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-        file_path = os.path.join(UPLOAD_FOLDER, filename)
-        file.save(file_path)
-        
-        return jsonify({
-            'file_url': f'/{UPLOAD_FOLDER}/{filename}',
-            'file_name': filename
-        }), 200
+    if not db.session.get(User,user_id):return jsonify(error='Không tìm thấy người nhận.'),404
+    from storage import chat_upload
+    return chat_upload(str(__import__('storage').upload_directory('chat')))

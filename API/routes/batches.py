@@ -1,6 +1,9 @@
 from flask import Blueprint, request, jsonify
 from models import db, Batch
 from datetime import datetime
+from uuid import uuid4
+from academic_year import current_academic_year
+import re
 
 batches_bp = Blueprint('batches', __name__, url_prefix='/api/batches')
 
@@ -42,7 +45,11 @@ def create_batch():
     if not name:
         return jsonify({'error': 'Thiếu trường bắt buộc: Tên đợt (name)'}), 400
 
-    academic_year = (data.get('academic_year') or '2025-2026').strip()
+    academic_year = (data.get('academic_year') or current_academic_year()).strip()
+    if not re.fullmatch(r'\d{4}-\d{4}',academic_year) or int(academic_year[5:])!=int(academic_year[:4])+1:
+        return jsonify(error='Năm học có dạng YYYY-YYYY, hai năm liên tiếp.'),400
+    if data.get('status','active') not in ('active','completed','hidden'):
+        return jsonify(error='Trạng thái đợt không hợp lệ.'),400
     # Ràng buộc nghiệp vụ: Mỗi năm học chỉ được triển khai duy nhất 1 đợt NCKH
     existing_batch = Batch.query.filter(Batch.academic_year == academic_year, Batch.status == 'active').first()
     
@@ -55,8 +62,8 @@ def create_batch():
     
     try:
         batch_name = (data.get('name') or '').strip()
-        if not batch_name or len(batch_name) < 3:
-            return jsonify({'error': 'Tên Đợt NCKH phải có ít nhất 3 ký tự!'}), 400
+        if not batch_name or not 3<=len(batch_name)<=100:
+            return jsonify({'error': 'Tên Đợt NCKH phải có từ 3 đến 100 ký tự!'}), 400
 
         if not data.get('start_date'):
             return jsonify({'error': 'Vui lòng chọn Ngày bắt đầu đợt NCKH!'}), 400
@@ -91,9 +98,9 @@ def create_batch():
         files = request.files.getlist('guidance_doc')
         is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
         if is_serverless:
-            upload_dir = '/tmp/uploads/batches'
+            upload_dir = str(__import__('storage').upload_directory('batches'))
         else:
-            upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'batches')
+            upload_dir = str(__import__('storage').upload_directory('batches'))
         try:
             os.makedirs(upload_dir, exist_ok=True)
         except Exception:
@@ -102,6 +109,9 @@ def create_batch():
         for file in files:
             if file and file.filename != '':
                 filename = secure_filename(file.filename)
+                if os.path.splitext(filename)[1].lower() not in ('.pdf','.docx','.xlsx','.pptx'):
+                    return jsonify(error='Tài liệu hướng dẫn chỉ nhận PDF, DOCX, XLSX hoặc PPTX.'),400
+                filename = uuid4().hex+'_'+filename[:160]
                 doc_path = os.path.join(upload_dir, filename)
                 file.save(doc_path)
                 doc_filenames.append(filename)
@@ -111,12 +121,12 @@ def create_batch():
         
         new_batch = Batch(
             name=data['name'],
-            type=data.get('type', 'NCKH Standard'),
+            type='NCKH',
             start_date=start_date,
             end_date=end_date,
             submission_deadline=submission_deadline,
             status=data.get('status', 'active'),
-            academic_year=data.get('academic_year', '2025-2026'),
+            academic_year=data.get('academic_year', current_academic_year()),
             description=data.get('description'),
             guidance_doc=doc_filename_str
         )
@@ -124,7 +134,7 @@ def create_batch():
         db.session.commit()
         
         from models import User, Notification
-        from email_utils import send_notification_email
+        from email_utils import send_email_async as send_notification_email
         from sqlalchemy import func
         users = User.query.filter(func.lower(User.role).in_(['student', 'lecturer'])).all()
         
@@ -155,60 +165,12 @@ def create_batch():
             notif = Notification(user_id=u.id, content=notif_content)
             db.session.add(notif)
             
-        from flask import current_app
-        import threading
+        from email_utils import send_email_async
+        for user in users:
+            if user.email:
+                content=f"Đợt {new_batch.name} ({new_batch.academic_year}) đã mở. Bắt đầu: {b_start_str}; hạn nộp: {b_submit_str}; kết thúc: {b_end_str}."
+                send_email_async(user.email,'[HOU S-RIMS] Mở đợt NCKH',content,attachment_paths=doc_paths)
 
-        def send_emails_in_background(app, users_data, b_name, b_year, b_start, b_submit, b_end, b_desc, doc_paths):
-            with app.app_context():
-                for u_email, u_full_name in users_data:
-                    if u_email:
-                        html_body = f"""
-                        <div style="font-family: Arial, sans-serif; padding: 20px;">
-                            <h2 style="color: #4f46e5;">Thông báo Đợt NCKH Mới</h2>
-                            <p>Xin chào {u_full_name},</p>
-                            <p>Trường/Khoa vừa ban hành một đợt Nghiên cứu Khoa học mới trên hệ thống <strong>HOU S-RIMS</strong>. Chi tiết như sau:</p>
-                            <table style="width: 100%; max-width: 600px; border-collapse: collapse; margin-top: 15px; margin-bottom: 20px;">
-                                <tr>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: bold; width: 35%;">Tên đợt:</td>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee;">{b_name}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: bold;">Năm học áp dụng:</td>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee;">{b_year}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: bold;">Ngày bắt đầu:</td>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; color: #0d6efd;">{b_start}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: bold;">Hạn nộp đề tài:</td>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; color: #dc3545;">{b_submit}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: bold;">Ngày kết thúc đợt:</td>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee;">{b_end}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: bold; vertical-align: top;">Mô tả chi tiết:</td>
-                                    <td style="padding: 10px; border-bottom: 1px solid #eee;">{b_desc}</td>
-                                </tr>
-                            </table>
-                            <p>Vui lòng đăng nhập vào hệ thống HOU S-RIMS để xem chi tiết và đăng ký tham gia.</p>
-                            <p style="color: #6c757d; font-size: 12px; margin-top: 30px;">Đây là email tự động từ hệ thống quản lý NCKH HOU S-RIMS. Vui lòng không trả lời email này.</p>
-                        </div>
-                        """
-                        try:
-                            send_notification_email(u_email, f"Thông báo: Mở {b_name}", f"Đợt {b_name} đã được mở.", html_body, doc_paths)
-                        except Exception as e:
-                            print(f"Failed to send email to {u_email}: {e}")
-
-        # Prepare data for background thread
-        users_data = [(u.email, u.full_name) for u in users if u.email]
-        app = current_app._get_current_object()
-        
-        email_thread = threading.Thread(target=send_emails_in_background, args=(app, users_data, new_batch.name, new_batch.academic_year, b_start_str, b_submit_str, b_end_str, new_batch.description or '', doc_paths))
-        email_thread.start()
-                    
         db.session.commit()
         
         return jsonify({
@@ -223,6 +185,8 @@ def create_batch():
     except ValueError:
         return jsonify({'error': 'Invalid date format. Use YYYY-MM-DD'}), 400
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
@@ -243,8 +207,8 @@ def get_batches():
         result.append({
             'id': batch.id,
             'name': batch.name,
-            'start_date': batch.start_date.strftime('%Y-%m-%d'),
-            'end_date': batch.end_date.strftime('%Y-%m-%d'),
+            'start_date': batch.start_date.strftime('%Y-%m-%d') if batch.start_date else None,
+            'end_date': batch.end_date.strftime('%Y-%m-%d') if batch.end_date else None,
             'status': batch.status
         })
     return jsonify(result), 200
@@ -259,8 +223,8 @@ def update_batch(batch_id):
     
     if 'name' in data:
         name = (data.get('name') or '').strip()
-        if not name or len(name) < 3:
-            return jsonify({'error': 'Tên Đợt NCKH phải có ít nhất 3 ký tự!'}), 400
+        if not name or not 3<=len(name)<=100:
+            return jsonify({'error': 'Tên Đợt NCKH phải có từ 3 đến 100 ký tự!'}), 400
         batch.name = name
 
     new_start = batch.start_date
@@ -295,22 +259,28 @@ def update_batch(batch_id):
     batch.end_date = new_end
     batch.submission_deadline = new_sub
     if data.get('status'):
+        if data['status'] not in ('active','completed','hidden'):
+            return jsonify(error='Trạng thái đợt không hợp lệ.'),400
         batch.status = data['status']
     if 'description' in data:
         batch.description = data['description']
     if data.get('academic_year'):
-        batch.academic_year = data['academic_year']
-    if data.get('type'):
-        batch.type = data['type']
+        value=data['academic_year']
+        if not re.fullmatch(r'\d{4}-\d{4}',value) or int(value[5:])!=int(value[:4])+1:
+            return jsonify(error='Năm học không hợp lệ.'),400
+        batch.academic_year = value
+    if batch.status=='active' and Batch.query.filter(Batch.academic_year==batch.academic_year,Batch.status=='active',Batch.id!=batch.id).first():
+        return jsonify(error='Năm học đã có một đợt NCKH đang mở.'),409
+    batch.type='NCKH'
         
     files = request.files.getlist('guidance_doc')
     if files and any(f.filename for f in files):
         doc_filenames = []
         is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
         if is_serverless:
-            upload_dir = '/tmp/uploads/batches'
+            upload_dir = str(__import__('storage').upload_directory('batches'))
         else:
-            upload_dir = os.path.join(request.environ.get('FLASK_APP_DIR', '.'), 'static', 'uploads', 'batches')
+            upload_dir = str(__import__('storage').upload_directory('batches'))
         try:
             os.makedirs(upload_dir, exist_ok=True)
         except Exception:
@@ -318,106 +288,40 @@ def update_batch(batch_id):
         for file in files:
             if file and file.filename != '':
                 filename = secure_filename(file.filename)
+                if os.path.splitext(filename)[1].lower() not in ('.pdf','.docx','.xlsx','.pptx'):
+                    return jsonify(error='Tài liệu hướng dẫn chỉ nhận PDF, DOCX, XLSX hoặc PPTX.'),400
+                filename = uuid4().hex+'_'+filename[:160]
                 doc_path = os.path.join(upload_dir, filename)
                 file.save(doc_path)
                 doc_filenames.append(filename)
         if doc_filenames:
-            # Append or overwrite? Usually overwrite if they upload new files
+            # Replace the guidance document list when new files are supplied.
             batch.guidance_doc = '|'.join(doc_filenames)
             
     db.session.commit()
     return jsonify({'message': 'Batch updated successfully'}), 200
 
 def cascade_delete_batch_data(batch_id):
-    """
-    Xóa triệt để toàn bộ dữ liệu thuộc đợt NCKH:
-    - Đề tài (Topic), bài nộp (Submission), cột mốc (Milestone), tiến trình (Progress), lịch họp (Meeting)
-    - Nhóm nghiên cứu (Group), thành viên nhóm (GroupMember), tin nhắn nội bộ (Message), lời mời (invitations)
-    - Hội đồng chấm điểm (Council), thành viên HĐ (CouncilMember), điểm đánh giá (Evaluation)
-    - Giải phóng các slot lịch hẹn (AvailabilitySlot)
-    """
-    from models import (
-        Council, CouncilMember, Topic, Group, GroupMember,
-        Message, Submission, Milestone, Progress, Meeting,
-        TopicRegistration, Evaluation, AvailabilitySlot
-    )
-    
-    # 1. Lấy danh sách đề tài và nhóm thuộc đợt
-    topics = Topic.query.filter_by(batch_id=batch_id).all()
-    topic_ids = [t.id for t in topics]
-    
-    groups = Group.query.filter_by(batch_id=batch_id).all()
-    group_ids = [g.id for g in groups]
-    for t in topics:
-        if t.group_id and t.group_id not in group_ids:
-            group_ids.append(t.group_id)
-
-    # 2. Xóa các Hội đồng và điểm đánh giá
-    councils = Council.query.filter_by(batch_id=batch_id).all()
-    council_ids = [c.id for c in councils]
-    
-    if topic_ids:
-        Evaluation.query.filter(Evaluation.topic_id.in_(topic_ids)).delete(synchronize_session=False)
-    if council_ids:
-        Evaluation.query.filter(Evaluation.council_id.in_(council_ids)).delete(synchronize_session=False)
-        CouncilMember.query.filter(CouncilMember.council_id.in_(council_ids)).delete(synchronize_session=False)
-        for c in councils:
-            db.session.delete(c)
-
-    # 3. Xóa dữ liệu của các đề tài: bài nộp, cột mốc, tiến trình, lịch họp, đăng ký
-    if topic_ids:
-        Submission.query.filter(Submission.topic_id.in_(topic_ids)).delete(synchronize_session=False)
-        
-        milestones = Milestone.query.filter(Milestone.topic_id.in_(topic_ids)).all()
-        milestone_ids = [m.id for m in milestones]
-        if milestone_ids:
-            Progress.query.filter(Progress.milestone_id.in_(milestone_ids)).delete(synchronize_session=False)
-            Milestone.query.filter(Milestone.id.in_(milestone_ids)).delete(synchronize_session=False)
-            
-        meetings = Meeting.query.filter(Meeting.topic_id.in_(topic_ids)).all()
-        meeting_ids = [m.id for m in meetings]
-        if meeting_ids:
-            AvailabilitySlot.query.filter(AvailabilitySlot.meeting_id.in_(meeting_ids)).update({
-                'meeting_id': None,
-                'status': 'open',
-                'group_id': None,
-                'booked_by_id': None,
-                'booked_at': None
-            }, synchronize_session=False)
-            Meeting.query.filter(Meeting.id.in_(meeting_ids)).delete(synchronize_session=False)
-            
-        TopicRegistration.query.filter(TopicRegistration.topic_id.in_(topic_ids)).delete(synchronize_session=False)
-
-    if group_ids:
-        TopicRegistration.query.filter(TopicRegistration.group_id.in_(group_ids)).delete(synchronize_session=False)
-
-    # 4. Xóa đề tài trước (vì bảng topics có foreign key constraint topics_group_id_fkey trỏ vào groups)
-    if topic_ids:
-        Topic.query.filter(Topic.id.in_(topic_ids)).delete(synchronize_session=False)
-
-    # 5. Xóa dữ liệu của các nhóm: slot hẹn, tin nhắn, lời mời, thành viên, nhóm
-    if group_ids:
-        AvailabilitySlot.query.filter(AvailabilitySlot.group_id.in_(group_ids)).update({
-            'status': 'open',
-            'group_id': None,
-            'booked_by_id': None,
-            'booked_at': None,
-            'meeting_id': None
-        }, synchronize_session=False)
-        
-        Message.query.filter(Message.group_id.in_(group_ids)).delete(synchronize_session=False)
-        
-        for g_id in group_ids:
-            invitations = Message.query.filter(
-                Message.message_type == 'invitation',
-                Message.meta_data.isnot(None)
-            ).all()
-            for inv in invitations:
-                if f'"group_id": {g_id}' in inv.meta_data or f'"group_id":{g_id}' in inv.meta_data:
-                    db.session.delete(inv)
-                    
-        GroupMember.query.filter(GroupMember.group_id.in_(group_ids)).delete(synchronize_session=False)
-        Group.query.filter(Group.id.in_(group_ids)).delete(synchronize_session=False)
+    from models import Council, CouncilMember, Evaluation, Topic, Group, GroupMember, Message, ProgressRound, RoundMilestone, AvailabilitySlot
+    from business_rules import delete_topic_data,audit
+    import json
+    audit('delete_batch','batch',batch_id)
+    for topic in Topic.query.filter_by(batch_id=batch_id).all():
+        delete_topic_data(topic)
+    for group in Group.query.filter_by(batch_id=batch_id).all():
+        AvailabilitySlot.query.filter_by(group_id=group.id).update({'group_id':None,'booked_by_id':None,'booked_at':None,'meeting_id':None,'status':'open'})
+        Message.query.filter_by(group_id=group.id).delete(synchronize_session=False)
+        for inv in Message.query.filter_by(message_type='invitation').all():
+            try:meta=json.loads(inv.meta_data or '{}')
+            except ValueError:continue
+            if meta.get('invite_group_id',meta.get('group_id'))==group.id:db.session.delete(inv)
+        GroupMember.query.filter_by(group_id=group.id).delete(synchronize_session=False)
+        db.session.expire(group);db.session.delete(group);db.session.flush()
+    for council in Council.query.filter_by(batch_id=batch_id).all():
+        Evaluation.query.filter_by(council_id=council.id).delete(synchronize_session=False)
+        CouncilMember.query.filter_by(council_id=council.id).delete(synchronize_session=False)
+        db.session.expire(council);db.session.delete(council);db.session.flush()
+    ProgressRound.query.filter_by(batch_id=batch_id).delete(synchronize_session=False)
 
 
 @batches_bp.route('/<int:batch_id>', methods=['DELETE'])
@@ -431,5 +335,7 @@ def delete_batch(batch_id):
         db.session.commit()
         return jsonify({'message': f'Đã xóa vĩnh viễn đợt NCKH "{batch_name}" thành công!', 'deleted_id': batch_id}), 200
     except Exception as e:
+        from api_errors import classify_error
+        classify_error(e)
         db.session.rollback()
         return jsonify({'error': f'Không thể xóa đợt NCKH này do có lỗi: {str(e)}'}), 500

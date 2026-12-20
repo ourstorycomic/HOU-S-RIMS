@@ -1,0 +1,3581 @@
+{
+  "summary": {
+    "PASS": 24
+  },
+  "cases": [
+    {
+      "name": "notifications:unread older items first and total counts beyond page limit",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "status": 200,
+          "response": [
+            {
+              "content": "QA chưa đọc 39",
+              "created_at": "01/01/2020 07:39",
+              "created_at_iso": "2020-01-01T00:39:00+00:00",
+              "id": 40,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 39</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 39",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 38",
+              "created_at": "01/01/2020 07:38",
+              "created_at_iso": "2020-01-01T00:38:00+00:00",
+              "id": 39,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 38</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 38",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 37",
+              "created_at": "01/01/2020 07:37",
+              "created_at_iso": "2020-01-01T00:37:00+00:00",
+              "id": 38,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 37</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 37",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 36",
+              "created_at": "01/01/2020 07:36",
+              "created_at_iso": "2020-01-01T00:36:00+00:00",
+              "id": 37,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 36</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 36",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 35",
+              "created_at": "01/01/2020 07:35",
+              "created_at_iso": "2020-01-01T00:35:00+00:00",
+              "id": 36,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 35</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 35",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 34",
+              "created_at": "01/01/2020 07:34",
+              "created_at_iso": "2020-01-01T00:34:00+00:00",
+              "id": 35,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 34</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 34",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 33",
+              "created_at": "01/01/2020 07:33",
+              "created_at_iso": "2020-01-01T00:33:00+00:00",
+              "id": 34,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 33</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 33",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 32",
+              "created_at": "01/01/2020 07:32",
+              "created_at_iso": "2020-01-01T00:32:00+00:00",
+              "id": 33,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 32</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 32",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 31",
+              "created_at": "01/01/2020 07:31",
+              "created_at_iso": "2020-01-01T00:31:00+00:00",
+              "id": 32,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 31</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 31",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 30",
+              "created_at": "01/01/2020 07:30",
+              "created_at_iso": "2020-01-01T00:30:00+00:00",
+              "id": 31,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 30</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 30",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 29",
+              "created_at": "01/01/2020 07:29",
+              "created_at_iso": "2020-01-01T00:29:00+00:00",
+              "id": 30,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 29</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 29",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 28",
+              "created_at": "01/01/2020 07:28",
+              "created_at_iso": "2020-01-01T00:28:00+00:00",
+              "id": 29,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 28</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 28",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 27",
+              "created_at": "01/01/2020 07:27",
+              "created_at_iso": "2020-01-01T00:27:00+00:00",
+              "id": 28,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 27</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 27",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 26",
+              "created_at": "01/01/2020 07:26",
+              "created_at_iso": "2020-01-01T00:26:00+00:00",
+              "id": 27,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 26</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 26",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 25",
+              "created_at": "01/01/2020 07:25",
+              "created_at_iso": "2020-01-01T00:25:00+00:00",
+              "id": 26,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 25</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 25",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 24",
+              "created_at": "01/01/2020 07:24",
+              "created_at_iso": "2020-01-01T00:24:00+00:00",
+              "id": 25,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 24</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 24",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 23",
+              "created_at": "01/01/2020 07:23",
+              "created_at_iso": "2020-01-01T00:23:00+00:00",
+              "id": 24,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 23</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 23",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 22",
+              "created_at": "01/01/2020 07:22",
+              "created_at_iso": "2020-01-01T00:22:00+00:00",
+              "id": 23,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 22</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 22",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 21",
+              "created_at": "01/01/2020 07:21",
+              "created_at_iso": "2020-01-01T00:21:00+00:00",
+              "id": 22,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 21</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 21",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 20",
+              "created_at": "01/01/2020 07:20",
+              "created_at_iso": "2020-01-01T00:20:00+00:00",
+              "id": 21,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 20</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 20",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 19",
+              "created_at": "01/01/2020 07:19",
+              "created_at_iso": "2020-01-01T00:19:00+00:00",
+              "id": 20,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 19</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 19",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 18",
+              "created_at": "01/01/2020 07:18",
+              "created_at_iso": "2020-01-01T00:18:00+00:00",
+              "id": 19,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 18</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 18",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 17",
+              "created_at": "01/01/2020 07:17",
+              "created_at_iso": "2020-01-01T00:17:00+00:00",
+              "id": 18,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 17</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 17",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 16",
+              "created_at": "01/01/2020 07:16",
+              "created_at_iso": "2020-01-01T00:16:00+00:00",
+              "id": 17,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 16</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 16",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 15",
+              "created_at": "01/01/2020 07:15",
+              "created_at_iso": "2020-01-01T00:15:00+00:00",
+              "id": 16,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 15</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 15",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 14",
+              "created_at": "01/01/2020 07:14",
+              "created_at_iso": "2020-01-01T00:14:00+00:00",
+              "id": 15,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 14</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 14",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 13",
+              "created_at": "01/01/2020 07:13",
+              "created_at_iso": "2020-01-01T00:13:00+00:00",
+              "id": 14,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 13</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 13",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 12",
+              "created_at": "01/01/2020 07:12",
+              "created_at_iso": "2020-01-01T00:12:00+00:00",
+              "id": 13,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 12</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 12",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 11",
+              "created_at": "01/01/2020 07:11",
+              "created_at_iso": "2020-01-01T00:11:00+00:00",
+              "id": 12,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 11</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 11",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 10",
+              "created_at": "01/01/2020 07:10",
+              "created_at_iso": "2020-01-01T00:10:00+00:00",
+              "id": 11,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 10</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 10",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 9",
+              "created_at": "01/01/2020 07:09",
+              "created_at_iso": "2020-01-01T00:09:00+00:00",
+              "id": 10,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 9</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 9",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 8",
+              "created_at": "01/01/2020 07:08",
+              "created_at_iso": "2020-01-01T00:08:00+00:00",
+              "id": 9,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 8</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 8",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 7",
+              "created_at": "01/01/2020 07:07",
+              "created_at_iso": "2020-01-01T00:07:00+00:00",
+              "id": 8,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 7</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 7",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 6",
+              "created_at": "01/01/2020 07:06",
+              "created_at_iso": "2020-01-01T00:06:00+00:00",
+              "id": 7,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 6</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 6",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 5",
+              "created_at": "01/01/2020 07:05",
+              "created_at_iso": "2020-01-01T00:05:00+00:00",
+              "id": 6,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 5</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 5",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 4",
+              "created_at": "01/01/2020 07:04",
+              "created_at_iso": "2020-01-01T00:04:00+00:00",
+              "id": 5,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 4</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 4",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 3",
+              "created_at": "01/01/2020 07:03",
+              "created_at_iso": "2020-01-01T00:03:00+00:00",
+              "id": 4,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 3</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 3",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 2",
+              "created_at": "01/01/2020 07:02",
+              "created_at_iso": "2020-01-01T00:02:00+00:00",
+              "id": 3,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 2</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 2",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 1",
+              "created_at": "01/01/2020 07:01",
+              "created_at_iso": "2020-01-01T00:01:00+00:00",
+              "id": 2,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 1</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 1",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA chưa đọc 0",
+              "created_at": "01/01/2020 07:00",
+              "created_at_iso": "2020-01-01T00:00:00+00:00",
+              "id": 1,
+              "is_read": false,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA chưa đọc 0</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA chưa đọc 0",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 34",
+              "created_at": "01/01/2026 07:34",
+              "created_at_iso": "2026-01-01T00:34:00+00:00",
+              "id": 75,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 34</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 34",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 33",
+              "created_at": "01/01/2026 07:33",
+              "created_at_iso": "2026-01-01T00:33:00+00:00",
+              "id": 74,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 33</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 33",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 32",
+              "created_at": "01/01/2026 07:32",
+              "created_at_iso": "2026-01-01T00:32:00+00:00",
+              "id": 73,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 32</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 32",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 31",
+              "created_at": "01/01/2026 07:31",
+              "created_at_iso": "2026-01-01T00:31:00+00:00",
+              "id": 72,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 31</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 31",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 30",
+              "created_at": "01/01/2026 07:30",
+              "created_at_iso": "2026-01-01T00:30:00+00:00",
+              "id": 71,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 30</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 30",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 29",
+              "created_at": "01/01/2026 07:29",
+              "created_at_iso": "2026-01-01T00:29:00+00:00",
+              "id": 70,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 29</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 29",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 28",
+              "created_at": "01/01/2026 07:28",
+              "created_at_iso": "2026-01-01T00:28:00+00:00",
+              "id": 69,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 28</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 28",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 27",
+              "created_at": "01/01/2026 07:27",
+              "created_at_iso": "2026-01-01T00:27:00+00:00",
+              "id": 68,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 27</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 27",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 26",
+              "created_at": "01/01/2026 07:26",
+              "created_at_iso": "2026-01-01T00:26:00+00:00",
+              "id": 67,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 26</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 26",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 25",
+              "created_at": "01/01/2026 07:25",
+              "created_at_iso": "2026-01-01T00:25:00+00:00",
+              "id": 66,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 25</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 25",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 24",
+              "created_at": "01/01/2026 07:24",
+              "created_at_iso": "2026-01-01T00:24:00+00:00",
+              "id": 65,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 24</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 24",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 23",
+              "created_at": "01/01/2026 07:23",
+              "created_at_iso": "2026-01-01T00:23:00+00:00",
+              "id": 64,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 23</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 23",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 22",
+              "created_at": "01/01/2026 07:22",
+              "created_at_iso": "2026-01-01T00:22:00+00:00",
+              "id": 63,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 22</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 22",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 21",
+              "created_at": "01/01/2026 07:21",
+              "created_at_iso": "2026-01-01T00:21:00+00:00",
+              "id": 62,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 21</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 21",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 20",
+              "created_at": "01/01/2026 07:20",
+              "created_at_iso": "2026-01-01T00:20:00+00:00",
+              "id": 61,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 20</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 20",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 19",
+              "created_at": "01/01/2026 07:19",
+              "created_at_iso": "2026-01-01T00:19:00+00:00",
+              "id": 60,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 19</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 19",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 18",
+              "created_at": "01/01/2026 07:18",
+              "created_at_iso": "2026-01-01T00:18:00+00:00",
+              "id": 59,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 18</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 18",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 17",
+              "created_at": "01/01/2026 07:17",
+              "created_at_iso": "2026-01-01T00:17:00+00:00",
+              "id": 58,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 17</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 17",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 16",
+              "created_at": "01/01/2026 07:16",
+              "created_at_iso": "2026-01-01T00:16:00+00:00",
+              "id": 57,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 16</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 16",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 15",
+              "created_at": "01/01/2026 07:15",
+              "created_at_iso": "2026-01-01T00:15:00+00:00",
+              "id": 56,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 15</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 15",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 14",
+              "created_at": "01/01/2026 07:14",
+              "created_at_iso": "2026-01-01T00:14:00+00:00",
+              "id": 55,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 14</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 14",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 13",
+              "created_at": "01/01/2026 07:13",
+              "created_at_iso": "2026-01-01T00:13:00+00:00",
+              "id": 54,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 13</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 13",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 12",
+              "created_at": "01/01/2026 07:12",
+              "created_at_iso": "2026-01-01T00:12:00+00:00",
+              "id": 53,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 12</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 12",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 11",
+              "created_at": "01/01/2026 07:11",
+              "created_at_iso": "2026-01-01T00:11:00+00:00",
+              "id": 52,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 11</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 11",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 10",
+              "created_at": "01/01/2026 07:10",
+              "created_at_iso": "2026-01-01T00:10:00+00:00",
+              "id": 51,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 10</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 10",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 9",
+              "created_at": "01/01/2026 07:09",
+              "created_at_iso": "2026-01-01T00:09:00+00:00",
+              "id": 50,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 9</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 9",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 8",
+              "created_at": "01/01/2026 07:08",
+              "created_at_iso": "2026-01-01T00:08:00+00:00",
+              "id": 49,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 8</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 8",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 7",
+              "created_at": "01/01/2026 07:07",
+              "created_at_iso": "2026-01-01T00:07:00+00:00",
+              "id": 48,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 7</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 7",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 6",
+              "created_at": "01/01/2026 07:06",
+              "created_at_iso": "2026-01-01T00:06:00+00:00",
+              "id": 47,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 6</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 6",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 5",
+              "created_at": "01/01/2026 07:05",
+              "created_at_iso": "2026-01-01T00:05:00+00:00",
+              "id": 46,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 5</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 5",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 4",
+              "created_at": "01/01/2026 07:04",
+              "created_at_iso": "2026-01-01T00:04:00+00:00",
+              "id": 45,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 4</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 4",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 3",
+              "created_at": "01/01/2026 07:03",
+              "created_at_iso": "2026-01-01T00:03:00+00:00",
+              "id": 44,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 3</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 3",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 2",
+              "created_at": "01/01/2026 07:02",
+              "created_at_iso": "2026-01-01T00:02:00+00:00",
+              "id": 43,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 2</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 2",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 1",
+              "created_at": "01/01/2026 07:01",
+              "created_at_iso": "2026-01-01T00:01:00+00:00",
+              "id": 42,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 1</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 1",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            },
+            {
+              "content": "QA đã đọc 0",
+              "created_at": "01/01/2026 07:00",
+              "created_at_iso": "2026-01-01T00:00:00+00:00",
+              "id": 41,
+              "is_read": true,
+              "presentation": {
+                "actions": [],
+                "attachments": [],
+                "body_html": "<p>QA đã đọc 0</p>",
+                "category": "Thông báo",
+                "kind": "general",
+                "metadata": [],
+                "sender": "Hệ thống HOU S-RIMS",
+                "summary": "QA đã đọc 0",
+                "title": "Thông tin nghiên cứu khoa học",
+                "tone": "neutral"
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:51",
+                "id": 1,
+                "last_message": "QA private group content",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 0
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": true,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [
+              {
+                "content": "QA chưa đọc 39",
+                "created_at": "01/01/2020 07:39",
+                "created_at_iso": "2020-01-01T00:39:00+00:00",
+                "id": 40,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 39</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 39",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 38",
+                "created_at": "01/01/2020 07:38",
+                "created_at_iso": "2020-01-01T00:38:00+00:00",
+                "id": 39,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 38</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 38",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 37",
+                "created_at": "01/01/2020 07:37",
+                "created_at_iso": "2020-01-01T00:37:00+00:00",
+                "id": 38,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 37</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 37",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 36",
+                "created_at": "01/01/2020 07:36",
+                "created_at_iso": "2020-01-01T00:36:00+00:00",
+                "id": 37,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 36</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 36",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 35",
+                "created_at": "01/01/2020 07:35",
+                "created_at_iso": "2020-01-01T00:35:00+00:00",
+                "id": 36,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 35</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 35",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 34",
+                "created_at": "01/01/2020 07:34",
+                "created_at_iso": "2020-01-01T00:34:00+00:00",
+                "id": 35,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 34</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 34",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 33",
+                "created_at": "01/01/2020 07:33",
+                "created_at_iso": "2020-01-01T00:33:00+00:00",
+                "id": 34,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 33</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 33",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 32",
+                "created_at": "01/01/2020 07:32",
+                "created_at_iso": "2020-01-01T00:32:00+00:00",
+                "id": 33,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 32</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 32",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 31",
+                "created_at": "01/01/2020 07:31",
+                "created_at_iso": "2020-01-01T00:31:00+00:00",
+                "id": 32,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 31</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 31",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 30",
+                "created_at": "01/01/2020 07:30",
+                "created_at_iso": "2020-01-01T00:30:00+00:00",
+                "id": 31,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 30</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 30",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 29",
+                "created_at": "01/01/2020 07:29",
+                "created_at_iso": "2020-01-01T00:29:00+00:00",
+                "id": 30,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 29</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 29",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 28",
+                "created_at": "01/01/2020 07:28",
+                "created_at_iso": "2020-01-01T00:28:00+00:00",
+                "id": 29,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 28</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 28",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 27",
+                "created_at": "01/01/2020 07:27",
+                "created_at_iso": "2020-01-01T00:27:00+00:00",
+                "id": 28,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 27</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 27",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 26",
+                "created_at": "01/01/2020 07:26",
+                "created_at_iso": "2020-01-01T00:26:00+00:00",
+                "id": 27,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 26</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 26",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 25",
+                "created_at": "01/01/2020 07:25",
+                "created_at_iso": "2020-01-01T00:25:00+00:00",
+                "id": 26,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 25</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 25",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 24",
+                "created_at": "01/01/2020 07:24",
+                "created_at_iso": "2020-01-01T00:24:00+00:00",
+                "id": 25,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 24</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 24",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 23",
+                "created_at": "01/01/2020 07:23",
+                "created_at_iso": "2020-01-01T00:23:00+00:00",
+                "id": 24,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 23</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 23",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 22",
+                "created_at": "01/01/2020 07:22",
+                "created_at_iso": "2020-01-01T00:22:00+00:00",
+                "id": 23,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 22</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 22",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 21",
+                "created_at": "01/01/2020 07:21",
+                "created_at_iso": "2020-01-01T00:21:00+00:00",
+                "id": 22,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 21</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 21",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 20",
+                "created_at": "01/01/2020 07:20",
+                "created_at_iso": "2020-01-01T00:20:00+00:00",
+                "id": 21,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 20</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 20",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 19",
+                "created_at": "01/01/2020 07:19",
+                "created_at_iso": "2020-01-01T00:19:00+00:00",
+                "id": 20,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 19</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 19",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 18",
+                "created_at": "01/01/2020 07:18",
+                "created_at_iso": "2020-01-01T00:18:00+00:00",
+                "id": 19,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 18</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 18",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 17",
+                "created_at": "01/01/2020 07:17",
+                "created_at_iso": "2020-01-01T00:17:00+00:00",
+                "id": 18,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 17</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 17",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 16",
+                "created_at": "01/01/2020 07:16",
+                "created_at_iso": "2020-01-01T00:16:00+00:00",
+                "id": 17,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 16</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 16",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 15",
+                "created_at": "01/01/2020 07:15",
+                "created_at_iso": "2020-01-01T00:15:00+00:00",
+                "id": 16,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 15</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 15",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 14",
+                "created_at": "01/01/2020 07:14",
+                "created_at_iso": "2020-01-01T00:14:00+00:00",
+                "id": 15,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 14</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 14",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 13",
+                "created_at": "01/01/2020 07:13",
+                "created_at_iso": "2020-01-01T00:13:00+00:00",
+                "id": 14,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 13</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 13",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 12",
+                "created_at": "01/01/2020 07:12",
+                "created_at_iso": "2020-01-01T00:12:00+00:00",
+                "id": 13,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 12</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 12",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 11",
+                "created_at": "01/01/2020 07:11",
+                "created_at_iso": "2020-01-01T00:11:00+00:00",
+                "id": 12,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 11</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 11",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 10",
+                "created_at": "01/01/2020 07:10",
+                "created_at_iso": "2020-01-01T00:10:00+00:00",
+                "id": 11,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 10</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 10",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              }
+            ],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 40,
+            "unread_notifs_count": 40,
+            "user_role": "student"
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/notifications/40/read",
+          "status": 200,
+          "response": {
+            "message": "Marked as read"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:51",
+                "id": 1,
+                "last_message": "QA private group content",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 0
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": true,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [
+              {
+                "content": "QA chưa đọc 38",
+                "created_at": "01/01/2020 07:38",
+                "created_at_iso": "2020-01-01T00:38:00+00:00",
+                "id": 39,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 38</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 38",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 37",
+                "created_at": "01/01/2020 07:37",
+                "created_at_iso": "2020-01-01T00:37:00+00:00",
+                "id": 38,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 37</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 37",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 36",
+                "created_at": "01/01/2020 07:36",
+                "created_at_iso": "2020-01-01T00:36:00+00:00",
+                "id": 37,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 36</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 36",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 35",
+                "created_at": "01/01/2020 07:35",
+                "created_at_iso": "2020-01-01T00:35:00+00:00",
+                "id": 36,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 35</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 35",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 34",
+                "created_at": "01/01/2020 07:34",
+                "created_at_iso": "2020-01-01T00:34:00+00:00",
+                "id": 35,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 34</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 34",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 33",
+                "created_at": "01/01/2020 07:33",
+                "created_at_iso": "2020-01-01T00:33:00+00:00",
+                "id": 34,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 33</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 33",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 32",
+                "created_at": "01/01/2020 07:32",
+                "created_at_iso": "2020-01-01T00:32:00+00:00",
+                "id": 33,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 32</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 32",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 31",
+                "created_at": "01/01/2020 07:31",
+                "created_at_iso": "2020-01-01T00:31:00+00:00",
+                "id": 32,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 31</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 31",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 30",
+                "created_at": "01/01/2020 07:30",
+                "created_at_iso": "2020-01-01T00:30:00+00:00",
+                "id": 31,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 30</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 30",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 29",
+                "created_at": "01/01/2020 07:29",
+                "created_at_iso": "2020-01-01T00:29:00+00:00",
+                "id": 30,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 29</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 29",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 28",
+                "created_at": "01/01/2020 07:28",
+                "created_at_iso": "2020-01-01T00:28:00+00:00",
+                "id": 29,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 28</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 28",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 27",
+                "created_at": "01/01/2020 07:27",
+                "created_at_iso": "2020-01-01T00:27:00+00:00",
+                "id": 28,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 27</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 27",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 26",
+                "created_at": "01/01/2020 07:26",
+                "created_at_iso": "2020-01-01T00:26:00+00:00",
+                "id": 27,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 26</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 26",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 25",
+                "created_at": "01/01/2020 07:25",
+                "created_at_iso": "2020-01-01T00:25:00+00:00",
+                "id": 26,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 25</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 25",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 24",
+                "created_at": "01/01/2020 07:24",
+                "created_at_iso": "2020-01-01T00:24:00+00:00",
+                "id": 25,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 24</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 24",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 23",
+                "created_at": "01/01/2020 07:23",
+                "created_at_iso": "2020-01-01T00:23:00+00:00",
+                "id": 24,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 23</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 23",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 22",
+                "created_at": "01/01/2020 07:22",
+                "created_at_iso": "2020-01-01T00:22:00+00:00",
+                "id": 23,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 22</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 22",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 21",
+                "created_at": "01/01/2020 07:21",
+                "created_at_iso": "2020-01-01T00:21:00+00:00",
+                "id": 22,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 21</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 21",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 20",
+                "created_at": "01/01/2020 07:20",
+                "created_at_iso": "2020-01-01T00:20:00+00:00",
+                "id": 21,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 20</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 20",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 19",
+                "created_at": "01/01/2020 07:19",
+                "created_at_iso": "2020-01-01T00:19:00+00:00",
+                "id": 20,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 19</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 19",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 18",
+                "created_at": "01/01/2020 07:18",
+                "created_at_iso": "2020-01-01T00:18:00+00:00",
+                "id": 19,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 18</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 18",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 17",
+                "created_at": "01/01/2020 07:17",
+                "created_at_iso": "2020-01-01T00:17:00+00:00",
+                "id": 18,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 17</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 17",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 16",
+                "created_at": "01/01/2020 07:16",
+                "created_at_iso": "2020-01-01T00:16:00+00:00",
+                "id": 17,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 16</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 16",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 15",
+                "created_at": "01/01/2020 07:15",
+                "created_at_iso": "2020-01-01T00:15:00+00:00",
+                "id": 16,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 15</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 15",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 14",
+                "created_at": "01/01/2020 07:14",
+                "created_at_iso": "2020-01-01T00:14:00+00:00",
+                "id": 15,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 14</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 14",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 13",
+                "created_at": "01/01/2020 07:13",
+                "created_at_iso": "2020-01-01T00:13:00+00:00",
+                "id": 14,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 13</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 13",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 12",
+                "created_at": "01/01/2020 07:12",
+                "created_at_iso": "2020-01-01T00:12:00+00:00",
+                "id": 13,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 12</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 12",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 11",
+                "created_at": "01/01/2020 07:11",
+                "created_at_iso": "2020-01-01T00:11:00+00:00",
+                "id": 12,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 11</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 11",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 10",
+                "created_at": "01/01/2020 07:10",
+                "created_at_iso": "2020-01-01T00:10:00+00:00",
+                "id": 11,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 10</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 10",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              },
+              {
+                "content": "QA chưa đọc 9",
+                "created_at": "01/01/2020 07:09",
+                "created_at_iso": "2020-01-01T00:09:00+00:00",
+                "id": 10,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA chưa đọc 9</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA chưa đọc 9",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              }
+            ],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 39,
+            "unread_notifs_count": 39,
+            "user_role": "student"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications:legacy dates descriptions and full attachments preserved",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type batch",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type invitation",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type mentor_accepted",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type faculty_pending",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type approved",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type revision",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type submission",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type meeting",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type progress_round",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type reminder",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type council",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type council_minutes",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type result",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type mentor_change",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type member_declined",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type meeting",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:type revision",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "chat:unread conversations ahead of newer read conversations",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/chat/private/conversations",
+          "status": 200,
+          "response": [
+            {
+              "id": 2,
+              "last_message": "QA unread older",
+              "last_message_id": 2,
+              "name": "QA student 2",
+              "role": "student",
+              "timestamp": "13:51 20/12",
+              "unread_count": 1
+            },
+            {
+              "id": 3,
+              "last_message": "QA read newer",
+              "last_message_id": 3,
+              "name": "QA student 3",
+              "role": "student",
+              "timestamp": "13:51 20/12",
+              "unread_count": 0
+            },
+            {
+              "id": 10,
+              "last_message": "Giảng viên hướng dẫn",
+              "name": "QA lecturer 10",
+              "role": "lecturer",
+              "timestamp": ""
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/private/2/messages",
+          "status": 200,
+          "response": [
+            {
+              "content": "QA unread older",
+              "file_name": null,
+              "file_url": null,
+              "id": 2,
+              "is_read": true,
+              "message_type": "text",
+              "meta_data": null,
+              "sender_id": 2,
+              "sender_name": "QA student 2",
+              "sender_role": "student",
+              "timestamp": "13:51 20/12/2026"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/private/conversations",
+          "status": 200,
+          "response": [
+            {
+              "id": 3,
+              "last_message": "QA read newer",
+              "last_message_id": 3,
+              "name": "QA student 3",
+              "role": "student",
+              "timestamp": "13:51 20/12",
+              "unread_count": 0
+            },
+            {
+              "id": 2,
+              "last_message": "QA unread older",
+              "last_message_id": 2,
+              "name": "QA student 2",
+              "role": "student",
+              "timestamp": "13:51 20/12",
+              "unread_count": 0
+            },
+            {
+              "id": 10,
+              "last_message": "Giảng viên hướng dẫn",
+              "name": "QA lecturer 10",
+              "role": "lecturer",
+              "timestamp": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chat:group read positions independent per member",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:51",
+                "id": 1,
+                "last_message": "QA unread group message",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 1
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": true,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [
+              {
+                "content": "QA notification",
+                "created_at": "20/12/2026 13:51",
+                "created_at_iso": "2026-12-20T06:51:11.905930+00:00",
+                "id": 1,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA notification</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA notification",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              }
+            ],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 1,
+            "unread_notifs_count": 1,
+            "user_role": "student"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:51",
+                "id": 1,
+                "last_message": "QA unread group message",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 1
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": false,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 0,
+            "unread_notifs_count": 0,
+            "user_role": "student"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/1/messages",
+          "status": 200,
+          "response": [
+            {
+              "content": "QA unread group message",
+              "file_name": null,
+              "file_url": null,
+              "id": 1,
+              "message_type": "text",
+              "sender_id": 10,
+              "sender_name": "QA lecturer 10",
+              "sender_role": "lecturer",
+              "timestamp": "13:51 20/12/2026"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:51",
+                "id": 1,
+                "last_message": "QA unread group message",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 0
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": true,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [
+              {
+                "content": "QA notification",
+                "created_at": "20/12/2026 13:51",
+                "created_at_iso": "2026-12-20T06:51:11.905930+00:00",
+                "id": 1,
+                "is_read": false,
+                "presentation": {
+                  "actions": [],
+                  "attachments": [],
+                  "body_html": "<p>QA notification</p>",
+                  "category": "Thông báo",
+                  "kind": "general",
+                  "metadata": [],
+                  "sender": "Hệ thống HOU S-RIMS",
+                  "summary": "QA notification",
+                  "title": "Thông tin nghiên cứu khoa học",
+                  "tone": "neutral"
+                }
+              }
+            ],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 1,
+            "unread_notifs_count": 1,
+            "user_role": "student"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/sync",
+          "status": 200,
+          "response": {
+            "chat_groups": [
+              {
+                "batch_id": 1,
+                "created_at": "20/12/2026 06:51",
+                "id": 1,
+                "last_message": "QA unread group message",
+                "last_message_id": 1,
+                "leader_id": 1,
+                "leader_name": "QA student 1",
+                "leader_student_id": "SV0001",
+                "members": [
+                  {
+                    "email": "qa1@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "group_id": 1,
+                    "id": 1,
+                    "status": "accepted",
+                    "student_id": "SV0001",
+                    "user_id": 1
+                  },
+                  {
+                    "email": "qa2@example.invalid",
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "group_id": 1,
+                    "id": 2,
+                    "status": "accepted",
+                    "student_id": "SV0002",
+                    "user_id": 2
+                  }
+                ],
+                "mentor_faculty": "CNTT",
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "name": "QA Group approved",
+                "status": "approved",
+                "topic_id": 1,
+                "topic_status": "approved",
+                "topic_title": "QA approved AI project",
+                "unread_count": 1
+              }
+            ],
+            "faculty_pending_count": 0,
+            "group_data": {
+              "group_id": 1,
+              "group_name": "QA Group approved",
+              "is_leader": false,
+              "members": [
+                {
+                  "code": "SV0001",
+                  "faculty": "CNTT",
+                  "name": "QA student 1",
+                  "status": "accepted",
+                  "student_id": 1
+                },
+                {
+                  "code": "SV0002",
+                  "faculty": "CNTT",
+                  "name": "QA student 2",
+                  "status": "accepted",
+                  "student_id": 2
+                }
+              ],
+              "topic": {
+                "description": "",
+                "group_id": 1,
+                "group_name": "QA Group approved",
+                "has_rejected_members": false,
+                "id": 1,
+                "members": [
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 1",
+                    "is_leader": true,
+                    "status": "accepted",
+                    "student_code": "SV0001",
+                    "student_id": 1
+                  },
+                  {
+                    "faculty": "CNTT",
+                    "full_name": "QA student 2",
+                    "is_leader": false,
+                    "status": "accepted",
+                    "student_code": "SV0002",
+                    "student_id": 2
+                  }
+                ],
+                "mentor_id": 10,
+                "mentor_name": "QA lecturer 10",
+                "pct": 100,
+                "rejected_names": [],
+                "status": "approved",
+                "status_label": "ĐÃ PHÊ DUYỆT CHÍNH THỨC",
+                "step": 3,
+                "title": "QA approved AI project"
+              }
+            },
+            "invitations": [],
+            "lecturer_pending_count": 0,
+            "notifications": [],
+            "pending_invitations_count": 0,
+            "sent_pending_invitations": [],
+            "system_state_hash": "459dcb4e0da2632e88838956b31c9c420f82b17b5133447316e3b6eccd93e0a0",
+            "total_badge_count": 0,
+            "unread_notifs_count": 0,
+            "user_role": "student"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1",
+          "status": 200,
+          "response": {
+            "achievements": [],
+            "bio": "Web, software engineering",
+            "email": "qa1@example.invalid",
+            "experiences": [],
+            "full_name": "QA student 1",
+            "gender": null,
+            "id": 1,
+            "official_records": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ],
+            "phone": null,
+            "role": "student",
+            "settings": {},
+            "skills": [],
+            "student_id": "SV0001",
+            "transcript_verification": {
+              "evidence_id": null,
+              "issuer": null,
+              "label": "Tự khai",
+              "reviewed_at": null,
+              "reviewer_name": null,
+              "rule_reference": null,
+              "scoring_eligible": false,
+              "status": "self_declared"
+            },
+            "username": "qa1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mail:actual SMTP adapter builds readable HTML and plain MIME parts",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "ui:shared inbox rendering sorts unread and keeps single scroll body",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "presentation:internal reminder markers stay hidden",
+      "status": "PASS",
+      "requests": []
+    }
+  ]
+}

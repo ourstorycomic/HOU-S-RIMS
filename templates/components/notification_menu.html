@@ -1,0 +1,13 @@
+<ul class="dropdown-menu dropdown-menu-end notice-menu p-0 mt-3" aria-label="Thông báo">
+    <li class="notice-menu-header"><strong>Thông báo</strong><button type="button" class="notice-link" onclick="showAllNotifications()">Xem tất cả</button></li>
+    <li><ul id="notifDropdownList" class="notice-menu-list">
+        {% for notif in (notifications or [])|sort(attribute='id',reverse=true)|sort(attribute='is_read') %}
+        {% set item=notif|notification_record %}
+        <li><button type="button" class="notice-row {{ 'is-unread' if not notif.is_read else '' }}" data-notif-id="{{ notif.id }}" onclick="readNotification({{ notif.id }},null,false)">
+            <span class="notice-row-top"><span class="notice-category">{{ item.presentation.category }}</span>{% if not notif.is_read %}<span class="notice-unread-label">Chưa đọc</span>{% endif %}</span>
+            <span class="notice-row-title">{{ item.presentation.title }}</span><span class="notice-row-summary">{{ item.presentation.summary }}</span><time>{{ item.created_at }}</time>
+        </button></li>
+        {% else %}<li class="notice-empty">Bạn chưa có thông báo.</li>{% endfor %}
+    </ul></li>
+    <li class="notice-menu-footer">Thông báo chưa đọc được hiển thị trước.</li>
+</ul>

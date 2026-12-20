@@ -1,0 +1,11 @@
+{% extends 'layouts/lecturer_layout.html' if session.get('role') == 'lecturer' else 'layouts/faculty_layout.html' %}
+{% block title %}Đối chiếu minh chứng hồ sơ · HOU S-RIMS{% endblock %}
+{% block faculty_content %}
+<section class="verification-workspace p-3 p-lg-4" data-verification-workspace data-reviewer-role="{{ session.get('role') }}">
+    <h2 class="fs-4 fw-bold">{{ 'Quản lý trường hợp gian lận hồ sơ' if session.get('role') == 'admin' else 'Đối chiếu minh chứng hồ sơ' }}</h2>
+    <p class="text-muted small mb-0">{% if session.get('role') == 'lecturer' %}Bạn được xác minh hồ sơ của sinh viên thuộc đề tài đã duyệt do bạn hướng dẫn.{% elif session.get('role') == 'faculty' %}Bạn được xác minh hồ sơ thuộc đơn vị quản lý. Chỉ đánh dấu đủ điều kiện xét điểm thành tích khi có quy chế nhà trường làm căn cứ.{% else %}Admin ghi nhận và xử lý gian lận; xác minh thông thường do giảng viên hướng dẫn hoặc Khoa có thẩm quyền thực hiện.{% endif %} Hồ sơ cá nhân luôn hiển thị ngay, không cần chờ duyệt toàn bộ.</p>
+    <div class="verification-toolbar"><label for="verificationScope" class="small">Hiển thị</label><select id="verificationScope" class="form-select w-auto"><option value="all">Tất cả minh chứng trong phạm vi</option><option value="requested">Đã đề nghị xác minh</option><option value="evidenced">Chưa xác minh</option><option value="verified">Đã xác minh</option><option value="rejected">Bị từ chối</option></select><label for="verificationSearch" class="visually-hidden">Tìm chủ hồ sơ hoặc nội dung</label><input class="form-control w-auto flex-grow-1" id="verificationSearch" type="search" placeholder="Tìm tên, nội dung, đơn vị cấp…"><button type="button" class="btn btn-outline-secondary" data-verification-refresh>Tải lại</button></div>
+    <p class="verification-count" role="status" aria-live="polite"></p><div class="verification-list"></div>
+</section>
+{% endblock %}
+{% block lecturer_content %}{{ self.faculty_content() }}{% endblock %}

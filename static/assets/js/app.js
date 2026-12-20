@@ -1,18 +1,16 @@
 // static/assets/js/app.js
-// ============================================================
-// HOU S-RIMS - Application Logic (No hardcoded data)
-// ============================================================
+// HOU S-RIMS application workflows.
 
 // Real-time synchronization state
 window._seenNotifIds = new Set();
 window._notifInitDone = false;
 window._liveSyncTimer = null;
 
-// Group invitation handler (instant DOM update + real-time sync, NO page reload!)
+// Apply invitation responses and synchronize group state.
 async function handleGroupInvitation(groupId, action) {
     const isAcc = action === 'accepted';
     
-    // Task 3.2: Popup nhập lý do từ chối (SweetAlert2)
+    // Popup nhập lý do từ chối (SweetAlert2)
     let rejectReason = '';
     if (action === 'rejected') {
         if (typeof Swal !== 'undefined') {
@@ -84,7 +82,7 @@ async function handleGroupInvitation(groupId, action) {
         });
         const data = await resp.json().catch(() => ({}));
         if (resp.ok) {
-            const msg = isAcc ? 'Đã tham gia nhóm nghiên cứu thành công!' : 'Đã từ chối lời mời tham gia nhóm.';
+            const msg = isAcc ? 'Đã tham gia nhóm nghiên cứu thành công.' : 'Đã từ chối lời mời tham gia nhóm.';
             if (typeof Swal !== 'undefined') {
                 Swal.mixin({
                     toast: true,
@@ -115,7 +113,7 @@ async function handleGroupInvitation(groupId, action) {
     }
 }
 
-// ===================== DATE INPUT CONSTRAINTS =====================
+// DATE INPUT CONSTRAINTS
 document.addEventListener('DOMContentLoaded', () => {
     const today = new Date().toISOString().split('T')[0];
     
@@ -146,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// ===================== APPROVE TOPIC (Giảng viên) =====================
+// APPROVE TOPIC (Giảng viên)
 let _approveTopicId = null;
 let _rejectTopicId = null;
 
@@ -264,7 +262,7 @@ async function facultyApprove(topicId) {
     }
 }
 
-// ===================== ĐĂNG KÝ ĐỀ TÀI (Sinh viên) =====================
+// ĐĂNG KÝ ĐỀ TÀI (Sinh viên)
 document.addEventListener('DOMContentLoaded', function () {
     const btnSubmit = document.getElementById('btnSubmitRegister');
     if (btnSubmit) {
@@ -308,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (modalConfirm) modalConfirm.hide();
 
                     await Swal.fire({
-                        icon: 'success', title: 'Đăng ký thành công!',
+                        icon: 'success', title: 'Đăng ký thành công.',
                         text: 'Đề tài đã được gửi và đang chờ giảng viên duyệt.',
                         timer: 2000, showConfirmButton: false
                     });
@@ -372,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function () {
         checkBatchExpiration(batchSelect);
     }
 
-    // ===================== NỘP FILE (Sinh viên) =====================
+    // NỘP FILE (Sinh viên)
     const btnUpload = document.getElementById('btnUploadSubmission');
     if (btnUpload) {
         btnUpload.addEventListener('click', async function (e) {
@@ -397,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (resp.ok || resp.status === 201) {
                     const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmSubmit'));
                     if (modal) modal.hide();
-                    await Swal.fire({ icon: 'success', title: 'Nộp thành công!', timer: 1800, showConfirmButton: false });
+                    await Swal.fire({ icon: 'success', title: 'Nộp thành công.', timer: 1800, showConfirmButton: false });
                     location.reload();
                 } else {
                     Swal.fire('Lỗi', data.error || 'Nộp file thất bại.', 'error');
@@ -408,7 +406,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ===================== TẠO ĐỢT NCKH (API) =====================
+    // TẠO ĐỢT NCKH (API)
     const btnCreateBatch = document.getElementById('btnCreateBatch');
     if (btnCreateBatch) {
         btnCreateBatch.addEventListener('click', async function () {
@@ -428,7 +426,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (resp.ok || resp.status === 201) {
                     sessionStorage.setItem('active_admin_tab', 'batches');
                     window.location.hash = '#batches';
-                    await Swal.fire({ icon: 'success', title: 'Tạo đợt thành công!', timer: 1600, showConfirmButton: false });
+                    await Swal.fire({ icon: 'success', title: 'Tạo đợt thành công.', timer: 1600, showConfirmButton: false });
                     location.reload();
                 } else {
                     Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại.', 'error');
@@ -439,7 +437,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ===================== SỬA / XÓA ĐỢT NCKH =====================
+    // SỬA / XÓA ĐỢT NCKH
     document.querySelectorAll('.btn-delete-batch').forEach(btn => {
         btn.addEventListener('click', async function(e) {
             e.preventDefault();
@@ -504,7 +502,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ===================== TẠO NHÓM (API) =====================
+    // TẠO NHÓM (API)
     const btnCreateGroup = document.getElementById('btnCreateGroup');
     if (btnCreateGroup) {
         btnCreateGroup.addEventListener('click', async function () {
@@ -522,7 +520,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 const data = await resp.json();
                 if (resp.ok || resp.status === 201) {
-                    await Swal.fire({ icon: 'success', title: 'Tạo nhóm thành công!', timer: 1600, showConfirmButton: false });
+                    await Swal.fire({ icon: 'success', title: 'Tạo nhóm thành công.', timer: 1600, showConfirmButton: false });
                     location.reload();
                 } else {
                     Swal.fire('Lỗi', data.error || 'Tạo nhóm thất bại.', 'error');
@@ -534,7 +532,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-// ===================== SAVE BATCH (standalone, called by onclick) =====================
+// SAVE BATCH (standalone, called by onclick)
 async function saveBatch() {
     if (typeof window.syncBatchDescFromEditor === 'function') {
         window.syncBatchDescFromEditor();
@@ -589,7 +587,7 @@ async function saveBatch() {
     }
 }
 
-// ===================== ĐẶT LỊCH HẸN =====================
+// ĐẶT LỊCH HẸN
 document.addEventListener('DOMContentLoaded', function () {
     const btnSubmitMeeting = document.getElementById('btnSubmitMeeting');
     if (btnSubmitMeeting) {
@@ -607,12 +605,12 @@ document.addEventListener('DOMContentLoaded', function () {
             let endIso = '';
 
             if (dateVal && startTimeVal && endTimeVal) {
-                // Task 3.7: Validate giờ kết thúc > giờ bắt đầu
+                // Validate giờ kết thúc > giờ bắt đầu
                 if (endTimeVal <= startTimeVal) {
                     return Swal.fire('Lỗi thời gian', 'Giờ kết thúc cuộc họp phải sau giờ bắt đầu!', 'warning');
                 }
 
-                // Task 3.7: Validate khung giờ hành chính (07:30 - 17:30)
+                // Validate khung giờ hành chính (07:30 - 17:30)
                 if (startTimeVal < '07:30' || endTimeVal > '17:30') {
                     return Swal.fire('Ngoài giờ hành chính', 'Lịch hẹn phải nằm trong khung giờ hành chính (từ 07:30 đến 17:30)!', 'warning');
                 }
@@ -646,7 +644,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (resp.ok || resp.status === 201) {
                     bootstrap.Modal.getInstance(document.getElementById('modalScheduleMeeting'))?.hide();
                     await Swal.fire({
-                        icon: 'success', title: 'Đặt lịch thành công!',
+                        icon: 'success', title: 'Đặt lịch thành công.',
                         text: 'Lịch họp đã được lưu vào hệ thống.',
                         timer: 2000, showConfirmButton: false
                     });
@@ -661,7 +659,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-// ===================== NỘP FILE BÁO CÁO =====================
+// NỘP FILE BÁO CÁO
 document.addEventListener('DOMContentLoaded', function () {
     const btnUpload = document.getElementById('btnUploadSubmission');
     if (btnUpload) {
@@ -698,7 +696,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (resp.ok || resp.status === 201) {
                     bootstrap.Modal.getInstance(document.getElementById('modalConfirmSubmit'))?.hide();
                     await Swal.fire({
-                        icon: 'success', title: 'Nộp thành công!',
+                        icon: 'success', title: 'Nộp thành công.',
                         text: 'File báo cáo đã được lưu vào hệ thống.',
                         timer: 2000, showConfirmButton: false
                     });
@@ -716,7 +714,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-// ===================== LỊCH ĐỘNG (DYNAMIC CALENDAR) =====================
+// LỊCH ĐỘNG (DYNAMIC CALENDAR)
 let currentCalDate = new Date();
 const monthNames = ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
 
@@ -789,7 +787,7 @@ async function renderCalendar() {
                 let dayEventsHtml = '';
                 if (eventMap[dayCount]) {
                     eventMap[dayCount].forEach(e => {
-                        dayEventsHtml += `<div class="event-chip bg-primary text-white mt-1 p-1 rounded small text-truncate" style="font-size:10px;" title="${e.title}">${e.title}</div>`;
+                        dayEventsHtml += `<div class="event-chip bg-primary text-white mt-1 p-1 rounded small text-truncate" style="font-size:10px;" title="${uiText(e.title)}">${uiText(e.title)}</div>`;
                     });
                 }
                 
@@ -806,7 +804,7 @@ async function renderCalendar() {
     grid.innerHTML = html;
 }
 
-// ===================== UPDATE TOPIC (Faculty) =====================
+// UPDATE TOPIC (Faculty)
 function openEditTopicModal(id, title, desc, mentorId, batchId, status) {
     document.getElementById('editTopicId').value = id;
     document.getElementById('editTopicTitle').value = title;
@@ -856,7 +854,7 @@ async function submitEditTopic() {
             await Swal.fire({
                 icon: 'success',
                 title: 'Thành công',
-                text: 'Cập nhật đề tài thành công!',
+                text: 'Cập nhật đề tài thành công.',
                 timer: 1500,
                 showConfirmButton: false
             });
@@ -896,7 +894,7 @@ function checkBatchExpiration(selectElement) {
     }
 }
 
-// ===================== PORTFOLIO (Hồ sơ năng lực) =====================
+// PORTFOLIO (Hồ sơ năng lực)
 async function submitAddSkill() {
     const name = document.getElementById('skillName')?.value?.trim();
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên kỹ năng.', 'warning');
@@ -972,52 +970,17 @@ async function viewPublicProfile(userId) {
         if (!res.ok) throw new Error('Không thể tải hồ sơ');
         const data = await res.json();
         
-        let skillsHtml = data.skills?.length ? data.skills.map(s => `<span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">${s.name}</span>`).join(' ') : '<span class="text-muted small">Chưa có kỹ năng</span>';
-        let achHtml = data.achievements?.length ? data.achievements.map(a => `
-            <div class="p-2 border rounded-3 mb-2">
-                <div class="fw-bold small">${a.name}</div>
-                <div class="text-muted" style="font-size: 11px;">${a.year || ''} - ${a.description || ''}</div>
-            </div>
-        `).join('') : '<span class="text-muted small">Chưa có giải thưởng</span>';
-        let expHtml = data.experiences?.length ? data.experiences.map(e => `
-            <div class="p-2 border rounded-3 mb-2">
-                <div class="fw-bold small">${e.project_name}</div>
-                <div class="text-muted" style="font-size: 11px;">Vai trò: ${e.role || ''} | ${e.duration || ''}</div>
-                <div class="text-muted mt-1" style="font-size: 11px;">${e.description || ''}</div>
-            </div>
-        `).join('') : '<span class="text-muted small">Chưa có kinh nghiệm dự án</span>';
+        const fragment = await fetch(`/api/profile/${userId}/portfolio`);
+        if (!fragment.ok) throw new Error('Không thể tải Portfolio');
+        content.innerHTML = `<div class="mb-4"><h4 class="fw-bold">${uiText(data.full_name)}</h4><p class="small text-muted">${uiText(data.student_id || data.username)} · ${uiText(data.email)}</p><p>${uiText(data.bio || '')}</p><a class="btn btn-outline-primary btn-sm" href="/profile/${Number(data.id)}">Mở Portfolio đầy đủ</a></div>` + await fragment.text();
+        content.querySelectorAll('.portfolio-actions').forEach(element => element.remove());
 
-        content.innerHTML = `
-            <div class="text-center mb-4">
-                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto shadow mb-3" style="width: 80px; height: 80px; font-size: 32px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-                    ${data.full_name ? data.full_name.substring(0, 2).toUpperCase() : 'US'}
-                </div>
-                <h4 class="fw-bold mb-1">${data.full_name || 'N/A'}</h4>
-                <div class="text-muted small mb-2">${data.role === 'Student' ? 'Sinh viên' : 'Giảng viên'} ${data.student_id ? '• ' + data.student_id : ''}</div>
-                <div class="text-muted small">${data.email || ''}</div>
-                ${data.bio ? `<div class="mt-3 fst-italic small">"${data.bio}"</div>` : ''}
-            </div>
-            
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Kỹ năng</h6>
-                    <div class="d-flex flex-wrap gap-2 mb-4">${skillsHtml}</div>
-                    
-                    <h6 class="fw-bold text-warning mb-3"><i class="fa-solid fa-medal me-2"></i> Chứng nhận & Giải thưởng</h6>
-                    <div>${achHtml}</div>
-                </div>
-                <div class="col-md-6">
-                    <h6 class="fw-bold text-success mb-3"><i class="fa-solid fa-briefcase me-2"></i> Kinh nghiệm dự án</h6>
-                    <div>${expHtml}</div>
-                </div>
-            </div>
-        `;
     } catch (e) {
         content.innerHTML = `<div class="text-center text-danger py-4"><i class="fa-solid fa-triangle-exclamation mb-2 fs-2"></i><br>${e.message}</div>`;
     }
 }
 
-// ===================== LECTURER PROGRESS TRACKING =====================
+// LECTURER PROGRESS TRACKING
 function openAddMilestoneModal(topicId) {
     document.getElementById('milestoneTopicId').value = topicId;
     document.getElementById('milestoneName').value = '';
@@ -1121,7 +1084,7 @@ async function submitEditProfile() {
             Swal.fire({
                 icon: 'success',
                 title: 'Thành công',
-                text: 'Cập nhật hồ sơ sinh viên thành công!',
+                text: 'Cập nhật hồ sơ sinh viên thành công.',
                 timer: 2000,
                 showConfirmButton: false
             }).then(() => location.reload());
@@ -1133,7 +1096,7 @@ async function submitEditProfile() {
     }
 }
 
-// ===================== THÊM ĐỢT NCKH MỚI =====================
+// THÊM ĐỢT NCKH MỚI
 async function submitCreateBatch() {
     const name = document.getElementById('createBatchName').value.trim();
     const year = document.getElementById('createBatchYear').value;
@@ -1185,7 +1148,7 @@ async function submitCreateBatch() {
                     console.error('Error updating academic year:', e);
                 }
             }
-            Swal.fire('Thành công', 'Đã tạo đợt mới thành công!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã tạo đợt mới thành công.', 'success').then(() => location.reload());
         } else {
             Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại', 'error');
         }
@@ -1195,7 +1158,7 @@ async function submitCreateBatch() {
     }
 }
 
-// ===================== EDIT BATCH MODAL & SUBMIT =====================
+// EDIT BATCH MODAL & SUBMIT
 window.openEditBatchModal = function(btn) {
     if (!btn) return;
     const id = btn.getAttribute('data-id') || '';
@@ -1403,750 +1366,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// ====================================================================
-// HỆ THỐNG MODAL CHI TIẾT THÔNG BÁO HIỆN ĐẠI (CHUNG CHO SINH VIÊN, GIẢNG VIÊN & KHOA)
-// ====================================================================
-window.handleNotifActionClick = function(href) {
-    if (typeof Swal !== 'undefined') Swal.close();
-    if (!href) return;
-
-    // Xử lý chuyển tab trực tiếp nếu đang ở trang Sinh viên
-    if (href.includes('#s-') || href.startsWith('/student#s-')) {
-        const parts = href.split('#');
-        const tabId = parts[1];
-        if (typeof switchTab === 'function') {
-            const navLink = document.querySelector(`a[href*="${tabId}"]`);
-            if (navLink) {
-                switchTab(tabId, navLink);
-            } else {
-                window.location.hash = '#' + tabId;
-            }
-            return;
-        }
-    }
-
-    if (href.startsWith('/lecturer') && window.location.pathname.startsWith('/lecturer')) {
-        window.location.href = href;
-        return;
-    }
-
-    window.location.href = href;
-};
-
-window.goBackToAllNotifications = function() {
-    if (typeof Swal !== 'undefined') Swal.close();
-    setTimeout(() => {
-        if (typeof showAllNotifications === 'function') {
-            showAllNotifications();
-        }
-    }, 200);
-};
-
-// ====================================================================
-// HỆ THỐNG MODAL CHI TIẾT THÔNG BÁO CHUẨN ĐẠI HỌC (HOU S-RIMS)
-// ====================================================================
-window.handleNotifActionClick = function(href) {
-    if (typeof Swal !== 'undefined') Swal.close();
-    if (!href) return;
-
-    // Xử lý chuyển tab trực tiếp nếu đang ở trang Sinh viên
-    if (href.includes('#s-') || href.startsWith('/student#s-')) {
-        const parts = href.split('#');
-        const tabId = parts[1];
-        if (typeof switchTab === 'function') {
-            const navLink = document.querySelector(`a[href*="${tabId}"]`);
-            if (navLink) {
-                switchTab(tabId, navLink);
-            } else {
-                window.location.hash = '#' + tabId;
-            }
-            return;
-        }
-    }
-
-    if (href.startsWith('/lecturer') && window.location.pathname.startsWith('/lecturer')) {
-        window.location.href = href;
-        return;
-    }
-
-    window.location.href = href;
-};
-
-window.goBackToAllNotifications = function() {
-    if (typeof Swal !== 'undefined') Swal.close();
-    setTimeout(() => {
-        if (typeof showAllNotifications === 'function') {
-            showAllNotifications();
-        }
-    }, 200);
-};
-
-function buildModernNotificationHtml(id, content, fromAll, createdAt) {
-    const parts = (content || '').split('|||');
-    const mainHtml = parts[0] || '';
-    const attachments = parts.slice(1).map(s => s.trim()).filter(Boolean);
-
-    // 1. Phân tích Link hành động (Button hành động chính ở footer)
-    let actionUrl = '';
-    let actionText = '';
-    let actionIcon = 'fa-solid fa-arrow-up-right-from-square';
-
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = mainHtml;
-
-    const linkEl = tempDiv.querySelector('a[href]');
-    if (linkEl) {
-        actionUrl = linkEl.getAttribute('href') || '';
-        actionText = linkEl.textContent.trim() || 'Xem chi tiết';
-        linkEl.remove();
-    }
-
-    const cleanHtml = tempDiv.innerHTML.trim();
-    const textContent = tempDiv.textContent || tempDiv.innerText || '';
-
-    // 2. Xác định Loại thông báo & Theme phân loại chuẩn đại học
-    let theme = {
-        categoryTag: 'THÔNG BÁO HỆ THỐNG',
-        categoryBadgeClass: 'bg-secondary-subtle text-secondary border border-secondary-subtle',
-        icon: 'fa-solid fa-bell text-secondary',
-        sender: 'Cổng thông tin HOU S-RIMS',
-        headline: 'Thông báo từ Hệ thống Quản lý NCKH',
-        isBatch: false,
-        isApproval: false,
-        isRevision: false
-    };
-
-    const isFacultyApproval = textContent.includes('Khoa') && (textContent.includes('phê duyệt') || textContent.includes('ĐÃ PHÊ DUYỆT') || textContent.includes('ĐẠT'));
-    const isFacultyRevision = textContent.includes('Khoa') && (textContent.includes('chỉnh sửa') || textContent.includes('YÊU CẦU CHỈNH SỬA') || textContent.includes('YÊU CẦU') || textContent.includes('TỪ CHỐI'));
-    const isLecturerApproved = (textContent.includes('Giảng viên') || textContent.includes('GVHD') || textContent.includes('ThS.') || textContent.includes('TS.')) && (textContent.includes('phê duyệt') || textContent.includes('ĐÃ DUYỆT') || textContent.includes('đồng ý'));
-    const isLecturerRevision = (textContent.includes('Giảng viên') || textContent.includes('GVHD') || textContent.includes('ThS.') || textContent.includes('TS.')) && (textContent.includes('yêu cầu') || textContent.includes('chỉnh sửa') || textContent.includes('từ chối'));
-    const isLecturerReview = (textContent.includes('Giảng viên') || textContent.includes('GVHD')) && (textContent.includes('đánh giá') || textContent.includes('ghi chú') || textContent.includes('nhận xét'));
-    const isStudentSubmission = textContent.includes('Bài nộp mới từ nhóm') || textContent.includes('vừa nộp');
-    const isTopicWaitingFaculty = textContent.includes('chờ Khoa phê duyệt') || (textContent.includes('chờ Hội đồng Khoa') && textContent.includes('thẩm định'));
-    const isGroupInvitation = textContent.includes('Lời mời tham gia') || textContent.includes('mời vào nhóm') || textContent.includes('mời tham gia nhóm');
-    const isTopicApproval = textContent.includes('phê duyệt đề tài') || (textContent.includes('Đề tài NCKH') && textContent.includes('phê duyệt'));
-    const isBatchAnnouncement = textContent.includes('Đợt NCKH') || textContent.includes('NCKH 20') || textContent.includes('Kế hoạch NCKH') || mainHtml.includes('Đợt NCKH:');
-    const isTopicReassignment = textContent.includes('điều chuyển Giảng viên') || 
-                                textContent.includes('phân công bạn làm Giảng viên') || 
-                                textContent.includes('phân công Thầy/Cô') || 
-                                textContent.includes('điều chuyển đề tài') || 
-                                textContent.includes('tiếp nhận hướng dẫn') ||
-                                textContent.includes('ĐIỀU CHUYỂN GVHD');
-    const isCalendarMeeting = textContent.includes('Lịch hẹn') || textContent.includes('lịch hẹn') || textContent.includes('cuộc họp');
-    const isCouncil = textContent.includes('Hội đồng') || textContent.includes('nghiệm thu');
-
-    if (isBatchAnnouncement) {
-        theme.isBatch = true;
-        theme.categoryTag = 'KẾ HOẠCH ĐỢT NCKH';
-        theme.categoryBadgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
-        theme.icon = 'fa-solid fa-bullhorn text-primary';
-        theme.sender = 'Phòng Quản lý Khoa học • Khoa CNTT';
-        
-        let batchName = '';
-        const h5Match = mainHtml.match(/<h5[^>]*>(.*?)<\/h5>/i);
-        if (h5Match) {
-            batchName = h5Match[1].replace(/<\/?[^>]+(>|$)/g, '').replace(/^Đợt\s*NCKH:\s*/i, '').trim();
-        }
-        theme.headline = batchName ? `Kế hoạch Đợt NCKH: ${batchName}` : 'Thông báo Kế hoạch Đợt Nghiên cứu khoa học';
-        if (!actionUrl) actionUrl = '/student#s-explore';
-    } else if (isFacultyApproval) {
-        theme.isApproval = true;
-        theme.categoryTag = 'KHOA CNTT • ĐÃ PHÊ DUYỆT';
-        theme.categoryBadgeClass = 'bg-success-subtle text-success border border-success-subtle';
-        theme.icon = 'fa-solid fa-circle-check text-success';
-        theme.sender = 'Hội đồng Khoa Công nghệ Thông tin';
-        theme.headline = 'Kết quả thẩm định: Đề tài đã được Khoa phê duyệt';
-        if (!actionUrl) actionUrl = '/student/progress';
-    } else if (isFacultyRevision) {
-        theme.isRevision = true;
-        theme.categoryTag = 'KHOA CNTT • YÊU CẦU CHỈNH SỬA';
-        theme.categoryBadgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
-        theme.icon = 'fa-solid fa-triangle-exclamation text-danger';
-        theme.sender = 'Hội đồng Khoa Công nghệ Thông tin';
-        theme.headline = 'Thông báo: Yêu cầu chỉnh sửa & bổ sung hồ sơ đề tài';
-        if (!actionUrl) actionUrl = '/student/progress';
-    } else if (isLecturerApproved) {
-        theme.isApproval = true;
-        theme.categoryTag = 'GV HƯỚNG DẪN • ĐÃ DUYỆT';
-        theme.categoryBadgeClass = 'bg-success-subtle text-success border border-success-subtle';
-        theme.icon = 'fa-solid fa-circle-check text-success';
-        theme.sender = 'Giảng viên Hướng dẫn';
-        theme.headline = 'Giảng viên hướng dẫn đã phê duyệt hồ sơ đề tài';
-        if (!actionUrl) actionUrl = '/student/progress';
-    } else if (isLecturerRevision) {
-        theme.isRevision = true;
-        theme.categoryTag = 'GV HƯỚNG DẪN • YÊU CẦU SỬA';
-        theme.categoryBadgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
-        theme.icon = 'fa-solid fa-triangle-exclamation text-danger';
-        theme.sender = 'Giảng viên Hướng dẫn';
-        theme.headline = 'Giảng viên yêu cầu điều chỉnh & hoàn thiện hồ sơ';
-        if (!actionUrl) actionUrl = '/student/progress';
-    } else if (isLecturerReview) {
-        theme.categoryTag = 'GV HƯỚNG DẪN • ĐÁNH GIÁ';
-        theme.categoryBadgeClass = 'bg-info-subtle text-info-emphasis border border-info-subtle';
-        theme.icon = 'fa-solid fa-chalkboard-user text-primary';
-        theme.sender = 'Giảng viên Hướng dẫn';
-        theme.headline = 'Giảng viên đã nhận xét & đánh giá tiến độ';
-        if (!actionUrl) actionUrl = '/student/progress';
-    } else if (isGroupInvitation) {
-        theme.categoryTag = 'LỜI MỜI NHÓM NCKH';
-        theme.categoryBadgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
-        theme.icon = 'fa-solid fa-user-plus text-primary';
-        theme.sender = 'Trưởng nhóm Nghiên cứu Khoa học';
-        theme.headline = 'Lời mời tham gia nhóm Nghiên cứu khoa học';
-        if (!actionUrl) actionUrl = '/student#s-group';
-    } else if (isCalendarMeeting) {
-        theme.categoryTag = 'LỊCH HẸN & LÀM VIỆC';
-        theme.categoryBadgeClass = 'bg-info-subtle text-info-emphasis border border-info-subtle';
-        theme.icon = 'fa-solid fa-calendar-check text-primary';
-        theme.sender = 'Hệ thống Quản lý Lịch biểu';
-        theme.headline = 'Thông báo cập nhật lịch hẹn & trao đổi NCKH';
-        if (!actionUrl) actionUrl = '/student/calendar';
-    } else if (isCouncil) {
-        theme.categoryTag = 'HỘI ĐỒNG ĐÁNH GIÁ';
-        theme.categoryBadgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
-        theme.icon = 'fa-solid fa-users text-primary';
-        theme.sender = 'Ban Thư ký Hội đồng Nghiệm thu';
-        theme.headline = 'Thông báo phân công & lịch làm việc Hội đồng';
-    } else if (isTopicApproval) {
-        theme.isApproval = true;
-        theme.categoryTag = 'PHÊ DUYỆT ĐỀ TÀI NCKH';
-        theme.categoryBadgeClass = 'bg-success-subtle text-success border border-success-subtle';
-        theme.icon = 'fa-solid fa-stamp text-success';
-        theme.sender = 'Hội đồng Khoa CNTT';
-        theme.headline = 'Đề tài NCKH đã được phê duyệt chính thức';
-        if (!actionUrl) actionUrl = '/student/progress';
-    } else if (isTopicReassignment) {
-        theme.categoryTag = 'KHOA CNTT • ĐIỀU CHUYỂN GVHD';
-        theme.categoryBadgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
-        theme.icon = 'fa-solid fa-shuffle text-primary';
-        theme.sender = 'Văn phòng Khoa Công nghệ Thông tin';
-        theme.headline = 'Quyết định Điều chuyển & Phân công Giảng viên hướng dẫn';
-        if (!actionUrl) actionUrl = '/lecturer/chat';
-    }
-
-    // Tinh chỉnh nút hành động và icon
-    if (actionUrl) {
-        if (actionUrl.includes('submit')) {
-            actionIcon = 'fa-solid fa-file-arrow-up';
-            actionText = 'Xem Hồ sơ Bài nộp';
-        } else if (actionUrl.includes('faculty/topics')) {
-            actionIcon = 'fa-solid fa-check-double';
-            actionText = 'Xem & Phê duyệt Đề tài';
-        } else if (actionUrl.includes('progress')) {
-            actionIcon = 'fa-solid fa-clipboard-check';
-            actionText = 'Xem Tiến độ Đề tài';
-        } else if (actionUrl.includes('group')) {
-            actionIcon = 'fa-solid fa-users';
-            actionText = 'Quản lý Nhóm NCKH';
-        } else if (actionUrl.includes('calendar')) {
-            actionIcon = 'fa-solid fa-calendar-check';
-            actionText = 'Xem Lịch làm việc';
-        } else if (actionUrl.includes('chat')) {
-            actionIcon = 'fa-solid fa-comments';
-            actionText = 'Vào phòng Chat Nhóm';
-        } else if (actionUrl.includes('explore')) {
-            actionIcon = 'fa-solid fa-compass';
-            actionText = 'Xem Đợt NCKH';
-        }
-    }
-
-    // 3. Xây dựng khối HTML giao diện chuẩn Đại học (không rườm rà, không lỗi)
-    let bodyCardsHtml = '';
-
-    if (theme.isBatch) {
-        const typeMatch = mainHtml.match(/badge bg-primary['"]?>([^<]+)<\/span>/i);
-        const yearMatch = mainHtml.match(/badge bg-secondary['"]?>([^<]+)<\/span>/i);
-        const dates = [...mainHtml.matchAll(/(\d{2}\/\d{2}\/\d{4})/g)].map(m => m[1]);
-        const bType = typeMatch ? typeMatch[1].trim() : 'NCKH Standard';
-        const bYear = yearMatch ? yearMatch[1].trim() : '2025-2026';
-        const bStart = dates[0] || 'Chưa công bố';
-        const bDeadline = dates[1] || dates[0] || 'Chưa công bố';
-
-        let descHtml = '';
-        const descMatch = mainHtml.match(/(?:<strong>\s*Mô tả chi tiết:?\s*<\/strong><br\s*\/?>|Mô tả chi tiết:?)([\s\S]*?)$/i);
-        if (descMatch) {
-            descHtml = descMatch[1].replace(/<\/div>\s*$/, '').trim();
-        } else {
-            const tempDiv2 = document.createElement('div');
-            tempDiv2.innerHTML = mainHtml;
-            const h5 = tempDiv2.querySelector('h5'); if (h5) h5.remove();
-            const firstDiv = tempDiv2.querySelector('div'); if (firstDiv) firstDiv.remove();
-            descHtml = tempDiv2.innerHTML.trim();
-        }
-
-        bodyCardsHtml = `
-            <div class="p-3 bg-white rounded-3 border mb-3">
-                <div class="row g-2 text-center text-sm-start">
-                    <div class="col-6 col-sm-3">
-                        <div class="text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">LOẠI HÌNH</div>
-                        <div class="fw-bold text-dark mt-1" style="font-size: 13px;">${bType}</div>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <div class="text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">NĂM HỌC</div>
-                        <div class="fw-bold text-dark mt-1" style="font-size: 13px;">${bYear}</div>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <div class="text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">NGÀY BẮT ĐẦU</div>
-                        <div class="fw-bold text-dark mt-1" style="font-size: 13px;">${bStart}</div>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <div class="text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">HẠN CUỐI NỘP</div>
-                        <div class="fw-bold text-danger mt-1" style="font-size: 13px;">${bDeadline}</div>
-                    </div>
-                </div>
-            </div>
-            ${descHtml ? `
-            <div class="p-3.5 bg-white rounded-3 border mb-3">
-                <div class="text-muted fw-bold mb-2 pb-2 border-bottom d-flex align-items-center gap-1.5" style="font-size: 11px;">
-                    <i class="fa-regular fa-file-lines text-primary"></i> KẾ HOẠCH & HƯỚNG DẪN CHI TIẾT
-                </div>
-                <div class="notif-rich-content" style="font-size: 13.5px; line-height: 1.65; color: #1e293b;">
-                    ${descHtml}
-                </div>
-            </div>
-            ` : ''}
-        `;
-    } else {
-        // Nếu thông báo đã có cấu trúc thẻ card hoàn chỉnh (ví dụ bảng thành viên nhóm, card đề tài...)
-        if (cleanHtml.includes('THÀNH VIÊN NHÓM') || cleanHtml.includes('DANH SÁCH THÀNH VIÊN')) {
-            bodyCardsHtml = `
-                <div class="notif-rich-content" style="font-size: 13.5px; line-height: 1.65; color: #1e293b;">
-                    ${cleanHtml}
-                </div>
-            `;
-        } else {
-            // Thông báo khác (Phê duyệt đề tài, Yêu cầu sửa, Nhận xét, Lời mời...)
-            let topicTitle = '';
-            let docVersion = '';
-            let statusBadge = '';
-            let feedbackText = '';
-
-            const topicMatch = mainHtml.match(/Đề tài:\s*(?:<strong>)?(.*?)(?:<\/strong>)?(?:\s*\((.*?)\))?(?:<\/p>|<br>|[\r\n]|$)/i)
-                            || mainHtml.match(/đề tài\s*(?:NCKH)?(?:\s*<strong>)?:\s*(.*?)(?:<\/strong>)?(?:<\/p>|<br>|[\r\n]|$)/i)
-                            || mainHtml.match(/đề tài\s*(?:NCKH)?\s*['"“](.*?)['"”]/i);
-            if (topicMatch) {
-                topicTitle = topicMatch[1].replace(/<\/?[^>]+(>|$)/g, '').trim();
-                if (topicMatch[2]) docVersion = topicMatch[2].replace(/<\/?[^>]+(>|$)/g, '').trim();
-            }
-
-            const badgeMatch = mainHtml.match(/<span class="badge[^"]*">(.*?)<\/span>/i);
-            if (badgeMatch) {
-                statusBadge = badgeMatch[1].replace(/<\/?[^>]+(>|$)/g, '').trim();
-            }
-
-            const feedbackRegex = /(?:Ý kiến chỉ đạo(?: của Khoa| từ Khoa)?:?|Ghi chú(?: từ GV)?:?|Nhận xét(?: của Giảng viên)?:?|Lý do(?: từ chối)?:?)\s*(?:<\/strong>)?\s*([\s\S]*?)(?:<\/p>|<a |$)/i;
-            const feedbackMatch = mainHtml.match(feedbackRegex);
-            if (feedbackMatch) {
-                feedbackText = feedbackMatch[1].replace(/<\/?[^>]+(>|$)/g, '').trim();
-            }
-
-            let specialCardsHtml = '';
-            if (topicTitle) {
-                specialCardsHtml += `
-                    <div class="p-3 bg-white rounded-3 border mb-3">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <span class="text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">ĐỀ TÀI NGHIÊN CỨU</span>
-                            ${docVersion ? `<span class="badge bg-light text-secondary border rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;"><i class="fa-regular fa-file me-1"></i>${docVersion}</span>` : ''}
-                        </div>
-                        <div class="fw-bold text-dark" style="font-size: 14px; line-height: 1.5;">${topicTitle}</div>
-                    </div>
-                `;
-            }
-
-            if (statusBadge) {
-                let sClass = 'alert-info text-primary-emphasis border-info-subtle';
-                let sIcon = 'fa-solid fa-circle-info';
-                if (theme.isApproval || statusBadge.includes('ĐẠT') || statusBadge.includes('DUYỆT')) {
-                    sClass = 'alert-success text-success-emphasis border-success-subtle';
-                    sIcon = 'fa-solid fa-circle-check text-success';
-                } else if (theme.isRevision || statusBadge.includes('SỬA') || statusBadge.includes('TỪ CHỐI')) {
-                    sClass = 'alert-danger text-danger-emphasis border-danger-subtle';
-                    sIcon = 'fa-solid fa-triangle-exclamation text-danger';
-                }
-                specialCardsHtml += `
-                    <div class="alert ${sClass} rounded-3 p-3 mb-3 d-flex align-items-center gap-2.5">
-                        <i class="${sIcon} fs-5"></i>
-                        <div>
-                            <div class="small fw-bold text-uppercase opacity-75" style="font-size: 10px;">Kết quả thẩm định:</div>
-                            <div class="fw-bold" style="font-size: 13.5px;">${statusBadge}</div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (feedbackText) {
-                specialCardsHtml += `
-                    <div class="p-3 rounded-3 mb-3" style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;">
-                        <div class="fw-bold mb-1.5 d-flex align-items-center gap-1.5" style="color: #b45309; font-size: 12px;">
-                            <i class="fa-solid fa-comment-dots"></i> Ý KIẾN CHỈ ĐẠO & GHI CHÚ PHẢN HỒI:
-                        </div>
-                        <div style="font-size: 13.5px; color: #334155; line-height: 1.6; white-space: pre-wrap;">
-                            ${feedbackText}
-                        </div>
-                    </div>
-                `;
-            }
-
-            // Tránh lặp lại phần Lý do trong cleanHtml nếu đã hiển thị ở card trên
-            let sanitizedCleanHtml = cleanHtml;
-            if (feedbackText) {
-                sanitizedCleanHtml = sanitizedCleanHtml.replace(/(?:\.\s*)?(?:Lý do|Ý kiến chỉ đạo|Ghi chú|Nhận xét)(?: của Khoa| từ Khoa| từ GV)?:?\s*[\s\S]*$/i, '.').trim();
-            }
-
-            bodyCardsHtml = specialCardsHtml + `
-                <div class="p-3.5 bg-white rounded-3 border mb-3">
-                    <div class="notif-rich-content" style="font-size: 13.5px; line-height: 1.65; color: #1e293b;">
-                        ${sanitizedCleanHtml}
-                    </div>
-                </div>
-            `;
-        }
-    }
-
-    // 4. Khối tệp đính kèm (nếu có)
-    let attachmentsHtml = '';
-    if (attachments.length > 0) {
-        attachmentsHtml = `
-            <div class="p-3 bg-white rounded-3 border mb-3">
-                <div class="text-muted fw-bold mb-2.5 pb-2 border-bottom d-flex align-items-center gap-1.5" style="font-size: 11px;">
-                    <i class="fa-solid fa-paperclip text-primary"></i> TÀI LIỆU ĐÍNH KÈM (${attachments.length})
-                </div>
-                <div class="d-flex flex-column gap-2">
-                    ${attachments.map(f => {
-                        const ext = (f.split('.').pop() || '').toLowerCase();
-                        let fileIcon = 'fa-solid fa-file text-secondary';
-                        if (ext === 'pdf') {
-                            fileIcon = 'fa-solid fa-file-pdf text-danger';
-                        } else if (['doc', 'docx'].includes(ext)) {
-                            fileIcon = 'fa-solid fa-file-word text-primary';
-                        } else if (['xls', 'xlsx'].includes(ext)) {
-                            fileIcon = 'fa-solid fa-file-excel text-success';
-                        } else if (['ppt', 'pptx'].includes(ext)) {
-                            fileIcon = 'fa-solid fa-file-powerpoint text-warning';
-                        } else if (['zip', 'rar', '7z'].includes(ext)) {
-                            fileIcon = 'fa-solid fa-file-zipper text-secondary';
-                        }
-
-                        let fileUrl = `/static/uploads/batches/${encodeURIComponent(f)}`;
-                        if (f.startsWith('sub_') || f.includes('submission')) {
-                            fileUrl = `/static/uploads/submissions/${encodeURIComponent(f)}`;
-                        }
-
-                        return `
-                            <div class="d-flex align-items-center justify-content-between p-2.5 bg-light rounded-2 border">
-                                <div class="d-flex align-items-center gap-2 overflow-hidden me-2" style="min-width: 0;">
-                                    <i class="${fileIcon} fs-5 flex-shrink-0"></i>
-                                    <span class="text-truncate fw-semibold text-dark small" title="${f}">${f}</span>
-                                </div>
-                                <a href="${fileUrl}" target="_blank" download class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold flex-shrink-0" style="font-size: 11.5px;">
-                                    <i class="fa-solid fa-download me-1"></i> Tải về
-                                </a>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            </div>
-        `;
-    }
-
-    // 5. Khối nút hành động đáy (Footer Action Bar)
-    const backBtn = fromAll ? `
-        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-bold" onclick="window.goBackToAllNotifications()">
-            <i class="fa-solid fa-arrow-left me-1"></i> Danh sách thông báo
-        </button>
-    ` : `
-        <span class="small text-muted" style="font-size: 11.5px;">
-            <i class="fa-solid fa-shield-halved text-primary me-1"></i> Cổng NCKH HOU S-RIMS
-        </span>
-    `;
-
-    const actionBtn = actionUrl ? `
-        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 py-1.5 fw-bold shadow-xs" onclick="window.handleNotifActionClick('${actionUrl}')">
-            <i class="${actionIcon} me-1"></i> ${actionText}
-        </button>
-    ` : '';
-
-    return `
-        <div class="notif-detail-modal-card text-start" style="font-family: inherit;">
-            <!-- Institutional Header Bar -->
-            <div class="p-3.5 px-4 bg-white border-bottom position-relative" style="border-radius: 16px 16px 0 0;">
-                <div class="d-flex align-items-center justify-content-between mb-1.5">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge ${theme.categoryBadgeClass} rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                            <i class="${theme.icon} me-1"></i> ${theme.categoryTag}
-                        </span>
-                        <span class="text-muted small" style="font-size: 11.5px;">• HOU S-RIMS</span>
-                    </div>
-                    <button type="button" class="btn-close" onclick="Swal.close()" aria-label="Đóng" style="font-size: 11px;"></button>
-                </div>
-                <h5 class="fw-bold text-dark mb-1" style="line-height: 1.45; font-size: 16.5px;">
-                    ${theme.headline}
-                </h5>
-                <div class="d-flex align-items-center flex-wrap gap-3 text-muted small mt-1.5" style="font-size: 11.5px;">
-                    <span><i class="fa-solid fa-building-columns text-primary me-1"></i>${theme.sender}</span>
-                    ${createdAt ? `<span><i class="fa-regular fa-clock me-1"></i>${createdAt}</span>` : ''}
-                </div>
-            </div>
-
-            <!-- Body Container -->
-            <div class="p-3.5 px-4 notif-modal-body" style="background: #f8fafc; max-height: 62vh; overflow-y: auto;">
-                ${bodyCardsHtml}
-                ${attachmentsHtml}
-            </div>
-
-            <!-- Footer Bar -->
-            <div class="p-3 px-4 bg-white border-top d-flex align-items-center justify-content-between" style="border-radius: 0 0 16px 16px;">
-                <div>${backBtn}</div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-bold text-secondary" onclick="Swal.close()">
-                        Đóng
-                    </button>
-                    ${actionBtn}
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-let _readingNotifLock = false;
-async function readNotification(id, content, fromAll = false) {
-    if (_readingNotifLock) return;
-    _readingNotifLock = true;
-    setTimeout(() => { _readingNotifLock = false; }, 400);
-
-    // Lưu lại thông báo để có thể quay lại từ sub-modal nếu cần
-    window._lastNotifModal = { id, content, fromAll };
-
-    // Đánh dấu đã thấy ngay lập tức để sync không coi là mới
-    if (window._seenNotifIds) {
-        window._seenNotifIds.add(id);
-        window._seenNotifIds.add(Number(id));
-        window._seenNotifIds.add(String(id));
-    }
-
-    // Gửi request đánh dấu đã đọc trên server
-    fetch(`/api/notifications/${id}/read`, { method: 'PATCH' })
-        .then(() => {
-            document.querySelectorAll('#notifBellBadge, .notif-badge, [data-notif-count]').forEach(el => {
-                let count = parseInt(el.textContent) || 0;
-                if (count > 0) {
-                    count--;
-                    el.textContent = count;
-                    if (count === 0) el.style.display = 'none';
-                }
-            });
-        })
-        .catch(console.error);
-
-    // Cập nhật giao diện tức thì cho item đã đọc trong dropdown
-    document.querySelectorAll(`[data-notif-id="${id}"]`).forEach(item => {
-        item.classList.remove('notif-unread', 'bg-light');
-        item.classList.add('notif-read');
-        const badge = item.querySelector('.badge.bg-primary');
-        if (badge) {
-            badge.outerHTML = '<span class="text-muted d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size: 10px; font-weight: 500;"><span style="width: 5px; height: 5px; border-radius: 50%; background-color: #cbd5e1; display: inline-block;"></span>Đã đọc</span>';
-        }
-    });
-
-    // Lấy nội dung và thời gian tạo nếu chưa có
-    let notifCreatedAt = '';
-    if (window._notifsMetadata && window._notifsMetadata[id]) {
-        notifCreatedAt = window._notifsMetadata[id];
-    }
-
-    if (!content && window._allNotifications && window._allNotifications[id]) {
-        content = window._allNotifications[id];
-    }
-    if (!content || !notifCreatedAt) {
-        try {
-            const res = await fetch('/api/notifications');
-            const data = await res.json();
-            window._allNotifications = window._allNotifications || {};
-            window._notifsMetadata = window._notifsMetadata || {};
-            (data || []).forEach(n => {
-                window._allNotifications[n.id] = n.content;
-                window._notifsMetadata[n.id] = n.created_at;
-            });
-            const found = (data || []).find(n => String(n.id) === String(id));
-            if (found) {
-                if (!content) content = found.content;
-                notifCreatedAt = found.created_at || '';
-            }
-        } catch (e) {}
-    }
-    if (!content) content = 'Thông báo hệ thống';
-
-    const isFromAll = Boolean(fromAll);
-    const htmlModal = buildModernNotificationHtml(id, content, isFromAll, notifCreatedAt);
-
-    window._isReadingNotifModal = true;
-    Swal.fire({
-        html: htmlModal,
-        showConfirmButton: false,
-        showCloseButton: false,
-        width: 620,
-        padding: '0',
-        background: '#ffffff',
-        allowOutsideClick: true,
-        customClass: {
-            popup: 'rounded-4 shadow-lg border-0 overflow-hidden p-0'
-        }
-    }).then(() => {
-        window._isReadingNotifModal = false;
-        if (typeof _refreshNotifBadge === 'function') {
-            _refreshNotifBadge();
-        }
-    });
-}
-
-let _showingAllNotifs = false;
-async function showAllNotifications() {
-    if (_showingAllNotifs) return;
-    _showingAllNotifs = true;
-    setTimeout(() => { _showingAllNotifs = false; }, 400);
-
-    try {
-        const res = await fetch('/api/notifications');
-        const data = await res.json();
-        
-        if (!data || data.length === 0) {
-            Swal.fire({
-                icon: 'info',
-                title: 'Hộp thư Thông báo',
-                text: 'Bạn không có thông báo nào.',
-                confirmButtonText: 'Đóng',
-                confirmButtonColor: '#0284c7',
-                customClass: { popup: 'rounded-4' }
-            });
-            return;
-        }
-
-        window._allNotifications = window._allNotifications || {};
-        window._notifsMetadata = window._notifsMetadata || {};
-        data.forEach(n => {
-            window._allNotifications[n.id] = n.content;
-            window._notifsMetadata[n.id] = n.created_at;
-        });
-
-        const unreadCount = data.filter(n => !n.is_read).length;
-
-        // Render clean list items
-        let listItems = data.map(n => {
-            const raw = n.content.split('|||')[0];
-            const temp = document.createElement("div");
-            temp.innerHTML = raw;
-            const cleanText = (temp.textContent || temp.innerText || "").trim();
-            const snippet = cleanText.length > 95 ? cleanText.substring(0, 95) + '...' : cleanText;
-
-            const isBatch = n.content.includes('Đợt NCKH') || n.content.includes('NCKH 20') || n.content.includes('NCKH Standard');
-            const isFacultyApproved = n.content.includes('Khoa') && (n.content.includes('phê duyệt') || n.content.includes('ĐÃ PHÊ DUYỆT') || n.content.includes('ĐẠT'));
-            const isFacultyRevision = n.content.includes('Khoa') && (n.content.includes('chỉnh sửa') || n.content.includes('YÊU CẦU') || n.content.includes('TỪ CHỐI'));
-            const isLecturer = n.content.includes('Giảng viên') || n.content.includes('GVHD') || n.content.includes('ThS.') || n.content.includes('TS.');
-
-            let badgeHtml = '<span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-0.5" style="font-size: 10px;">Hệ thống</span>';
-            let iconClass = 'fa-regular fa-bell text-secondary';
-            let iconBg = 'bg-light';
-
-            if (isBatch) {
-                badgeHtml = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0.5" style="font-size: 10px;"><i class="fa-solid fa-bullhorn me-1"></i>Đợt NCKH</span>';
-                iconClass = 'fa-solid fa-bullhorn text-primary';
-                iconBg = 'bg-primary-subtle';
-            } else if (isFacultyApproved) {
-                badgeHtml = '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5" style="font-size: 10px;"><i class="fa-solid fa-circle-check me-1"></i>Khoa đã duyệt</span>';
-                iconClass = 'fa-solid fa-circle-check text-success';
-                iconBg = 'bg-success-subtle';
-            } else if (isFacultyRevision) {
-                badgeHtml = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-0.5" style="font-size: 10px;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Khoa yêu cầu sửa</span>';
-                iconClass = 'fa-solid fa-triangle-exclamation text-danger';
-                iconBg = 'bg-danger-subtle';
-            } else if (isLecturer) {
-                badgeHtml = '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-2 py-0.5" style="font-size: 10px;"><i class="fa-solid fa-chalkboard-user me-1"></i>GVHD</span>';
-                iconClass = 'fa-solid fa-chalkboard-user text-primary';
-                iconBg = 'bg-info-subtle';
-            }
-
-            return `
-                <div class="list-group-item list-group-item-action p-3 mb-2 rounded-3 border ${!n.is_read ? 'border-primary-subtle bg-white shadow-xs' : 'bg-light bg-opacity-50'}"
-                    style="cursor: pointer; transition: all 0.15s ease-in-out;"
-                    data-is-read="${n.is_read ? 'true' : 'false'}"
-                    onclick="event.preventDefault(); readNotification(${n.id}, window._allNotifications[${n.id}], true)">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 ${iconBg}" style="width: 36px; height: 36px;">
-                            <i class="${iconClass}"></i>
-                        </div>
-                        <div class="flex-grow-1" style="min-width: 0;">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <div class="d-flex align-items-center gap-1.5">
-                                    ${badgeHtml}
-                                    ${!n.is_read ? '<span class="badge bg-primary text-white rounded-pill px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 9.5px;"><span style="width: 5px; height: 5px; border-radius: 50%; background-color: #fff; display: inline-block;"></span>Chưa đọc</span>' : '<span class="badge bg-light text-muted border rounded-pill px-2 py-0.5 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 9.5px;"><span style="width: 5px; height: 5px; border-radius: 50%; background-color: #94a3b8; display: inline-block;"></span>Đã đọc</span>'}
-                                </div>
-                                <span class="text-muted small" style="font-size: 11px;">${n.created_at || ''}</span>
-                            </div>
-                            <p class="mb-0 text-dark small" style="line-height: 1.45; font-size: 13px;">${snippet}</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        let modalHtml = `
-            <div class="text-start" style="font-family: inherit;">
-                <!-- Clean Header -->
-                <div class="p-3.5 px-4 bg-white border-bottom position-relative" style="border-radius: 16px 16px 0 0;">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                                <i class="fa-solid fa-inbox me-1"></i> HỘP THƯ HỆ THỐNG
-                            </span>
-                            <span class="text-muted small" style="font-size: 11.5px;">• HOU S-RIMS</span>
-                        </div>
-                        <button type="button" class="btn-close" onclick="Swal.close()" aria-label="Đóng" style="font-size: 11px;"></button>
-                    </div>
-                    <div class="d-flex align-items-baseline justify-content-between mt-2">
-                        <div>
-                            <h5 class="fw-bold mb-0 text-dark">Tất cả Thông báo</h5>
-                            <small class="text-muted">Tổng cộng: ${data.length} thông báo ${unreadCount > 0 ? `• <span class="text-danger fw-bold">${unreadCount} chưa đọc</span>` : ''}</small>
-                        </div>
-                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold" style="font-size: 11.5px;" onclick="deleteAllReadNotifications()">
-                            <i class="fa-solid fa-trash me-1"></i> Xóa đã đọc
-                        </button>
-                    </div>
-                </div>
-
-                <!-- List Content -->
-                <div class="p-3 px-4" style="background: #f8fafc; max-height: 60vh; overflow-y: auto;">
-                    <div class="list-group list-group-flush border-0">
-                        ${listItems}
-                    </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="p-3 px-4 bg-white border-top text-end" style="border-radius: 0 0 16px 16px;">
-                    <button type="button" class="btn btn-sm btn-light rounded-pill px-4 py-1.5 fw-bold text-secondary border" onclick="Swal.close()">
-                        Đóng
-                    </button>
-                </div>
-            </div>
-        `;
-
-        Swal.fire({
-            html: modalHtml,
-            showConfirmButton: false,
-            showCloseButton: false,
-            width: 620,
-            padding: '0',
-            background: '#ffffff',
-            customClass: {
-                popup: 'rounded-4 shadow-lg border-0 overflow-hidden p-0'
-            }
-        });
-
-    } catch (e) {
-        console.error("Error showAllNotifications:", e);
-        Swal.fire('Lỗi', 'Không thể lấy danh sách thông báo.', 'error');
-    }
-}
+// Notification presentation is shared in notifications.js.
+function buildModernNotificationHtml(...args) { return window.Communications.detail(...args); }
+function readNotification(...args) { return window.Communications.read(...args); }
+function showAllNotifications(...args) { return window.Communications.showAll(...args); }
+window.handleNotifActionClick = href => window.Communications.navigate(href);
+window.goBackToAllNotifications = () => window.Communications.showAll();
 
 // Real-time Live Synchronization for Notifications & Invitee Actions
 async function syncNotificationsLive(immediate = false) {
@@ -2154,6 +1379,7 @@ async function syncNotificationsLive(immediate = false) {
         const res = await fetch('/api/notifications/sync');
         if (!res.ok) return;
         const data = await res.json();
+        if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
         
         // 1. Update bell badge counter
         const totalBadge = data.total_badge_count || 0;
@@ -2174,140 +1400,13 @@ async function syncNotificationsLive(immediate = false) {
         }
         window._notifInitDone = true;
 
-        // 3. Live update the dropdown list container (#notifDropdownList)
-        const listEl = document.getElementById('notifDropdownList');
-        if (listEl && (immediate || !listEl.closest('.dropdown-menu.show'))) {
-            let itemsHtml = '';
-            
-            // Render invitations (Chỉ hiển thị lời mời đang chờ phản hồi - pending)
-            if (data.invitations && data.invitations.length > 0) {
-                data.invitations.forEach(inv => {
-                    const isPending = inv.status === 'pending' || inv.status === 'invited';
-                    if (!isPending) return;
-                    const isAccepted = inv.status === 'accepted' || inv.status === 'joined';
-                    const iconClass = isAccepted ? 'fa-check' : (isPending ? 'fa-users' : 'fa-xmark');
-                    const iconBg = isAccepted ? 'bg-success text-white' : (isPending ? 'bg-warning text-dark' : 'bg-secondary-subtle text-secondary');
-                    const badgeHtml = isAccepted ? 
-                        '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 10px;"><i class="fa-solid fa-check me-1"></i>Đã chấp nhận</span>' :
-                        (isPending ? '<span class="badge bg-warning text-dark rounded-pill" style="font-size: 10px;">Chờ phản hồi</span>' :
-                                    '<span class="badge bg-secondary-subtle text-secondary rounded-pill" style="font-size: 10px;">Đã từ chối</span>');
-
-                    let actionHtml = '';
-                    if (isPending) {
-                        actionHtml = `
-                            <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-dark rounded-pill px-3 py-1" style="font-size: 11px;" onclick="handleGroupInvitation(${inv.group_id}, 'accepted')">
-                                    <i class="fa-solid fa-check me-1"></i> Đồng ý
-                                </button>
-                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 11px;" onclick="handleGroupInvitation(${inv.group_id}, 'rejected')">
-                                    <i class="fa-solid fa-xmark me-1"></i> Từ chối
-                                </button>
-                            </div>
-                        `;
-                    } else if (isAccepted) {
-                        actionHtml = `<div class="text-success small fw-semibold" style="font-size: 11px;"><i class="fa-solid fa-circle-check me-1"></i> Đã chấp nhận lời mời tham gia nhóm.</div>`;
-                    } else {
-                        actionHtml = `<div class="text-muted small fst-italic" style="font-size: 11px;"><i class="fa-solid fa-ban me-1"></i> Đã từ chối lời mời này.</div>`;
-                    }
-
-                    itemsHtml += `
-                        <li>
-                            <div class="dropdown-item p-3 border-bottom ${isPending ? 'bg-warning-subtle' : 'bg-white'}" data-inv-group-id="${inv.group_id}">
-                                <div class="d-flex gap-3 align-items-start">
-                                    <div class="${iconBg} rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
-                                        <i class="fa-solid ${iconClass}"></i>
-                                    </div>
-                                    <div class="flex-grow-1" style="white-space: normal;">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="fw-bold small text-dark">Lời mời tham gia nhóm NCKH</span>
-                                            ${badgeHtml}
-                                        </div>
-                                        <div class="small text-muted mb-2" style="line-height: 1.4;">
-                                            Bạn được mời vào nhóm <strong>${inv.group_name}</strong>
-                                            ${inv.topic_title ? ` - Đề tài: <em>${inv.topic_title}</em>` : ''}
-                                        </div>
-                                        ${actionHtml}
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                    `;
-                });
-            }
-
-            // Render system notifications
-            if (data.notifications && data.notifications.length > 0) {
-                data.notifications.forEach(notif => {
-                    const temp = document.createElement("div");
-                    temp.innerHTML = notif.content.split('|||')[0];
-                    const cleanText = (temp.textContent || temp.innerText || "").trim();
-                    const snippet = cleanText.length > 80 ? cleanText.substring(0, 80) + '...' : cleanText;
-                    const encodedContent = encodeURIComponent(notif.content);
-
-                    window._allNotifications = window._allNotifications || {};
-                    window._allNotifications[notif.id] = notif.content;
-
-                    const isFacultyApproved = notif.content.includes('Khoa') && (notif.content.includes('phê duyệt') || notif.content.includes('ĐÃ PHÊ DUYỆT'));
-                    const isFacultyRevision = notif.content.includes('Khoa') && (notif.content.includes('chỉnh sửa') || notif.content.includes('YÊU CẦU'));
-                    const isLecturerReview = notif.content.includes('Giảng viên') || notif.content.includes('GV') || notif.content.includes('đánh giá') || notif.content.includes('hướng dẫn');
-
-                    let iconClass = 'fa-regular fa-bell';
-                    let iconBg = 'bg-secondary-subtle text-secondary';
-                    let titleHtml = '<span class="text-dark">Thông báo hệ thống</span>';
-
-                    if (isFacultyApproved) {
-                        iconClass = 'fa-solid fa-stamp';
-                        iconBg = 'bg-success-subtle text-success';
-                        titleHtml = '<span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i>Khoa đã phê duyệt</span>';
-                    } else if (isFacultyRevision) {
-                        iconClass = 'fa-solid fa-triangle-exclamation';
-                        iconBg = 'bg-danger-subtle text-danger';
-                        titleHtml = '<span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>Khoa yêu cầu sửa</span>';
-                    } else if (isLecturerReview) {
-                        iconClass = 'fa-solid fa-chalkboard-user';
-                        iconBg = 'bg-primary-subtle text-primary';
-                        titleHtml = '<span class="text-primary fw-bold"><i class="fa-solid fa-user-tie me-1"></i>Đánh giá từ GVHD</span>';
-                    }
-
-                    const unreadStatusHtml = !notif.is_read
-                        ? `<span class="badge bg-primary text-white rounded-pill px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size: 9.5px;"><span style="width: 5px; height: 5px; border-radius: 50%; background-color: #ffffff; display: inline-block;"></span>Chưa đọc</span>`
-                        : `<span class="text-muted d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size: 10px; font-weight: 500;"><span style="width: 5px; height: 5px; border-radius: 50%; background-color: #cbd5e1; display: inline-block;"></span>Đã đọc</span>`;
-
-                    itemsHtml += `
-                        <li>
-                            <a class="dropdown-item p-3 border-bottom d-flex gap-3 align-items-start notif-dropdown-item ${!notif.is_read ? 'notif-unread' : 'notif-read'}" 
-                               href="javascript:void(0)" 
-                               data-notif-id="${notif.id}"
-                               data-notif-content="${encodedContent}"
-                               onclick="event.preventDefault(); readNotification(${notif.id}, null, false)">
-                                <div class="${iconBg} rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
-                                    <i class="${iconClass}"></i>
-                                </div>
-                                <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="fw-bold small mb-1 d-flex align-items-center justify-content-between">
-                                        ${titleHtml}
-                                        ${unreadStatusHtml}
-                                    </div>
-                                    <div class="small text-muted mb-1" style="line-height: 1.4; white-space: normal;">${snippet}</div>
-                                    <div class="text-muted" style="font-size: 10px;">${notif.created_at}</div>
-                                </div>
-                            </a>
-                        </li>
-                    `;
-                });
-            }
-
-            if (!itemsHtml) {
-                itemsHtml = '<li class="p-4 text-center text-muted small">Không có thông báo nào</li>';
-            }
-
-            listEl.innerHTML = itemsHtml;
-        }
+        // One renderer keeps dropdown, inbox and read state consistent.
+        if(window.Communications) window.Communications.update(data);
 
         // 4. Live update group member statuses on the leader's screen
         if (data.group_data && data.group_data.members) {
             data.group_data.members.forEach(member => {
-                const row = document.getElementById(`reg-member-row-${member.student_id}`) ||
+                const row = document.getElementById(`reg-member-row-${uiText(member.student_id)}`) ||
                             Array.from(document.querySelectorAll('#regMembersTableBody tr')).find(r => 
                                 r.textContent.includes(member.code) || r.textContent.includes(member.name)
                             );
@@ -2360,31 +1459,7 @@ function _openNotifDetail(id) {
     setTimeout(() => readNotification(id, content, true), 200);
 }
 
-async function deleteAllReadNotifications() {
-    try {
-        const result = await Swal.fire({
-            title: 'Xóa thư đã đọc?',
-            text: "Tất cả các thông báo đã đọc sẽ bị xóa vĩnh viễn khỏi hòm thư của bạn.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Đồng ý',
-            cancelButtonText: 'Hủy'
-        });
-
-        if (result.isConfirmed) {
-            const res = await fetch('/api/notifications/read', { method: 'DELETE' });
-            if (res.ok) {
-                Swal.fire('Thành công', 'Đã xóa tất cả thông báo đã đọc.', 'success').then(() => location.reload());
-            } else {
-                Swal.fire('Lỗi', 'Không thể xóa thông báo', 'error');
-            }
-        }
-    } catch (e) {
-        Swal.fire('Lỗi', 'Có lỗi kết nối', 'error');
-    }
-}
+function deleteAllReadNotifications() { return window.Communications.deleteRead(); }
 
 // Đảm bảo các hàm thông báo luôn khả dụng trên window phạm vi toàn cục
 window.readNotification = readNotification;
@@ -2406,9 +1481,7 @@ window.handleNotifItemClick = function(el, e) {
     }
 };
 
-// ==========================================
 // HIỂN THỊ DANH SÁCH THÀNH VIÊN NHÓM (MODAL)
-// ==========================================
 window.showGroupMembersModal = async function(groupId) {
     if (typeof Swal === 'undefined') return;
     if (window._loadingGroupMembers) return; // Tránh bấm nhiều lần liên tiếp
@@ -2479,13 +1552,13 @@ window.showGroupMembersModal = async function(groupId) {
                                     ${initials}
                                 </div>
                                 <div>
-                                    <div class="fw-bold text-dark small mb-0">${m.full_name || 'Chưa cập nhật'}</div>
-                                    <div class="text-muted" style="font-size: 11px;">${m.email || ''}</div>
+                                    <div class="fw-bold text-dark small mb-0">${uiText(m.full_name || 'Chưa cập nhật')}</div>
+                                    <div class="text-muted" style="font-size: 11px;">${uiText(m.email || '')}</div>
                                 </div>
                             </div>
                         </td>
-                        <td class="font-monospace small fw-semibold text-secondary">${m.student_id || '-'}</td>
-                        <td class="small text-muted">${m.faculty || '-'}</td>
+                        <td class="font-monospace small fw-semibold text-secondary">${uiText(m.student_id || '-')}</td>
+                        <td class="small text-muted">${uiText(m.faculty || '-')}</td>
                         <td class="text-center">${roleBadge}</td>
                         <td class="text-end">${statusBadge}</td>
                     </tr>
@@ -2498,7 +1571,7 @@ window.showGroupMembersModal = async function(groupId) {
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
                         <span class="badge bg-primary text-white rounded-pill px-3 py-1 small mb-1">
-                            <i class="fa-solid fa-users me-1"></i> ${group.name}
+                            <i class="fa-solid fa-users me-1"></i> ${uiText(group.name)}
                         </span>
                         <div class="fw-bold text-dark fs-6 mt-1">${group.topic_title || 'Đề tài NCKH (Chưa đặt tên)'}</div>
                     </div>

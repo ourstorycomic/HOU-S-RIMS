@@ -14,7 +14,7 @@ from models import db
 from flask_jwt_extended import JWTManager
 from flasgger import Swagger
 
-load_dotenv(override=True)
+load_dotenv(override=False)
 
 from academic_year import current_academic_year
 
@@ -22,12 +22,46 @@ is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME'
 
 app = Flask(__name__)
 app.jinja_env.globals['current_academic_year'] = current_academic_year
-app.secret_key = 'secret_key'
+import json
+def decode_json(value):
+    try:
+        return json.loads(value) if isinstance(value,str) else value
+    except (ValueError,TypeError):
+        return []
+app.jinja_env.filters['from_json'] = decode_json
+from communications import notification_record
+app.jinja_env.filters['notification_record'] = notification_record
+from profile_evidence import status_for,official_records,private_access
+app.jinja_env.globals.update(profile_verification=status_for,official_profile_records=official_records,profile_evidence_access=private_access)
+import secrets
+from pathlib import Path
+def configured_secret(name):
+    value = os.getenv(name)
+    if value:
+        if len(value) < 32:
+            raise RuntimeError(f'{name} must contain at least 32 characters.')
+        return value
+    if is_serverless or os.getenv('APP_ENV') == 'production':
+        raise RuntimeError(f'{name} is required in production.')
+    folder = Path(app.instance_path)
+    folder.mkdir(parents=True, exist_ok=True)
+    file = folder / (name.lower() + '.key')
+    try:
+        with file.open('x', encoding='utf-8') as stream:
+            stream.write(secrets.token_urlsafe(48))
+    except FileExistsError:
+        pass
+    return file.read_text(encoding='utf-8').strip()
+app.secret_key = configured_secret('SECRET_KEY')
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
+                  SESSION_COOKIE_SECURE=os.getenv('APP_ENV') == 'production')
 
 if is_serverless:
-    upload_folder = '/tmp/uploads'
+    upload_folder = os.getenv('UPLOAD_ROOT')
+    if not upload_folder:
+        raise RuntimeError('UPLOAD_ROOT must point to durable mounted storage in serverless deployments.')
 else:
-    upload_folder = os.path.join(os.getcwd(), 'uploads')
+    upload_folder = os.getenv('UPLOAD_ROOT') or os.path.join(os.getcwd(), 'uploads')
 
 try:
     os.makedirs(upload_folder, exist_ok=True)
@@ -42,6 +76,8 @@ swagger = Swagger(app)
 
 # Database configuration
 db_url = (os.getenv('DATABASE_URL') or os.getenv('SUPABASE_DB_URL') or '').strip()
+if is_serverless and (not db_url or '[YOUR-' in db_url or db_url.startswith('sqlite:')):
+    raise RuntimeError('A persistent PostgreSQL DATABASE_URL is required in serverless deployments.')
 if not db_url or '[YOUR-' in db_url:
     if is_serverless:
         # On Vercel / AWS Lambda, repository files in /var/task are strictly read-only.
@@ -79,10 +115,49 @@ if not db_url.startswith('sqlite:'):
     }
 
 # Cấu hình JWT
-app.config['JWT_SECRET_KEY'] = 'super-secret-jwt-key'
+app.config['JWT_SECRET_KEY'] = configured_secret('JWT_SECRET_KEY')
 jwt = JWTManager(app)
+@jwt.token_in_blocklist_loader
+def token_revoked(headers,payload):
+    from models import RevokedToken
+    return db.session.get(RevokedToken,payload['jti']) is not None
 
 db.init_app(app)
+from sqlalchemy import event
+with app.app_context():
+    if db_url.startswith('sqlite:'):
+        @event.listens_for(db.engine, 'connect')
+        def enable_foreign_keys(connection, record):
+            connection.execute('PRAGMA foreign_keys=ON')
+
+from security import install_security
+install_security(app)
+from html_safety import install_sanitizer
+install_sanitizer()
+from email_utils import install_mail_outbox
+install_mail_outbox(app)
+
+from werkzeug.exceptions import HTTPException
+@app.errorhandler(HTTPException)
+def http_error(error):
+    from flask import request, jsonify
+    if request.path.startswith('/api/'):
+        return jsonify(error=error.description), error.code
+    return error
+
+@app.errorhandler(ValueError)
+def validation_error(error):
+    from flask import jsonify
+    db.session.rollback()
+    return jsonify(error=str(error)),400
+
+@app.errorhandler(500)
+def internal_error(error):
+    from flask import request, jsonify
+    db.session.rollback()
+    if request.path.startswith('/api/'):
+        return jsonify(error='Không thể xử lý yêu cầu. Vui lòng thử lại hoặc liên hệ quản trị.'), 500
+    return 'Không thể xử lý yêu cầu.', 500
 
 @app.context_processor
 def inject_global_user():
@@ -95,14 +170,10 @@ def inject_global_user():
     return dict(current_user=current_user, active_batches=active_batches, active_batch=active_batch)
 
 init_routes(app)
-try:
-    from API.routes import init_api_routes
-    init_api_routes(app)
-except Exception as e:
-    print(f"Warning loading API routes: {e}")
+from API.routes import init_api_routes
+init_api_routes(app)
 
-@app.route('/')
-def index(): return render_template('index.html')
+# The root URL is owned by web.home; avoid a second shadowed registration.
 
 @app.route('/profile/<string:identifier>')
 def view_profile(identifier):
@@ -144,9 +215,9 @@ def view_profile(identifier):
     user = User.query.filter(or_(*conditions)).first_or_404()
     
     # Get portfolio data if student
-    skills = Skill.query.filter_by(student_id=user.id).all() if user.role == 'student' else []
-    achievements = Achievement.query.filter_by(student_id=user.id).all() if user.role == 'student' else []
-    experiences = Experience.query.filter_by(student_id=user.id).all() if user.role == 'student' else []
+    skills = Skill.query.filter_by(student_id=user.id).all()
+    achievements = Achievement.query.filter_by(student_id=user.id).all()
+    experiences = Experience.query.filter_by(student_id=user.id).all()
     
     return render_template('profile.html', profile_user=user, skills=skills, achievements=achievements, experiences=experiences, **context)
 
@@ -155,6 +226,10 @@ def serve_static_uploads_fallback(filename):
     # 0. Check in /tmp/uploads (for Vercel / serverless runtime)
     tmp_uploads = '/tmp/uploads'
     basename = os.path.basename(filename)
+    # All namespaces, including decisions, transcripts and avatars, retain their exact path.
+    runtime_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    if os.path.isfile(runtime_path):
+        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
     if os.path.isdir(tmp_uploads):
         for sub in ['', 'batches', 'submissions', 'chat', 'feedback', 'councils/minutes']:
             p = os.path.join(tmp_uploads, sub, basename) if sub else os.path.join(tmp_uploads, basename)
@@ -204,4 +279,4 @@ def serve_static(filename):
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(debug=True, port=5000)
+    app.run(debug=os.getenv('FLASK_DEBUG') == '1', port=5000)
