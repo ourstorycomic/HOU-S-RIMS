@@ -50,10 +50,11 @@ def run_regressions():
         print(json.dumps({'summary':result['summary'],'failures':[dict(name=c['name'],error=c['error']) for c in RESULTS if c['status']=='FAIL']},ensure_ascii=False,indent=2))
 
 def batch_date_forms():
+    from unittest.mock import patch
     output=subprocess.run(['node',str(QA/'check_batch_dates.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
     assert output.returncode==0,output.stderr
     results=json.loads(output.stdout)
-    assert results['passed']==14
+    assert results['passed']==16
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':
@@ -65,6 +66,9 @@ def batch_date_forms():
         batch=db.session.get(Batch,response.json['batch']['id'] if item['method']=='POST' else 90)
         for field in ('start_date','end_date','submission_deadline'):
             assert getattr(batch,field).strftime('%Y-%m-%d')==item['data'][field],item['name']
+        if item['name']=='create: already started batch accepted':
+            with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+                expect(registration(batch_id=batch.id),[201])
     seed()
     invalid=dict(name='QA invalid date',academic_year='2027-2028',start_date='2027-09-09',end_date='2028-02-31')
     expect(req(client(20),'POST','/api/batches',data=invalid),[400])

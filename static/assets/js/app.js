@@ -115,9 +115,6 @@ async function handleGroupInvitation(groupId, action) {
 
 // DATE INPUT CONSTRAINTS
 document.addEventListener('DOMContentLoaded', () => {
-    const date = new Date();
-    const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    
     const dateInputPairs = [
         { start: 'createBatchStart', end: 'createBatchEnd' },
         { start: 'batch-start-date', end: 'batch-end-date' },
@@ -129,15 +126,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const endEl = document.getElementById(pair.end);
         
         if (startEl) {
-            startEl.min = today;
+            startEl.removeAttribute('min');
             startEl.addEventListener('change', function() {
                 if (endEl) {
-                    endEl.min = this.value || today;
+                    endEl.min = this.value || '';
                 }
             });
         }
         if (endEl) {
-            endEl.min = today;
+            endEl.min = startEl?.value || '';
         }
     });
 });
@@ -1100,7 +1097,7 @@ function readBatchDates(prefix) {
         [document.getElementById(`${prefix}BatchEnd`), 'Ngày kết thúc']
     ];
     for (const [input, label] of inputs) {
-        if (input && (input.validity.badInput || (input.value && !input.checkValidity()))) {
+        if (input?.validity.badInput) {
             Swal.fire('Ngày không hợp lệ', `${label} không hợp lệ. Vui lòng chọn ngày có thật bằng biểu tượng lịch.`, 'warning');
             input.focus();
             return null;

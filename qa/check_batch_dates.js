@@ -14,7 +14,8 @@ const cases = [
     { name: 'create: impossible end date', mode: 'create', end: '', badEnd: true, blocked: /không hợp lệ/ },
     { name: 'create: missing start', mode: 'create', start: '', blocked: /ngày bắt đầu/ },
     { name: 'create: missing end', mode: 'create', end: '', blocked: /ngày kết thúc/ },
-    { name: 'create: reversed interval', mode: 'create', start: '2028-03-01', end: '2028-02-29', blocked: /không thể sau/ },
+    { name: 'create: reversed interval', mode: 'create', start: '2028-03-01', end: '2028-02-29', rangeUnderflow: true, blocked: /không thể sau/ },
+    { name: 'create: already started batch accepted', mode: 'create', start: '2026-12-04', end: '2027-05-04', expected: '2027-05-04' },
     { name: 'create: leap day accepted', mode: 'create', end: '2028-02-29', deadline: '', expected: '2028-02-29' },
     { name: 'create: stale hidden deadline', mode: 'create', deadline: '2026-09-02', expected: '2028-08-02' },
     { name: 'edit: old deadline before new start', mode: 'edit', deadline: '2026-09-02', expected: '2028-08-02' },
@@ -31,6 +32,7 @@ function checkDateTyping() {
         return {
             value, listeners: {},
             setAttribute(name, value) { this[name] = value; },
+            removeAttribute(name) { delete this[name]; },
             addEventListener(name, handler) { (this.listeners[name] ??= []).push(handler); },
             change(value) {
                 this.value = value;
@@ -57,6 +59,11 @@ function checkDateTyping() {
     vm.createContext(context);
     vm.runInContext(source, context);
     for (const handler of ready) handler();
+    assert(!fields.createBatchStart.min, 'Already started batches must not be blocked by a today-only minimum');
+    fields.createBatchStart.change('2026-12-04');
+    assert.equal(fields.createBatchEnd.min, '2026-12-04', 'The end date must be constrained by the chosen start date');
+    assert.equal(fields.createBatchEnd.value, '2027-12-08', 'Choosing an earlier start changed the end date');
+    fields.createBatchStart.change('2026-12-21');
     for (const year of ['0002', '0020', '0202', '2027']) {
         fields.createBatchEnd.change(`${year}-12-08`);
         assert.equal(fields.createBatchStart.value, '2026-12-21', 'Typing the end year changed the start date');
@@ -66,7 +73,7 @@ function checkDateTyping() {
         fields.createBatchStart.change(`${year}-12-21`);
         assert.equal(fields.createBatchEnd.value, '2027-12-08', 'Typing the start year changed the end date');
     }
-    return 2;
+    return 3;
 }
 
 async function run() {
@@ -86,9 +93,10 @@ async function run() {
         };
         for (const [suffix, value] of Object.entries(values)) {
             const badInput = suffix === 'End' && Boolean(scenario.badEnd);
+            const rangeUnderflow = suffix === 'End' && Boolean(scenario.rangeUnderflow);
             fields[prefix + suffix] = {
-                value, files: [], validity: { badInput },
-                checkValidity: () => !badInput,
+                value, files: [], validity: { badInput, rangeUnderflow },
+                checkValidity: () => !badInput && !rangeUnderflow,
                 focus: () => focused.push(suffix)
             };
         }
