@@ -1513,7 +1513,9 @@
                                         {% for b in batches %}
                                             <option value="{{ b.id }}"
                                                     data-guidance="{{ b.guidance_doc or '' }}"
-                                                    data-deadline="{{ b.submission_deadline.strftime('%d/%m/%Y') if b.submission_deadline else '' }}"
+                                                    data-start="{{ b.start_date.strftime('%d/%m/%Y') if b.start_date else '' }}"
+                                                    data-deadline="{{ b.end_date.strftime('%d/%m/%Y') if b.end_date else '' }}"
+                                                    data-registration-error="{{ registration_errors.get(b.id) or '' }}"
                                                     {% if loop.first %}selected{% endif %}>
                                                 {{ b.name }} {% if b.academic_year %}({{ b.academic_year }}){% endif %}
                                             </option>
@@ -1829,8 +1831,9 @@
                     </div>
 
                     <div class="pt-2">
-                        <button type="button" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm"
+                        <button type="button" id="submitTopicRegistration" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm"
                             style="background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); border: none;"
+                            {% if not batches or registration_errors.get(batches[0].id) %}disabled{% endif %}
                             onclick="handleSubmitTopicRegistration()">
                             <i class="fa-solid fa-paper-plane me-2"></i> GỬI HỒ SƠ ĐĂNG KÝ PHÊ DUYỆT (GỬI YÊU CẦU ĐẾN
                             MENTOR)
@@ -4671,14 +4674,24 @@
         if (!selectEl) return;
         const opt = selectEl.options[selectEl.selectedIndex];
         const deadline = opt ? opt.getAttribute('data-deadline') : '';
+        const start = opt ? opt.getAttribute('data-start') : '';
+        const registrationError = opt?.getAttribute('data-registration-error') || (!opt?.value ? 'Chưa có đợt NCKH để đăng ký. Vui lòng liên hệ Khoa.' : '');
         const guidance = opt ? opt.getAttribute('data-guidance') : '';
         const deadlineSpan = document.getElementById('registerBatchDeadlineSpan');
         if (deadlineSpan) {
-            if (deadline) {
-                deadlineSpan.innerHTML = `Hạn nộp hồ sơ đăng ký đề tài: <strong class="text-danger">${deadline}</strong>`;
+            deadlineSpan.classList.toggle('text-danger', Boolean(registrationError));
+            if (registrationError) {
+                deadlineSpan.textContent = registrationError;
+            } else if (deadline) {
+                deadlineSpan.textContent = `${start ? `Nhận đăng ký từ ${start}. ` : ''}Hạn đăng ký đề tài: ${deadline}.`;
             } else {
-                deadlineSpan.innerHTML = `Đợt nghiên cứu đang mở tiếp nhận hồ sơ đăng ký.`;
+                deadlineSpan.textContent = 'Đợt nghiên cứu đang mở tiếp nhận hồ sơ đăng ký.';
             }
+        }
+        const submitButton = document.getElementById('submitTopicRegistration');
+        if (submitButton) {
+            submitButton.disabled = Boolean(registrationError);
+            submitButton.title = registrationError;
         }
         const btnGuidance = document.getElementById('btnDownloadGuidanceDoc');
         if (btnGuidance) {
@@ -4693,6 +4706,12 @@
     };
 
     window.handleSubmitTopicRegistration = async function () {
+        window.onRegisterBatchSelectChange();
+        const submitButton = document.getElementById('submitTopicRegistration');
+        if (submitButton?.disabled) {
+            Swal.fire({ title: 'Chưa thể đăng ký', text: submitButton.title, icon: 'info' });
+            return;
+        }
         if (!window.regSelectedMentor) {
             if (typeof Swal !== 'undefined') {
                 Swal.fire({
@@ -4789,7 +4808,7 @@
                 }
             } else {
                 if (typeof Swal !== 'undefined') {
-                    Swal.fire('Lỗi', data.error || 'Không thể đăng ký đề tài!', 'error');
+                    Swal.fire({ title: 'Không thể đăng ký', text: data.error || 'Không thể đăng ký đề tài!', icon: 'error' });
                 } else {
                     alert(data.error || 'Không thể đăng ký!');
                 }

@@ -9,6 +9,18 @@ from models import db, User, Group, GroupMember, Topic, Batch, UserSettings, Aud
 def now_local():
     return datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).replace(tzinfo=None)
 
+def batch_registration_error(batch, at=None):
+    if not batch:
+        return 'Chưa có đợt NCKH để đăng ký. Vui lòng liên hệ Khoa.'
+    if batch.status != 'active':
+        return f'Đợt {batch.name} hiện không nhận đăng ký. Vui lòng chọn đợt khác hoặc liên hệ Khoa.'
+    at = at or now_local()
+    if batch.start_date and at < batch.start_date:
+        return f'Đợt {batch.name} bắt đầu nhận đăng ký từ ngày {batch.start_date:%d/%m/%Y}.'
+    if batch.end_date and at.date() > batch.end_date.date():
+        return f'Đợt {batch.name} đã kết thúc đăng ký ngày {batch.end_date:%d/%m/%Y}. Vui lòng liên hệ Khoa để gia hạn.'
+    return None
+
 def settings_for(user_id):
     value = db.session.get(UserSettings, user_id)
     return json.loads(value.values_json) if value else {}

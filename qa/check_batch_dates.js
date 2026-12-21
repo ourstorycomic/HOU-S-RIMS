@@ -25,7 +25,52 @@ const cases = [
     { name: 'edit: same-day interval accepted', mode: 'edit', start: '2028-02-29', end: '2028-02-29', deadline: '', expected: '2028-02-29' }
 ];
 
+function checkDateTyping() {
+    const ready = [];
+    function field(value) {
+        return {
+            value, listeners: {},
+            setAttribute(name, value) { this[name] = value; },
+            addEventListener(name, handler) { (this.listeners[name] ??= []).push(handler); },
+            change(value) {
+                this.value = value;
+                for (const handler of this.listeners.change ?? []) handler.call(this);
+            }
+        };
+    }
+    const fields = {
+        createBatchStart: field('2026-12-21'),
+        createBatchEnd: field('2027-12-08'),
+        createBatchSubmitDeadline: field('2027-12-08')
+    };
+    const context = {
+        Date, console, FormData,
+        window: { addEventListener() {} },
+        document: {
+            getElementById: id => fields[id] ?? null,
+            querySelector: () => null, querySelectorAll: () => [],
+            addEventListener(name, handler) { if (name === 'DOMContentLoaded') ready.push(handler); }
+        },
+        setInterval() {}, clearInterval() {}, setTimeout() {},
+        fetch: async () => ({ ok: false })
+    };
+    vm.createContext(context);
+    vm.runInContext(source, context);
+    for (const handler of ready) handler();
+    for (const year of ['0002', '0020', '0202', '2027']) {
+        fields.createBatchEnd.change(`${year}-12-08`);
+        assert.equal(fields.createBatchStart.value, '2026-12-21', 'Typing the end year changed the start date');
+        assert.equal(fields.createBatchSubmitDeadline.value, '2027-12-08', 'Partial years changed the stored deadline');
+    }
+    for (const year of ['0002', '0020', '0202', '2028']) {
+        fields.createBatchStart.change(`${year}-12-21`);
+        assert.equal(fields.createBatchEnd.value, '2027-12-08', 'Typing the start year changed the end date');
+    }
+    return 2;
+}
+
 async function run() {
+    const typingChecks = checkDateTyping();
     const payloads = [];
     for (const scenario of cases) {
         const fields = {};
@@ -76,7 +121,7 @@ async function run() {
             payloads.push({ name: scenario.name, method: request.options.method, url: request.url, data });
         }
     }
-    process.stdout.write(JSON.stringify({ passed: cases.length, payloads }));
+    process.stdout.write(JSON.stringify({ passed: cases.length + typingChecks, payloads }));
 }
 
 run().catch(error => { console.error(error); process.exitCode = 1; });

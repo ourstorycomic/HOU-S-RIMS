@@ -9,6 +9,7 @@ def run_regressions():
         db.create_all()
         case('profile:quota degree gender persist',profile_settings)
         case('batches:create and edit dates agree with API validation',batch_date_forms)
+        case('registration:dates explain availability and enforce the registration window',registration_dates)
         case('accounts:faculty creates lecturer with hashed password',account_create)
         case('accounts:student cannot create staff',lambda:expect(req(client(1),'POST','/api/accounts',json={'role':'lecturer'}),[403]))
         case('progress:faculty creates mandatory reporting round',progress_round)
@@ -52,7 +53,7 @@ def batch_date_forms():
     output=subprocess.run(['node',str(QA/'check_batch_dates.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
     assert output.returncode==0,output.stderr
     results=json.loads(output.stdout)
-    assert results['passed']==12
+    assert results['passed']==14
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':
@@ -70,6 +71,50 @@ def batch_date_forms():
     original_end=db.session.get(Batch,1).end_date
     expect(req(client(20),'PUT','/api/batches/1',data={'end_date':'2028-02-31'}),[400])
     assert db.session.get(Batch,1).end_date==original_end
+
+
+def registration_dates():
+    from business_rules import batch_registration_error,now_local
+    import re
+    now=now_local()
+    batch=db.session.get(Batch,1)
+    batch.start_date=now+timedelta(days=3)
+    batch.end_date=now+timedelta(days=30)
+    db.session.commit()
+    groups_before=Group.query.count()
+    response=registration()
+    expect(response,[400])
+    message=batch_registration_error(batch)
+    assert response.json['error']==message and batch.start_date.strftime('%d/%m/%Y') in message
+    assert Group.query.count()==groups_before
+    page=req(client(5),'GET','/student/register');expect(page,[200])
+    body=page.get_data(as_text=True)
+    assert message in body
+    assert 'disabled' in re.search(r'<button[^>]*id="submitTopicRegistration"[^>]*>',body).group()
+    parser=PageParser();parser.feed(body)
+    compiler="const vm=require('vm');let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{for(const code of JSON.parse(s))new vm.Script(code)});"
+    output=subprocess.run(['node','-e',compiler],input=json.dumps(parser.scripts),capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    batch.start_date=now-timedelta(days=10)
+    batch.end_date=now-timedelta(days=1)
+    db.session.commit()
+    response=registration();expect(response,[400]);assert 'đã kết thúc' in response.json['error']
+    batch.status='completed'
+    db.session.commit()
+    response=registration();expect(response,[400]);assert 'không nhận đăng ký' in response.json['error']
+    response=registration(batch_id=999999);expect(response,[400]);assert 'Chưa có đợt' in response.json['error']
+    batch.status='active'
+    batch.start_date=now.replace(hour=0,minute=0,second=0,microsecond=0)
+    batch.end_date=batch.start_date
+    db.session.commit()
+    assert batch_registration_error(batch,at=now.replace(hour=23,minute=59,second=59)) is None
+    assert batch_registration_error(batch,at=batch.start_date-timedelta(seconds=1))
+    assert batch_registration_error(batch,at=batch.start_date+timedelta(days=1))
+    page=req(client(5),'GET','/student/register');expect(page,[200])
+    body=page.get_data(as_text=True)
+    assert 'disabled' not in re.search(r'<button[^>]*id="submitTopicRegistration"[^>]*>',body).group()
+    response=registration();expect(response,[201])
+    assert db.session.get(Topic,response.json['topic_id']).batch_id==batch.id
 
 
 def profile_settings():

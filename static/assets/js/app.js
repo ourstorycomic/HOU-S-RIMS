@@ -115,7 +115,8 @@ async function handleGroupInvitation(groupId, action) {
 
 // DATE INPUT CONSTRAINTS
 document.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
+    const date = new Date();
+    const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     
     const dateInputPairs = [
         { start: 'createBatchStart', end: 'createBatchEnd' },
@@ -132,9 +133,6 @@ document.addEventListener('DOMContentLoaded', () => {
             startEl.addEventListener('change', function() {
                 if (endEl) {
                     endEl.min = this.value || today;
-                    if (endEl.value && endEl.value < this.value) {
-                        endEl.value = this.value;
-                    }
                 }
             });
         }
@@ -1351,44 +1349,6 @@ async function deleteBatch(id, name) {
     }
 }
 window.deleteBatch = deleteBatch;
-
-document.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    
-    const startInput = document.getElementById('createBatchStart');
-    const submitInput = document.getElementById('createBatchSubmitDeadline');
-    const endInput = document.getElementById('createBatchEnd');
-    
-    if (startInput) {
-        startInput.setAttribute('min', today);
-        startInput.addEventListener('change', () => {
-            if (submitInput) submitInput.setAttribute('min', startInput.value);
-            if (endInput) endInput.setAttribute('min', startInput.value);
-        });
-    }
-    
-    if (submitInput) {
-        submitInput.setAttribute('min', today);
-        submitInput.addEventListener('change', () => {
-            if (endInput) endInput.setAttribute('min', submitInput.value);
-            if (startInput && startInput.value > submitInput.value) {
-                startInput.value = submitInput.value;
-            }
-        });
-    }
-    
-    if (endInput) {
-        endInput.setAttribute('min', today);
-        endInput.addEventListener('change', () => {
-            if (submitInput && submitInput.value > endInput.value) {
-                submitInput.value = endInput.value;
-            }
-            if (startInput && startInput.value > endInput.value) {
-                startInput.value = endInput.value;
-            }
-        });
-    }
-});
 
 // Notification presentation is shared in notifications.js.
 function buildModernNotificationHtml(...args) { return window.Communications.detail(...args); }
