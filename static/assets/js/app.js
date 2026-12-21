@@ -138,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
             endEl.min = startEl?.value > today ? startEl.value : today;
         }
     });
+    ['create', 'edit'].forEach(bindBatchAcademicYear);
 });
 
 // APPROVE TOPIC (Giảng viên)
@@ -1095,6 +1096,58 @@ async function submitEditProfile() {
 function batchToday() {
     const date = new Date();
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function bindBatchAcademicYear(prefix) {
+    const yearInput = document.getElementById(`${prefix}BatchYear`);
+    const startInput = document.getElementById(`${prefix}BatchStart`);
+    const endInput = document.getElementById(`${prefix}BatchEnd`);
+    if (!yearInput || !startInput || !endInput) return;
+
+    const dateInYear = (input, year, fallback) => {
+        const parts = input.value.match(/^\d{4}-(\d{2})-(\d{2})$/);
+        const [month, day] = parts ? [Number(parts[1]), Number(parts[2])] : fallback;
+        const lastDay = new Date(year, month, 0).getDate();
+        return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+    };
+    const updateMinimum = () => {
+        const today = prefix === 'create' ? batchToday() : '';
+        endInput.min = startInput.value > today ? startInput.value : today;
+    };
+    const applyYears = (firstYear, changedDate) => {
+        const startWasEmpty = !startInput.value;
+        if (changedDate !== 'start') startInput.value = dateInYear(startInput, firstYear, [9, 1]);
+        if (changedDate !== 'end') endInput.value = dateInYear(endInput, firstYear + 1, [8, 31]);
+        const today = batchToday();
+        if (prefix === 'create' && startWasEmpty && firstYear === Number(today.slice(0, 4)) && startInput.value < today) {
+            startInput.value = today;
+        }
+        updateMinimum();
+    };
+    const fromAcademicYear = () => {
+        const match = yearInput.value.trim().match(/^([1-9]\d{3})-([1-9]\d{3})$/);
+        if (!match || Number(match[2]) !== Number(match[1]) + 1) return;
+        yearInput.value = `${match[1]}-${match[2]}`;
+        applyYears(Number(match[1]));
+    };
+    const fromDate = (input, changedDate) => {
+        // Native date inputs expose 0002/0020/0202 while a year is still being typed.
+        const match = input.value.match(/^([1-9]\d{3})-\d{2}-\d{2}$/);
+        if (!match || input.validity.badInput || (prefix === 'create' && input.value < batchToday())) return;
+        const firstYear = Number(match[1]) - (changedDate === 'end' ? 1 : 0);
+        if (firstYear < 1000 || firstYear > 9998) return;
+        yearInput.value = `${firstYear}-${firstYear + 1}`;
+        applyYears(firstYear, changedDate);
+    };
+
+    yearInput.addEventListener('input', fromAcademicYear);
+    yearInput.addEventListener('change', fromAcademicYear);
+    startInput.addEventListener('change', () => fromDate(startInput, 'start'));
+    endInput.addEventListener('change', () => fromDate(endInput, 'end'));
+    if (prefix === 'create') {
+        document.getElementById('modalCreateBatch')?.addEventListener('show.bs.modal', fromAcademicYear);
+        fromAcademicYear();
+    }
 }
 
 function readBatchDates(prefix) {

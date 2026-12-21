@@ -32,39 +32,52 @@ class FixedDate extends Date {
     constructor(...args) { super(...(args.length ? args : [2026, 11, 21, 12])); }
 }
 
-function checkDateTyping() {
-    const ready = [];
-    function field(value) {
-        return {
-            value, listeners: {},
-            setAttribute(name, value) { this[name] = value; },
-            removeAttribute(name) { delete this[name]; },
-            addEventListener(name, handler) { (this.listeners[name] ??= []).push(handler); },
-            change(value) {
-                this.value = value;
-                for (const handler of this.listeners.change ?? []) handler.call(this);
-            }
-        };
-    }
-    const fields = {
-        createBatchStart: field('2026-12-21'),
-        createBatchEnd: field('2027-12-08'),
-        createBatchSubmitDeadline: field('2027-12-08')
+function makeField(value) {
+    return {
+        value, files: [], validity: { badInput: false }, listeners: {},
+        setAttribute(name, value) { this[name] = value; },
+        removeAttribute(name) { delete this[name]; },
+        focus() {},
+        addEventListener(name, handler) { (this.listeners[name] ??= []).push(handler); },
+        emit(name) { for (const handler of this.listeners[name] ?? []) handler.call(this); },
+        change(value) { this.value = value; this.emit('change'); },
+        input(value) { this.value = value; this.emit('input'); }
     };
+}
+
+function loadApp(fields) {
+    const ready = [];
+    const calls = [];
     const context = {
         Date: FixedDate, console, FormData,
-        window: { addEventListener() {} },
+        window: { addEventListener() {}, location: { hash: '' } },
+        location: { reload() {} }, sessionStorage: { setItem() {} },
+        Swal: { async fire() {} },
         document: {
             getElementById: id => fields[id] ?? null,
             querySelector: () => null, querySelectorAll: () => [],
             addEventListener(name, handler) { if (name === 'DOMContentLoaded') ready.push(handler); }
         },
         setInterval() {}, clearInterval() {}, setTimeout() {},
-        fetch: async () => ({ ok: false })
+        async fetch(url, options) {
+            const isBatch = url.startsWith('/api/batches');
+            if (isBatch) calls.push({ url, options });
+            return { ok: isBatch, async json() { return {}; } };
+        }
     };
     vm.createContext(context);
     vm.runInContext(source, context);
     for (const handler of ready) handler();
+    return { context, calls };
+}
+
+function checkDateTyping() {
+    const fields = {
+        createBatchStart: makeField('2026-12-21'),
+        createBatchEnd: makeField('2027-12-08'),
+        createBatchSubmitDeadline: makeField('2027-12-08')
+    };
+    loadApp(fields);
     assert.equal(fields.createBatchStart.min, '2026-12-21', 'New batches must start today or later');
     fields.createBatchStart.change('2026-12-04');
     assert.equal(fields.createBatchEnd.min, '2026-12-21', 'A past start must not remove the current-date minimum');
@@ -82,8 +95,96 @@ function checkDateTyping() {
     return 3;
 }
 
+async function checkAcademicYearSync() {
+    const checks = [];
+    const payloads = [];
+    const form = (mode, year = '2027-2028') => Object.fromEntries(Object.entries({
+        Id: '90', Name: 'QA year synchronization', Year: year, Type: 'NCKH', Status: 'active',
+        Start: '', End: '', SubmitDeadline: '', Desc: 'Synthetic year synchronization', Doc: ''
+    }).map(([suffix, value]) => [`${mode}Batch${suffix}`, makeField(value)]));
+    for (const mode of ['create', 'edit']) {
+        const fields = form(mode);
+        const { context, calls } = loadApp(fields);
+        const year = fields[`${mode}BatchYear`];
+        const start = fields[`${mode}BatchStart`];
+        const end = fields[`${mode}BatchEnd`];
+        if (mode === 'edit') year.input('2027-2028');
+        assert.equal(start.value, '2027-09-01');
+        assert.equal(end.value, '2028-08-31');
+        checks.push(`${mode}: complete academic year fills empty dates`);
+
+        start.value = '2027-03-05';
+        end.value = '2028-02-29';
+        year.input(' 2030-2031 ');
+        assert.equal(year.value, '2030-2031');
+        assert.equal(start.value, '2030-03-05');
+        assert.equal(end.value, '2031-02-28');
+        checks.push(`${mode}: month and day preserved with leap day adjustment`);
+        for (const partial of ['2032-', '2032-2', '2032-2034']) {
+            year.input(partial);
+            assert.equal(start.value, '2030-03-05');
+            assert.equal(end.value, '2031-02-28');
+        }
+        checks.push(`${mode}: incomplete or nonconsecutive academic years ignored`);
+
+        start.change('2032-04-06');
+        assert.equal(year.value, '2032-2033');
+        assert.equal(end.value, '2033-02-28');
+        checks.push(`${mode}: changing start year updates academic year and end year`);
+        end.change('2035-05-04');
+        assert.equal(year.value, '2034-2035');
+        assert.equal(start.value, '2034-04-06');
+        checks.push(`${mode}: changing end year updates academic year and start year`);
+        for (const partial of ['0002', '0020', '0203']) {
+            start.change(`${partial}-04-06`);
+            assert.equal(year.value, '2034-2035');
+            assert.equal(end.value, '2035-05-04');
+        }
+        start.change('2034-04-06');
+        checks.push(`${mode}: partial start years do not propagate`);
+        for (const partial of ['0002', '0020', '0203']) {
+            end.change(`${partial}-05-04`);
+            assert.equal(year.value, '2034-2035');
+            assert.equal(start.value, '2034-04-06');
+        }
+        end.change('2036-05-04');
+        assert.equal(year.value, '2035-2036');
+        assert.equal(start.value, '2035-04-06');
+        checks.push(`${mode}: partial end years do not propagate`);
+
+        await vm.runInContext(mode === 'create' ? 'submitCreateBatch()' : 'submitEditBatch()', context);
+        const request = calls.at(-1);
+        assert(request);
+        const data = Object.fromEntries(request.options.body.entries());
+        assert.equal(data.academic_year, '2035-2036');
+        assert.equal(data.start_date, '2035-04-06');
+        assert.equal(data.end_date, '2036-05-04');
+        payloads.push({ name: `${mode}: synchronized academic year`, method: request.options.method, url: request.url, data });
+        checks.push(`${mode}: synchronized dates sent in the actual form request`);
+    }
+    const current = form('create', '2026-2027');
+    loadApp(current);
+    assert.equal(current.createBatchStart.value, '2026-12-21');
+    assert.equal(current.createBatchEnd.value, '2027-08-31');
+    checks.push('create: current-year defaults respect the current-date minimum');
+    current.createBatchStart.change('2026-12-04');
+    assert.equal(current.createBatchYear.value, '2026-2027');
+    assert.equal(current.createBatchEnd.value, '2027-08-31');
+    checks.push('create: past dates do not rewrite the academic year');
+
+    const existing = form('edit', '2026-2027');
+    existing.editBatchStart.value = '2026-12-04';
+    existing.editBatchEnd.value = '2026-12-31';
+    loadApp(existing);
+    assert.equal(existing.editBatchStart.value, '2026-12-04');
+    assert.equal(existing.editBatchEnd.value, '2026-12-31');
+    checks.push('edit: loading an existing record does not reschedule it');
+    return { checks, payloads };
+}
+
 async function run() {
     const typingChecks = checkDateTyping();
+    const academicYear = await checkAcademicYearSync();
     const payloads = [];
     for (const scenario of cases) {
         const fields = {};
@@ -135,7 +236,7 @@ async function run() {
             payloads.push({ name: scenario.name, method: request.options.method, url: request.url, data });
         }
     }
-    process.stdout.write(JSON.stringify({ passed: cases.length + typingChecks, payloads }));
+    process.stdout.write(JSON.stringify({ passed: cases.length + typingChecks, academic_year_checks: academicYear.checks.length, payloads: [...payloads, ...academicYear.payloads] }));
 }
 
 run().catch(error => { console.error(error); process.exitCode = 1; });

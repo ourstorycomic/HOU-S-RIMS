@@ -55,6 +55,7 @@ def batch_date_forms():
     assert output.returncode==0,output.stderr
     results=json.loads(output.stdout)
     assert results['passed']==18
+    assert results['academic_year_checks']==19
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':
@@ -67,6 +68,7 @@ def batch_date_forms():
         batch=db.session.get(Batch,response.json['batch']['id'] if item['method']=='POST' else 90)
         for field in ('start_date','end_date','submission_deadline'):
             assert getattr(batch,field).strftime('%Y-%m-%d')==item['data'][field],item['name']
+        assert batch.academic_year==item['data']['academic_year'],item['name']
         if item['name']=='create: today accepted':
             with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
                 expect(registration(batch_id=batch.id),[201])
