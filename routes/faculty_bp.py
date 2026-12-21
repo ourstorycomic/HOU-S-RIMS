@@ -90,6 +90,11 @@ def batches():
     all_batches = Batch.query.filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
     return render_template('faculty/batches.html', batches=all_batches)
 
+@faculty_bp.route('/report-rounds')
+def report_rounds():
+    return render_template('faculty/report_rounds.html')
+
+
 @faculty_bp.route('/topics')
 def topics():
     current_year = get_effective_academic_year()

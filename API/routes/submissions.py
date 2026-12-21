@@ -35,6 +35,20 @@ def upload_file():
     """
     Upload a submission file (outline, progress report, final report, slide)
     """
+    if request.form.get('round_id'):
+        from API.routes.submission_rounds import upload_report
+        return upload_report()
+    # Once a campaign exists, clients cannot bypass its dates and requirements
+    # through the legacy form, including when the campaign is closed/cancelled.
+    from models import SubmissionRoundTarget
+    from sqlalchemy import inspect
+    if inspect(db.engine).has_table('submission_round_targets'):
+        target = SubmissionRoundTarget.query.filter_by(topic_id=request.form.get('topic_id')).join(
+            __import__('models').SubmissionRound).filter(
+            __import__('models').SubmissionRound.report_type == request.form.get('type', 'outline'),
+            __import__('models').SubmissionRound.status != 'draft').first()
+        if target:
+            return jsonify(error='Vui lòng chọn đợt nộp để áp dụng đúng thời hạn và yêu cầu hồ sơ.'), 400
     persisted=False
     try:
         user_id = session.get('user_id')
@@ -194,12 +208,27 @@ def get_topic_submissions(topic_id):
     status = request.args.get('status')
     
     query = Submission.query.filter_by(topic_id=topic.id)
+    from models import RoundSubmission
+    round_id = request.args.get('round_id')
+    if round_id == 'legacy':
+        query = query.filter(~Submission.round_link.has())
+    elif round_id:
+        try:
+            selected_round = int(round_id)
+        except ValueError:
+            return jsonify(error='Đợt nộp không hợp lệ.'), 400
+        query = query.join(RoundSubmission).filter(RoundSubmission.round_id == selected_round)
     if sub_type:
-        query = query.filter_by(type=sub_type)
+        query = query.filter(Submission.type == sub_type)
     if status:
-        query = query.filter_by(status=status)
+        query = query.filter(Submission.status == status)
     
-    submissions = query.order_by(Submission.submitted_at.desc()).all()
+    submissions = query.order_by(Submission.submitted_at.desc(), Submission.id.desc()).all()
+    from submission_rounds import target_access
+    from security import current_user
+    from models import SubmissionRoundTarget
+    submissions = [sub for sub in submissions if not sub.round_link or target_access(current_user(),
+        SubmissionRoundTarget.query.filter_by(round_id=sub.round_link.round_id, topic_id=sub.topic_id).one())]
     return jsonify({
         'success': True,
         'topic_id': topic.id,
@@ -211,6 +240,22 @@ def get_topic_submissions(topic_id):
 @submissions_bp.route('/download/<int:sub_id>', methods=['GET'])
 def download_file(sub_id):
     sub = Submission.query.get_or_404(sub_id)
+    if sub.round_link:
+        from models import SubmissionRoundTarget
+        from security import current_user
+        from submission_rounds import target_access
+        target = SubmissionRoundTarget.query.filter_by(round_id=sub.round_link.round_id, topic_id=sub.topic_id).first()
+        if not target or not target_access(current_user(), target):
+            from flask import abort
+            abort(403)
+        from storage import upload_directory
+        path = upload_directory('report-submissions') / os.path.basename(sub.file_url)
+        # Imported progress submissions keep their original storage location.
+        if sub.file_url.startswith('report-submissions/'):
+            if not path.is_file():
+                from flask import abort
+                abort(404)
+            return send_file(path, as_attachment=True, download_name=sub.file_name)
     raw_path = sub.file_url if os.path.isabs(sub.file_url) and os.path.isfile(sub.file_url) else sub.file_url.lstrip('/')
     if not os.path.exists(raw_path):
         # Fallback to app upload folder if saved under older path
@@ -244,7 +289,7 @@ def review_submission(sub_id):
         Submission.id != sub.id,
         (Submission.version > (sub.version or 1)) | (Submission.submitted_at > sub.submitted_at)
     ).first()
-    if newer_sub:
+    if newer_sub and not sub.round_link:
         return jsonify({
             "success": False,
             "message": f"Không thể chỉnh sửa đánh giá bản nộp cũ (v{sub.version or 1}). Sinh viên đã nộp lại bản mới hơn (v{newer_sub.version or 'mới'}). Vui lòng nhận xét và đánh giá trên bản nộp mới nhất."
@@ -254,6 +299,10 @@ def review_submission(sub_id):
         data = request.get_json() or {}
     else:
         data = request.form or {}
+
+    from security import current_user
+    from submission_rounds import review_target
+    review_target(sub, current_user(), data)
     
     new_status = data.get('status') # 'approved', 'revision_required'
     feedback_text = (data.get('feedback') or '').strip()
@@ -288,6 +337,8 @@ def review_submission(sub_id):
     if new_status != 'approved':
         sub.faculty_status = 'pending'
     sub.status = new_status
+    if sub.round_link and sub.round_link.round.review_flow == 'mentor' and new_status == 'approved':
+        sub.faculty_status = 'not_required'
     sub.reviewer_id = user_id
     
     if feedback_text:
@@ -377,6 +428,9 @@ def add_feedback(sub_id):
         }), 400
 
     data = request.get_json() or {}
+    from submission_rounds import review_target
+    from security import current_user
+    review_target(sub, current_user(), data)
     new_note = (data.get('feedback') or '').strip()
     status_update = data.get('status')
     
@@ -424,6 +478,11 @@ def faculty_review_submission(sub_id):
 
     sub = Submission.query.get_or_404(sub_id)
     data = request.get_json() or {}
+    from submission_rounds import review_target
+    from security import current_user
+    review_target(sub, current_user(), data)
+    if sub.round_link and sub.round_link.round.review_flow == 'mentor':
+        return jsonify(error='Đợt này hoàn tất ở bước GVHD duyệt; không cần duyệt cấp Khoa.'), 400
     
     new_status = data.get('faculty_status') or 'approved' # 'approved', 'revision_required'
     feedback_text = (data.get('faculty_feedback') or '').strip()
@@ -433,7 +492,8 @@ def faculty_review_submission(sub_id):
         return jsonify(error='Trạng thái duyệt cấp Khoa không hợp lệ.'), 400
     if new_status == 'revision_required' and not feedback_text:
         return jsonify(error='Vui lòng nhập nội dung cần chỉnh sửa.'), 400
-    latest = Submission.query.filter_by(topic_id=sub.topic_id,type=sub.type,milestone_id=sub.milestone_id).order_by(Submission.version.desc(),Submission.id.desc()).first()
+    from submission_rounds import latest_submission
+    latest = latest_submission(sub.round_link.round_id, sub.topic_id) if sub.round_link else Submission.query.filter_by(topic_id=sub.topic_id,type=sub.type,milestone_id=sub.milestone_id).order_by(Submission.version.desc(),Submission.id.desc()).first()
     if latest.id != sub.id or sub.status != 'approved':
         return jsonify(error='Chỉ duyệt phiên bản mới nhất đã được GVHD phê duyệt.'), 400
     from business_rules import audit

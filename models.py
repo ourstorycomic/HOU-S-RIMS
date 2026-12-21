@@ -58,6 +58,96 @@ class RoundMilestone(db.Model):
     topic_id = db.Column(db.Integer, db.ForeignKey('topics.id'), nullable=False)
     milestone_id = db.Column(db.Integer, db.ForeignKey('milestones.id'), nullable=False, unique=True)
 
+class SubmissionRound(db.Model):
+    __tablename__ = 'submission_rounds'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    batch_id = db.Column(db.Integer, db.ForeignKey('batches.id'), nullable=False, index=True)
+    report_type = db.Column(db.String(20), nullable=False)
+    faculty = db.Column(db.String(150))
+    created_by_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    description = db.Column(db.Text, nullable=False, default='')
+    content_requirements = db.Column(db.Text, nullable=False, default='')
+    contact = db.Column(db.String(300), nullable=False, default='')
+    opens_at = db.Column(db.DateTime, nullable=False)
+    deadline = db.Column(db.DateTime, nullable=False)
+    review_deadline = db.Column(db.DateTime)
+    publication_at = db.Column(db.DateTime)
+    status = db.Column(db.String(20), nullable=False, default='draft', index=True)
+    review_flow = db.Column(db.String(30), nullable=False, default='mentor_faculty')
+    required = db.Column(db.Boolean, nullable=False, default=True)
+    allow_late = db.Column(db.Boolean, nullable=False, default=False)
+    allow_resubmission = db.Column(db.Boolean, nullable=False, default=True)
+    submitter_role = db.Column(db.String(20), nullable=False, default='members')
+    file_requirements_json = db.Column(db.Text, nullable=False, default='[]')
+    reminder_days_json = db.Column(db.Text, nullable=False, default='[3,1]')
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    legacy_progress_round_id = db.Column(db.Integer, db.ForeignKey('progress_rounds.id'), unique=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    batch = db.relationship('Batch')
+    targets = db.relationship('SubmissionRoundTarget', back_populates='round', cascade='all, delete-orphan')
+    documents = db.relationship('SubmissionRoundDocument', back_populates='round', cascade='all, delete-orphan')
+
+class SubmissionRoundTarget(db.Model):
+    __tablename__ = 'submission_round_targets'
+    __table_args__ = (db.UniqueConstraint('round_id', 'topic_id', name='uq_submission_round_topic'),)
+    id = db.Column(db.Integer, primary_key=True)
+    round_id = db.Column(db.Integer, db.ForeignKey('submission_rounds.id', ondelete='CASCADE'), nullable=False, index=True)
+    topic_id = db.Column(db.Integer, db.ForeignKey('topics.id', ondelete='CASCADE'), nullable=False, index=True)
+    milestone_id = db.Column(db.Integer, db.ForeignKey('milestones.id', ondelete='SET NULL'))
+    extension_deadline = db.Column(db.DateTime)
+    extension_reason = db.Column(db.Text)
+    revision_deadline = db.Column(db.DateTime)
+    round = db.relationship('SubmissionRound', back_populates='targets')
+    topic = db.relationship('Topic', backref=db.backref('report_round_targets', cascade='all, delete-orphan'))
+
+class SubmissionRoundDocument(db.Model):
+    __tablename__ = 'submission_round_documents'
+    id = db.Column(db.Integer, primary_key=True)
+    round_id = db.Column(db.Integer, db.ForeignKey('submission_rounds.id', ondelete='CASCADE'), nullable=False, index=True)
+    kind = db.Column(db.String(20), nullable=False)
+    original_name = db.Column(db.String(255), nullable=False)
+    storage_name = db.Column(db.String(100), nullable=False, unique=True)
+    size_bytes = db.Column(db.Integer, nullable=False)
+    revision = db.Column(db.Integer, nullable=False)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    round = db.relationship('SubmissionRound', back_populates='documents')
+
+class RoundSubmission(db.Model):
+    __tablename__ = 'round_submissions'
+    __table_args__ = (db.UniqueConstraint('round_id', 'topic_id', 'version', name='uq_round_submission_version'),)
+    submission_id = db.Column(db.Integer, db.ForeignKey('submissions.id', ondelete='CASCADE'), primary_key=True)
+    round_id = db.Column(db.Integer, db.ForeignKey('submission_rounds.id'), nullable=False, index=True)
+    topic_id = db.Column(db.Integer, db.ForeignKey('topics.id', ondelete='CASCADE'), nullable=False)
+    version = db.Column(db.Integer, nullable=False)
+    is_late = db.Column(db.Boolean, nullable=False, default=False)
+    configuration_revision = db.Column(db.Integer, nullable=False)
+    requirements_snapshot_json = db.Column(db.Text, nullable=False)
+    round = db.relationship('SubmissionRound')
+    submission = db.relationship('Submission', backref=db.backref('round_link', uselist=False, cascade='all, delete-orphan'))
+
+class SubmissionFile(db.Model):
+    __tablename__ = 'submission_files'
+    id = db.Column(db.Integer, primary_key=True)
+    submission_id = db.Column(db.Integer, db.ForeignKey('submissions.id', ondelete='CASCADE'), nullable=False, index=True)
+    requirement_key = db.Column(db.String(40), nullable=False)
+    label = db.Column(db.String(150), nullable=False)
+    original_name = db.Column(db.String(255), nullable=False)
+    storage_name = db.Column(db.String(100), nullable=False, unique=True)
+    size_bytes = db.Column(db.Integer, nullable=False)
+    submission = db.relationship('Submission', backref=db.backref('additional_files', cascade='all, delete-orphan'))
+
+class SubmissionRoundNotice(db.Model):
+    __tablename__ = 'submission_round_notices'
+    __table_args__ = (db.UniqueConstraint('round_id', 'user_id', 'event_key', name='uq_round_notice_recipient'),)
+    id = db.Column(db.Integer, primary_key=True)
+    round_id = db.Column(db.Integer, db.ForeignKey('submission_rounds.id', ondelete='CASCADE'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    event_key = db.Column(db.String(120), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
 class User(db.Model):
     __tablename__ = 'users'
     id = db.Column(db.Integer, primary_key=True)
@@ -234,33 +324,35 @@ class Topic(db.Model):
         if self.status != 'approved':
             return False, 'Đề tài chưa được Khoa phê duyệt chính thức.'
         
-        subs = self.submissions or []
+        subs = [sub for sub in self.submissions if not sub.round_link or sub.round_link.round.status not in ('draft', 'cancelled')]
         
         # 1. Đề cương chi tiết (outline)
         outline_subs = [s for s in subs if s.type == 'outline']
         if not outline_subs:
             return False, 'Chưa nộp Đề cương chi tiết.'
-        latest_outline = max(outline_subs, key=lambda s: (s.version or 1, s.submitted_at or datetime.min))
+        latest_outline = max(outline_subs, key=lambda s: (s.submitted_at or datetime.min, s.id or 0))
         if latest_outline.status != 'approved':
             return False, 'Đề cương chi tiết chưa được GVHD phê duyệt đạt.'
         if latest_outline.faculty_status == 'revision_required':
             return False, 'Đề cương chi tiết đang bị Khoa yêu cầu sửa lại.'
-        if latest_outline.faculty_status != 'approved':
+        if not (latest_outline.round_link and latest_outline.round_link.round.review_flow == 'mentor') and latest_outline.faculty_status != 'approved':
             return False, 'Đề cương chi tiết đang chờ Khoa phê duyệt.'
 
         # 2. Báo cáo tổng kết (final)
         final_subs = [s for s in subs if s.type == 'final']
         if not final_subs:
             return False, 'Chưa nộp Báo cáo tổng kết.'
-        latest_final = max(final_subs, key=lambda s: (s.version or 1, s.submitted_at or datetime.min))
+        latest_final = max(final_subs, key=lambda s: (s.submitted_at or datetime.min, s.id or 0))
         if latest_final.status != 'approved':
             return False, 'Báo cáo tổng kết chưa được GVHD phê duyệt đạt.'
         if latest_final.faculty_status == 'revision_required':
             return False, 'Báo cáo tổng kết đang bị Khoa yêu cầu sửa lại.'
-        if latest_final.faculty_status != 'approved':
+        if not (latest_final.round_link and latest_final.round_link.round.review_flow == 'mentor') and latest_final.faculty_status != 'approved':
             return False, 'Báo cáo tổng kết đang chờ Khoa phê duyệt.'
 
         for milestone in self.milestones:
+            if SubmissionRoundTarget.query.filter_by(topic_id=self.id, milestone_id=milestone.id).first():
+                continue
             policy = db.session.get(MilestonePolicy, milestone.id)
             if not policy or not policy.required:
                 continue
@@ -268,6 +360,11 @@ class Topic(db.Model):
             latest = max(reports, key=lambda s: (s.version or 1, s.submitted_at or datetime.min)) if reports else None
             if not latest or latest.status != 'approved' or latest.faculty_status != 'approved':
                 return False, f'Báo cáo tiến độ bắt buộc "{milestone.name}" chưa được GVHD và Khoa duyệt.'
+        from submission_rounds import completed, latest_submission
+        for target in self.report_round_targets:
+            if target.round.required and target.round.status in ('published', 'archived'):
+                if not completed(latest_submission(target.round_id, self.id)):
+                    return False, f'Chưa hoàn thành đợt nộp bắt buộc "{target.round.name}".'
         return True, 'Đủ điều kiện thành lập Hội đồng.'
 
 class TopicRegistration(db.Model):
@@ -405,6 +502,11 @@ class Submission(db.Model):
 
     def to_dict(self):
         import os
+        link = self.round_link
+        import json
+        snapshot = json.loads(link.requirements_snapshot_json) if link else None
+        if isinstance(snapshot, list):
+            snapshot = {'files': snapshot, 'documents': []}
         return {
             'id': self.id,
             'topic_id': self.topic_id,
@@ -418,7 +520,15 @@ class Submission(db.Model):
             'external_link': self.external_link,
             'notes': self.notes,
             'status': self.status or 'submitted',
-            'version': self.version or 1,
+            'version': link.version if link else self.version or 1,
+            'round_id': link.round_id if link else None,
+            'round_name': link.round.name if link else None,
+            'review_flow': link.round.review_flow if link else 'mentor_faculty',
+            'configuration_revision': link.configuration_revision if link else None,
+            'requirements_snapshot': snapshot,
+            'is_late': bool(link and link.is_late),
+            'additional_files': [dict(id=file.id, label=file.label, name=file.original_name,
+                url=f'/api/submission-rounds/files/{file.id}/download') for file in self.additional_files],
             'reviewer_id': self.reviewer_id,
             'reviewer_name': self.reviewer.full_name if self.reviewer else None,
             'feedback': self.feedback,

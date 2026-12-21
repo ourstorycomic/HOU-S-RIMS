@@ -106,6 +106,8 @@
                 <!-- Hidden topic ID -->
                 <input type="hidden" id="submission-topic-id" value="{{ topic_id or 1 }}">
 
+                {% include 'components/submission_round_picker.html' %}
+
                 <!-- Milestone select (only visible in Progress tab) -->
                 <div class="mb-2.5 d-none" id="submission-milestone-wrap">
                     <label class="form-label small fw-bold text-muted mb-1">

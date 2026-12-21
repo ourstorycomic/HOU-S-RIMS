@@ -63,6 +63,12 @@ function selectSubmissionType(type) {
         badgeEl.style.backgroundColor = config.color;
     }
 
+    if (document.getElementById('submission-round-select') && typeof loadStudentReportRounds === 'function') {
+        if (milestoneWrap) milestoneWrap.classList.add('d-none');
+        loadStudentReportRounds(type);
+        return;
+    }
+
     // Show milestone select only for progress
     if (milestoneWrap) {
         if (type === 'progress') {
@@ -170,6 +176,10 @@ async function submitCurrentReport() {
         return;
     }
 
+    if (typeof reportRoundSubmissionError === 'function' && reportRoundSubmissionError()) {
+        Swal.fire({title:'Chưa thể nộp hồ sơ',text:reportRoundSubmissionError(),icon:'warning'});
+        return;
+    }
     if (!selectedSubmissionFile) {
         Swal.fire('Chưa chọn file', 'Vui lòng kéo thả hoặc chọn tệp đề cương/báo cáo cần nộp!', 'warning');
         return;
@@ -177,7 +187,7 @@ async function submitCurrentReport() {
 
     const milestoneSelect = document.getElementById('submission-milestone-select');
     const milestoneId = (currentSubmissionType === 'progress' && milestoneSelect) ? milestoneSelect.value : '';
-    if(currentSubmissionType==='progress' && !milestoneId){Swal.fire('Chưa có mốc báo cáo','Chọn mốc do Khoa hoặc GVHD thiết lập trước khi nộp.','warning');return;}
+    if(currentSubmissionType==='progress' && !milestoneId && typeof getSelectedReportRound !== 'function'){Swal.fire('Chưa có mốc báo cáo','Chọn mốc do Khoa hoặc GVHD thiết lập trước khi nộp.','warning');return;}
     const externalLink = (document.getElementById('submission-external-link')?.value || '').trim();
     
     // Đồng bộ nội dung ghi chú phong phú từ Word editor
@@ -214,6 +224,7 @@ async function submitCurrentReport() {
     if (notes) formData.append('notes', notes);
 
     try {
+        if (typeof appendReportRoundFiles === 'function') appendReportRoundFiles(formData);
         const resp = await fetch('/api/submissions/upload', {
             method: 'POST',
             body: formData
@@ -231,20 +242,22 @@ async function submitCurrentReport() {
 
             // Reset form inputs
             clearSubmissionFile();
+            document.querySelectorAll('[data-round-file]').forEach(input=>{input.value='';});
             if (document.getElementById('submission-external-link')) document.getElementById('submission-external-link').value = '';
             if (document.getElementById('submission-notes')) document.getElementById('submission-notes').value = '';
 
             // Reload history list
-            renderSubmissionHistory(parseInt(topicId), currentSubmissionType);
+            if (typeof loadStudentReportRounds === 'function') loadStudentReportRounds(currentSubmissionType);
+            else renderSubmissionHistory(parseInt(topicId), currentSubmissionType);
         } else {
-            Swal.fire('Lỗi khi nộp bài', resData.message || 'Không thể tải tệp lên máy chủ.', 'error');
+            Swal.fire({title:'Lỗi khi nộp bài',text:resData.error || resData.message || 'Không thể tải tệp lên máy chủ.',icon:'error'});
         }
     } catch (err) {
         console.error('Submission upload error:', err);
-        Swal.fire('Lỗi hệ thống', 'Đã xảy ra lỗi kết nối với máy chủ khi nộp bài.', 'error');
+        Swal.fire({title:'Không nộp được hồ sơ',text:err.message || 'Mất kết nối tới máy chủ. Hồ sơ đang soạn được giữ lại.',icon:'error'});
     } finally {
         if (submitBtn) {
-            submitBtn.disabled = false;
+            submitBtn.disabled = typeof reportRoundSubmissionError === 'function' && !!reportRoundSubmissionError();
             submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Xác nhận Nộp tài liệu';
         }
     }
@@ -264,7 +277,10 @@ async function renderSubmissionHistory(topicId, filterType = null) {
     `;
 
     try {
-        const url = `/api/submissions/topic/${topicId}` + (filterType ? `?type=${filterType}` : '');
+        const params = new URLSearchParams();
+        if (filterType) params.set('type',filterType);
+        if (typeof selectedReportRoundId !== 'undefined') params.set('round_id',selectedReportRoundId);
+        const url = `/api/submissions/topic/${topicId}?${params}`;
         const resp = await fetch(url);
         const data = await resp.json();
 
@@ -284,7 +300,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                         <i class="fa-solid fa-folder-open fs-2 opacity-50"></i>
                     </div>
                     <h6 class="fw-bold text-dark mb-1">Chưa có bài nộp nào</h6>
-                    <p class="small text-muted mb-0">Chưa có tệp nào được nộp cho mục <strong>${config.badge || 'này'}</strong>. Bạn có thể sử dụng khung nộp bài bên trái để nộp phiên bản đầu tiên.</p>
+                    <p class="small text-muted mb-0">Chưa có bài nộp cho mục <strong>${config.badge || 'này'}</strong> trong lịch sử đang xem. Chọn đợt đã mở và đủ điều kiện ở khung bên trái để nộp hồ sơ.</p>
                 </div>
             `;
             return;
@@ -320,7 +336,9 @@ async function renderSubmissionHistory(topicId, filterType = null) {
 
             if (sub.status === 'approved') {
                 statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-circle-check me-1"></i>GVHD: ĐÃ DUYỆT</span>';
-                if (sub.faculty_status === 'approved') {
+                if (sub.review_flow === 'mentor') {
+                    statusBadge += ' <span class="badge bg-success rounded-pill small ms-1">Hoàn thành · GVHD duyệt</span>';
+                } else if (sub.faculty_status === 'approved') {
                     statusBadge += ' <span class="badge bg-primary text-white rounded-pill px-2.5 py-1 small ms-1"><i class="fa-solid fa-stamp me-1"></i>KHOA ĐÃ DUYỆT</span>';
                 } else if (sub.faculty_status === 'revision_required') {
                     statusBadge += ' <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 small ms-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>KHOA: YÊU CẦU SỬA</span>';
@@ -345,6 +363,8 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                             <span class="badge bg-primary-subtle text-primary rounded-pill small">${typeLabel}</span>
                             ${isLatest ? '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 fw-bold" style="font-size: 10px;"><i class="fa-solid fa-star me-1"></i>Hiện tại</span>' : ''}
                             ${sub.milestone_name ? `<span class="badge bg-info-subtle text-info-emphasis rounded-pill small">${uiText(sub.milestone_name)}</span>` : ''}
+                            ${sub.round_name ? `<span class="badge bg-light text-dark border">${uiText(sub.round_name)}</span>` : ''}
+                            ${sub.is_late ? '<span class="badge bg-warning text-dark">Nộp muộn</span>' : ''}
                         </div>
                         <div>${statusBadge}</div>
                     </div>
@@ -365,6 +385,10 @@ async function renderSubmissionHistory(topicId, filterType = null) {
                             <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> ${uiText(sub.external_link)}
                         </a>
                     </div>` : ''}
+
+                    ${(sub.additional_files || []).map(file=>`<p class="small mb-2"><a href="${uiText(file.url)}">${uiText(file.label)}: ${uiText(file.name)}</a></p>`).join('')}
+
+                    ${sub.requirements_snapshot ? `<details class="small mb-2"><summary>Yêu cầu tại thời điểm nộp · bản ${Number(sub.configuration_revision)}</summary><p class="mt-2" style="white-space:pre-wrap">${uiText(sub.requirements_snapshot.content_requirements || '')}</p>${(sub.requirements_snapshot.documents || []).filter(doc=>/^\/api\/submission-rounds\/documents\/\d+\/download$/.test(doc.url)).map(doc=>`<p><a href="${uiText(doc.url)}">${uiText(doc.kind_label)}: ${uiText(doc.name)}</a></p>`).join('')}</details>` : ''}
 
                     ${sub.notes ? `
                     <div class="small text-muted mb-2 bg-white p-2.5 rounded-3 border border-dashed" style="font-size: 12px;">

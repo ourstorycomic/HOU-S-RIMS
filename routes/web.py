@@ -27,7 +27,8 @@ def admin_page():
 def repository_page():
     from models import Submission,DocumentTemplate
     from security import topic_access
-    reports=[s for s in Submission.query.filter_by(type='final',status='approved',faculty_status='approved').order_by(Submission.submitted_at.desc()).all() if topic_access(s.topic)]
+    from submission_rounds import completed
+    reports=[s for s in Submission.query.filter_by(type='final',status='approved').order_by(Submission.submitted_at.desc()).all() if topic_access(s.topic) and completed(s)]
     return render_template('repository.html',reports=reports,documents=DocumentTemplate.query.all())
 
 @web_bp.route('/analysis')

@@ -8,6 +8,8 @@ from email_utils import drain_outbox
 
 def main():
     with app.app_context():
+        from submission_rounds import dispatch_round_reminders
+        round_notices = dispatch_round_reminders()
         reminders=check_and_send_deadline_reminders()
         delivered=drain_outbox()
         from models import db,RevokedToken
@@ -26,5 +28,5 @@ def main():
                     if candidate.is_file():candidate.unlink()
                 removed+=1
             except (ValueError,OSError):app.logger.exception('Dataset cleanup failed')
-        print(f'Reminders queued: {len(reminders)}; emails delivered: {delivered}; expired datasets removed: {removed}')
+        print(f'Report-round notices queued: {round_notices}; other reminders: {len(reminders)}; emails delivered: {delivered}; expired datasets removed: {removed}')
 if __name__=='__main__':main()

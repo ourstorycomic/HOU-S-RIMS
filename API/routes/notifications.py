@@ -251,12 +251,14 @@ def trigger_deadline_reminders():
     Trigger quét hạn deadline báo cáo và lịch họp Hội đồng để gửi email/thông báo nhắc việc
     """
     try:
+        from submission_rounds import dispatch_round_reminders
+        round_notices = dispatch_round_reminders()
         from event_mailer import check_and_send_deadline_reminders
         sent = check_and_send_deadline_reminders()
         return jsonify({
             'status': 'success',
             'message': f'Đã quét và gửi thành công {len(sent)} thông báo nhắc việc tự động!',
-            'reminders_count': len(sent),
+            'reminders_count': len(sent) + round_notices,
             'reminders': sent
         }), 200
     except Exception as e:

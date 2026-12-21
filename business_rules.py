@@ -125,8 +125,9 @@ def topic_progress(topic):
     """Workflow completion is distinct from acceptance quality and approval count."""
     from models import Submission,Progress,Milestone
     def approved(kind):
-        row=Submission.query.filter_by(topic_id=topic.id,type=kind).order_by(Submission.version.desc(),Submission.id.desc()).first()
-        return bool(row and row.status=='approved' and row.faculty_status=='approved')
+        from submission_rounds import completed, latest_active_type
+        row=latest_active_type(topic.id,kind)
+        return completed(row)
     score=20 if topic.status=='approved' else 0
     score+=20 if approved('outline') else 0
     milestones=Milestone.query.filter_by(topic_id=topic.id).all()

@@ -32,4 +32,9 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     from app import app
     from models import db
-    with app.app_context():print(migrate(db.engine,db.metadata,args.apply))
+    with app.app_context():
+        print(migrate(db.engine,db.metadata,args.apply))
+        if args.apply:
+            from submission_rounds import migrate_legacy_rounds
+            migrate_legacy_rounds()
+            db.session.commit()

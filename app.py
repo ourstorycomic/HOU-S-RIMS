@@ -280,5 +280,13 @@ def serve_static(filename):
 
 if __name__ == '__main__':
     with app.app_context():
-        db.create_all()
+        if db.engine.dialect.name == 'sqlite':
+            db.create_all()
+        else:
+            # Remote schemas must be updated through the reviewed migration,
+            # never implicitly when somebody starts the development server.
+            from sqlalchemy import inspect
+            missing = sorted(set(db.metadata.tables) - set(inspect(db.engine).get_table_names()))
+            if missing:
+                raise RuntimeError('Database schema update required before startup. Missing tables: ' + ', '.join(missing))
     app.run(debug=os.getenv('FLASK_DEBUG') == '1', port=5000)
