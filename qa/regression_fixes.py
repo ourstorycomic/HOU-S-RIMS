@@ -40,6 +40,7 @@ def run_regressions():
         case('mail:successful HTTP operation persists its queued mail',request_outbox)
         case('dataset:other worker snapshot replaces stale cached version',dataset_worker)
         case('ui:generated chat HTML quotes and names stay inert',generated_chat)
+        case('chat:group and private sends reach the API and preserve failed drafts',chat_sending)
         case('schema:PostgreSQL driver and schema compilation work without connection',postgres_schema)
         case('submission:unsafe supplemental URLs rejected before saving files',submission_link)
         case('analysis:Word report includes reliability item diagnostics',reliability_report)
@@ -349,6 +350,31 @@ def dataset_worker():
     expect(req(client(1),'POST','/api/clean',json={'dataset_id':did,'drop_duplicates':True}),[200])
     DATASETS[did]=old
     r=req(client(1),'POST','/api/analysis/descriptive',json={'dataset_id':did,'cols':['x']});expect(r,[200]);assert r.json['stats'][0]['n']==2
+
+def chat_sending():
+    output=subprocess.run(['node',str(ROOT/'qa/check_chat_send.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    result=json.loads(output.stdout)
+    assert result['checks']==10
+    for item in result['payloads']:
+        response=req(client(1),'POST',item['url'],json=item['payload'])
+        expect(response,[201])
+        saved=db.session.get(Message,response.json['data']['id'])
+        assert saved.sender_id==1 and saved.content==item['payload']['content']
+        assert saved.message_type==item['payload']['message_type']
+        assert (saved.group_id,saved.receiver_id)==((1,None) if item['url']=='/api/chat/1/messages' else (None,2))
+        recipient=client(2)
+        path='/api/chat/1/messages' if saved.group_id else '/api/chat/private/1/messages'
+        inbox=req(recipient,'GET',path)
+        expect(inbox,[200])
+        assert any(message['id']==saved.id for message in inbox.json)
+    expect(req(client(10),'POST','/api/chat/1/messages',json={'content':'QA lecturer reply'}),[201])
+    expect(req(client(3),'POST','/api/chat/1/messages',json={'content':'QA outsider'}),[403])
+    for uid,path in [(1,'/student/chat'),(10,'/lecturer/chat')]:
+        page=req(client(uid),'GET',path)
+        expect(page,[200])
+        assert 'assets/js/chat.js?v=20261221.1' in page.get_data(as_text=True)
+
 
 def generated_chat():
     # Execute the actual renderer against a minimal DOM; this is not a browser test.
