@@ -138,7 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
             endEl.min = startEl?.value > today ? startEl.value : today;
         }
     });
-    ['create', 'edit'].forEach(bindBatchAcademicYear);
+    ['create', 'edit'].forEach(prefix => {
+        bindBatchDateInputs(prefix);
+        bindBatchAcademicYear(prefix);
+    });
 });
 
 // APPROVE TOPIC (Giảng viên)
@@ -1098,6 +1101,61 @@ function batchToday() {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function syncBatchDateDisplay(input) {
+    if (!input) return;
+    const display = document.getElementById(`${input.id}Display`);
+    if (!display) return;
+    const parts = input.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    display.value = parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : '';
+    display.setCustomValidity('');
+    display.classList.toggle('is-invalid', false);
+    input.setCustomValidity('');
+    input.dataset.batchDateError = '';
+}
+
+function focusBatchDate(input) {
+    (document.getElementById(`${input.id}Display`) || input).focus();
+}
+
+function bindBatchDateInputs(prefix) {
+    ['Start', 'End'].forEach(part => {
+        const input = document.getElementById(`${prefix}Batch${part}`);
+        const display = document.getElementById(`${prefix}Batch${part}Display`);
+        if (!input || !display) return;
+        display.addEventListener('input', () => {
+            const text = display.value.trim();
+            const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            let iso = '', error = '';
+            if (text) {
+                const [day, month, year] = match ? match.slice(1).map(Number) : [0, 0, 0];
+                const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+                const lastDay = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+                if (year > 0 && day > 0 && day <= lastDay) {
+                    iso = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                } else {
+                    error = 'Vui lòng nhập ngày có thật theo định dạng dd/mm/yyyy.';
+                }
+            }
+            input.value = iso;
+            input.dataset.batchDateError = error;
+            input.setCustomValidity(error);
+            display.setCustomValidity(error);
+            display.classList.toggle('is-invalid', Boolean(error));
+            if (iso) input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        display.addEventListener('blur', () => {
+            if (display.validationMessage) display.reportValidity();
+        });
+        input.addEventListener('change', () => syncBatchDateDisplay(input));
+        document.getElementById(`${input.id}Picker`)?.addEventListener('click', () => {
+            if (typeof input.showPicker === 'function') input.showPicker();
+            else input.click();
+        });
+        document.getElementById(prefix === 'create' ? 'modalCreateBatch' : 'modalEditBatch')?.addEventListener('show.bs.modal', () => syncBatchDateDisplay(input));
+        syncBatchDateDisplay(input);
+    });
+}
+
 function batchAcademicYearError(value) {
     const match = value.trim().match(/^([1-9]\d{3})-([1-9]\d{3})$/);
     if (!match || Number(match[2]) !== Number(match[1]) + 1) return 'Năm học có dạng YYYY-YYYY, hai năm liên tiếp.';
@@ -1149,6 +1207,8 @@ function bindBatchAcademicYear(prefix) {
             startInput.value = today;
         }
         updateMinimum();
+        syncBatchDateDisplay(startInput);
+        syncBatchDateDisplay(endInput);
     };
     const fromAcademicYear = () => {
         if (updateBatchYearValidity(yearInput)) return;
@@ -1188,14 +1248,14 @@ function readBatchDates(prefix) {
         [document.getElementById(`${prefix}BatchEnd`), 'Ngày kết thúc']
     ];
     for (const [input, label] of inputs) {
-        if (input?.validity.badInput) {
+        if (input && (input.validity.badInput || input.dataset?.batchDateError)) {
             Swal.fire('Ngày không hợp lệ', `${label} không hợp lệ. Vui lòng chọn ngày có thật bằng biểu tượng lịch.`, 'warning');
-            input.focus();
+            focusBatchDate(input);
             return null;
         }
         if (!input || !input.value) {
             Swal.fire('Thiếu ngày', `Vui lòng chọn ${label.toLowerCase()} đợt NCKH.`, 'warning');
-            input?.focus();
+            if (input) focusBatchDate(input);
             return null;
         }
     }
@@ -1204,12 +1264,12 @@ function readBatchDates(prefix) {
     const today = batchToday();
     if (prefix === 'create' && startDate < today) {
         Swal.fire('Ngày bắt đầu đã qua', `Ngày bắt đầu đợt mới phải từ hôm nay (${today.split('-').reverse().join('/')}) trở đi.`, 'warning');
-        inputs[0][0].focus();
+        focusBatchDate(inputs[0][0]);
         return null;
     }
     if (startDate >= endDate) {
         Swal.fire('Khoảng thời gian không hợp lệ', 'Ngày kết thúc phải sau ngày bắt đầu đợt NCKH.', 'warning');
-        inputs[1][0].focus();
+        focusBatchDate(inputs[1][0]);
         return null;
     }
 

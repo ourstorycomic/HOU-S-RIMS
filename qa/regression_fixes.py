@@ -63,6 +63,7 @@ def batch_date_forms():
     results=json.loads(output.stdout)
     assert results['passed']==19
     assert results['academic_year_checks']==21
+    assert results['day_first_checks']==19
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':
@@ -113,6 +114,9 @@ def batch_date_forms():
         expect(response,[201]);assert db.session.get(Batch,response.json['batch']['id']).academic_year=='2026-2027'
         page=req(client(20),'GET','/faculty/batches');expect(page,[200]);body=page.get_data(as_text=True)
         assert 'Hai năm liên tiếp, tự đồng bộ' not in body
+        for mode in ('create','edit'):
+            for part in ('Start','End'):
+                assert f'<input type="text" id="{mode}Batch{part}Display"' in body
         assert '<option value="2024-2025">' not in body and '<option value="2026-2027">' in body
         expect(req(client(21),'GET','/admin',follow_redirects=True),[200])
 
