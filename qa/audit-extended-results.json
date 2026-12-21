@@ -154,7 +154,7 @@
           "response": {
             "message": {
               "content": "QA JWT test",
-              "created_at": "2026-12-21 09:24:31",
+              "created_at": "2026-12-21 15:25:06",
               "file_name": null,
               "file_url": null,
               "group_id": null,
@@ -312,14 +312,14 @@
               "faculty_reviewed_at": null,
               "faculty_reviewer_name": null,
               "faculty_status": "pending",
-              "feedback": "[16:24:32 21/12/2026] QA please revise",
-              "feedback_at": "21/12/2026 09:24",
+              "feedback": "[22:25:07 21/12/2026] QA please revise",
+              "feedback_at": "21/12/2026 15:25",
               "feedback_file_name": null,
               "feedback_file_url": null,
               "feedback_list": [
                 {
                   "text": "QA please revise",
-                  "time": "16:24:32 21/12/2026"
+                  "time": "22:25:07 21/12/2026"
                 }
               ],
               "file_name": "example.pdf",
@@ -331,7 +331,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "revision_required",
-              "submitted_at": "21/12/2026 09:24",
+              "submitted_at": "21/12/2026 15:25",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,
@@ -498,7 +498,7 @@
           "response": [
             {
               "code": "DT-002",
-              "created_at": "21/12/2026 09:24",
+              "created_at": "21/12/2026 15:25",
               "description": null,
               "group": {
                 "id": 2,
@@ -609,7 +609,7 @@
           "response": {
             "group": {
               "batch_id": 1,
-              "created_at": "21/12/2026 09:24",
+              "created_at": "21/12/2026 15:25",
               "id": 3,
               "leader_id": 5,
               "leader_name": "QA student 5",
@@ -723,7 +723,7 @@
             "chat_groups": [
               {
                 "batch_id": 1,
-                "created_at": "21/12/2026 09:24",
+                "created_at": "21/12/2026 15:25",
                 "id": 1,
                 "last_message": "QA private group content",
                 "last_message_id": 1,
@@ -823,8 +823,8 @@
             "notifications": [
               {
                 "content": "QA notification",
-                "created_at": "21/12/2026 16:24",
-                "created_at_iso": "2026-12-21T09:24:35.088762+00:00",
+                "created_at": "21/12/2026 22:25",
+                "created_at_iso": "2026-12-21T15:25:09.307751+00:00",
                 "id": 1,
                 "is_read": false,
                 "presentation": {
@@ -945,7 +945,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 16:24"
+                  "time": "21/12/2026 22:25"
                 }
               ],
               "id": 1,
@@ -969,11 +969,11 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 16:24",
+              "submitted_at": "21/12/2026 22:25",
               "version": 1
             },
             "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
-            "transcript_url": "uploads/profile-evidence/7ac1906b42a14c8980634109fde97513.pdf",
+            "transcript_url": "uploads/profile-evidence/e71fee1a911945d6a4cec75ce763ebb9.pdf",
             "verification": {
               "evidence_id": 1,
               "issuer": "",
@@ -997,7 +997,7 @@
           "path": "/api/user/upload-avatar",
           "status": 200,
           "response": {
-            "avatar_url": "uploads/avatars/avatar_1_9728dac85e344dd1a73b99b6a6ca8a09.png",
+            "avatar_url": "uploads/avatars/avatar_1_2a3276f6695544fabc81eb0343f8dee4.png",
             "message": "Đã cập nhật ảnh đại diện."
           }
         }
@@ -1062,7 +1062,7 @@
               "reviewer_id": null,
               "reviewer_name": null,
               "status": "submitted",
-              "submitted_at": "21/12/2026 09:24",
+              "submitted_at": "21/12/2026 15:25",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,
@@ -1139,9 +1139,9 @@
           "path": "/api/councils/1/upload-minutes",
           "status": 200,
           "response": {
-            "filename": "bienban_hd_1_dc0f82d20c0f4422af234ed118475a0c.pdf",
+            "filename": "bienban_hd_1_6fb35557123543c1a684e8834f406a2c.pdf",
             "message": "Đã tải lên biên bản cứng và gửi thông báo kết quả thành công!",
-            "minute_file_url": "uploads/councils/minutes/bienban_hd_1_dc0f82d20c0f4422af234ed118475a0c.pdf"
+            "minute_file_url": "uploads/councils/minutes/bienban_hd_1_6fb35557123543c1a684e8834f406a2c.pdf"
           }
         }
       ]
@@ -1155,8 +1155,8 @@
           "path": "/api/councils/1/upload-decision",
           "status": 200,
           "response": {
-            "decision_file_url": "uploads/councils/decisions/quyetdinh_hd_1_33430efa5d1148e59ab9c920623fb6bd.pdf",
-            "filename": "quyetdinh_hd_1_33430efa5d1148e59ab9c920623fb6bd.pdf",
+            "decision_file_url": "uploads/councils/decisions/quyetdinh_hd_1_6f7661d5023f4dd9adb787e4acca685a.pdf",
+            "filename": "quyetdinh_hd_1_6f7661d5023f4dd9adb787e4acca685a.pdf",
             "message": "Đã tải lên Quyết định thành lập Hội đồng thành công!"
           }
         }
@@ -1451,7 +1451,7 @@
           "response": {
             "group": {
               "batch_id": 1,
-              "created_at": "21/12/2026 09:24",
+              "created_at": "21/12/2026 15:25",
               "id": 1,
               "leader_id": 1,
               "leader_name": "QA student 1",
@@ -1716,7 +1716,7 @@
           "response": [
             {
               "batch_id": 1,
-              "created_at": "2026-12-21 09:24:40",
+              "created_at": "2026-12-21 15:25:13",
               "description": null,
               "group_id": 1,
               "id": 1,
@@ -1726,7 +1726,7 @@
             },
             {
               "batch_id": 1,
-              "created_at": "2026-12-21 09:24:40",
+              "created_at": "2026-12-21 15:25:13",
               "description": null,
               "group_id": 2,
               "id": 2,
@@ -1839,7 +1839,7 @@
                 "reviewer_id": null,
                 "reviewer_name": null,
                 "status": "approved",
-                "submitted_at": "21/12/2026 09:24",
+                "submitted_at": "21/12/2026 15:25",
                 "topic_id": 1,
                 "type": "final",
                 "uploader_id": 1,
@@ -1866,7 +1866,7 @@
                 "reviewer_id": null,
                 "reviewer_name": null,
                 "status": "approved",
-                "submitted_at": "21/12/2026 09:24",
+                "submitted_at": "21/12/2026 15:25",
                 "topic_id": 1,
                 "type": "outline",
                 "uploader_id": 1,
@@ -2000,7 +2000,7 @@
           "status": 200,
           "response": [
             {
-              "deadline": "2026-12-31 16:24:41",
+              "deadline": "2026-12-31 22:25:14",
               "milestone_id": 1,
               "name": "Required progress QA",
               "progress": [],
@@ -2122,17 +2122,17 @@
           "response": [
             {
               "description": "Cột mốc NCKH: Required progress QA",
-              "end": "2026-12-31 16:24:41",
+              "end": "2026-12-31 22:25:14",
               "id": "ms_1",
-              "start": "2026-12-31 16:24:41",
+              "start": "2026-12-31 22:25:14",
               "status": "milestone",
               "title": "🚩 Deadline: Required progress QA"
             },
             {
               "description": "Cột mốc NCKH: Other topic milestone",
-              "end": "2027-01-05 16:24:41",
+              "end": "2027-01-05 22:25:14",
               "id": "ms_2",
-              "start": "2027-01-05 16:24:41",
+              "start": "2027-01-05 22:25:14",
               "status": "milestone",
               "title": "🚩 Deadline: Other topic milestone"
             }
@@ -2212,7 +2212,7 @@
               "sender_id": 1,
               "sender_name": "QA student 1",
               "sender_role": "student",
-              "timestamp": "16:24 21/12/2026"
+              "timestamp": "22:25 21/12/2026"
             }
           ]
         }
@@ -2353,7 +2353,7 @@
           "response": [
             {
               "code": "DT-002",
-              "created_at": "21/12/2026 09:24",
+              "created_at": "21/12/2026 15:25",
               "description": null,
               "group": {
                 "id": 2,
@@ -3219,8 +3219,8 @@
             "message": "Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU",
             "submission": {
               "external_link": null,
-              "faculty_feedback": "[16:24:47 21/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
-              "faculty_reviewed_at": "21/12/2026 09:24",
+              "faculty_feedback": "[22:25:20 21/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
+              "faculty_reviewed_at": "21/12/2026 15:25",
               "faculty_reviewer_name": "QA faculty 20",
               "faculty_status": "approved",
               "feedback": null,
@@ -3237,7 +3237,7 @@
               "reviewer_id": null,
               "reviewer_name": null,
               "status": "approved",
-              "submitted_at": "21/12/2026 09:24",
+              "submitted_at": "21/12/2026 15:25",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,

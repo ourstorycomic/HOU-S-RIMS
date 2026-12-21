@@ -77,6 +77,8 @@
     }
   ],
   "verification": {
+    "source_checkpoint": "fb999b2d9d4c9da63062670a20104d5a2d4f17b1",
+    "tested_at": "2026-12-21T22:32:12.041564+07:00",
     "backend_checks": 3022,
     "backend_suites": 8,
     "workflow_scenarios": 60,
@@ -84,8 +86,9 @@
     "chrome_headless_checks": 40,
     "chrome_runtime_exceptions": 0,
     "chrome_internal_http_failures": 0,
-    "browser_profiles": "isolated synthetic QA",
     "live_http_checks": 9,
+    "new_upstream_main_commits": 0,
+    "merge_of_new_version_performed": false,
     "production_integrations_verified": false
   }
 }
