@@ -118,6 +118,42 @@ def documents():
     assert SubmissionRoundNotice.query.filter_by(round_id=rid).count()==6
 
 
+def initial_report_templates():
+    data=payload(report_type='outline')
+    invalid=req(client(20),'POST','/api/submission-rounds',data={'config':json.dumps(data),
+        'report_templates':(io.BytesIO(b'not PDF'),'bad.pdf')})
+    expect(invalid,[400]);assert SubmissionRound.query.count()==0
+    missing={key:value for key,value in data.items() if key!='deadline'}
+    expect(req(client(20),'POST','/api/submission-rounds',json=missing),[400])
+    response=req(client(20),'POST','/api/submission-rounds',data={'config':json.dumps(data),
+        'report_templates':[(io.BytesIO(b'%PDF-1.4\nQA template'),'Mau_bao_cao.pdf'),(io.BytesIO(b'PK\x03\x04QA template'),'Mau_de_cuong.docx')]})
+    expect(response,[201]);round=response.json['round'];rid=round['id']
+    assert len(round['documents'])==2 and all(doc['kind']=='template' for doc in round['documents'])
+    expect(req(client(1),'GET',round['documents'][0]['url']),[403])
+    expect(req(client(20),'POST',f'/api/submission-rounds/{rid}/publish',json={}),[200])
+    listed=req(client(1),'GET','/api/submission-rounds?topic_id=1');expect(listed,[200])
+    assert len(listed.json['rounds'][0]['documents'])==2
+    expect(req(client(1),'GET',listed.json['rounds'][0]['documents'][0]['url']),[200])
+    expect(req(client(20),'PUT',f'/api/submission-rounds/{rid}',data={'config':json.dumps({'reason':'QA bổ sung mẫu báo cáo'}),
+        'report_templates':(io.BytesIO(b'%PDF-1.4\nQA v2'),'Mau_bo_sung.pdf')}),[200])
+    assert SubmissionRoundDocument.query.filter_by(round_id=rid,kind='template').count()==3
+
+
+def template_save_rollback():
+    import API.routes.submission_rounds as routes
+    original=routes.save_file
+    saved=[]
+    def fail_second(file,namespace):
+        if saved:raise OSError('QA simulated storage failure')
+        name,path=original(file,namespace);saved.append(path);return name,path
+    with patch.object(routes,'save_file',side_effect=fail_second),patch.object(app.logger,'error'):
+        response=req(client(20),'POST','/api/submission-rounds',data={'config':json.dumps(payload()),
+            'report_templates':[(io.BytesIO(b'%PDF-1.4\nQA'),'first.pdf'),(io.BytesIO(b'%PDF-1.4\nQA'),'second.pdf')]})
+    expect(response,[500])
+    assert SubmissionRound.query.count()==0 and SubmissionRoundDocument.query.count()==0
+    assert saved and not saved[0].exists()
+
+
 def files_and_history():
     outsiders()
     requirements=[dict(key='main',label='Báo cáo chính',required=True,extensions=['pdf'],max_mb=1),
@@ -247,7 +283,7 @@ if __name__=='__main__':
     with app.app_context():
         db.create_all()
         for name, check in [('scope and permissions',permissions),('faculty abbreviations match their own unit',faculty_aliases),('validation and drafts',validation),('publication and transactional outbox',publication),
-            ('guidelines and document ownership',documents),('required files and history',files_and_history),('independent versions and review flows',independent_versions),
+            ('guidelines and document ownership',documents),('templates saved with the initial form',initial_report_templates),('failed template upload rolls back the draft',template_save_rollback),('required files and history',files_and_history),('independent versions and review flows',independent_versions),
             ('revision after close and private extension',deadlines_revision_extension),('late and future windows',late_and_future),('cancelled outlines do not block later reporting',cancelled_outline),
             ('scheduled publication and reminder deduplication',scheduling_and_reminders),('audited changes and explicit targets',updates_and_targets),
             ('legacy migration preserves submissions',legacy_migration),('faculty admin and student pages',pages)]:

@@ -17,6 +17,8 @@ from submission_rounds import (TYPE_LABELS, DOCUMENT_KINDS, can_manage, require_
     validate_file, save_file, published, submission_error, effective_deadline, faculty_key)
 
 submission_rounds_bp = Blueprint('submission_rounds', __name__, url_prefix='/api/submission-rounds')
+DOCUMENT_RULE = dict(label='Mẫu báo cáo / tài liệu hướng dẫn', required=True,
+    extensions=['pdf', 'doc', 'docx', 'xlsx', 'pptx', 'zip'], max_mb=20)
 
 
 def staff():
@@ -35,6 +37,48 @@ def get_round(id, manage=False):
         require_manager(current_user(), round)
     elif not visible_to(current_user(), round):
         abort(403)
+    return round
+
+
+def save_round_form(user, round=None):
+    """Save the configuration and initial templates in a single transaction."""
+    if request.is_json:
+        data = request.get_json() or {}
+    elif request.mimetype == 'multipart/form-data':
+        try:
+            data = json.loads(request.form.get('config', ''))
+        except (TypeError, ValueError):
+            raise ValueError('Thông tin biểu mẫu đợt nộp không hợp lệ.')
+        if not isinstance(data, dict) or set(request.files) - {'report_templates'}:
+            raise ValueError('Thông tin biểu mẫu hoặc danh sách mẫu báo cáo không hợp lệ.')
+    else:
+        raise ValueError('Cần gửi thông tin biểu mẫu đợt nộp.')
+    files = request.files.getlist('report_templates')
+    if len(files) > 8:
+        raise ValueError('Mỗi lần lưu đính kèm tối đa 8 mẫu báo cáo.')
+    sizes = [validate_file(file, DOCUMENT_RULE) for file in files]
+    if sum(sizes) > 45 * 1024 * 1024:
+        raise ValueError('Tổng tệp mẫu báo cáo tối đa 45 MB.')
+    saved = []
+    try:
+        if round is None:
+            round = create_round(user, data)
+        else:
+            update_round(user, round, data)
+        for file, size in zip(files, sizes):
+            name, path = save_file(file, 'report-rounds')
+            saved.append(path)
+            db.session.add(SubmissionRoundDocument(round=round, kind='template', original_name=file.filename,
+                storage_name=name, size_bytes=size, revision=round.revision))
+        if files:
+            audit('attach_report_templates', 'submission_round', round.id,
+                  {'count': len(files), 'revision': round.revision, 'reason': data.get('reason', '')})
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        for path in saved:
+            path.unlink(missing_ok=True)
+        raise
     return round
 
 
@@ -61,8 +105,7 @@ def rounds():
     user = current_user()
     if request.method == 'POST':
         staff()
-        round = create_round(user, request.get_json() or {})
-        db.session.commit()
+        round = save_round_form(user)
         return jsonify(round=round_dict(round, user), message='Đã lưu bản nháp. Kiểm tra trước khi công bố.'), 201
     topic_id = request.args.get('topic_id', type=int)
     if topic_id:
@@ -97,8 +140,7 @@ def detail(id):
     user = current_user()
     round = get_round(id, request.method == 'PUT')
     if request.method == 'PUT':
-        update_round(user, round, request.get_json() or {})
-        db.session.commit()
+        round = save_round_form(user, round)
     targets = [target_row(target) for target in round.targets if target_access(user, target)]
     statistics = {key: sum(target['status'] == key for target in targets) for key in (
         'not_submitted', 'completed', 'revision_required', 'pending_faculty', 'pending_mentor')}
@@ -208,7 +250,7 @@ def upload_document(id):
     files = request.files.getlist('files')
     if not files or len(files) > 8:
         raise ValueError('Chọn từ 1 đến 8 tệp hướng dẫn mỗi lần.')
-    rule = dict(label='Tài liệu hướng dẫn', required=True, extensions=['pdf', 'doc', 'docx', 'xlsx', 'pptx', 'zip'], max_mb=20)
+    rule = DOCUMENT_RULE
     sizes = [validate_file(file, rule) for file in files]
     if sum(sizes) > 45 * 1024 * 1024:
         raise ValueError('Tổng tệp mỗi lần tải tối đa 45 MB.')

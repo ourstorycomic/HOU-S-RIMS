@@ -79,8 +79,22 @@
         countSelected();
     }
     function countSelected() { $('round-selected-count').textContent = $('round-topic-options').querySelectorAll('input:checked').length + ' đề tài được chọn'; }
+    function selectedTemplates() {
+        const files = [...$('round-report-templates').files];
+        if (files.length > 8) throw new Error('Mỗi lần lưu chọn tối đa 8 tệp mẫu báo cáo.');
+        let total = 0;
+        for (const file of files) {
+            if (!['pdf','doc','docx','xlsx','pptx','zip'].includes(file.name.split('.').pop().toLowerCase())) throw new Error('Mẫu báo cáo chỉ nhận PDF, DOC, DOCX, XLSX, PPTX hoặc ZIP.');
+            if (!file.size || file.size > 20*1024*1024) throw new Error('Mỗi tệp mẫu phải có nội dung và không quá 20 MB.');
+            total += file.size;
+        }
+        if (total > 45*1024*1024) throw new Error('Tổng tệp mẫu báo cáo tối đa 45 MB.');
+        return files;
+    }
     async function showEditor(round = null) {
         editing = round; form.reset(); error($('round-form-error'));
+        $('round-template-selection').textContent = '';
+        $('round-existing-templates').innerHTML = (round?.documents || []).filter(doc=>doc.kind==='template').map(doc=>`<p class="mb-1">Đã đính kèm: <a href="${esc(doc.url)}">${esc(doc.name)}</a></p>`).join('');
         fields.id.value = round?.id || '';
         for (const name of ['name','description','content_requirements','contact','faculty','report_type','review_flow','submitter_role','batch_id']) {
             if (round && round[name] != null) fields[name].value = round[name];
@@ -90,7 +104,7 @@
             fields.report_type.value = new URLSearchParams(location.search).get('new') || 'progress';
             if (!['outline','progress','final','slide'].includes(fields.report_type.value)) fields.report_type.value = 'progress';
         }
-        for (const name of ['opens_at','deadline','review_deadline']) fields[name].value = format(round?.[name] || (name === 'opens_at' ? nowISO() : name === 'deadline' ? nowISO(14) : ''));
+        for (const name of ['opens_at','deadline','review_deadline']) fields[name].value = format(round?.[name] || (name === 'opens_at' ? nowISO() : ''));
         for (const name of ['required','allow_late','allow_resubmission']) fields[name].checked = round ? round[name] : name !== 'allow_late';
         fields.reminders.checked = round ? round.reminder_days.length > 0 : true;
         for (const name of ['batch_id','report_type','faculty','review_flow','submitter_role','required']) fields[name].disabled = !!round && round.status !== 'draft' || name === 'faculty' && !options.is_admin;
@@ -107,7 +121,7 @@
     function preview(data, documents = []) {
         const type = options.types[data.report_type] || '';
         const topics = data.topic_ids ? data.topic_ids.length : data.target_count;
-        $('round-preview-body').innerHTML = `<h4>${esc(data.name)}</h4><p><strong>${esc(type)}</strong> · ${topics || 0} đề tài · ${esc(data.faculty || 'Phạm vi cấp trường')}</p><div class="alert alert-info">Nhận từ ${esc(format(data.opens_at))} đến ${esc(format(data.deadline))} (giờ Việt Nam)</div><h6>Thông báo triển khai</h6><p class="round-preserve">${esc(data.description)}</p><h6>Nội dung cần báo cáo</h6><p class="round-preserve">${esc(data.content_requirements)}</p><h6>Hồ sơ cần nộp</h6><ul>${data.file_requirements.map(item => `<li>${esc(item.label)} ${item.required ? '(bắt buộc)' : '(tùy chọn)'} · ${esc(item.extensions.join(', '))} · ${item.max_mb} MB</li>`).join('')}</ul><p>Luồng duyệt: ${data.review_flow === 'mentor' ? 'GVHD' : 'GVHD → Khoa'}. ${data.required ? 'Đợt bắt buộc để đủ điều kiện nghiệm thu.' : 'Đợt bổ sung.'}</p><h6>Tài liệu hướng dẫn</h6>${documents.length ? documents.map(doc => `<p><a href="${esc(doc.url)}">${esc(doc.kind_label)}: ${esc(doc.name)}</a></p>`).join('') : '<p class="text-muted">Chưa đính kèm. Có thể bổ sung tài liệu sau khi lưu bản nháp.</p>'}<p><strong>Hỗ trợ:</strong> ${esc(data.contact)}</p>`;
+        $('round-preview-body').innerHTML = `<h4>${esc(data.name)}</h4><p><strong>${esc(type)}</strong> · ${topics || 0} đề tài · ${esc(data.faculty || 'Phạm vi cấp trường')}</p><div class="alert alert-info">Nhận từ ${esc(format(data.opens_at))} đến ${esc(format(data.deadline))} (giờ Việt Nam)</div><h6>Thông báo triển khai</h6><p class="round-preserve">${esc(data.description)}</p><h6>Nội dung cần báo cáo</h6><p class="round-preserve">${esc(data.content_requirements)}</p><h6>Hồ sơ cần nộp</h6><ul>${data.file_requirements.map(item => `<li>${esc(item.label)} ${item.required ? '(bắt buộc)' : '(tùy chọn)'} · ${esc(item.extensions.join(', '))} · ${item.max_mb} MB</li>`).join('')}</ul><p>Luồng duyệt: ${data.review_flow === 'mentor' ? 'GVHD' : 'GVHD → Khoa'}. ${data.required ? 'Đợt bắt buộc để đủ điều kiện nghiệm thu.' : 'Đợt bổ sung.'}</p><h6>Tài liệu hướng dẫn</h6>${documents.length ? documents.map(doc => `<p>${doc.url ? `<a href="${esc(doc.url)}">${esc(doc.kind_label)}: ${esc(doc.name)}</a>` : `${esc(doc.kind_label)}: ${esc(doc.name)} (sẽ đính kèm khi lưu)`}</p>`).join('') : '<p class="text-muted">Chưa đính kèm. Có thể bổ sung tài liệu sau khi lưu bản nháp.</p>'}<p><strong>Hỗ trợ:</strong> ${esc(data.contact)}</p>`;
         const modal = $('roundPreviewModal'); document.body.append(modal);
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
@@ -138,12 +152,23 @@
         event.preventDefault();
         act(async () => {
             const data = readConfig();
-            const result = await api(editing ? '/' + editing.id : '', data, editing ? 'PUT' : 'POST');
+            const templates = selectedTemplates();
+            let payload = data;
+            if (templates.length) {
+                payload = new FormData();
+                payload.append('config', JSON.stringify(data));
+                templates.forEach(file=>payload.append('report_templates',file));
+            }
+            const result = await api(editing ? '/' + editing.id : '', payload, editing ? 'PUT' : 'POST');
             error($('round-form-error')); $('round-editor').classList.add('d-none');
             await refresh(); await showDetail(result.round.id);
         });
     });
-    $('round-preview-form').onclick = () => { try { preview({...readConfig(),target_count:editing?.target_count},editing?.documents); } catch(failure) { error($('round-form-error'), failure.message); } };
+    $('round-preview-form').onclick = () => { try { preview({...readConfig(),target_count:editing?.target_count},[...(editing?.documents || []),...selectedTemplates().map(file=>({kind_label:'Mẫu báo cáo',name:file.name}))]); } catch(failure) { error($('round-form-error'), failure.message); } };
+    $('round-report-templates').onchange = () => {
+        $('round-template-selection').textContent = [...$('round-report-templates').files].map(file=>file.name).join(' · ');
+        try { selectedTemplates(); error($('round-form-error')); } catch(failure) { error($('round-form-error'),failure.message); }
+    };
     $('round-editor-close').onclick = () => $('round-editor').classList.add('d-none');
     $('round-new').onclick = () => act(() => showEditor());
     $('round-add-requirement').onclick = () => { if ($('round-requirements').children.length < 8) addRequirement(); };
