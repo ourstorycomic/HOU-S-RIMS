@@ -1098,6 +1098,32 @@ function batchToday() {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function batchAcademicYearError(value) {
+    const match = value.trim().match(/^([1-9]\d{3})-([1-9]\d{3})$/);
+    if (!match || Number(match[2]) !== Number(match[1]) + 1) return 'Năm học có dạng YYYY-YYYY, hai năm liên tiếp.';
+    const currentYear = Number(batchToday().slice(0, 4));
+    if (Number(match[1]) < currentYear) return `Năm bắt đầu của năm học phải lớn hơn hoặc bằng năm hiện tại (${currentYear}).`;
+    return '';
+}
+
+function updateBatchYearValidity(input) {
+    const error = batchAcademicYearError(input.value);
+    input.setCustomValidity(error);
+    input.classList.toggle('is-invalid', Boolean(error));
+    return error;
+}
+
+function readBatchAcademicYear(prefix) {
+    const input = document.getElementById(`${prefix}BatchYear`);
+    const error = updateBatchYearValidity(input);
+    if (error) {
+        Swal.fire('Năm học không hợp lệ', error, 'warning');
+        input.focus();
+        return null;
+    }
+    return input.value.trim();
+}
+
 function bindBatchAcademicYear(prefix) {
     const yearInput = document.getElementById(`${prefix}BatchYear`);
     const startInput = document.getElementById(`${prefix}BatchStart`);
@@ -1125,8 +1151,8 @@ function bindBatchAcademicYear(prefix) {
         updateMinimum();
     };
     const fromAcademicYear = () => {
+        if (updateBatchYearValidity(yearInput)) return;
         const match = yearInput.value.trim().match(/^([1-9]\d{3})-([1-9]\d{3})$/);
-        if (!match || Number(match[2]) !== Number(match[1]) + 1) return;
         yearInput.value = `${match[1]}-${match[2]}`;
         applyYears(Number(match[1]));
     };
@@ -1136,12 +1162,18 @@ function bindBatchAcademicYear(prefix) {
         if (!match || input.validity.badInput || (prefix === 'create' && input.value < batchToday())) return;
         const firstYear = Number(match[1]) - (changedDate === 'end' ? 1 : 0);
         if (firstYear < 1000 || firstYear > 9998) return;
-        yearInput.value = `${firstYear}-${firstYear + 1}`;
+        const year = `${firstYear}-${firstYear + 1}`;
+        if (batchAcademicYearError(year)) return;
+        yearInput.value = year;
+        updateBatchYearValidity(yearInput);
         applyYears(firstYear, changedDate);
     };
 
     yearInput.addEventListener('input', fromAcademicYear);
-    yearInput.addEventListener('change', fromAcademicYear);
+    yearInput.addEventListener('change', () => {
+        fromAcademicYear();
+        if (yearInput.validationMessage) yearInput.reportValidity();
+    });
     startInput.addEventListener('change', () => fromDate(startInput, 'start'));
     endInput.addEventListener('change', () => fromDate(endInput, 'end'));
     if (prefix === 'create') {
@@ -1191,13 +1223,14 @@ function readBatchDates(prefix) {
 // THÊM ĐỢT NCKH MỚI
 async function submitCreateBatch() {
     const name = document.getElementById('createBatchName').value.trim();
-    const year = document.getElementById('createBatchYear').value;
     const type = document.getElementById('createBatchType').value;
     const desc = document.getElementById('createBatchDesc').value.trim();
     const docPath = document.getElementById('createBatchDoc').value;
     const docName = docPath ? docPath.split('\\').pop() : '';
     
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai', 'warning');
+    const year = readBatchAcademicYear('create');
+    if (!year) return;
     const dates = readBatchDates('create');
     if (!dates) return;
     const { startDate, endDate, submitDeadline } = dates;
@@ -1320,7 +1353,6 @@ async function submitEditBatch() {
     }
     const id = document.getElementById('editBatchId')?.value;
     const name = document.getElementById('editBatchName')?.value?.trim();
-    const year = document.getElementById('editBatchYear')?.value || '2025-2026';
     const type = document.getElementById('editBatchType')?.value || 'NCKH Standard';
 
     const status = document.getElementById('editBatchStatus')?.value || 'active';
@@ -1328,6 +1360,8 @@ async function submitEditBatch() {
     
     if (!id) return Swal.fire('Lỗi', 'Không tìm thấy ID của đợt cần chỉnh sửa.', 'error');
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai.', 'warning');
+    const year = readBatchAcademicYear('edit');
+    if (!year) return;
     const dates = readBatchDates('edit');
     if (!dates) return;
     const { startDate, endDate, submitDeadline } = dates;

@@ -35,6 +35,9 @@ class FixedDate extends Date {
 function makeField(value) {
     return {
         value, files: [], validity: { badInput: false }, listeners: {},
+        classList: { toggle() {} },
+        setCustomValidity(message) { this.validationMessage = message; this.validity.customError = Boolean(message); },
+        reportValidity() { return !this.validationMessage; },
         setAttribute(name, value) { this[name] = value; },
         removeAttribute(name) { delete this[name]; },
         focus() {},
@@ -112,6 +115,17 @@ async function checkAcademicYearSync() {
         assert.equal(start.value, '2027-09-01');
         assert.equal(end.value, '2028-08-31');
         checks.push(`${mode}: complete academic year fills empty dates`);
+        for (const past of ['2024-2025', '2025-2026']) {
+            year.input(past);
+            assert.match(year.validationMessage, /năm hiện tại \(2026\)/);
+            assert.equal(start.value, '2027-09-01');
+            assert.equal(end.value, '2028-08-31');
+            await vm.runInContext(mode === 'create' ? 'submitCreateBatch()' : 'submitEditBatch()', context);
+            assert.equal(calls.length, 0, 'A past academic year reached the API');
+        }
+        year.input('2027-2028');
+        assert.equal(year.validationMessage, '');
+        checks.push(`${mode}: past academic years are rejected without changing dates`);
 
         start.value = '2027-03-05';
         end.value = '2028-02-29';
@@ -166,6 +180,7 @@ async function checkAcademicYearSync() {
     loadApp(current);
     assert.equal(current.createBatchStart.value, '2026-12-21');
     assert.equal(current.createBatchEnd.value, '2027-08-31');
+    assert.equal(current.createBatchYear.validationMessage, '');
     checks.push('create: current-year defaults respect the current-date minimum');
     current.createBatchStart.change('2026-12-04');
     assert.equal(current.createBatchYear.value, '2026-2027');
@@ -202,7 +217,7 @@ async function run() {
             const badInput = suffix === 'End' && Boolean(scenario.badEnd);
             const rangeUnderflow = suffix === 'End' && Boolean(scenario.rangeUnderflow);
             fields[prefix + suffix] = {
-                value, files: [], validity: { badInput, rangeUnderflow },
+                ...makeField(value), validity: { badInput, rangeUnderflow },
                 checkValidity: () => !badInput && !rangeUnderflow,
                 focus: () => focused.push(suffix)
             };

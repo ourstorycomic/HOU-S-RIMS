@@ -3,7 +3,7 @@ from models import db, Batch
 from datetime import datetime
 from uuid import uuid4
 from academic_year import current_academic_year
-import re
+from business_rules import academic_year_error
 
 batches_bp = Blueprint('batches', __name__, url_prefix='/api/batches')
 
@@ -45,9 +45,12 @@ def create_batch():
     if not name:
         return jsonify({'error': 'Thiếu trường bắt buộc: Tên đợt (name)'}), 400
 
-    academic_year = (data.get('academic_year') or current_academic_year()).strip()
-    if not re.fullmatch(r'\d{4}-\d{4}',academic_year) or int(academic_year[5:])!=int(academic_year[:4])+1:
-        return jsonify(error='Năm học có dạng YYYY-YYYY, hai năm liên tiếp.'),400
+    academic_year = data.get('academic_year') or current_academic_year()
+    if isinstance(academic_year,str):
+        academic_year = academic_year.strip()
+    year_error = academic_year_error(academic_year)
+    if year_error:
+        return jsonify(error=year_error),400
     if data.get('status','active') not in ('active','completed','hidden'):
         return jsonify(error='Trạng thái đợt không hợp lệ.'),400
     # Ràng buộc nghiệp vụ: Mỗi năm học chỉ được triển khai duy nhất 1 đợt NCKH
@@ -131,7 +134,7 @@ def create_batch():
             end_date=end_date,
             submission_deadline=submission_deadline,
             status=data.get('status', 'active'),
-            academic_year=data.get('academic_year', current_academic_year()),
+            academic_year=academic_year,
             description=data.get('description'),
             guidance_doc=doc_filename_str
         )
@@ -222,6 +225,12 @@ def get_batches():
 def update_batch(batch_id):
     batch = Batch.query.get_or_404(batch_id)
     data = request.form
+    new_academic_year = batch.academic_year
+    if 'academic_year' in data:
+        new_academic_year = data.get('academic_year','').strip()
+        year_error = academic_year_error(new_academic_year)
+        if year_error:
+            return jsonify(error=year_error),400
     
     import os
     from werkzeug.utils import secure_filename
@@ -269,11 +278,7 @@ def update_batch(batch_id):
         batch.status = data['status']
     if 'description' in data:
         batch.description = data['description']
-    if data.get('academic_year'):
-        value=data['academic_year']
-        if not re.fullmatch(r'\d{4}-\d{4}',value) or int(value[5:])!=int(value[:4])+1:
-            return jsonify(error='Năm học không hợp lệ.'),400
-        batch.academic_year = value
+    batch.academic_year = new_academic_year
     if batch.status=='active' and Batch.query.filter(Batch.academic_year==batch.academic_year,Batch.status=='active',Batch.id!=batch.id).first():
         return jsonify(error='Năm học đã có một đợt NCKH đang mở.'),409
     batch.type='NCKH'

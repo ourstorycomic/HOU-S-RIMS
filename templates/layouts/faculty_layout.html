@@ -76,13 +76,10 @@
                         <div class="col-md-4">
                             <label class="form-label">Năm học áp dụng</label>
                             <input type="text" id="createBatchYear" class="form-control" placeholder="YYYY-YYYY" value="{{ current_academic_year }}" list="faculty-year-options">
-                            <div class="form-text">Hai năm liên tiếp, tự đồng bộ với năm trong hai ô ngày.</div>
                             <datalist id="faculty-year-options">
-                                <option value="2024-2025"></option>
-                                <option value="2025-2026"></option>
-                                <option value="2026-2027"></option>
-                                <option value="2027-2028"></option>
-                                <option value="2028-2029"></option>
+                                {% for year in range(current_calendar_year, current_calendar_year + 5) %}
+                                <option value="{{ year }}-{{ year + 1 }}"></option>
+                                {% endfor %}
                             </datalist>
                         </div>
                     </div>
@@ -116,8 +113,7 @@
                         <div class="col-md-8"><label class="form-label">Tên đợt triển khai</label><input type="text" id="editBatchName" class="form-control"></div>
                         <div class="col-md-4">
                             <label class="form-label">Năm học áp dụng</label>
-                            <input type="text" id="editBatchYear" class="form-control" placeholder="VD: 2025-2026" list="faculty-year-options">
-                            <div class="form-text">Hai năm liên tiếp, tự đồng bộ với năm trong hai ô ngày.</div>
+                            <input type="text" id="editBatchYear" class="form-control" placeholder="YYYY-YYYY" list="faculty-year-options">
                         </div>
                     </div>
                     <div class="row g-3 mb-3">

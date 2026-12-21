@@ -2,12 +2,21 @@
 import json
 import math
 import os
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from models import db, User, Group, GroupMember, Topic, Batch, UserSettings, AuditEvent
 
 def now_local():
     return datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).replace(tzinfo=None)
+
+def academic_year_error(value):
+    if not isinstance(value,str) or not re.fullmatch(r'[1-9]\d{3}-[1-9]\d{3}',value) or int(value[5:]) != int(value[:4]) + 1:
+        return 'Năm học có dạng YYYY-YYYY, hai năm liên tiếp.'
+    current_year = now_local().year
+    if int(value[:4]) < current_year:
+        return f'Năm bắt đầu của năm học phải lớn hơn hoặc bằng năm hiện tại ({current_year}).'
+    return None
 
 def batch_registration_error(batch, at=None):
     if not batch:

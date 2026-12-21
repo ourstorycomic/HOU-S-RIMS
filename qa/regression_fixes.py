@@ -55,7 +55,7 @@ def batch_date_forms():
     assert output.returncode==0,output.stderr
     results=json.loads(output.stdout)
     assert results['passed']==18
-    assert results['academic_year_checks']==19
+    assert results['academic_year_checks']==21
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':
@@ -85,6 +85,21 @@ def batch_date_forms():
     expect(response,[400])
     assert 'hôm nay (21/12/2026)' in response.json['error']
     assert Batch.query.count()==batches_before
+    with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+        for value in ('2024-2025','2025-2026'):
+            response=req(client(20),'POST','/api/batches',data=dict(name='QA old academic year',academic_year=value,start_date='2030-01-01',end_date='2031-01-01'))
+            expect(response,[400]);assert 'năm hiện tại (2026)' in response.json['error']
+            before=(db.session.get(Batch,1).name,db.session.get(Batch,1).academic_year)
+            response=req(client(20),'PUT','/api/batches/1',data=dict(name='QA must not persist',academic_year=value))
+            expect(response,[400]);assert 'năm hiện tại (2026)' in response.json['error']
+            assert (db.session.get(Batch,1).name,db.session.get(Batch,1).academic_year)==before
+        db.session.get(Batch,1).status='completed';db.session.commit()
+        response=req(client(20),'POST','/api/batches',data=dict(name='QA current academic year',academic_year='2026-2027',start_date='2026-12-21',end_date='2027-08-31'))
+        expect(response,[201]);assert db.session.get(Batch,response.json['batch']['id']).academic_year=='2026-2027'
+        page=req(client(20),'GET','/faculty/batches');expect(page,[200]);body=page.get_data(as_text=True)
+        assert 'Hai năm liên tiếp, tự đồng bộ' not in body
+        assert '<option value="2024-2025">' not in body and '<option value="2026-2027">' in body
+        expect(req(client(21),'GET','/admin',follow_redirects=True),[200])
 
 
 def registration_dates():
