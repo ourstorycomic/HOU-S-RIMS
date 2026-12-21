@@ -388,7 +388,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
 
                     ${(sub.additional_files || []).map(file=>`<p class="small mb-2"><a href="${uiText(file.url)}">${uiText(file.label)}: ${uiText(file.name)}</a></p>`).join('')}
 
-                    ${sub.requirements_snapshot ? `<details class="small mb-2"><summary>Yêu cầu tại thời điểm nộp · bản ${Number(sub.configuration_revision)}</summary><p class="mt-2" style="white-space:pre-wrap">${uiText(sub.requirements_snapshot.content_requirements || '')}</p>${(sub.requirements_snapshot.documents || []).filter(doc=>/^\/api\/submission-rounds\/documents\/\d+\/download$/.test(doc.url)).map(doc=>`<p><a href="${uiText(doc.url)}">${uiText(doc.kind_label)}: ${uiText(doc.name)}</a></p>`).join('')}</details>` : ''}
+                    ${sub.requirements_snapshot ? `<details class="small mb-2"><summary>Yêu cầu tại thời điểm nộp · bản ${Number(sub.configuration_revision)}</summary><div class="round-rich-text ql-editor mt-2">${uiRichText(sub.requirements_snapshot.content_requirements || '')}</div>${(sub.requirements_snapshot.documents || []).filter(doc=>/^\/api\/submission-rounds\/documents\/\d+\/download$/.test(doc.url)).map(doc=>`<p><a href="${uiText(doc.url)}">${uiText(doc.kind_label)}: ${uiText(doc.name)}</a></p>`).join('')}</details>` : ''}
 
                     ${sub.notes ? `
                     <div class="small text-muted mb-2 bg-white p-2.5 rounded-3 border border-dashed" style="font-size: 12px;">

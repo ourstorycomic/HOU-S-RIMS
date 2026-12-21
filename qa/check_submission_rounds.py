@@ -139,6 +139,35 @@ def initial_report_templates():
     assert SubmissionRoundDocument.query.filter_by(round_id=rid,kind='template').count()==3
 
 
+def rich_report_guidance():
+    description='<h2>Kế hoạch báo cáo</h2><p><strong>Thông báo quan trọng</strong> <em>cho sinh viên</em></p><p class="ql-align-center"><span style="color:#e60000;background-color:#ffff00">Nội dung tô màu</span></p>'
+    content='<ol><li>Kết quả đã đạt</li><li><u>Kế hoạch tiếp theo</u></li></ol><pre class="ql-syntax">Ví dụ</pre><p><a href="https://example.invalid/guide">Hướng dẫn</a></p>'
+    response=req(client(20),'POST','/api/submission-rounds',json=payload(report_type='outline',description=description,content_requirements=content))
+    expect(response,[201]);rid=response.json['round']['id']
+    stored=db.session.get(SubmissionRound,rid)
+    assert stored.description==description and stored.content_requirements==content
+    expect(req(client(20),'POST',f'/api/submission-rounds/{rid}/publish',json={}),[200])
+    for uid in (20,21,1):
+        view=req(client(uid),'GET',f'/api/submission-rounds/{rid}');expect(view,[200])
+        assert view.json['round']['description']==description and view.json['round']['content_requirements']==content
+    page=req(client(10),'GET','/lecturer/progress');expect(page,[200])
+    assert description in page.get_data(as_text=True) and '&lt;h2&gt;' not in page.get_data(as_text=True)
+    response=upload(rid,kind='outline');expect(response,[201])
+    assert response.json['submission']['requirements_snapshot']['content_requirements']==content
+    unsafe='<p onclick="alert(1)"><strong>Giữ định dạng</strong><script>alert(1)</script><img src="x" onerror="alert(1)"><a href="javascript:alert(1)">Liên kết</a></p>'
+    response=req(client(20),'PUT',f'/api/submission-rounds/{rid}',json={'description':unsafe,'reason':'QA cập nhật văn bản định dạng'});expect(response,[200])
+    sanitized=response.json['round']['description']
+    assert '<strong>Giữ định dạng</strong>' in sanitized and not any(word in sanitized for word in ('onclick','script','onerror','<img','javascript:'))
+    # Existing plain-text guidance keeps literal symbols and line breaks without changing the record on read.
+    stored.description='A & B\nDòng tiếp theo';db.session.commit()
+    view=req(client(20),'GET',f'/api/submission-rounds/{rid}');expect(view,[200])
+    assert view.json['round']['description']=='<p>A &amp; B<br>Dòng tiếp theo</p>'
+    assert db.session.get(SubmissionRound,rid).description=='A & B\nDòng tiếp theo'
+    empty=make(False,description='<p><br></p>',content_requirements='<p> &nbsp; </p>')
+    assert db.session.get(SubmissionRound,empty).description==''
+    expect(req(client(20),'POST',f'/api/submission-rounds/{empty}/publish',json={}),[400])
+
+
 def template_save_rollback():
     import API.routes.submission_rounds as routes
     original=routes.save_file
@@ -283,7 +312,7 @@ if __name__=='__main__':
     with app.app_context():
         db.create_all()
         for name, check in [('scope and permissions',permissions),('faculty abbreviations match their own unit',faculty_aliases),('validation and drafts',validation),('publication and transactional outbox',publication),
-            ('guidelines and document ownership',documents),('templates saved with the initial form',initial_report_templates),('failed template upload rolls back the draft',template_save_rollback),('required files and history',files_and_history),('independent versions and review flows',independent_versions),
+            ('guidelines and document ownership',documents),('templates saved with the initial form',initial_report_templates),('rich guidance survives editing and student display',rich_report_guidance),('failed template upload rolls back the draft',template_save_rollback),('required files and history',files_and_history),('independent versions and review flows',independent_versions),
             ('revision after close and private extension',deadlines_revision_extension),('late and future windows',late_and_future),('cancelled outlines do not block later reporting',cancelled_outline),
             ('scheduled publication and reminder deduplication',scheduling_and_reminders),('audited changes and explicit targets',updates_and_targets),
             ('legacy migration preserves submissions',legacy_migration),('faculty admin and student pages',pages)]:

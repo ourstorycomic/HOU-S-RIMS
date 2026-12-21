@@ -148,8 +148,8 @@
                             <details class="round-guidance mt-3">
                                 <summary class="fw-bold">{{ campaign.name }} · {{ campaign.type_label }}</summary>
                                 <p class="small mt-2">Nhận từ {{ campaign.opens_at }} · Hạn: {{ campaign.deadline }} (giờ Việt Nam)</p>
-                                <p class="round-preserve small">{{ campaign.description }}</p>
-                                <p class="round-preserve small">{{ campaign.content_requirements }}</p>
+                                <div class="round-rich-text ql-editor small">{{ campaign.description | safe }}</div>
+                                <div class="round-rich-text ql-editor small">{{ campaign.content_requirements | safe }}</div>
                                 {% for doc in campaign.documents %}<p class="small mb-1"><a href="{{ doc.url }}">{{ doc.kind_label }}: {{ doc.name }}</a></p>{% endfor %}
                                 <p class="small mt-2 mb-0">Hỗ trợ: {{ campaign.contact }}</p>
                             </details>

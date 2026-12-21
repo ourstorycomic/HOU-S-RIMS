@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import re
 
-TAGS={'p','br','strong','b','em','i','u','s','ul','ol','li','blockquote','div','span','h1','h2','h3','h4','h5','h6','table','thead','tbody','tr','th','td','a','small','hr','font'}
+TAGS={'p','br','strong','b','em','i','u','s','ul','ol','li','blockquote','pre','code','div','span','h1','h2','h3','h4','h5','h6','table','thead','tbody','tr','th','td','a','small','hr','font'}
 DROP={'script','style','iframe','object','embed','svg','math','template'}
 
 def safe_style(value):
@@ -62,6 +62,27 @@ def clean_html(value):
     if not value:return value
     cleaner=Cleaner();cleaner.feed(str(value));cleaner.close()
     return ''.join(cleaner.parts)
+
+
+def report_text_html(value):
+    """Keep legacy plain text readable and accept only inert report formatting."""
+    value = str(value or '').strip()
+    if not value:
+        return ''
+    if not re.search(r'</?[a-z][^>]*>', value, re.I):
+        return '<p>' + escape(value).replace('\n', '<br>') + '</p>'
+    cleaned = clean_html(value)
+    class TextContent(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.text = []
+        def handle_data(self, data):
+            self.text.append(data)
+    text = TextContent()
+    text.feed(cleaned)
+    if not ''.join(text.text).replace('\u200b', '').strip():
+        return ''
+    return cleaned
 
 def install_sanitizer():
     from sqlalchemy import event

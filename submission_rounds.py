@@ -15,6 +15,7 @@ from models import (db, User, Batch, Topic, Group, GroupMember, Submission, Mile
                     SubmissionRound, SubmissionRoundTarget, SubmissionRoundDocument,
                     RoundSubmission, SubmissionFile, SubmissionRoundNotice)
 from business_rules import now_local, audit
+from html_safety import report_text_html
 
 TYPE_LABELS = {'outline': 'Đề cương chi tiết', 'progress': 'Báo cáo tiến độ',
                'final': 'Báo cáo tổng kết', 'slide': 'Slide & phụ lục'}
@@ -185,7 +186,9 @@ def validated_config(user, data, existing=None):
         value = merged.get(key, '')
         if not isinstance(value, str) or len(value) > limit:
             raise ValueError(f'Nội dung {key} tối đa {limit} ký tự.')
-        result[key] = value.strip()
+        result[key] = report_text_html(value) if key in ('description', 'content_requirements') else value.strip()
+        if len(result[key]) > limit:
+            raise ValueError(f'Nội dung {key} tối đa {limit} ký tự, gồm định dạng.')
     requirements = validate_requirements(merged.get('file_requirements', default_requirements()))
     result['file_requirements_json'] = json.dumps(requirements, ensure_ascii=False)
     days = merged.get('reminder_days', [3, 1])
@@ -282,7 +285,7 @@ def publish_round(user, round, publication_at=None):
     require_manager(user, round)
     if round.status != 'draft':
         raise ValueError('Chỉ có thể công bố bản nháp một lần.')
-    if not round.description or not round.content_requirements or not round.contact:
+    if not report_text_html(round.description) or not report_text_html(round.content_requirements) or not round.contact:
         raise ValueError('Điền mô tả, nội dung cần báo cáo và đầu mối hỗ trợ trước khi công bố.')
     if round.deadline <= now_local():
         raise ValueError('Không thể công bố đợt có hạn nộp đã qua.')
@@ -388,7 +391,7 @@ def round_dict(round, user=None, target=None):
         state = 'scheduled' if not published(round, at) else 'upcoming' if at < round.opens_at else 'closed' if at > deadline else 'open'
     return dict(id=round.id, name=round.name, batch_id=round.batch_id, batch_name=round.batch.name,
         academic_year=round.batch.academic_year, report_type=round.report_type, type_label=TYPE_LABELS[round.report_type],
-        faculty=round.faculty, description=round.description, content_requirements=round.content_requirements,
+        faculty=round.faculty, description=report_text_html(round.description), content_requirements=report_text_html(round.content_requirements),
         contact=round.contact, opens_at=iso(round.opens_at), deadline=iso(round.deadline),
         effective_deadline=iso(deadline), review_deadline=iso(round.review_deadline), publication_at=iso(round.publication_at),
         status=round.status, state=state, review_flow=round.review_flow, required=round.required,

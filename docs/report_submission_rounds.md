@@ -5,7 +5,7 @@ Trang dùng chung cho Khoa và Admin: `/faculty/report-rounds`. Liên kết nằ
 ## Sử dụng
 
 1. Chọn **Tạo đợt nộp**, chọn loại báo cáo và đợt NCKH.
-2. Điền mô tả, nội dung cần báo cáo, đầu mối hỗ trợ, thời gian nhận/nộp/xét duyệt. Hạn nộp của đợt mới để trống để thầy cô tự nhập. Thời gian nhập theo `dd/mm/yyyy HH:mm`, giờ Việt Nam.
+2. Điền mô tả, nội dung cần báo cáo, đầu mối hỗ trợ, thời gian nhận/nộp/xét duyệt. Hai ô **Thông báo triển khai** và **Nội dung cần báo cáo** có thanh công cụ soạn thảo: phông/cỡ chữ, đậm/nghiêng/gạch chân, tiêu đề, danh sách, căn lề, màu chữ/nền, liên kết và xóa định dạng. Định dạng được giữ khi xem trước, mở lại, hiển thị cho sinh viên/GVHD và trong lịch sử yêu cầu. Hạn nộp của đợt mới để trống để thầy cô tự nhập. Thời gian nhập theo `dd/mm/yyyy HH:mm`, giờ Việt Nam.
 3. Chọn cấu trúc hồ sơ (tối đa 8 mục), định dạng, dung lượng và danh sách đề tài. Báo cáo chính luôn bắt buộc; tổng hồ sơ tối đa 45 MB.
 4. Chọn tệp tại **Mẫu báo cáo đính kèm** ngay trong biểu mẫu, rồi lưu nháp. Có thể bổ sung văn bản triển khai, biểu mẫu và tài liệu tham khảo ở phần chi tiết. Mẫu đính kèm được lưu cùng đợt trong một lần; nếu lưu tệp lỗi thì lần lưu đó không tạo bản nháp dở dang.
 5. Xem trước, rồi công bố ngay hoặc đặt lịch trước thời điểm mở nhận.
