@@ -63,7 +63,7 @@ def batch_date_forms():
     results=json.loads(output.stdout)
     assert results['passed']==19
     assert results['academic_year_checks']==21
-    assert results['day_first_checks']==19
+    assert results['day_first_checks']==23
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':

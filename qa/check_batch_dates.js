@@ -289,20 +289,26 @@ async function checkDayFirstDates() {
         assert(start.pickerShown);
         checks.push(`${mode}: calendar button opens the date picker`);
         startDisplay.input('4/5/2027');
+        assert.equal(startDisplay.value, '4/5/2027');
+        startDisplay.emit('blur');
         endDisplay.input('09/06/2028');
+        endDisplay.emit('blur');
         assert.equal(start.value, '2027-05-04');
         assert.equal(startDisplay.value, '04/05/2027');
         assert.equal(end.value, '2028-06-09');
-        checks.push(`${mode}: manual dates use day first and normalize leading zeros`);
-        for (const invalid of ['31/02/2028', '29/02/2027', '04/13/2028', '2/3/202', '12/31/2028']) {
+        checks.push(`${mode}: manual dates normalize only after leaving the field`);
+        for (const invalid of ['31/02/2028', '29/02/2027', '04/13/2028', '2/3/202', '12/31/2028', '21/12/20261', '/03/2027']) {
             endDisplay.input(invalid);
+            assert.equal(endDisplay.value, invalid);
+            assert.equal(endDisplay.validationMessage, '');
+            await vm.runInContext(mode === 'create' ? 'submitCreateBatch()' : 'submitEditBatch()', context);
             assert.equal(end.value, '');
             assert.match(endDisplay.validationMessage, /dd\/mm\/yyyy/);
-            await vm.runInContext(mode === 'create' ? 'submitCreateBatch()' : 'submitEditBatch()', context);
             assert.equal(calls.length, 0);
         }
         checks.push(`${mode}: invalid or month-first dates never reach the API`);
         endDisplay.input('29/02/2028');
+        endDisplay.emit('blur');
         assert.equal(end.value, '2028-02-29');
         assert.equal(endDisplay.validationMessage, '');
         checks.push(`${mode}: a valid leap day clears the validation error`);
@@ -315,15 +321,50 @@ async function checkDayFirstDates() {
         assert.equal(startDisplay.value, '08/03/2031');
         assert.equal(endDisplay.value, '28/02/2032');
         checks.push(`${mode}: academic year changes refresh the visible dates`);
-        startDisplay.input('04/05/2031');
-        endDisplay.input('09/06/2032');
+        startDisplay.input('04/05/2035');
+        endDisplay.input('09/06/2036');
+        assert.equal(year.value, '2031-2032');
         await vm.runInContext(mode === 'create' ? 'submitCreateBatch()' : 'submitEditBatch()', context);
         const request = calls.at(-1); assert(request);
         const data = Object.fromEntries(request.options.body.entries());
-        assert.equal(data.start_date, '2031-05-04');
-        assert.equal(data.end_date, '2032-06-09');
+        assert.equal(data.academic_year, '2035-2036');
+        assert.equal(data.start_date, '2035-05-04');
+        assert.equal(data.end_date, '2036-06-09');
         payloads.push({ name: `${mode}: day first dates saved as ISO`, method: request.options.method, url: request.url, data });
         checks.push(`${mode}: requests retain ISO dates without swapping month and day`);
+        for (const part of ['Start', 'End']) {
+            const editing = fixture(mode);
+            if (mode === 'edit') editing.fields.editBatchYear.input('2027-2028');
+            const date = editing.fields[`${mode}Batch${part}`];
+            const display = editing.fields[`${mode}Batch${part}Display`];
+            const other = editing.fields[`${mode}Batch${part === 'Start' ? 'End' : 'Start'}Display`];
+            const appliedYear = editing.fields[`${mode}BatchYear`];
+            const before = { date: date.value, other: other.value, year: appliedYear.value };
+            const targetYear = part === 'Start' ? '2032' : '2033';
+            let draft = display.value, writes = 0;
+            Object.defineProperty(display, 'value', {
+                get() { return draft; },
+                set(value) { draft = value; writes++; display.selectionStart = display.selectionEnd = value.length; }
+            });
+            for (const day of ['', '2', '21']) {
+                draft = `${day}/03/${targetYear}`;
+                display.selectionStart = display.selectionEnd = day.length;
+                display.emit('input');
+                assert.equal(writes, 0, 'Typing rewrote the visible input');
+                assert.equal(display.value, `${day}/03/${targetYear}`);
+                assert.equal(display.selectionStart, day.length, 'Typing moved the caret');
+                assert.equal(display.selectionEnd, day.length);
+                assert.equal(display.validationMessage, '');
+                assert.equal(date.value, before.date);
+                assert.equal(other.value, before.other);
+                assert.equal(appliedYear.value, before.year);
+            }
+            display.emit('blur');
+            assert.equal(display.value, `21/03/${targetYear}`);
+            assert.equal(date.value, `${targetYear}-03-21`);
+            assert.equal(appliedYear.value, '2032-2033');
+            checks.push(`${mode}: typing in ${part.toLowerCase()} preserves text caret and the opposite date until blur`);
+        }
     }
     const current = fixture('create', '2026-2027');
     assert.equal(current.fields.createBatchStartDisplay.value, '21/12/2026');

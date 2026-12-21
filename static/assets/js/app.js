@@ -1101,12 +1101,18 @@ function batchToday() {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function syncBatchDateDisplay(input) {
+function batchDateText(value) {
+    const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : '';
+}
+
+function syncBatchDateDisplay(input, force = false) {
     if (!input) return;
     const display = document.getElementById(`${input.id}Display`);
     if (!display) return;
-    const parts = input.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    display.value = parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : '';
+    if (!force && (display.dataset.batchDateDirty === '1' || input.dataset.batchDateError)) return;
+    display.value = batchDateText(input.value);
+    display.dataset.batchDateDirty = '0';
     display.setCustomValidity('');
     display.classList.toggle('is-invalid', false);
     input.setCustomValidity('');
@@ -1122,7 +1128,8 @@ function bindBatchDateInputs(prefix) {
         const input = document.getElementById(`${prefix}Batch${part}`);
         const display = document.getElementById(`${prefix}Batch${part}Display`);
         if (!input || !display) return;
-        display.addEventListener('input', () => {
+        const commit = () => {
+            if (display.dataset.batchDateDirty !== '1' && display.value === batchDateText(input.value)) return;
             const text = display.value.trim();
             const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
             let iso = '', error = '';
@@ -1141,18 +1148,32 @@ function bindBatchDateInputs(prefix) {
             input.setCustomValidity(error);
             display.setCustomValidity(error);
             display.classList.toggle('is-invalid', Boolean(error));
+            display.dataset.batchDateDirty = '0';
             if (iso) input.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        display.commitBatchDate = commit;
+        display.addEventListener('input', () => {
+            // Preserve the user's text and caret until blur or Save commits the date.
+            display.dataset.batchDateDirty = '1';
+            display.setCustomValidity('');
+            display.classList.toggle('is-invalid', false);
+            input.setCustomValidity('');
+            input.dataset.batchDateError = '';
         });
-        display.addEventListener('blur', () => {
-            if (display.validationMessage) display.reportValidity();
-        });
-        input.addEventListener('change', () => syncBatchDateDisplay(input));
+        display.addEventListener('blur', commit);
+        input.addEventListener('change', () => syncBatchDateDisplay(input, true));
         document.getElementById(`${input.id}Picker`)?.addEventListener('click', () => {
             if (typeof input.showPicker === 'function') input.showPicker();
             else input.click();
         });
-        document.getElementById(prefix === 'create' ? 'modalCreateBatch' : 'modalEditBatch')?.addEventListener('show.bs.modal', () => syncBatchDateDisplay(input));
+        document.getElementById(prefix === 'create' ? 'modalCreateBatch' : 'modalEditBatch')?.addEventListener('show.bs.modal', () => syncBatchDateDisplay(input, true));
         syncBatchDateDisplay(input);
+    });
+}
+
+function commitBatchDates(prefix) {
+    ['Start', 'End'].forEach(part => {
+        document.getElementById(`${prefix}Batch${part}Display`)?.commitBatchDate?.();
     });
 }
 
@@ -1243,6 +1264,7 @@ function bindBatchAcademicYear(prefix) {
 }
 
 function readBatchDates(prefix) {
+    commitBatchDates(prefix);
     const inputs = [
         [document.getElementById(`${prefix}BatchStart`), 'Ngày bắt đầu'],
         [document.getElementById(`${prefix}BatchEnd`), 'Ngày kết thúc']
@@ -1289,6 +1311,7 @@ async function submitCreateBatch() {
     const docName = docPath ? docPath.split('\\').pop() : '';
     
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai', 'warning');
+    commitBatchDates('create');
     const year = readBatchAcademicYear('create');
     if (!year) return;
     const dates = readBatchDates('create');
@@ -1420,6 +1443,7 @@ async function submitEditBatch() {
     
     if (!id) return Swal.fire('Lỗi', 'Không tìm thấy ID của đợt cần chỉnh sửa.', 'error');
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai.', 'warning');
+    commitBatchDates('edit');
     const year = readBatchAcademicYear('edit');
     if (!year) return;
     const dates = readBatchDates('edit');
