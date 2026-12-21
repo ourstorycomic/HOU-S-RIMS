@@ -54,19 +54,20 @@ def batch_date_forms():
     output=subprocess.run(['node',str(QA/'check_batch_dates.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
     assert output.returncode==0,output.stderr
     results=json.loads(output.stdout)
-    assert results['passed']==16
+    assert results['passed']==18
     for item in results['payloads']:
         seed()
         if item['method']=='PUT':
             db.session.add(Batch(id=90,name='QA old batch',academic_year='2027-2028',status='active',
                 start_date=datetime(2026,9,2),end_date=datetime(2026,9,2),submission_deadline=datetime(2026,9,2)))
             db.session.commit()
-        response=req(client(20),item['method'],item['url'],data=item['data'])
+        with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+            response=req(client(20),item['method'],item['url'],data=item['data'])
         expect(response,[201] if item['method']=='POST' else [200])
         batch=db.session.get(Batch,response.json['batch']['id'] if item['method']=='POST' else 90)
         for field in ('start_date','end_date','submission_deadline'):
             assert getattr(batch,field).strftime('%Y-%m-%d')==item['data'][field],item['name']
-        if item['name']=='create: already started batch accepted':
+        if item['name']=='create: today accepted':
             with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
                 expect(registration(batch_id=batch.id),[201])
     seed()
@@ -75,6 +76,13 @@ def batch_date_forms():
     original_end=db.session.get(Batch,1).end_date
     expect(req(client(20),'PUT','/api/batches/1',data={'end_date':'2028-02-31'}),[400])
     assert db.session.get(Batch,1).end_date==original_end
+    past=dict(name='QA past start',academic_year='2027-2028',start_date='2026-12-04',end_date='2027-05-04')
+    batches_before=Batch.query.count()
+    with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+        response=req(client(20),'POST','/api/batches',data=past)
+    expect(response,[400])
+    assert 'hôm nay (21/12/2026)' in response.json['error']
+    assert Batch.query.count()==batches_before
 
 
 def registration_dates():

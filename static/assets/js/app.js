@@ -115,6 +115,7 @@ async function handleGroupInvitation(groupId, action) {
 
 // DATE INPUT CONSTRAINTS
 document.addEventListener('DOMContentLoaded', () => {
+    const today = batchToday();
     const dateInputPairs = [
         { start: 'createBatchStart', end: 'createBatchEnd' },
         { start: 'batch-start-date', end: 'batch-end-date' },
@@ -126,15 +127,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const endEl = document.getElementById(pair.end);
         
         if (startEl) {
-            startEl.removeAttribute('min');
+            startEl.min = today;
             startEl.addEventListener('change', function() {
                 if (endEl) {
-                    endEl.min = this.value || '';
+                    endEl.min = this.value > today ? this.value : today;
                 }
             });
         }
         if (endEl) {
-            endEl.min = startEl?.value || '';
+            endEl.min = startEl?.value > today ? startEl.value : today;
         }
     });
 });
@@ -1091,6 +1092,11 @@ async function submitEditProfile() {
     }
 }
 
+function batchToday() {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function readBatchDates(prefix) {
     const inputs = [
         [document.getElementById(`${prefix}BatchStart`), 'Ngày bắt đầu'],
@@ -1110,6 +1116,12 @@ function readBatchDates(prefix) {
     }
     const startDate = inputs[0][0].value;
     const endDate = inputs[1][0].value;
+    const today = batchToday();
+    if (prefix === 'create' && startDate < today) {
+        Swal.fire('Ngày bắt đầu đã qua', `Ngày bắt đầu đợt mới phải từ hôm nay (${today.split('-').reverse().join('/')}) trở đi.`, 'warning');
+        inputs[0][0].focus();
+        return null;
+    }
     if (startDate > endDate) {
         Swal.fire('Khoảng thời gian không hợp lệ', 'Ngày bắt đầu không thể sau ngày kết thúc đợt.', 'warning');
         inputs[1][0].focus();

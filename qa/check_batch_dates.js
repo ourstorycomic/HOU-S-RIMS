@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../static/assets/js/app.js'), 'utf8');
-const start = source.indexOf('function readBatchDates(');
+const start = source.indexOf('function batchToday(');
 const end = source.indexOf('\nasync function deleteBatch(', start);
 assert(start >= 0 && end > start, 'Batch form handlers were not found');
 const handlers = source.slice(start, end);
@@ -15,7 +15,8 @@ const cases = [
     { name: 'create: missing start', mode: 'create', start: '', blocked: /ngày bắt đầu/ },
     { name: 'create: missing end', mode: 'create', end: '', blocked: /ngày kết thúc/ },
     { name: 'create: reversed interval', mode: 'create', start: '2028-03-01', end: '2028-02-29', rangeUnderflow: true, blocked: /không thể sau/ },
-    { name: 'create: already started batch accepted', mode: 'create', start: '2026-12-04', end: '2027-05-04', expected: '2027-05-04' },
+    { name: 'create: past start blocked with a specific reason', mode: 'create', start: '2026-12-04', end: '2027-05-04', blocked: /Ngày bắt đầu.*hôm nay/ },
+    { name: 'create: today accepted', mode: 'create', start: '2026-12-21', end: '2027-05-04', expected: '2027-05-04' },
     { name: 'create: leap day accepted', mode: 'create', end: '2028-02-29', deadline: '', expected: '2028-02-29' },
     { name: 'create: stale hidden deadline', mode: 'create', deadline: '2026-09-02', expected: '2028-08-02' },
     { name: 'edit: old deadline before new start', mode: 'edit', deadline: '2026-09-02', expected: '2028-08-02' },
@@ -23,8 +24,13 @@ const cases = [
     { name: 'edit: custom deadline preserved', mode: 'edit', deadline: '2028-01-15', expected: '2028-01-15' },
     { name: 'edit: missing end cannot reuse old date', mode: 'edit', end: '', blocked: /ngày kết thúc/ },
     { name: 'edit: impossible end date', mode: 'edit', end: '', badEnd: true, blocked: /không hợp lệ/ },
-    { name: 'edit: same-day interval accepted', mode: 'edit', start: '2028-02-29', end: '2028-02-29', deadline: '', expected: '2028-02-29' }
+    { name: 'edit: same-day interval accepted', mode: 'edit', start: '2028-02-29', end: '2028-02-29', deadline: '', expected: '2028-02-29' },
+    { name: 'edit: existing past start remains editable', mode: 'edit', start: '2026-12-04', end: '2027-05-04', expected: '2027-05-04' }
 ];
+
+class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [2026, 11, 21, 12])); }
+}
 
 function checkDateTyping() {
     const ready = [];
@@ -46,7 +52,7 @@ function checkDateTyping() {
         createBatchSubmitDeadline: field('2027-12-08')
     };
     const context = {
-        Date, console, FormData,
+        Date: FixedDate, console, FormData,
         window: { addEventListener() {} },
         document: {
             getElementById: id => fields[id] ?? null,
@@ -59,9 +65,9 @@ function checkDateTyping() {
     vm.createContext(context);
     vm.runInContext(source, context);
     for (const handler of ready) handler();
-    assert(!fields.createBatchStart.min, 'Already started batches must not be blocked by a today-only minimum');
+    assert.equal(fields.createBatchStart.min, '2026-12-21', 'New batches must start today or later');
     fields.createBatchStart.change('2026-12-04');
-    assert.equal(fields.createBatchEnd.min, '2026-12-04', 'The end date must be constrained by the chosen start date');
+    assert.equal(fields.createBatchEnd.min, '2026-12-21', 'A past start must not remove the current-date minimum');
     assert.equal(fields.createBatchEnd.value, '2027-12-08', 'Choosing an earlier start changed the end date');
     fields.createBatchStart.change('2026-12-21');
     for (const year of ['0002', '0020', '0202', '2027']) {
@@ -101,7 +107,7 @@ async function run() {
             };
         }
         const context = {
-            FormData, console,
+            Date: FixedDate, FormData, console,
             document: { getElementById: id => fields[id] ?? null },
             window: { location: { hash: '' } },
             location: { reload() {} }, sessionStorage: { setItem() {} },

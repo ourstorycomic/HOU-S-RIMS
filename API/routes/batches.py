@@ -83,6 +83,11 @@ def create_batch():
         if start_date > end_date:
             return jsonify({'error': 'Ngày bắt đầu không được lớn hơn ngày kết thúc đợt!'}), 400
 
+        from business_rules import now_local
+        today = now_local().date()
+        if start_date.date() < today:
+            return jsonify(error=f'Ngày bắt đầu đợt mới phải từ hôm nay ({today:%d/%m/%Y}) trở đi.'), 400
+
         if data.get('submission_deadline'):
             try:
                 submission_deadline = datetime.strptime(data['submission_deadline'], '%Y-%m-%d')
