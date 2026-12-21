@@ -8,6 +8,7 @@ def run_regressions():
     with app.app_context():
         db.create_all()
         case('profile:quota degree gender persist',profile_settings)
+        case('batches:create and edit dates agree with API validation',batch_date_forms)
         case('accounts:faculty creates lecturer with hashed password',account_create)
         case('accounts:student cannot create staff',lambda:expect(req(client(1),'POST','/api/accounts',json={'role':'lecturer'}),[403]))
         case('progress:faculty creates mandatory reporting round',progress_round)
@@ -46,6 +47,30 @@ def run_regressions():
         result={'summary':dict(Counter(c['status'] for c in RESULTS)),'cases':RESULTS}
         (QA/'fix-regression-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
         print(json.dumps({'summary':result['summary'],'failures':[dict(name=c['name'],error=c['error']) for c in RESULTS if c['status']=='FAIL']},ensure_ascii=False,indent=2))
+
+def batch_date_forms():
+    output=subprocess.run(['node',str(QA/'check_batch_dates.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    results=json.loads(output.stdout)
+    assert results['passed']==12
+    for item in results['payloads']:
+        seed()
+        if item['method']=='PUT':
+            db.session.add(Batch(id=90,name='QA old batch',academic_year='2027-2028',status='active',
+                start_date=datetime(2026,9,2),end_date=datetime(2026,9,2),submission_deadline=datetime(2026,9,2)))
+            db.session.commit()
+        response=req(client(20),item['method'],item['url'],data=item['data'])
+        expect(response,[201] if item['method']=='POST' else [200])
+        batch=db.session.get(Batch,response.json['batch']['id'] if item['method']=='POST' else 90)
+        for field in ('start_date','end_date','submission_deadline'):
+            assert getattr(batch,field).strftime('%Y-%m-%d')==item['data'][field],item['name']
+    seed()
+    invalid=dict(name='QA invalid date',academic_year='2027-2028',start_date='2027-09-09',end_date='2028-02-31')
+    expect(req(client(20),'POST','/api/batches',data=invalid),[400])
+    original_end=db.session.get(Batch,1).end_date
+    expect(req(client(20),'PUT','/api/batches/1',data={'end_date':'2028-02-31'}),[400])
+    assert db.session.get(Batch,1).end_date==original_end
+
 
 def profile_settings():
     expect(req(client(20),'PUT','/api/profile/10',json={'quota':8,'degree':'Tiến sĩ','gender':'Nam'}),[200])

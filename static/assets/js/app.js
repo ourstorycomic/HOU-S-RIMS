@@ -1096,23 +1096,51 @@ async function submitEditProfile() {
     }
 }
 
+function readBatchDates(prefix) {
+    const inputs = [
+        [document.getElementById(`${prefix}BatchStart`), 'Ngày bắt đầu'],
+        [document.getElementById(`${prefix}BatchEnd`), 'Ngày kết thúc']
+    ];
+    for (const [input, label] of inputs) {
+        if (input && (input.validity.badInput || (input.value && !input.checkValidity()))) {
+            Swal.fire('Ngày không hợp lệ', `${label} không hợp lệ. Vui lòng chọn ngày có thật bằng biểu tượng lịch.`, 'warning');
+            input.focus();
+            return null;
+        }
+        if (!input || !input.value) {
+            Swal.fire('Thiếu ngày', `Vui lòng chọn ${label.toLowerCase()} đợt NCKH.`, 'warning');
+            input?.focus();
+            return null;
+        }
+    }
+    const startDate = inputs[0][0].value;
+    const endDate = inputs[1][0].value;
+    if (startDate > endDate) {
+        Swal.fire('Khoảng thời gian không hợp lệ', 'Ngày bắt đầu không thể sau ngày kết thúc đợt.', 'warning');
+        inputs[1][0].focus();
+        return null;
+    }
+
+    // The deadline is hidden in these forms. Keep it only while it fits the new dates.
+    const deadlineInput = document.getElementById(`${prefix}BatchSubmitDeadline`);
+    let submitDeadline = deadlineInput?.value || endDate;
+    if (submitDeadline < startDate || submitDeadline > endDate) submitDeadline = endDate;
+    return { startDate, endDate, submitDeadline };
+}
+
 // THÊM ĐỢT NCKH MỚI
 async function submitCreateBatch() {
     const name = document.getElementById('createBatchName').value.trim();
     const year = document.getElementById('createBatchYear').value;
     const type = document.getElementById('createBatchType').value;
-    const startDate = document.getElementById('createBatchStart').value;
-    const endDate = document.getElementById('createBatchEnd').value;
-    const submitDeadlineEl = document.getElementById('createBatchSubmitDeadline');
-    const submitDeadline = (submitDeadlineEl && submitDeadlineEl.value) ? submitDeadlineEl.value : endDate;
     const desc = document.getElementById('createBatchDesc').value.trim();
     const docPath = document.getElementById('createBatchDoc').value;
     const docName = docPath ? docPath.split('\\').pop() : '';
     
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai', 'warning');
-    if (startDate && endDate && startDate > endDate) return Swal.fire('Lỗi', 'Ngày bắt đầu không thể sau ngày kết thúc đợt', 'warning');
-    if (startDate && submitDeadline && startDate > submitDeadline) return Swal.fire('Lỗi', 'Hạn nộp đề tài phải sau ngày bắt đầu', 'warning');
-    if (submitDeadline && endDate && submitDeadline > endDate) return Swal.fire('Lỗi', 'Hạn nộp đề tài không thể sau ngày kết thúc đợt', 'warning');
+    const dates = readBatchDates('create');
+    if (!dates) return;
+    const { startDate, endDate, submitDeadline } = dates;
     
     try {
         const formData = new FormData();
@@ -1234,19 +1262,15 @@ async function submitEditBatch() {
     const name = document.getElementById('editBatchName')?.value?.trim();
     const year = document.getElementById('editBatchYear')?.value || '2025-2026';
     const type = document.getElementById('editBatchType')?.value || 'NCKH Standard';
-    const startDate = document.getElementById('editBatchStart')?.value || '';
-    const endDate = document.getElementById('editBatchEnd')?.value || '';
-    const submitDeadlineEl = document.getElementById('editBatchSubmitDeadline');
-    let submitDeadline = (submitDeadlineEl && submitDeadlineEl.value) ? submitDeadlineEl.value : endDate;
-    if (!submitDeadline && endDate) submitDeadline = endDate;
-    if (endDate && submitDeadline > endDate) submitDeadline = endDate;
 
     const status = document.getElementById('editBatchStatus')?.value || 'active';
     const desc = document.getElementById('editBatchDesc')?.value?.trim() || '';
     
     if (!id) return Swal.fire('Lỗi', 'Không tìm thấy ID của đợt cần chỉnh sửa.', 'error');
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai.', 'warning');
-    if (startDate && endDate && startDate > endDate) return Swal.fire('Lỗi', 'Ngày bắt đầu không thể sau hạn cuối đợt.', 'warning');
+    const dates = readBatchDates('edit');
+    if (!dates) return;
+    const { startDate, endDate, submitDeadline } = dates;
     
     try {
         const formData = new FormData();
