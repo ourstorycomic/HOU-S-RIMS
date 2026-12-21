@@ -18,6 +18,10 @@ def api_plot():
 
         from datasets import get_dataset
         df = get_dataset(dataset_id)['df']
+        for plot in plots_req:
+            columns = plot.get('cols') or [plot.get('col')]
+            if any(column not in df.columns for column in columns):
+                return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'),400
 
         # Gọi hàm vẽ
         images = plot_multiple(df, plots_req)

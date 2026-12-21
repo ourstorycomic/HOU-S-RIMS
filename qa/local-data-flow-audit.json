@@ -1,0 +1,42 @@
+{
+  "database": "project-local-test.sqlite.db",
+  "mode": "read-only",
+  "checks": {
+    "foreign_key_errors": {
+      "count": 0,
+      "record_ids": []
+    },
+    "topic_group_mentor_mismatch": {
+      "count": 0,
+      "record_ids": []
+    },
+    "registration_mentor_mismatch": {
+      "count": 0,
+      "record_ids": []
+    },
+    "registration_state_mismatch": {
+      "count": 0,
+      "record_ids": []
+    },
+    "approved_roster_unconfirmed": {
+      "count": 0,
+      "record_ids": []
+    },
+    "approved_roster_missing_leader": {
+      "count": 0,
+      "record_ids": []
+    },
+    "booked_slot_missing_meeting": {
+      "count": 0,
+      "record_ids": []
+    },
+    "open_slot_has_booking": {
+      "count": 0,
+      "record_ids": []
+    },
+    "published_result_missing_three_votes": {
+      "count": 0,
+      "record_ids": []
+    }
+  }
+}

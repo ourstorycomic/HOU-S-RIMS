@@ -6,6 +6,19 @@ from models import db, Meeting
 
 calendar_bp = Blueprint('calendar_api', __name__, url_prefix='/api/calendar')
 
+
+def release_linked_booking(meeting,actor_id):
+    from models import AvailabilitySlot
+    from API.routes.slots import _release,_notify
+    slots=AvailabilitySlot.query.filter_by(meeting_id=meeting.id).with_for_update().all()
+    for slot in slots:
+        recipients={slot.lecturer_id,slot.booked_by_id}-{None,actor_id}
+        detail=f'Lịch hẹn {meeting.title} lúc {meeting.start_time.strftime("%H:%M %d/%m/%Y")} đã được hủy. Khung giờ đã mở lại.'
+        _release(slot)
+        for recipient in recipients:
+            _notify(recipient,detail,'Lịch hẹn đã được hủy')
+    return bool(slots)
+
 LOCAL_TZ = ZoneInfo('Asia/Ho_Chi_Minh')
 
 
@@ -110,6 +123,8 @@ def create_event():
         return jsonify({'error': 'Không thể đặt lịch hẹn trong quá khứ (tính cả giờ)'}), 400
     if end <= start:
         return jsonify({'error': 'Giờ kết thúc phải sau giờ bắt đầu!'}), 400
+    if end.date() != start.date():
+        return jsonify(error='Lịch hẹn phải bắt đầu và kết thúc trong cùng ngày làm việc.'),400
 
     # Bắt lỗi khung giờ hành chính (07:30 - 17:30)
     from datetime import time as time_cls
@@ -144,6 +159,9 @@ def create_event():
     # Chống spam / trùng lặp (nếu sinh viên nhấp đúp hoặc gửi cùng 1 lịch hẹn)
     existing_dup = Meeting.query.filter_by(
         organizer_id=user_id,
+        topic_id=topic_id,
+        title=data['title'].strip(),
+        description=(data.get('description') or '').strip(),
         start_time=start,
         end_time=end,
         status='pending'
@@ -231,7 +249,8 @@ def delete_event(meeting_id):
         if meeting.organizer_id != user_id and (session.get('role') or '').lower() not in ('admin', 'faculty', 'lecturer'):
             return jsonify({'error': 'Permission denied'}), 403
 
-        db.session.delete(meeting)
+        if not release_linked_booking(meeting,user_id):
+            db.session.delete(meeting)
         db.session.commit()
         return jsonify({'message': 'Meeting deleted successfully'}), 200
     except Exception as e:
@@ -278,6 +297,15 @@ def update_event_status(id):
     new_status = data.get('status')
     if new_status not in ['approved', 'rejected', 'pending']:
         return jsonify({'error': 'Invalid status'}), 400
+    if new_status=='rejected' and release_linked_booking(meeting,user_id):
+        db.session.commit()
+        return jsonify(message='Đã từ chối lịch hẹn và mở lại khung giờ.',status='rejected'),200
+    if new_status=='pending':
+        from models import AvailabilitySlot
+        if AvailabilitySlot.query.filter_by(meeting_id=meeting.id).first():
+            return jsonify(error='Lịch đã đặt được xác nhận; hãy hủy lịch nếu cần đổi khung giờ.'),409
+    if meeting.status == new_status:
+        return jsonify(message='Trạng thái lịch hẹn đã được cập nhật.',status=new_status),200
 
     meeting.status = new_status
     db.session.commit()

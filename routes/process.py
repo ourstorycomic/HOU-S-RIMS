@@ -10,7 +10,7 @@ def api_clean():
     dataset_id = data.get("dataset_id")
     
     from datasets import get_dataset, save_dataset
-    record = get_dataset(dataset_id)
+    record = dict(get_dataset(dataset_id))
     df = record['df'].copy()
     old_len = len(df)
     

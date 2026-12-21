@@ -4,6 +4,7 @@ from flask import Blueprint, request, jsonify
 from sqlalchemy import func
 from werkzeug.security import generate_password_hash
 from models import db, User
+from sqlalchemy.exc import IntegrityError
 auth_bp = Blueprint('auth_api', __name__, url_prefix='/api/auth')
 @auth_bp.route('/register', methods=['POST'])
 def register():
@@ -20,8 +21,15 @@ def register():
         return jsonify(error='Tài khoản giảng viên/Khoa phải do quản trị cấp.'), 403
     if User.query.filter((func.lower(User.username) == username.lower()) | (func.lower(User.email) == email)).first():
         return jsonify(error='Tài khoản hoặc email đã tồn tại.'), 409
+    student_id = (data.get('student_id') or '').strip() or None
+    if student_id and User.query.filter(func.lower(func.trim(User.student_id))==student_id.lower()).first():
+        return jsonify(error='Mã sinh viên đã được sử dụng.'),409
     user = User(username=username, password_hash=generate_password_hash(password), full_name=name,
-                email=email, role='student', student_id=str(data.get('student_id') or '')[:20] or None)
+                email=email, role='student', student_id=student_id)
     db.session.add(user)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify(error='Tài khoản, email hoặc mã sinh viên đã được sử dụng.'),409
     return jsonify(message='Đã tạo tài khoản sinh viên.', id=user.id), 201

@@ -1,0 +1,7487 @@
+{
+  "summary": {
+    "PASS": 431,
+    "FAIL": 360
+  },
+  "cases": [
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "full_name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "email",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "phone",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "phone",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "phone",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "phone",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "phone",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "phone",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "bio",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "bio",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "bio",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "bio",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "bio",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "bio",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "gender",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "gender",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "gender",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "gender",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "gender",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "gender",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "hometown",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "hometown",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "hometown",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "hometown",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "hometown",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "hometown",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "class_name",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "class_name",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "class_name",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "class_name",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "class_name",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "class_name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "major",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "major",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "major",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "major",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "major",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "major",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "id_card",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "id_card",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "id_card",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "id_card",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "id_card",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "id_card",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "address",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "address",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "address",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "address",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "address",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile",
+      "method": "PUT",
+      "path": "/api/profile/1",
+      "field": "address",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "username",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "full_name",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "email",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "phone",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "phone",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "phone",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "phone",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "phone",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "phone",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "faculty",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "faculty",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "faculty",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "faculty",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "faculty",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "faculty",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "gender",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "gender",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "gender",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "gender",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "gender",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "gender",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "bio",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "bio",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "bio",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "bio",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "bio",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "bio",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "student_id",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "student_id",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "student_id",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "student_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "student_id",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "student_id",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "degree",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "degree",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "degree",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "degree",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "degree",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "degree",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "fraction",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "account creation",
+      "method": "POST",
+      "path": "/api/accounts",
+      "field": "quota",
+      "input_case": "above quota",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "username",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "full_name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "email",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "empty",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "whitespace",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "null",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "registration",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "field": "student_id",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "number",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "boolean",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "NUL",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "whitespace",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "username",
+      "input_case": "over length",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "password",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "password",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "password",
+      "input_case": "number",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "field": "password",
+      "input_case": "boolean",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "fraction",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "quota",
+      "input_case": "above quota",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "degree",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "degree",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "degree",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "degree",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "degree",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "degree",
+      "input_case": "over length",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "research_directions",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "research_directions",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "research_directions",
+      "input_case": "nested object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "profile settings",
+      "method": "PUT",
+      "path": "/api/profile/10",
+      "field": "research_directions",
+      "input_case": "numeric item",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "year",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "year",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "year",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "year",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "year",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "year",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "issuer",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "issuer",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "issuer",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "issuer",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "issuer",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "issuer",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "reference_code",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "reference_code",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "reference_code",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "reference_code",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "reference_code",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "reference_code",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "source_urls",
+      "input_case": "invalid URL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "achievement",
+      "method": "POST",
+      "path": "/api/profile/achievements",
+      "field": "source_urls",
+      "input_case": "too many URLs",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "project_name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "role",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "role",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "role",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "role",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "role",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "role",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "duration",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "duration",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "duration",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "duration",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "duration",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "duration",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "experience",
+      "method": "POST",
+      "path": "/api/profile/experiences",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "skill",
+      "method": "POST",
+      "path": "/api/profile/skills",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 409,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "object",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "array",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "boolean",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "fraction",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "negative",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "zero",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "group creation",
+      "method": "POST",
+      "path": "/api/groups",
+      "field": "leader_id",
+      "input_case": "invalid string",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "legacy group creation",
+      "method": "POST",
+      "path": "/api/groups/create",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group name",
+      "method": "PUT",
+      "path": "/api/groups/1/name",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group member",
+      "method": "POST",
+      "path": "/api/groups/1/members",
+      "field": "student_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "mentor_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "nested object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "nested array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "members",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "raw_description",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "raw_description",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "raw_description",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "raw_description",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "raw_description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "raw_description",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "domain",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "domain",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "domain",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "domain",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "domain",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "domain",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "major",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "major",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "major",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "major",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "major",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "major",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "faculty",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "faculty",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "faculty",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "faculty",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "faculty",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic registration",
+      "method": "POST",
+      "path": "/api/topics/register",
+      "field": "faculty",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "title",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "mentor_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic edit",
+      "method": "PUT",
+      "path": "/api/topics/1",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "title",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "topic title",
+      "method": "POST",
+      "path": "/api/topics/1/update-title",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group mentor",
+      "method": "POST",
+      "path": "/api/groups/1/select_mentor",
+      "field": "mentor_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "start_date",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "end_date",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch creation",
+      "method": "POST",
+      "path": "/api/batches",
+      "field": "academic_year",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "status",
+      "input_case": "invalid status",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "status",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "batch edit",
+      "method": "PUT",
+      "path": "/api/batches/1",
+      "field": "status",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 409,
+      "status": "PASS"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "required",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "required",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "required",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "milestone",
+      "method": "POST",
+      "path": "/api/topics/1/milestones",
+      "field": "required",
+      "input_case": "invalid string",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "milestone_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "percentage",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "percentage",
+      "input_case": "above 100",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "percentage",
+      "input_case": "fraction",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "percentage",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "percentage",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "notes",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "notes",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "notes",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "notes",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "notes",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress",
+      "method": "POST",
+      "path": "/api/topics/1/progress",
+      "field": "notes",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "required",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "required",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "required",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "required",
+      "input_case": "invalid string",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "null",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "nested object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "nested array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "boolean item",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "progress round",
+      "method": "POST",
+      "path": "/api/progress-rounds",
+      "field": "topic_ids",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "empty",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "whitespace",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "null",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "title",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "fraction",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "negative",
+      "http_status": 404,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "zero",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "topic_id",
+      "input_case": "invalid string",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "description",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "description",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "description",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "description",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "description",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar",
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "field": "description",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "calendar response",
+      "method": "PUT",
+      "path": "/api/calendar/events/1/status",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar response",
+      "method": "PUT",
+      "path": "/api/calendar/events/1/status",
+      "field": "status",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar response",
+      "method": "PUT",
+      "path": "/api/calendar/events/1/status",
+      "field": "status",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar response",
+      "method": "PUT",
+      "path": "/api/calendar/events/1/status",
+      "field": "status",
+      "input_case": "invalid status",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "calendar response",
+      "method": "PUT",
+      "path": "/api/calendar/events/1/status",
+      "field": "status",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "slot_minutes",
+      "input_case": "zero",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "slot_minutes",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "slot_minutes",
+      "input_case": "fraction",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "slot_minutes",
+      "input_case": "above maximum",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "slot_minutes",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "dates",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "location",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "location",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "location",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "location",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "location",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "location",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "note",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "note",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "note",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "note",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "note",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "availability",
+      "method": "POST",
+      "path": "/api/slots",
+      "field": "note",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "string",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "boolean item",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "fraction item",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "boolean",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "over length",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "object",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "array",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "number",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "invalid string",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "total_score",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "total_score",
+      "input_case": "NaN",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "total_score",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "criteria_json",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "criteria_json",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "criteria_json",
+      "input_case": "null item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "criteria_json",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "rubric",
+      "method": "POST",
+      "path": "/api/rubrics",
+      "field": "criteria_json",
+      "input_case": "string item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "zero",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "rubric_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "criteria_scores",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "criteria_scores",
+      "input_case": "wrong criteria",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "criteria_scores",
+      "input_case": "boolean score",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "criteria_scores",
+      "input_case": "NaN score",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "criteria_scores",
+      "input_case": "above score",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "comments",
+      "input_case": "array",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "comments",
+      "input_case": "object",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "comments",
+      "input_case": "number",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "comments",
+      "input_case": "boolean",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "comments",
+      "input_case": "NUL",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "grading",
+      "method": "POST",
+      "path": "/api/councils/1/topics/1/grade",
+      "field": "comments",
+      "input_case": "over length",
+      "http_status": 200,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 200"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "content",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_url",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_url",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_url",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_url",
+      "input_case": "bad URL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_name",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_name",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_name",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "file_name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "message_type",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "message_type",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "group message",
+      "method": "POST",
+      "path": "/api/chat/1/messages",
+      "field": "message_type",
+      "input_case": "bad kind",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "NUL",
+      "http_status": 201,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 201"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "content",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "file_url",
+      "input_case": "object",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "file_url",
+      "input_case": "array",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "file_url",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "private message",
+      "method": "POST",
+      "path": "/api/chat/private/2/messages",
+      "field": "file_url",
+      "input_case": "bad URL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "number",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "boolean",
+      "http_status": 500,
+      "status": "FAIL",
+      "error": "Invalid field accepted or failed with HTTP 500"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "NUL",
+      "http_status": 404,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "student lookup",
+      "method": "POST",
+      "path": "/api/students/lookup",
+      "field": "student_id",
+      "input_case": "over length",
+      "http_status": 404,
+      "status": "PASS"
+    }
+  ]
+}

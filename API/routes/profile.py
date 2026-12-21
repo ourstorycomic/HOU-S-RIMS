@@ -8,6 +8,7 @@ def portfolio_fragment(user_id):
     from models import Skill, Achievement, Experience
     user=User.query.get_or_404(user_id)
     return render_template('components/portfolio_items.html',profile_user=user,
+        portfolio_preview=request.args.get('preview') == '1',
         skills=Skill.query.filter_by(student_id=user.id).all(),
         achievements=Achievement.query.filter_by(student_id=user.id).all(),
         experiences=Experience.query.filter_by(student_id=user.id).all())
@@ -34,8 +35,9 @@ def get_profile(user_id):
         
     from models import Skill, Achievement, Experience
     from profile_evidence import status_for,official_records
+    from business_rules import lecturer_research_interests, settings_for
     skills = [{'id': s.id, 'name': s.name,'verification':status_for(user.id,'skill',s.id)} for s in Skill.query.filter_by(student_id=user.id).all()]
-    achievements = [{'id': a.id, 'name': a.name, 'year': a.year, 'description': a.description,'verification':status_for(user.id,'achievement',a.id)} for a in Achievement.query.filter_by(student_id=user.id).all()]
+    achievements = [{'id': a.id, 'name': a.name, 'year': a.year, 'achieved_on': a.achieved_on.isoformat() if a.achieved_on else None, 'description': a.description,'verification':status_for(user.id,'achievement',a.id)} for a in Achievement.query.filter_by(student_id=user.id).all()]
     experiences = [{'id': e.id, 'project_name': e.project_name, 'role': e.role, 'duration': e.duration, 'description': e.description,'verification':status_for(user.id,'experience',e.id)} for e in Experience.query.filter_by(student_id=user.id).all()]
     
     return jsonify({
@@ -45,6 +47,7 @@ def get_profile(user_id):
         'email': user.email,
         'phone': user.phone,
         'bio': user.bio,
+        'research_interests': lecturer_research_interests(user) if user.role == 'lecturer' else [],
         'gender': user.gender,
         'role': user.role,
         'student_id': user.student_id,
@@ -52,28 +55,35 @@ def get_profile(user_id):
         'official_records':official_records(user.id),
         'skills': skills,
         'achievements': achievements,
-        'settings': {key:value for key,value in __import__('business_rules').settings_for(user.id).items() if key in ('quota','degree')},
+        'settings': {key:value for key,value in settings_for(user.id).items() if key in ('quota','degree')},
         'experiences': experiences
     }), 200
 
 @profile_bp.route('/<int:user_id>', methods=['PUT'])
 def update_profile(user_id):
-    import re,math
+    import re
     from datetime import datetime,date
     from sqlalchemy import func
-    from business_rules import save_settings,audit
+    from business_rules import save_settings,audit,normalize_research_interests
     from security import role
+    from html_safety import clean_html
+    from communications import plain
     user=User.query.filter_by(id=user_id).populate_existing().with_for_update().first_or_404()
-    from profile_evidence import may_verify
+    from profile_evidence import may_verify, normalize_gpa
     if user.id!=session['user_id'] and role()!='admin' and not (role()=='faculty' and may_verify(user)):
         abort(403)
-    data=request.get_json(silent=True) or {}
+    data = (request.get_json(silent=True) or {}) if request.is_json else request.form
+    avatar = request.files.get('avatar')
+    if avatar and user.id != session['user_id']:
+        abort(403)
     values={}
     limits={'full_name':100,'email':120,'phone':20,'bio':5000,'faculty':100,'gender':10,'hometown':100,'class_name':50,'major':100,'id_card':30,'address':255}
     for key,limit in limits.items():
         if key in data:
             value=str(data[key] or '').strip()
-            if len(value)>limit:return jsonify(error=f'Trường {key} quá dài.'),400
+            if len(plain(value) if key == 'bio' else value)>limit:return jsonify(error=f'Trường {key} quá dài.'),400
+            if key == 'bio':
+                value = clean_html(value)
             values[key]=value
     if 'full_name' in values and not values['full_name']:return jsonify(error='Họ tên không được để trống.'),400
     if 'email' in values:
@@ -93,16 +103,22 @@ def update_profile(user_id):
         values['dob']=parsed.strftime('%d/%m/%Y') if parsed else None
     if 'gpa' in data:
         try:
-            value=float(data['gpa']) if data['gpa'] not in ('',None) else None
-            if value is not None and (not math.isfinite(value) or not 0<=value<=4):raise ValueError()
-        except (ValueError,TypeError):return jsonify(error='GPA phải từ 0 đến 4.'),400
-        values['gpa']=str(value) if value is not None else None
+            values['gpa'] = normalize_gpa(data['gpa'])
+        except ValueError as exc:
+            return jsonify(error=str(exc)),400
     if 'faculty' in values and values['faculty']!=(user.faculty or '') and role()!='admin':
         from profile_evidence import department
         manager=db.session.get(User,session['user_id'])
         if role()!='faculty' or department(values['faculty'])!=department(manager.faculty):
             return jsonify(error='Đơn vị quản lý không được tự chuyển ngoài phạm vi phụ trách; liên hệ quản trị để cập nhật dữ liệu nội bộ.'),403
     settings={}
+    if 'research_interests' in data:
+        if user.id != session['user_id'] or user.role != 'lecturer':
+            abort(403)
+        try:
+            settings['research_interests'] = normalize_research_interests(data['research_interests'])
+        except ValueError as exc:
+            return jsonify(error=str(exc)),400
     for key in ('quota','degree','research_directions'):
         if key in data:
             if role() not in ('faculty','admin'):return jsonify(error='Chỉ Khoa được cập nhật chỉ tiêu và chuyên môn chính thức.'),403
@@ -112,15 +128,40 @@ def update_profile(user_id):
         except (ValueError,TypeError):return jsonify(error='Chỉ tiêu phải là số nguyên.'),400
         if not 1<=settings['quota']<=50:return jsonify(error='Chỉ tiêu từ 1 đến 50 nhóm.'),400
     if 'research_directions' in settings and (not isinstance(settings['research_directions'],list) or len(settings['research_directions'])>20):return jsonify(error='Hướng nghiên cứu không hợp lệ.'),400
-    if settings:save_settings(user.id,settings)
-    audit('update_profile','user',user.id,{'fields':list(values)+list(settings)})
+    avatar_bytes = None
+    if avatar:
+        from storage import avatar_png
+        try:
+            avatar_bytes = avatar_png(avatar.read(5 * 1024 * 1024 + 1))
+        except ValueError as exc:
+            return jsonify(error=str(exc)),400
     from profile_evidence import invalidate
-    if values.get('full_name',user.full_name)!=user.full_name:invalidate(user.id,reason='Họ tên trong hồ sơ đã thay đổi.')
-    elif 'gpa' in values and values['gpa']!=user.gpa:invalidate(user.id,'transcript',reason='GPA tự khai đã thay đổi.')
-    for key,value in values.items():setattr(user,key,value)
-    if user.id==session['user_id']:session['user_name']=user.full_name
-    db.session.commit()
-    return jsonify(message='Đã cập nhật hồ sơ.'),200
+    avatar_path = None
+    try:
+        if avatar_bytes is not None:
+            from storage import upload_directory
+            from uuid import uuid4
+            avatar_path = upload_directory('avatars') / f'avatar_{user.id}_{uuid4().hex}.png'
+            avatar_path.write_bytes(avatar_bytes)
+            values['avatar_url'] = f'uploads/avatars/{avatar_path.name}'
+        if settings:
+            save_settings(user.id, settings)
+        audit('update_profile','user',user.id,{'fields':list(values)+list(settings)})
+        if values.get('full_name',user.full_name)!=user.full_name:
+            invalidate(user.id, reason='Họ tên trong hồ sơ đã thay đổi.')
+        elif 'gpa' in values and values['gpa']!=user.gpa:
+            invalidate(user.id, 'transcript', reason='GPA tự khai đã thay đổi.')
+        for key,value in values.items():
+            setattr(user,key,value)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        if avatar_path:
+            avatar_path.unlink(missing_ok=True)
+        raise
+    if user.id == session['user_id']:
+        session['user_name'] = user.full_name
+    return jsonify(message='Đã cập nhật hồ sơ.', avatar_url=user.avatar_url),200
 
 # Portfolio entries display immediately; verification is separate per item.
 def portfolio_operation(kind,item_id=None,remove=False):

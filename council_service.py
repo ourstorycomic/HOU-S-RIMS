@@ -51,7 +51,7 @@ def validate(data, council=None):
     if len(lecturers) != len(all_ids):
         raise ValueError('Thành viên hội đồng phải là giảng viên hợp lệ.')
     block = data.get('block_supervisor', True)
-    block = block.lower() in ('true','1','yes') if isinstance(block,str) else bool(block)
+    block = block.strip().lower() in ('true','1','yes') if isinstance(block,str) else bool(block)
     if block and any(t.mentor_id in all_ids for t in topics):
         raise ValueError('GVHD không được nghiệm thu đề tài do mình hướng dẫn khi bật chặn.')
     # A lecturer can serve on different councils only at different times.
@@ -84,7 +84,7 @@ def save(data, council=None, commit=True):
         t.council_id=council.id
         t.presentation_time=None  # One published council session, no per-group fixed times.
     audit('save_council','council',council.id,{'topic_ids':[t.id for t in checked['topics']]})
-    db.session.commit() if commit else db.session.flush()
+    db.session.flush()
     from email_utils import send_email_async
     recipient_ids = set(sum(checked['roles'].values(),[]))
     for t in checked['topics']:

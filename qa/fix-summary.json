@@ -1,13 +1,13 @@
 {
-  "total_checks": 541,
-  "passed": 541,
+  "total_checks": 3022,
+  "passed": 3022,
   "failed": 0,
   "suites": [
     {
       "suite": "audit_system.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 252
+        "PASS": 254
       },
       "render_or_route_issues": 0,
       "result": "audit-results.json"
@@ -34,7 +34,7 @@
       "suite": "regression_fixes.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 38
+        "PASS": 40
       },
       "render_or_route_issues": 0,
       "result": "fix-regression-results.json"
@@ -52,10 +52,40 @@
       "suite": "check_profile_evidence.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 33
+        "PASS": 40
       },
       "render_or_route_issues": 0,
       "result": "profile-evidence-results.json"
+    },
+    {
+      "suite": "check_validation.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 2410
+      },
+      "render_or_route_issues": 0,
+      "result": "validation-results.json"
+    },
+    {
+      "suite": "check_flow_paths.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 60
+      },
+      "render_or_route_issues": 0,
+      "result": "flow-path-results.json"
     }
-  ]
+  ],
+  "verification": {
+    "backend_checks": 3022,
+    "backend_suites": 8,
+    "workflow_scenarios": 60,
+    "workflow_http_steps": 203,
+    "chrome_headless_checks": 40,
+    "chrome_runtime_exceptions": 0,
+    "chrome_internal_http_failures": 0,
+    "browser_profiles": "isolated synthetic QA",
+    "live_http_checks": 9,
+    "production_integrations_verified": false
+  }
 }

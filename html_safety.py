@@ -63,14 +63,28 @@ def clean_html(value):
     cleaner=Cleaner();cleaner.feed(str(value));cleaner.close()
     return ''.join(cleaner.parts)
 
+def rich_text(value):
+    from markupsafe import Markup
+    return Markup(clean_html(value) or '')
+
 def install_sanitizer():
     from sqlalchemy import event
     from sqlalchemy.orm import Session
-    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience
+    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience,Meeting,Milestone,ProgressRound,Evaluation
     from models import db
     from sqlalchemy.orm.attributes import set_committed_value
     def fields_for(obj):
-        return ('description',) if isinstance(obj,(Topic,Batch,Achievement,Experience)) else ('notes','feedback','faculty_feedback') if isinstance(obj,Submission) else ('content',) if isinstance(obj,(Notification,Message)) else ('bio',) if isinstance(obj,User) else ()
+        if isinstance(obj, (Topic, Batch, Achievement, Experience, Meeting, Milestone, ProgressRound)):
+            return ('description',)
+        if isinstance(obj, Submission):
+            return ('notes', 'feedback', 'faculty_feedback')
+        if isinstance(obj, (Notification, Message)):
+            return ('content',)
+        if isinstance(obj, User):
+            return ('bio',)
+        if isinstance(obj, Evaluation):
+            return ('comments',)
+        return ()
     @event.listens_for(db.Model,'load',propagate=True)
     def sanitize_existing(obj,context):
         # Older records are also safe on read, without changing data in read-only requests.

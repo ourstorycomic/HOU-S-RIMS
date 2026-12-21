@@ -61,6 +61,8 @@ def upload_file():
             return jsonify(error='Loại bài nộp không hợp lệ.'), 400
         if topic.status != 'approved':
             return jsonify(error='Đề tài phải được Khoa phê duyệt trước khi nộp báo cáo.'), 400
+        from business_rules import require_ungraded_topic
+        require_ungraded_topic(topic)
         deadline = topic.batch.submission_deadline if topic.batch else None
         if deadline and now_local() > deadline.replace(hour=23, minute=59, second=59):
             return jsonify(error='Đã hết hạn nộp báo cáo.'), 400
@@ -77,9 +79,8 @@ def upload_file():
 
         global SUBMISSIONS_UPLOAD_DIR
         SUBMISSIONS_UPLOAD_DIR = str(__import__('storage').upload_directory('submissions'))
-        original_filename = file.filename
-        if len(original_filename)>255:return jsonify(error='Tên tệp tối đa 255 ký tự.'),400
-        safe_name = secure_filename(original_filename)
+        from storage import prepare_upload
+        original_filename,safe_name,raw=prepare_upload(file,{'.'+extension for extension in ALLOWED_EXTENSIONS})
         import uuid
         timestamp_prefix = uuid.uuid4().hex
         saved_filename = f"{timestamp_prefix}_{safe_name}"
@@ -102,7 +103,8 @@ def upload_file():
                 abort(400,description='Đã hết hạn của cột mốc báo cáo.')
             assigned_milestone_id = actual_milestone.id
 
-        file.save(save_path)
+        from pathlib import Path
+        Path(save_path).write_bytes(raw)
         new_submission = Submission(
             topic_id=topic.id,
             uploader_id=int(uploader_id) if uploader_id else user_id,
@@ -117,8 +119,7 @@ def upload_file():
             submitted_at=datetime.utcnow()
         )
         db.session.add(new_submission)
-        db.session.commit()
-        persisted=True
+        db.session.flush()
 
         # Send notification & email to mentor if assigned
         if topic.mentor_id:
@@ -131,7 +132,7 @@ def upload_file():
                 <a href="/lecturer/progress" class="btn btn-primary rounded-pill btn-sm mt-1">Xem & Nhận xét</a>
                 """
                 db.session.add(Notification(user_id=mentor.id, content=notif_content))
-                db.session.commit()
+                db.session.flush()
 
                 if mentor.email:
                     base_url = request.host_url.rstrip('/')
@@ -169,6 +170,8 @@ def upload_file():
                     except Exception as ex:
                         print(f"Error sending upload notification email: {ex}")
 
+        db.session.commit()
+        persisted=True
         return jsonify({
             'success': True,
             'message': f'Nộp {TYPE_LABELS.get(sub_type, "tài liệu")} thành công (Phiên bản {version})!',
@@ -257,97 +260,120 @@ def review_submission(sub_id):
     
     new_status = data.get('status') # 'approved', 'revision_required'
     feedback_text = (data.get('feedback') or '').strip()
-    
-    # Xử lý đính kèm file nhận xét / bài sửa của Giảng viên nếu có
-    feedback_file = request.files.get('feedback_file') or request.files.get('file')
-    if feedback_file and feedback_file.filename != '':
-        from werkzeug.utils import secure_filename
-        filename = secure_filename(feedback_file.filename)
-        if is_serverless:
-            upload_dir = str(__import__('storage').upload_directory('submissions/feedback'))
-        else:
-            upload_dir = str(__import__('storage').upload_directory('submissions/feedback'))
-        try:
-            os.makedirs(upload_dir, exist_ok=True)
-        except Exception:
-            pass
-        ts = int(datetime.utcnow().timestamp())
-        unique_name = f"feedback_{sub.id}_{ts}_{filename}"
-        save_path = os.path.join(upload_dir, unique_name)
-        feedback_file.save(save_path)
-        sub.feedback_file_url = f"uploads/submissions/feedback/{unique_name}"
-        sub.feedback_file_name = filename
-    
     if new_status not in ['approved', 'revision_required', 'submitted']:
         return jsonify({"success": False, "message": "Trạng thái đánh giá không hợp lệ."}), 400
-
     if new_status == 'revision_required' and not feedback_text:
-        return jsonify(error='Vui lòng nhập nội dung cần chỉnh sửa.'), 400
-    from business_rules import audit
-    audit('review_submission','submission',sub.id,{'before':sub.status,'after':new_status})
-    if new_status != 'approved':
-        sub.faculty_status = 'pending'
-    sub.status = new_status
-    sub.reviewer_id = user_id
-    
-    if feedback_text:
-        now = datetime.utcnow()
-        vn_now = now + timedelta(hours=7)
-        now_str = vn_now.strftime('%H:%M:%S %d/%m/%Y')
-        appended_note = sub.feedback + f'\n\n--- {now_str} ---\n' + feedback_text if sub.feedback else f'[{now_str}] ' + feedback_text
-        sub.feedback = appended_note
-        sub.feedback_at = now
-    
-    db.session.commit()
+        return jsonify(error='Vui lòng nhập nội dung cần chỉnh sửa.'),400
 
-    # Notify student team
-    topic = Topic.query.get(sub.topic_id)
-    reviewer = User.query.get(user_id)
-    reviewer_name = reviewer.full_name if reviewer else "Giảng viên hướng dẫn"
-    type_name = TYPE_LABELS.get(sub.type, 'Báo cáo/Tài liệu')
+    from business_rules import require_ungraded_topic
+    if new_status != sub.status or request.files.get('feedback_file') or request.files.get('file'):
+        require_ungraded_topic(sub.topic)
     
-    if new_status == 'approved':
-        status_label = "GVHD ĐÃ PHÊ DUYỆT (ĐẠT)"
-        status_color = "success"
-        notif_header = f"🎉 {reviewer_name} đã phê duyệt {type_name}"
-    else:
-        status_label = "GVHD YÊU CẦU CHỈNH SỬA"
-        status_color = "warning"
-        notif_header = f"⚠️ {reviewer_name} yêu cầu chỉnh sửa {type_name}"
-    
-    if topic and topic.group_id:
-        group = Group.query.get(topic.group_id)
-        member_ids = set()
-        if group:
-            if group.leader_id:
-                member_ids.add(group.leader_id)
-            for m in group.members:
-                if m.status in ['accepted', 'joined'] or not m.status:
-                    member_ids.add(m.student_id)
-        if sub.uploader_id:
-            member_ids.add(sub.uploader_id)
+    # Xử lý đính kèm file nhận xét / bài sửa của Giảng viên nếu có
+    feedback_file = None
+    try:
+        feedback_file = request.files.get('feedback_file') or request.files.get('file')
+        if feedback_file and feedback_file.filename != '':
+            from werkzeug.utils import secure_filename
+            from storage import prepare_upload
+            original,filename,raw=prepare_upload(feedback_file,
+                {'.'+extension for extension in ALLOWED_EXTENSIONS}|{'.png','.jpg','.jpeg','.webp'})
+            if is_serverless:
+                upload_dir = str(__import__('storage').upload_directory('submissions/feedback'))
+            else:
+                upload_dir = str(__import__('storage').upload_directory('submissions/feedback'))
+            try:
+                os.makedirs(upload_dir, exist_ok=True)
+            except Exception:
+                pass
+            from uuid import uuid4
+            unique_name = f"feedback_{sub.id}_{uuid4().hex}_{filename}"
+            save_path = os.path.join(upload_dir, unique_name)
+            from pathlib import Path
+            Path(save_path).write_bytes(raw)
+            sub.feedback_file_url = f"uploads/submissions/feedback/{unique_name}"
+            sub.feedback_file_name = original
 
-        for s_id in member_ids:
-            notif_content = f"""
-            <p><strong>{notif_header}</strong></p>
-            <p>Đề tài: <strong>{topic.title}</strong> (v{sub.version} - {sub.file_name})</p>
-            <p>Kết quả: <span class="badge bg-{status_color}">{status_label}</span></p>
-            {f'<p class="small text-muted">Ghi chú: {feedback_text}</p>' if feedback_text else ''}
-            {f'<p class="small text-primary"><i class="fa-solid fa-paperclip me-1"></i><strong>Giảng viên đã đính kèm tài liệu góp ý:</strong> <a href="/static/{sub.feedback_file_url}" target="_blank">{sub.feedback_file_name}</a></p>' if sub.feedback_file_url else ''}
-            <a href="/student#s-submit" class="btn btn-outline-primary btn-sm rounded-pill mt-1">Xem Chi tiết</a>
-            """
-            db.session.add(Notification(user_id=s_id, content=notif_content))
-            student = db.session.get(User,s_id)
-            if student and student.email:
-                send_email_async(student.email, f'[HOU S-RIMS] {status_label}',
-                    f'{type_name}: {status_label}. {feedback_text}', notif_content)
+        from business_rules import audit
+        audit('review_submission','submission',sub.id,{'before':sub.status,'after':new_status})
+        if new_status != 'approved' or new_status != sub.status:
+            sub.faculty_status = 'pending'
+            sub.faculty_reviewer_id = None
+            sub.faculty_reviewed_at = None
+        sub.status = new_status
+        sub.reviewer_id = user_id
+
+        if feedback_text:
+            now = datetime.utcnow()
+            vn_now = now + timedelta(hours=7)
+            now_str = vn_now.strftime('%H:%M:%S %d/%m/%Y')
+            appended_note = sub.feedback + f'\n\n--- {now_str} ---\n' + feedback_text if sub.feedback else f'[{now_str}] ' + feedback_text
+            sub.feedback = appended_note
+            sub.feedback_at = now
+
+        try:
+            db.session.flush()
+        except Exception:
+            db.session.rollback()
+            if feedback_file and 'save_path' in locals():
+                Path(save_path).unlink(missing_ok=True)
+            raise
+
+        # Notify student team
+        topic = Topic.query.get(sub.topic_id)
+        reviewer = User.query.get(user_id)
+        reviewer_name = reviewer.full_name if reviewer else "Giảng viên hướng dẫn"
+        type_name = TYPE_LABELS.get(sub.type, 'Báo cáo/Tài liệu')
+
+        if new_status == 'approved':
+            status_label = "GVHD ĐÃ PHÊ DUYỆT (ĐẠT)"
+            status_color = "success"
+            notif_header = f"🎉 {reviewer_name} đã phê duyệt {type_name}"
+        else:
+            status_label = "GVHD YÊU CẦU CHỈNH SỬA"
+            status_color = "warning"
+            notif_header = f"⚠️ {reviewer_name} yêu cầu chỉnh sửa {type_name}"
+
+        if topic and topic.group_id:
+            group = Group.query.get(topic.group_id)
+            member_ids = set()
+            if group:
+                if group.leader_id:
+                    member_ids.add(group.leader_id)
+                for m in group.members:
+                    if m.status in ['accepted', 'joined'] or not m.status:
+                        member_ids.add(m.student_id)
+            if sub.uploader_id:
+                member_ids.add(sub.uploader_id)
+
+            for s_id in member_ids:
+                notif_content = f"""
+                <p><strong>{notif_header}</strong></p>
+                <p>Đề tài: <strong>{topic.title}</strong> (v{sub.version} - {sub.file_name})</p>
+                <p>Kết quả: <span class="badge bg-{status_color}">{status_label}</span></p>
+                {f'<p class="small text-muted">Ghi chú: {feedback_text}</p>' if feedback_text else ''}
+                {f'<p class="small text-primary"><i class="fa-solid fa-paperclip me-1"></i><strong>Giảng viên đã đính kèm tài liệu góp ý:</strong> <a href="/static/{sub.feedback_file_url}" target="_blank">{sub.feedback_file_name}</a></p>' if sub.feedback_file_url else ''}
+                <a href="/student#s-submit" class="btn btn-outline-primary btn-sm rounded-pill mt-1">Xem Chi tiết</a>
+                """
+                db.session.add(Notification(user_id=s_id, content=notif_content))
+                student = db.session.get(User,s_id)
+                if student and student.email:
+                    send_email_async(student.email, f'[HOU S-RIMS] {status_label}',
+                        f'{type_name}: {status_label}. {feedback_text}', notif_content)
+            db.session.flush()
+
         db.session.commit()
+        return jsonify({
+            "success": True,
+            "message": f"Đã cập nhật đánh giá bài nộp: {status_label}",
+            "submission": sub.to_dict()
+        }), 200
 
-    return jsonify({
-        "success": True,
-        "message": f"Đã cập nhật đánh giá bài nộp: {status_label}",
-        "submission": sub.to_dict()
-    }), 200
+    except Exception:
+        db.session.rollback()
+        if feedback_file and 'save_path' in locals():
+            Path(save_path).unlink(missing_ok=True)
+        raise
 
 
 @submissions_bp.route('/<int:sub_id>/feedback', methods=['POST'])
@@ -379,6 +405,13 @@ def add_feedback(sub_id):
     data = request.get_json() or {}
     new_note = (data.get('feedback') or '').strip()
     status_update = data.get('status')
+
+    from business_rules import require_ungraded_topic
+    if status_update and status_update != sub.status:
+        require_ungraded_topic(sub.topic)
+        sub.faculty_status = 'pending'
+        sub.faculty_reviewer_id = None
+        sub.faculty_reviewed_at = None
     
     if not new_note and not status_update:
         return jsonify({"success": False, "message": "Nội dung ghi chú không được để trống."}), 400
@@ -396,7 +429,7 @@ def add_feedback(sub_id):
         sub.status = status_update
         
     sub.reviewer_id = user_id
-    db.session.commit()
+    db.session.flush()
 
     # Notify uploader
     uploader = User.query.get(sub.uploader_id)
@@ -407,8 +440,9 @@ def add_feedback(sub_id):
         lecturer_name = lecturer.full_name if lecturer else "Giảng viên"
         notif_content = f"📝 {lecturer_name} đã ghi chú bài nộp '{sub.file_name or sub.type}' trong đề tài '{topic.title}': {new_note}"
         db.session.add(Notification(user_id=uploader.id, content=notif_content))
-        db.session.commit()
+        db.session.flush()
 
+    db.session.commit()
     return jsonify({"success": True, "message": "Đã lưu ghi chú thành công.", "submission": sub.to_dict()})
 
 
@@ -436,6 +470,9 @@ def faculty_review_submission(sub_id):
     latest = Submission.query.filter_by(topic_id=sub.topic_id,type=sub.type,milestone_id=sub.milestone_id).order_by(Submission.version.desc(),Submission.id.desc()).first()
     if latest.id != sub.id or sub.status != 'approved':
         return jsonify(error='Chỉ duyệt phiên bản mới nhất đã được GVHD phê duyệt.'), 400
+    if new_status != sub.faculty_status:
+        from business_rules import require_ungraded_topic
+        require_ungraded_topic(sub.topic)
     from business_rules import audit
     audit('faculty_review','submission',sub.id,{'before':sub.faculty_status,'after':new_status})
     sub.faculty_status = new_status
@@ -456,7 +493,7 @@ def faculty_review_submission(sub_id):
     # If approving outline, also ensure topic status is approved
     # Topic approval is a separate faculty decision; document review never bypasses it.
 
-    db.session.commit()
+    db.session.flush()
 
     faculty_user = User.query.get(user_id)
     faculty_name = faculty_user.full_name if faculty_user else "Ban Chủ nhiệm Khoa"
@@ -605,8 +642,9 @@ def faculty_review_submission(sub_id):
         except Exception as ex:
             print(f"Error adding group chat announcement: {ex}")
 
-    db.session.commit()
+    db.session.flush()
 
+    db.session.commit()
     return jsonify({
         "success": True,
         "message": f"Khoa đã cập nhật phê duyệt: {status_label}",

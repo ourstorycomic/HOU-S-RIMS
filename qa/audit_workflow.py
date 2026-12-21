@@ -15,14 +15,14 @@ def lifecycle():
     expect(req(f,'POST',f'/api/topics/{tid}/faculty-approve',json={}),[200]);assert db.session.get(Topic,tid).status=='approved';STEPS.append('faculty approved')
     expect(req(s,'POST',f'/api/topics/{tid}/update-title',json={'title':'QA official research title','description':'QA official scope'}),[200]);STEPS.append('title updated')
     for typ in ('outline','final'):
-        r=req(s,'POST','/api/submissions/upload',data={'topic_id':str(tid),'type':typ,'file':(io.BytesIO(b'%PDF QA lifecycle document'),f'qa_e2e_{typ}.pdf')});expect(r,[201]);sid=r.json['submission']['id']
+        r=req(s,'POST','/api/submissions/upload',data={'topic_id':str(tid),'type':typ,'file':(io.BytesIO(qa_pdf_bytes()),f'qa_e2e_{typ}.pdf')});expect(r,[201]);sid=r.json['submission']['id']
         expect(req(m,'POST',f'/api/submissions/{sid}/review',json={'status':'approved','feedback':'QA meets requirement'}),[200]);expect(req(f,'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200]);STEPS.append(typ+' uploaded and approved at both levels')
     r=req(f,'POST','/api/councils',json=council_payload(topics=[tid]));expect(r,[201]);cid=r.json['id'];STEPS.append('council created')
     for uid,score in [(11,8),(12,7),(13,9)]:expect(req(client(uid),'POST',f'/api/councils/{cid}/topics/{tid}/grade',json={'rubric_id':1,'criteria_scores':{'1':score},'total_score':score}),[200])
     assert db.session.get(Topic,tid).defense_score==8;STEPS.append('three independent grades average to 8')
     assert db.session.get(Topic,tid).defense_status=='pending'
     expect(req(f,'POST',f'/api/councils/{cid}/topics/{tid}/result',json={'defense_status':'passed'}),[200]);assert db.session.get(Topic,tid).defense_status=='passed';STEPS.append('faculty publishes final result after all grades')
-    expect(req(f,'POST',f'/api/councils/{cid}/upload-minutes',data={'file':(io.BytesIO(b'%PDF QA result minutes'),'qa_e2e_minutes.pdf')}),[200]);STEPS.append('minutes uploaded and notifications emitted')
+    expect(req(f,'POST',f'/api/councils/{cid}/upload-minutes',data={'file':(io.BytesIO(qa_pdf_bytes()),'qa_e2e_minutes.pdf')}),[200]);STEPS.append('minutes uploaded and notifications emitted')
     expect(req(s,'GET','/api/notifications'),[200]);STEPS.append('student can retrieve outcome notifications')
 
 def run_workflow():
@@ -42,7 +42,7 @@ def run_workflow():
         case('permission:unrelated lecturer cannot rename official project',unassigned_lecturer_rename)
         def final_before_outline():
             Submission.query.filter_by(topic_id=1).delete();db.session.commit()
-            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'final','file':(io.BytesIO(b'%PDF QA'),'qa_final_first.pdf')}),[400,409])
+            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'final','file':(io.BytesIO(qa_pdf_bytes()),'qa_final_first.pdf')}),[400,409])
         case('workflow:final report must follow approved outline',final_before_outline)
         def missing_file_404():
             expect(req(client(1),'GET','/api/submissions/download/1'),[404])

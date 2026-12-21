@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 38
+    "PASS": 40
   },
   "cases": [
     {
@@ -12,6 +12,7 @@
           "path": "/api/profile/10",
           "status": 200,
           "response": {
+            "avatar_url": null,
             "message": "Đã cập nhật hồ sơ."
           }
         },
@@ -27,8 +28,24 @@
             "full_name": "QA lecturer 10",
             "gender": "Nam",
             "id": 10,
-            "official_records": [],
+            "official_records": [
+              {
+                "academic_year": "2026-2027",
+                "batch": "QA NCKH active",
+                "id": 1,
+                "result": null,
+                "score": null,
+                "source": "Hồ sơ đề tài và kết quả được công bố trên HOU S-RIMS",
+                "status": "official",
+                "status_label": "Xác thực từ dữ liệu chính thức",
+                "title": "QA approved AI project"
+              }
+            ],
             "phone": null,
+            "research_interests": [
+              "AI",
+              "machine learning"
+            ],
             "role": "lecturer",
             "settings": {
               "degree": "Tiến sĩ",
@@ -169,7 +186,7 @@
               "reviewer_id": null,
               "reviewer_name": null,
               "status": "submitted",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:13",
               "topic_id": 1,
               "type": "progress",
               "uploader_id": 1,
@@ -205,7 +222,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "approved",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:13",
               "topic_id": 1,
               "type": "progress",
               "uploader_id": 1,
@@ -223,8 +240,8 @@
             "message": "Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU",
             "submission": {
               "external_link": null,
-              "faculty_feedback": "[13:50:53 20/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
-              "faculty_reviewed_at": "20/12/2026 06:50",
+              "faculty_feedback": "[16:13:01 21/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
+              "faculty_reviewed_at": "21/12/2026 09:13",
               "faculty_reviewer_name": "QA faculty 20",
               "faculty_status": "approved",
               "feedback": null,
@@ -241,7 +258,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "approved",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:13",
               "topic_id": 1,
               "type": "progress",
               "uploader_id": 1,
@@ -386,7 +403,7 @@
               "x",
               "y"
             ],
-            "dataset_id": "26025b67718148d282eff27ea3fdf3bf.csv",
+            "dataset_id": "1798151e497c4f3a85953ab9c596f7df.csv",
             "message": "Upload thành công",
             "original_filename": "qa_restore.csv",
             "row_count": 3
@@ -450,7 +467,7 @@
               "x",
               "y"
             ],
-            "dataset_id": "a12899be528e46eca0b55611158bcb51.csv",
+            "dataset_id": "168b3434c9f74627bd6b686fe786a994.csv",
             "message": "Upload thành công",
             "original_filename": "qa_restore.csv",
             "row_count": 3
@@ -549,7 +566,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "20/12/2026 13:50"
+                  "time": "21/12/2026 16:13"
                 }
               ],
               "id": 1,
@@ -570,13 +587,14 @@
               "rule_reference": null,
               "scoring_eligible": false,
               "source_url": null,
+              "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "20/12/2026 13:50",
+              "submitted_at": "21/12/2026 16:13",
               "version": 1
             },
             "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
-            "transcript_url": "uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+            "transcript_url": "uploads/profile-evidence/c67c3673d61b45cba8772a35ceaff0e7.pdf",
             "verification": {
               "evidence_id": 1,
               "issuer": "",
@@ -591,7 +609,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "path": "/static/uploads/profile-evidence/c67c3673d61b45cba8772a35ceaff0e7.pdf",
           "status": 200,
           "response": {
             "bytes": 431,
@@ -600,19 +618,19 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "path": "/static/uploads/profile-evidence/c67c3673d61b45cba8772a35ceaff0e7.pdf",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "path": "/static/uploads/profile-evidence/c67c3673d61b45cba8772a35ceaff0e7.pdf",
           "status": 401,
           "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/d7f4a03b616d471fa345488118b14a00.pdf",
+          "path": "/static/uploads/profile-evidence/c67c3673d61b45cba8772a35ceaff0e7.pdf",
           "status": 200,
           "response": {
             "bytes": 431,
@@ -778,7 +796,7 @@
           "path": "/api/chat/1/messages",
           "status": 400,
           "response": {
-            "error": "Tin nhắn tối đa 10.000 ký tự."
+            "error": "Tin nhắn phải là văn bản."
           }
         },
         {
@@ -855,8 +873,7 @@
           "path": "/api/ai/chat-ideas",
           "status": 400,
           "response": {
-            "error": "Lịch sử hội thoại không hợp lệ.",
-            "success": false
+            "error": "Vai trò trong lịch sử hội thoại không hợp lệ."
           }
         }
       ]
@@ -905,7 +922,7 @@
               "reviewer_id": null,
               "reviewer_name": null,
               "status": "submitted",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:13",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,
@@ -931,7 +948,7 @@
               "x",
               "y"
             ],
-            "dataset_id": "cae4b39e6d234254b922b5683e380712.csv",
+            "dataset_id": "4b420816215d422b9e6da86e0c7b3bd5.csv",
             "message": "Upload thành công",
             "original_filename": "qa_restore.csv",
             "row_count": 3
@@ -1031,6 +1048,112 @@
           "response": {
             "message": "Status updated successfully",
             "status": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "batches:creation requires an end date after the start date",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 400,
+          "response": {
+            "error": "Ngày kết thúc phải sau ngày bắt đầu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 400,
+          "response": {
+            "error": "Ngày kết thúc phải sau ngày bắt đầu."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 400,
+          "response": {
+            "error": "Ngày kết thúc không được để trống."
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/batches",
+          "status": 201,
+          "response": {
+            "batch": {
+              "id": 3,
+              "name": "QA date range",
+              "status": "active",
+              "type": "NCKH"
+            },
+            "message": "Batch created successfully"
+          }
+        }
+      ]
+    },
+    {
+      "name": "batches:editing repairs a same-day legacy batch and validates its deadline",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 400,
+          "response": {
+            "error": "Ngày kết thúc phải sau ngày bắt đầu."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 400,
+          "response": {
+            "error": "Ngày kết thúc phải sau ngày bắt đầu."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 400,
+          "response": {
+            "error": "Hạn nộp báo cáo phải nằm trong khoảng từ ngày bắt đầu đến ngày kết thúc."
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 200,
+          "response": {
+            "message": "Batch updated successfully"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 200,
+          "response": {
+            "message": "Batch updated successfully"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 200,
+          "response": {
+            "message": "Batch updated successfully"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/batches/2",
+          "status": 200,
+          "response": {
+            "message": "Batch updated successfully"
           }
         }
       ]

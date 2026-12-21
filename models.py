@@ -80,6 +80,7 @@ class User(db.Model):
     id_card = db.Column(db.String(30), nullable=True)      # So CMND/CCCD
     address = db.Column(db.String(255), nullable=True)     # Noi o hien nay
     gpa = db.Column(db.String(10), nullable=True)          # Diem GPA tich luy
+    __table_args__ = (db.Index('uq_users_student_id',db.func.nullif(db.func.lower(db.func.trim(student_id)),''),unique=True),)
     
     @validates('role')
     def normalize_role(self,key,value):
@@ -139,7 +140,7 @@ class Batch(db.Model):
     submission_deadline = db.Column(db.DateTime, nullable=True)
     status = db.Column(db.String(20), default='active') # active, completed
     academic_year = db.Column(db.String(20), default='2025-2026')
-    guidance_doc = db.Column(db.String(255), nullable=True)
+    guidance_doc = db.Column(db.Text, nullable=True)
     description = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
@@ -509,6 +510,7 @@ class Achievement(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     name = db.Column(db.String(200), nullable=False)
     year = db.Column(db.String(20), nullable=True)
+    achieved_on = db.Column(db.Date, nullable=True)
     description = db.Column(db.Text, nullable=True)
 
 class Experience(db.Model):
@@ -531,6 +533,7 @@ class ProfileEvidence(db.Model):
     issuer = db.Column(db.String(200),nullable=False)
     reference_code = db.Column(db.String(150),nullable=True)
     source_url = db.Column(db.String(1000),nullable=True)
+    source_urls = db.Column(db.JSON, nullable=True)
     claim_json = db.Column(db.Text,nullable=False,default='{}')
     status = db.Column(db.String(20),nullable=False,default='evidenced',index=True)
     review_requested = db.Column(db.Boolean,nullable=False,default=False,index=True)

@@ -382,7 +382,7 @@
                             <select class="form-select form-select-sm mb-2" id="picker-{{ role_id }}" onchange="addCouncilMember({{ (role_id)|tojson|forceescape }}, {{ (badge_class)|tojson|forceescape }})">
                                 <option value="">-- Chọn giảng viên --</option>
                                 {% for m in mentors %}
-                                <option value="{{ m.id }}" data-name="{{ m.full_name }}" data-base-name="{{ m.full_name }}" data-faculty="{{ m.faculty or 'CNTT' }}" data-bio="{{ m.bio or '' }}">{{ m.full_name }} ({{ m.faculty or 'CNTT' }})</option>
+                                <option value="{{ m.id }}" data-name="{{ m.full_name }}" data-base-name="{{ m.full_name }}" data-faculty="{{ m.faculty or 'CNTT' }}" data-bio="{{ (m.bio | striptags) or '' }}">{{ m.full_name }} ({{ m.faculty or 'CNTT' }})</option>
                                 {% endfor %}
                             </select>
                             <div id="tags-{{ role_id }}" class="d-flex flex-wrap gap-1 min-height-tag"></div>

@@ -18,26 +18,33 @@ def api_upload():
     if file.filename == '':
         return jsonify({"error": "Tên file rỗng"}), 400
 
+    save_path = None
+    new_name = None
     try:
-        filename = secure_filename(file.filename)
-        ext = os.path.splitext(filename)[1].lower()
-        if ext not in ('.csv', '.xlsx', '.sav'):
-            return jsonify(error='Chỉ hỗ trợ CSV, XLSX hoặc SPSS SAV.'), 400
+        from storage import prepare_upload
+        filename,safe_name,raw = prepare_upload(file,{'.csv','.xlsx','.sav'})
+        ext = os.path.splitext(safe_name)[1].lower()
         
         # Tạo tên file ngẫu nhiên để tránh trùng
         new_name = f"{uuid.uuid4().hex}{ext}"
         save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], new_name)
         
-        file.save(save_path)
+        from pathlib import Path
+        Path(save_path).write_bytes(raw)
         
         # Đọc thử để lấy danh sách cột gửi về cho Frontend
         cols = []
-        if ext == '.csv':
-            df = pd.read_csv(save_path)
-        elif ext == '.sav':
-            df, meta = pyreadstat.read_sav(save_path)
-        else:
-            df = pd.read_excel(save_path, engine='openpyxl')
+        try:
+            if ext == '.csv':
+                df = pd.read_csv(save_path)
+            elif ext == '.sav':
+                df, meta = pyreadstat.read_sav(save_path)
+            else:
+                df = pd.read_excel(save_path, engine='openpyxl')
+        except (ValueError,UnicodeError,pd.errors.ParserError,pd.errors.EmptyDataError,pyreadstat.ReadstatError) as error:
+            raise ValueError('Không thể đọc tệp dữ liệu. Hãy kiểm tra định dạng và nội dung tệp.') from error
+        if df.empty or len(df.columns)==0:
+            raise ValueError('Tệp dữ liệu phải có tên cột và ít nhất một dòng dữ liệu.')
         
         # Store in memory for cleaning/analysis
         DATASETS[new_name] = {'df': df, 'filename': filename}
@@ -58,6 +65,13 @@ def api_upload():
         })
 
     except Exception as e:
+        if new_name:
+            from datasets import delete_dataset_files
+            delete_dataset_files(new_name)
+        elif save_path:
+            from pathlib import Path
+            for suffix in ('','.snapshot.json','.meta.json'):
+                Path(save_path+suffix).unlink(missing_ok=True)
         from api_errors import classify_error
         classify_error(e)
         return jsonify({"error": str(e)}), 500

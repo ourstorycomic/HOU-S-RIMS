@@ -41,7 +41,9 @@ def upload_evidence():
     paths=[]
     try:
         row,paths=attach(owner,kind,item_id,data,request.files.getlist('files')+request.files.getlist('file'))
-        db.session.commit();return jsonify(message='Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh.',evidence=serialize(row,True)),201
+        db.session.commit()
+        message = 'Đã lưu GPA và bảng điểm để đối chiếu.' if kind == 'transcript' and 'gpa' in data else 'Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh.'
+        return jsonify(message=message,evidence=serialize(row,True)),201
     except Exception as error:
         for path in paths:path.unlink(missing_ok=True)
         from api_errors import classify_error

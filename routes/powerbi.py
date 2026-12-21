@@ -97,6 +97,8 @@ def api_generate_pbi_info():
     dataset_id = data.get("dataset_id")
     if not dataset_id:
         return jsonify({"error": "Dataset not found"}), 404
+    from datasets import get_dataset
+    get_dataset(dataset_id)
         
     base_url = request.host_url.rstrip('/')
     # Adding .csv at the end to help Power BI auto-detect format

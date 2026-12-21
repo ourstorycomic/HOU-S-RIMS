@@ -3,6 +3,8 @@ from pathlib import Path
 import json,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1]
 SUITES=[('audit_system.py','audit-results.json'),('audit_extended.py','audit-extended-results.json'),('audit_workflow.py','audit-workflow-results.json'),('regression_fixes.py','fix-regression-results.json'),('check_communications.py','communications-results.json'),('check_profile_evidence.py','profile-evidence-results.json')]
+SUITES.append(('check_validation.py','validation-results.json'))
+SUITES.append(('check_flow_paths.py','flow-path-results.json'))
 
 def main():
     rows=[]

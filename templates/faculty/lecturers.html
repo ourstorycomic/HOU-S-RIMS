@@ -125,19 +125,19 @@
                 <div class="modal-body p-4 pt-3">
                     <input type="hidden" id="editLecId">
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold">Họ và tên</label><input type="text" class="form-control" id="editLecName"></div>
-                        <div class="col-md-3"><label class="form-label fw-bold">Giới tính</label><select class="form-select" id="editLecGender"><option>Nam</option><option>Nữ</option></select></div>
+                        <div class="col-md-6"><label class="form-label fw-bold">Họ và tên</label><input type="text" class="form-control" id="editLecName" maxlength="100" required></div>
+                        <div class="col-md-3"><label class="form-label fw-bold">Giới tính</label><select class="form-select" id="editLecGender"><option value="">Chưa cập nhật</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></div>
                         <div class="col-md-3"><label class="form-label fw-bold">Học hàm/Học vị</label><select class="form-select" id="editLecDegree"><option>Thạc sĩ</option><option>Tiến sĩ</option><option>PGS.TS</option></select></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold">Email công vụ</label><input type="email" class="form-control" id="editLecEmail"></div>
-                        <div class="col-md-6"><label class="form-label fw-bold">Số điện thoại</label><input type="text" class="form-control" id="editLecPhone"></div>
+                        <div class="col-md-6"><label class="form-label fw-bold">Email công vụ</label><input type="email" class="form-control" id="editLecEmail" maxlength="120" required></div>
+                        <div class="col-md-6"><label class="form-label fw-bold">Số điện thoại</label><input type="text" class="form-control" id="editLecPhone" maxlength="20"></div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-6"><label class="form-label fw-bold">Bộ môn trực thuộc</label><select class="form-select" id="editLecFaculty"><option value="Công nghệ phần mềm">Công nghệ phần mềm</option><option value="Khoa học máy tính">Khoa học máy tính</option><option value="Hệ thống thông tin">Hệ thống thông tin</option></select></div>
-                        <div class="col-md-6"><label class="form-label fw-bold">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" class="form-control" id="editLecQuota" value="5"></div>
+                        <div class="col-md-6"><label class="form-label fw-bold">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" class="form-control" id="editLecQuota" min="1" max="50" step="1" required value="5"></div>
                     </div>
-                    <div class="mb-0"><label class="form-label fw-bold">Hướng nghiên cứu chuyên sâu (Dùng để gợi ý đề tài)</label><textarea class="form-control" rows="2" id="editLecBio" placeholder="Ví dụ: Học máy, IoT, Blockchain..."></textarea></div>
+                    <div class="mb-0"><label class="form-label fw-bold">Hướng nghiên cứu chuyên sâu (Dùng để gợi ý đề tài)</label><textarea class="form-control" rows="2" id="editLecBio" maxlength="5000" placeholder="Ví dụ: Học máy, IoT, Blockchain..." data-rich-text></textarea></div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">
                     <button type="button" class="btn btn-light fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
@@ -276,22 +276,35 @@
         openEditLecturer(id, name, email, faculty, phone, bio);
     }
 
+    function setLecturerSelectValue(id, value) {
+        const select = document.getElementById(id);
+        const saved = value || '';
+        if (!Array.from(select.options).some(option => option.value === saved)) {
+            select.add(new Option(saved || 'Chưa cập nhật', saved));
+        }
+        select.value = saved;
+    }
+
     function openEditLecturer(id, name, email, faculty, phone, bio) {
         document.getElementById('editLecId').value = id;
         document.getElementById('editLecName').value = name;
         document.getElementById('editLecEmail').value = email;
-        document.getElementById('editLecFaculty').value = faculty;
+        setLecturerSelectValue('editLecFaculty', faculty);
         document.getElementById('editLecPhone').value = phone || '';
         document.getElementById('editLecBio').value = bio || '';
         fetch('/api/profile/'+id).then(r=>r.json()).then(data=>{
             document.getElementById('editLecQuota').value=data.settings?.quota || 5;
-            document.getElementById('editLecDegree').value=data.settings?.degree || 'Thạc sĩ';
-            document.getElementById('editLecGender').value=data.gender || 'Khác';
+            setLecturerSelectValue('editLecDegree', data.settings?.degree);
+            setLecturerSelectValue('editLecGender', data.gender);
         });
         new bootstrap.Modal(document.getElementById('modalEditLecturer')).show();
     }
 
     async function submitEditLecturer() {
+        if (window.RichText && !window.RichText.validate(document.getElementById('modalEditLecturer'))) return;
+        for (const input of document.querySelectorAll('#modalEditLecturer input, #modalEditLecturer select')) {
+            if (!input.reportValidity()) return;
+        }
         const id = document.getElementById('editLecId').value;
         const name = document.getElementById('editLecName').value.trim();
         const email = document.getElementById('editLecEmail').value.trim();
@@ -310,7 +323,8 @@
             if (res.ok) {
                 Swal.fire('Thành công', 'Đã cập nhật thông tin giảng viên!', 'success').then(() => location.reload());
             } else {
-                Swal.fire('Lỗi', 'Cập nhật thất bại', 'error');
+                const data = await res.json().catch(() => ({}));
+                Swal.fire({title:'Không thể lưu hồ sơ', text:data.error || data.message || 'Cập nhật thất bại.', icon:'warning'});
             }
         } catch (e) { console.error(e); }
     }

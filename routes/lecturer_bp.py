@@ -32,7 +32,12 @@ def index():
 
 @lecturer_bp.route('/dashboard')
 def dashboard():
-    return render_template('lecturer/dashboard.html')
+    from models import Skill, Achievement, Experience
+    user_id = session['user_id']
+    return render_template('lecturer/dashboard.html',
+        skills=Skill.query.filter_by(student_id=user_id).all(),
+        achievements=Achievement.query.filter_by(student_id=user_id).all(),
+        experiences=Experience.query.filter_by(student_id=user_id).all())
 
 @lecturer_bp.route('/approve')
 def approve():

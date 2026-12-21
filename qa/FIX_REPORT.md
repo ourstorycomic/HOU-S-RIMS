@@ -1,20 +1,34 @@
 # Báo cáo sửa và kiểm thử HOU S-RIMS
 
-Đã sửa mã nguồn trong workspace theo yêu cầu “fix full”, đối chiếu 45 nhóm vấn đề của [báo cáo trước sửa](BAO_CAO_KIEM_THU.md) và các ảnh lỗi cũ. Bản hiện tại qua **541/541 ca kiểm tra cục bộ**, không có ca FAIL, route trùng hay lỗi script/asset trong các trang đã render. Đây là kết quả trên DB/tệp giả lập, không phải chứng nhận hết mọi lỗi hoặc nghiệm thu production.
+Bản hiện tại đạt **3.022/3.022 ca backend** trong tám bộ kiểm thử, **40/40 kiểm tra Chrome headless** và **9/9 kiểm tra HTTP trên localhost**. Lượt rà mới bổ sung 60 kịch bản nghiệp vụ với 203 bước; xem [báo cáo theo từng luồng](FLOW_REVIEW.md), [từng bước kiểm tra](flow-path-cases.csv), [kết quả Chrome](browser-flow-results.json) và [tổng hợp kết quả](fix-summary.json). Các bộ dùng dữ liệu QA riêng; đây không phải xác nhận mọi thao tác trên mọi thiết bị hoặc tích hợp production.
+
+## Cập nhật soạn thảo và hiển thị mô tả
+
+- Sửa ký tự `&amp;` hiển thị trực tiếp ở giới thiệu và mô tả. Nội dung chi tiết dùng HTML đã lọc. Thẻ định dạng được chuyển thành văn bản khi xuất hiện trong thẻ giảng viên, từ khóa tìm kiếm và danh sách chọn.
+- Thêm bộ soạn thảo dùng chung với phông chữ, cỡ chữ, tiêu đề, in đậm/nghiêng/gạch chân, màu chữ, tô nền, danh sách, căn lề và liên kết. Áp dụng cho giới thiệu, thành tích, kinh nghiệm, mô tả đề tài, lịch họp, hồ sơ giảng viên và nhận xét hội đồng. Những phần đã có thanh soạn thảo tiếp tục sử dụng bộ soạn thảo hiện có.
+- Đồng bộ nội dung định dạng vào trường gửi API, khi mở lại modal và khi đặt lại form. Mô tả, giới thiệu, lịch họp, mốc/đợt báo cáo và nhận xét hội đồng đều được lọc HTML khi ghi và đọc dữ liệu. Phần xem minh chứng hiển thị cả mô tả của phiên bản hồ sơ.
+- Sửa dữ liệu kiểm thử của ca báo cáo tiến độ để dùng đề tài hợp lệ, giữ kiểm tra việc tải lên đầu tiên không tự tạo mốc hoàn thành.
+- Theo quyền lựa chọn ngày người dùng đã giao, đợt kiểm thử “NCKH sinh viên đợt 2” được cập nhật qua API với hạn nộp **15/06/2027** và kết thúc **30/06/2027**. Kiểm tra cơ sở dữ liệu đang chạy ghi nhận 0 lỗi khóa ngoại và 0 nhóm/thành viên hoặc đề tài đăng ký trùng.
+
+Hai ca hồi quy mới kiểm tra giới thiệu, mô tả có định dạng, ký tự `&`, lưu/đọc lại, giữ trạng thái xác minh khi nội dung không đổi, và việc lọc nội dung lịch/mốc/đợt báo cáo. Kiểm tra HTTP trên bản localhost xác nhận trang hồ sơ và tài nguyên soạn thảo đang phục vụ bản sửa.
+
+Lượt rà mới đã kiểm tra thanh soạn thảo, lưu nội dung có định dạng, nguồn minh chứng và hộp thoại bằng Chrome headless riêng; xem [báo cáo nghiệm thu luồng](FLOW_REVIEW.md). Việc hiển thị trên thiết bị thật, Portfolio PDF qua hộp thoại in, gửi Gmail qua SMTP thật và phản hồi của dịch vụ AI bên ngoài cần được nghiệm thu ở môi trường sử dụng tương ứng. Các ca cục bộ sử dụng dữ liệu kiểm thử và bộ mô phỏng dịch vụ.
 
 ## Bằng chứng cuối lượt
 
 | Bộ kiểm tra | Qua | Không đạt |
 |---|---:|---:|
-| audit_system.py | 252 | 0 |
+| audit_system.py | 254 | 0 |
 | audit_extended.py | 183 | 0 |
 | audit_workflow.py | 11 | 0 |
-| regression_fixes.py | 38 | 0 |
+| regression_fixes.py | 40 | 0 |
 | check_communications.py | 24 | 0 |
-| check_profile_evidence.py | 33 | 0 |
+| check_profile_evidence.py | 40 | 0 |
+| check_validation.py | 2410 | 0 |
+| check_flow_paths.py | 60 | 0 |
 
-- Core gồm 68 ca parse Python, 54 template và 46 ca route trang, cùng phân quyền/nghiệp vụ.
-- Kiểm JavaScript/handler trên 37 trang render; 11 file JavaScript tĩnh parse qua. Có thêm test renderer chat/hồ sơ trong DOM giả với tên chứa dấu nháy/HTML; chưa có ảnh chụp nghiệm thu trình duyệt.
+- Core kiểm tra cú pháp Python/template, các route trang, phân quyền và nghiệp vụ.
+- Kiểm JavaScript/handler trên các trang render và tệp JavaScript tĩnh. Có thêm test renderer chat/hồ sơ trong DOM giả với tên chứa dấu nháy/HTML; chưa có ảnh chụp nghiệm thu trình duyệt.
 - [Xác minh hồ sơ theo từng mục](PROFILE_VERIFICATION_UPDATE.md): ảnh/PDF và thông tin nguồn, năm trạng thái độc lập, quyền Giảng viên/Khoa theo phạm vi, Admin xử lý gian lận, lịch sử/phiên bản và hủy hiệu lực sau chỉnh sửa. Portfolio giữ nguyên nhãn khi in/lưu PDF; chưa kiểm tra tệp PDF đầu ra bằng trình duyệt thật.
 - Luồng tích hợp: đăng ký → thành viên xác nhận → GVHD → Khoa → nộp/duyệt đề cương & tổng kết → lập hội đồng → 3 phiếu 8/7/9 → điểm trung bình 8 → Khoa công bố Đạt → biên bản/thông báo.
 - Có hồi quy hủy/đăng ký lại với FK bật, quota/nghiên cứu phù hợp, hồ sơ bắt buộc, điểm biên, quyền chat/file/lịch, snapshot giữa worker, outbox retry, migration bản sao và tên có dấu nháy.
@@ -92,7 +106,7 @@ Chạy lại bằng `.venv\Scripts\python.exe -X utf8 qa\run_checks.py`. Runner 
 2. Chủ tài khoản phải thu hồi/đổi SMTP từng có trong lịch sử Git. Bản sửa không tự thu hồi được thông tin đã lộ. Cấu hình khóa production độc lập, `APP_BASE_URL`, SMTP và model Groq theo [README](../README.md).
 3. Dùng PostgreSQL và storage bền vững trên host. Vercel chỉ có filesystem tạm không đáp ứng thiết kế file hiện tại; cần nền tảng có volume bền vững hoặc tích hợp object storage trước khi đưa bản này lên serverless. Không có bước triển khai thật trong lượt này.
 4. Cài lịch chạy `scripts/run_maintenance.py` mỗi 5 phút; theo dõi outbox `failed`, backup và nhật ký. Worker có retry và có thể giao trùng nếu dừng giữa SMTP và ghi trạng thái; queue không phải cam kết exactly-once. Business commit và outbox sau request vẫn có khoảng ngắt nếu process chết trước khi lưu queue.
-5. Chạy nghiệm thu trình duyệt desktop/mobile với hai tài khoản đồng thời, PostgreSQL concurrent/load, Gmail và Groq thật. Trình duyệt tích hợp ở lượt audit không truy cập được localhost, nên không có kết quả pixel/responsive/cross-browser để xác nhận. CI workflow đã thêm nhưng chưa được chạy trên GitHub trong lượt này.
+5. Chạy nghiệm thu trình duyệt desktop/mobile với hai tài khoản đồng thời, PostgreSQL concurrent/load, Gmail và Groq thật. Đã có kiểm tra Chrome headless và ảnh ở hai viewport trong lượt rà mới; nghiệm thu đa trình duyệt và thiết bị thật vẫn chưa hoàn tất. CI workflow đã thêm nhưng chưa được chạy trên GitHub trong lượt này.
 
 Không ghi vào DB/tài khoản thật trong kiểm thử, không sửa báo cáo Word gốc, không gửi email ra ngoài và không đẩy/commit/deploy. Các file upload sẵn có được giữ trên đĩa; `.gitignore` bổ sung loại trừ dữ liệu riêng tư.
 

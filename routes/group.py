@@ -178,6 +178,9 @@ def invite_member(group_id):
         if group.leader_id != current_user.id:
             return jsonify({'success': False, 'error': 'Chỉ trưởng nhóm mới có quyền mời thành viên!'}), 403
         
+        from business_rules import require_roster_editable,synchronize_pending_group
+        require_roster_editable(group)
+
         data = request.get_json(silent=True) or {}
         raw_student_id = str(data.get('student_id') or data.get('student_code') or '').strip()
         
@@ -269,6 +272,7 @@ def invite_member(group_id):
         except Exception:
             pass
             
+        synchronize_pending_group(group)
         db.session.commit()
         
         return jsonify({
@@ -335,6 +339,10 @@ def invite_member_direct():
             my_group = Group.query.filter_by(leader_id=current_user.id, batch_id=batch_id).order_by(Group.id.desc()).first()
         else:
             my_group = Group.query.filter_by(leader_id=current_user.id).order_by(Group.id.desc()).first()
+
+        from business_rules import require_roster_editable,synchronize_pending_group
+        if my_group:
+            require_roster_editable(my_group)
 
         from business_rules import validate_members
         if not batch_id:return jsonify(error='Chưa có đợt NCKH đang mở.'),400
@@ -460,6 +468,7 @@ def invite_member_direct():
         except Exception:
             pass
 
+        synchronize_pending_group(my_group)
         db.session.commit()
 
         return jsonify({
@@ -506,14 +515,9 @@ def select_mentor(group_id):
         if not mentor or mentor.role.lower() != 'lecturer':
             return jsonify({'success': False, 'error': 'Giảng viên đã chọn không hợp lệ trong hệ thống!'}), 400
 
-        from business_rules import validate_mentor
-        existing_topic=Topic.query.filter_by(group_id=group.id).first()
-        validate_mentor(mentor.id,group.batch_id,existing_topic.id if existing_topic else None)
+        from business_rules import select_pending_mentor,group_confirmed
+        mentor,existing_topic=select_pending_mentor(group,mentor.id)
 
-        # Gán mentor_id và cập nhật trạng thái nhóm
-        group.mentor_id = mentor.id
-        group.status = 'pending_mentor'
-        
         # Gửi thông báo đến Mentor (Chỉ gửi nếu nhóm không có thành viên nào đang chờ xác nhận)
         try:
             pending_members_cnt = GroupMember.query.filter(
@@ -521,7 +525,7 @@ def select_mentor(group_id):
                 GroupMember.student_id != current_user.id,
                 GroupMember.status.in_(['pending', 'invited'])
             ).count()
-            if pending_members_cnt == 0:
+            if pending_members_cnt == 0 and group_confirmed(group):
                 notif = Notification(
                     user_id=mentor.id,
                     content=f"Nhóm NCKH của sinh viên {current_user.full_name} ({current_user.student_id or ''}) đã gửi lời mời bạn làm Giảng viên Hướng dẫn."
@@ -573,9 +577,12 @@ def remove_member(group_id, member_id):
         if group.leader_id != current_user.id:
             return jsonify({'success': False, 'error': 'Chỉ trưởng nhóm mới có quyền xóa thành viên!'}), 403
             
+        from business_rules import require_roster_editable,synchronize_pending_group
+        require_roster_editable(group)
+
         member = GroupMember.query.filter(
             GroupMember.group_id == group.id,
-            (GroupMember.id == member_id) | (GroupMember.student_id == member_id)
+            GroupMember.id == member_id
         ).first()
         if not member:
             return jsonify({'success': False, 'error': 'Không tìm thấy thành viên trong nhóm!'}), 404
@@ -584,6 +591,7 @@ def remove_member(group_id, member_id):
             return jsonify({'success': False, 'error': 'Không thể xóa Trưởng nhóm!'}), 400
             
         db.session.delete(member)
+        synchronize_pending_group(group,notify=True)
         db.session.commit()
         
         return jsonify({
@@ -596,6 +604,13 @@ def remove_member(group_id, member_id):
         classify_error(e)
         db.session.rollback()
         return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@group_bp.route('/api/groups/<int:group_id>/members/by-student/<int:student_id>',methods=['DELETE'])
+def remove_student_member(group_id,student_id):
+    member=GroupMember.query.filter_by(group_id=group_id,student_id=student_id).first()
+    if not member:return jsonify(error='Không tìm thấy thành viên trong nhóm.'),404
+    return remove_member(group_id,member.id)
 
 
 # 4. API: Thành viên tự rời khỏi nhóm

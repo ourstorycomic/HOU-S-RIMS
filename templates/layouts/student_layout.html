@@ -267,7 +267,7 @@
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Nội dung / Câu hỏi cần trao đổi</label>
                         <textarea id="meetingDesc" class="form-control" rows="2"
-                            placeholder="Ghi chú nội dung..."></textarea>
+                            placeholder="Ghi chú nội dung..." data-rich-text></textarea>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted"><i
@@ -345,7 +345,7 @@
                             value="{{ current_user.phone if current_user else '' }}"></div>
                     <div class="mb-3"><label class="form-label small fw-bold text-muted">Giới thiệu bản thân
                             (Bio)</label><textarea id="editProfileBio" class="form-control"
-                            rows="3">{{ current_user.bio if current_user else '' }}</textarea></div>
+                            rows="3" data-rich-text>{{ current_user.bio if current_user else '' }}</textarea></div>
                     <div class="mb-3"><label class="form-label small fw-bold text-muted">Khoa/Ngành</label><input
                             type="text" id="editProfileFaculty" class="form-control"
                             value="{{ current_user.faculty if current_user else '' }}"></div>
@@ -390,7 +390,7 @@
                             type="text" id="achYear" class="form-control" placeholder="Ví dụ: 2025"></div>
                     <div class="mb-0"><label class="form-label small fw-bold text-muted">Mô tả thêm (Tùy
                             chọn)</label><textarea id="achDesc" class="form-control" rows="2"
-                            placeholder="Ghi chú thêm..."></textarea></div>
+                            placeholder="Ghi chú thêm..." data-rich-text></textarea></div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold"
                         data-bs-dismiss="modal">Hủy</button><button class="btn btn-warning fw-bold text-dark px-4"
@@ -419,7 +419,7 @@
                     </div>
                     <div class="mb-0"><label class="form-label small fw-bold text-muted">Mô tả công
                             việc</label><textarea id="expDesc" class="form-control" rows="3"
-                            placeholder="Mô tả ngắn gọn..."></textarea></div>
+                            placeholder="Mô tả ngắn gọn..." data-rich-text></textarea></div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold"
                         data-bs-dismiss="modal">Hủy</button><button class="btn btn-success fw-bold px-4"

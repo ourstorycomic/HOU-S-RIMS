@@ -85,24 +85,21 @@ def _fmt(slot):
     return f"{slot.start_time.strftime('%H:%M')}-{slot.end_time.strftime('%H:%M')} ngày {slot.start_time.strftime('%d/%m/%Y')}"
 
 
-def _student_groups(student_id):
+def _student_groups(student_id,active_only=False):
     """Cac nhom ma sinh vien la truong nhom hoac thanh vien da chap nhan trong dot active."""
     from models import Batch
-    active_batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
     
     member_q = GroupMember.query.filter(
         GroupMember.student_id == student_id,
         GroupMember.status.in_(ACCEPTED_MEMBER_STATUSES))
-    if active_batch:
-        member_q = member_q.join(Group).filter(Group.batch_id == active_batch.id)
     member_ids = [m.group_id for m in member_q.all()]
     
     cond = Group.leader_id == student_id
     if member_ids:
         cond = cond | Group.id.in_(member_ids)
     q = Group.query.filter(cond)
-    if active_batch:
-        q = q.filter(Group.batch_id == active_batch.id)
+    if active_only:
+        q = q.join(Batch).filter(Batch.status=='active')
     return q.all()
 
 
@@ -119,7 +116,7 @@ def _group_mentor_ids(group):
 def _student_mentor_map(student_id):
     """{lecturer_id: [group, ...]} - GV huong dan cua cac nhom cua sinh vien."""
     result = {}
-    for g in _student_groups(student_id):
+    for g in _student_groups(student_id,active_only=True):
         for mid in _group_mentor_ids(g):
             result.setdefault(mid, []).append(g)
     return result

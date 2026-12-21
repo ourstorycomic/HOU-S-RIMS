@@ -68,6 +68,9 @@ def get_progress(topic_id):
 
 @progress_bp.route('/<int:topic_id>/progress', methods=['POST'])
 def update_progress(topic_id):
+    from business_rules import require_ungraded_topic
+    from security import require_topic
+    require_ungraded_topic(require_topic(topic_id,manage=True))
     """
     Update progress of a milestone for a topic
     ---
@@ -152,6 +155,9 @@ HOU S-RIMS"""
 
 @progress_bp.route('/<int:topic_id>/milestones', methods=['POST'])
 def add_milestone(topic_id):
+    from business_rules import require_ungraded_topic
+    from security import require_topic
+    require_ungraded_topic(require_topic(topic_id,manage=True))
     data = request.get_json(silent=True)
     if not data or 'name' not in data or 'deadline' not in data:
         return jsonify({'error': 'Missing required fields'}), 400

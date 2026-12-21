@@ -84,7 +84,7 @@
               "reviewer_id": null,
               "reviewer_name": null,
               "status": "submitted",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:12",
               "topic_id": 3,
               "type": "outline",
               "uploader_id": 5,
@@ -106,14 +106,14 @@
               "faculty_reviewed_at": null,
               "faculty_reviewer_name": null,
               "faculty_status": "pending",
-              "feedback": "[13:50:40 20/12/2026] QA meets requirement",
-              "feedback_at": "20/12/2026 06:50",
+              "feedback": "[16:12:44 21/12/2026] QA meets requirement",
+              "feedback_at": "21/12/2026 09:12",
               "feedback_file_name": null,
               "feedback_file_url": null,
               "feedback_list": [
                 {
                   "text": "QA meets requirement",
-                  "time": "13:50:40 20/12/2026"
+                  "time": "16:12:44 21/12/2026"
                 }
               ],
               "file_name": "qa_e2e_outline.pdf",
@@ -125,7 +125,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "approved",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:12",
               "topic_id": 3,
               "type": "outline",
               "uploader_id": 5,
@@ -143,18 +143,18 @@
             "message": "Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU",
             "submission": {
               "external_link": null,
-              "faculty_feedback": "[13:50:40 20/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
-              "faculty_reviewed_at": "20/12/2026 06:50",
+              "faculty_feedback": "[16:12:44 21/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
+              "faculty_reviewed_at": "21/12/2026 09:12",
               "faculty_reviewer_name": "QA faculty 20",
               "faculty_status": "approved",
-              "feedback": "[13:50:40 20/12/2026] QA meets requirement",
-              "feedback_at": "20/12/2026 06:50",
+              "feedback": "[16:12:44 21/12/2026] QA meets requirement",
+              "feedback_at": "21/12/2026 09:12",
               "feedback_file_name": null,
               "feedback_file_url": null,
               "feedback_list": [
                 {
                   "text": "QA meets requirement",
-                  "time": "13:50:40 20/12/2026"
+                  "time": "16:12:44 21/12/2026"
                 }
               ],
               "file_name": "qa_e2e_outline.pdf",
@@ -166,7 +166,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "approved",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:12",
               "topic_id": 3,
               "type": "outline",
               "uploader_id": 5,
@@ -202,7 +202,7 @@
               "reviewer_id": null,
               "reviewer_name": null,
               "status": "submitted",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:12",
               "topic_id": 3,
               "type": "final",
               "uploader_id": 5,
@@ -224,14 +224,14 @@
               "faculty_reviewed_at": null,
               "faculty_reviewer_name": null,
               "faculty_status": "pending",
-              "feedback": "[13:50:40 20/12/2026] QA meets requirement",
-              "feedback_at": "20/12/2026 06:50",
+              "feedback": "[16:12:44 21/12/2026] QA meets requirement",
+              "feedback_at": "21/12/2026 09:12",
               "feedback_file_name": null,
               "feedback_file_url": null,
               "feedback_list": [
                 {
                   "text": "QA meets requirement",
-                  "time": "13:50:40 20/12/2026"
+                  "time": "16:12:44 21/12/2026"
                 }
               ],
               "file_name": "qa_e2e_final.pdf",
@@ -243,7 +243,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "approved",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:12",
               "topic_id": 3,
               "type": "final",
               "uploader_id": 5,
@@ -261,18 +261,18 @@
             "message": "Khoa đã cập nhật phê duyệt: KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU",
             "submission": {
               "external_link": null,
-              "faculty_feedback": "[13:50:40 20/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
-              "faculty_reviewed_at": "20/12/2026 06:50",
+              "faculty_feedback": "[16:12:44 21/12/2026] Khoa CNTT đã phê duyệt thông qua bản báo cáo/đề cương này.",
+              "faculty_reviewed_at": "21/12/2026 09:12",
               "faculty_reviewer_name": "QA faculty 20",
               "faculty_status": "approved",
-              "feedback": "[13:50:40 20/12/2026] QA meets requirement",
-              "feedback_at": "20/12/2026 06:50",
+              "feedback": "[16:12:44 21/12/2026] QA meets requirement",
+              "feedback_at": "21/12/2026 09:12",
               "feedback_file_name": null,
               "feedback_file_url": null,
               "feedback_list": [
                 {
                   "text": "QA meets requirement",
-                  "time": "13:50:40 20/12/2026"
+                  "time": "16:12:44 21/12/2026"
                 }
               ],
               "file_name": "qa_e2e_final.pdf",
@@ -284,7 +284,7 @@
               "reviewer_id": 10,
               "reviewer_name": "QA lecturer 10",
               "status": "approved",
-              "submitted_at": "20/12/2026 06:50",
+              "submitted_at": "21/12/2026 09:12",
               "topic_id": 3,
               "type": "final",
               "uploader_id": 5,
@@ -351,9 +351,9 @@
           "path": "/api/councils/1/upload-minutes",
           "status": 200,
           "response": {
-            "filename": "bienban_hd_1_3425b8b26ed34dfeaac560a73e4fd638.pdf",
+            "filename": "bienban_hd_1_5c7065527a8a4d92969184f120296049.pdf",
             "message": "Đã tải lên biên bản cứng và gửi thông báo kết quả thành công!",
-            "minute_file_url": "uploads/councils/minutes/bienban_hd_1_3425b8b26ed34dfeaac560a73e4fd638.pdf"
+            "minute_file_url": "uploads/councils/minutes/bienban_hd_1_5c7065527a8a4d92969184f120296049.pdf"
           }
         },
         {
@@ -362,9 +362,9 @@
           "status": 200,
           "response": [
             {
-              "content": "Hội đồng <strong>QA council</strong> đã tải lên Biên bản nghiệm thu đề tài NCKH. <a href=\"/static/uploads/councils/minutes/bienban_hd_1_3425b8b26ed34dfeaac560a73e4fd638.pdf\" class=\"btn btn-xs btn-outline-success ms-1\">Xem/Tải biên bản</a>",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:41.110100+00:00",
+              "content": "Hội đồng <strong>QA council</strong> đã tải lên Biên bản nghiệm thu đề tài NCKH. <a href=\"/static/uploads/councils/minutes/bienban_hd_1_5c7065527a8a4d92969184f120296049.pdf\" class=\"btn btn-xs btn-outline-success ms-1\">Xem/Tải biên bản</a>",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.843974+00:00",
               "id": 36,
               "is_read": false,
               "presentation": {
@@ -372,7 +372,7 @@
                 "attachments": [
                   {
                     "name": "Xem/Tải biên bản",
-                    "url": "/static/uploads/councils/minutes/bienban_hd_1_3425b8b26ed34dfeaac560a73e4fd638.pdf"
+                    "url": "/static/uploads/councils/minutes/bienban_hd_1_5c7065527a8a4d92969184f120296049.pdf"
                   }
                 ],
                 "body_html": "<p>Hội đồng</p><strong>QA council</strong> đã tải lên Biên bản nghiệm thu đề tài NCKH. ",
@@ -387,8 +387,8 @@
             },
             {
               "content": "Hội đồng #1: QA official research title. Kết quả: passed; điểm: 8.0.",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:41.052621+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.803148+00:00",
               "id": 30,
               "is_read": false,
               "presentation": {
@@ -405,28 +405,28 @@
               }
             },
             {
-              "content": "Hội đồng #1: QA council. Ngày báo cáo: 19/01/2027. Địa điểm: QA101.",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.922833+00:00",
+              "content": "Hội đồng #1: QA council. Ngày báo cáo: 20/01/2027. Địa điểm: QA101.",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.622738+00:00",
               "id": 25,
               "is_read": false,
               "presentation": {
                 "actions": [],
                 "attachments": [],
-                "body_html": "<p>Hội đồng #1: QA council. Ngày báo cáo: 19/01/2027. Địa điểm: QA101.</p>",
+                "body_html": "<p>Hội đồng #1: QA council. Ngày báo cáo: 20/01/2027. Địa điểm: QA101.</p>",
                 "category": "Hội đồng",
                 "kind": "council",
                 "metadata": [],
                 "sender": "Bộ phận quản lý NCKH",
-                "summary": "Hội đồng #1: QA council. Ngày báo cáo: 19/01/2027. Địa điểm: QA101.",
+                "summary": "Hội đồng #1: QA council. Ngày báo cáo: 20/01/2027. Địa điểm: QA101.",
                 "title": "Lịch và thông tin hội đồng",
                 "tone": "neutral"
               }
             },
             {
               "content": "\n            <p><strong>🎉 Khoa CNTT đã phê duyệt Báo cáo tổng kết đề tài</strong></p>\n            <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_final.pdf)</p>\n            <p>Kết quả cấp Khoa: <span class=\"badge bg-success\">KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU</span></p>\n            \n            <a href=\"/student#s-submit\" class=\"btn btn-outline-primary btn-sm rounded-pill mt-1\">Xem Hồ sơ Bài nộp</a>\n            ",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.844409+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.560482+00:00",
               "id": 23,
               "is_read": false,
               "presentation": {
@@ -448,9 +448,9 @@
               }
             },
             {
-              "content": "\n            <p><strong>🎉 QA lecturer 10 đã phê duyệt Báo cáo tổng kết đề tài</strong></p>\n            <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_final.pdf)</p>\n            <p>Kết quả: <span class=\"badge bg-success\">GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n            <p class=\"small text-muted\">Ghi chú: QA meets requirement</p>\n            \n            <a href=\"/student#s-submit\" class=\"btn btn-outline-primary btn-sm rounded-pill mt-1\">Xem Chi tiết</a>\n            ",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.784502+00:00",
+              "content": "\n                <p><strong>🎉 QA lecturer 10 đã phê duyệt Báo cáo tổng kết đề tài</strong></p>\n                <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_final.pdf)</p>\n                <p>Kết quả: <span class=\"badge bg-success\">GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n                <p class=\"small text-muted\">Ghi chú: QA meets requirement</p>\n                \n                <a href=\"/student#s-submit\" class=\"btn btn-outline-primary btn-sm rounded-pill mt-1\">Xem Chi tiết</a>\n                ",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.517405+00:00",
               "id": 20,
               "is_read": false,
               "presentation": {
@@ -461,7 +461,7 @@
                   }
                 ],
                 "attachments": [],
-                "body_html": "<p><strong> QA lecturer 10 đã phê duyệt Báo cáo tổng kết đề tài</strong></p>\n            <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_final.pdf)</p>\n            <p>Kết quả: <span>GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n            <p>Ghi chú: QA meets requirement</p>\n            \n            \n            ",
+                "body_html": "<p><strong> QA lecturer 10 đã phê duyệt Báo cáo tổng kết đề tài</strong></p>\n                <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_final.pdf)</p>\n                <p>Kết quả: <span>GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n                <p>Ghi chú: QA meets requirement</p>\n                \n                \n                ",
                 "category": "Kết quả xét duyệt",
                 "kind": "approved",
                 "metadata": [],
@@ -473,8 +473,8 @@
             },
             {
               "content": "\n            <p><strong>🎉 Khoa CNTT đã phê duyệt Đề cương nghiên cứu chi tiết</strong></p>\n            <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_outline.pdf)</p>\n            <p>Kết quả cấp Khoa: <span class=\"badge bg-success\">KHOA ĐÃ PHÊ DUYỆT ĐẠT YÊU CẦU</span></p>\n            \n            <a href=\"/student#s-submit\" class=\"btn btn-outline-primary btn-sm rounded-pill mt-1\">Xem Hồ sơ Bài nộp</a>\n            ",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.690682+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.423545+00:00",
               "id": 17,
               "is_read": false,
               "presentation": {
@@ -496,9 +496,9 @@
               }
             },
             {
-              "content": "\n            <p><strong>🎉 QA lecturer 10 đã phê duyệt Đề cương nghiên cứu chi tiết</strong></p>\n            <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_outline.pdf)</p>\n            <p>Kết quả: <span class=\"badge bg-success\">GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n            <p class=\"small text-muted\">Ghi chú: QA meets requirement</p>\n            \n            <a href=\"/student#s-submit\" class=\"btn btn-outline-primary btn-sm rounded-pill mt-1\">Xem Chi tiết</a>\n            ",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.637959+00:00",
+              "content": "\n                <p><strong>🎉 QA lecturer 10 đã phê duyệt Đề cương nghiên cứu chi tiết</strong></p>\n                <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_outline.pdf)</p>\n                <p>Kết quả: <span class=\"badge bg-success\">GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n                <p class=\"small text-muted\">Ghi chú: QA meets requirement</p>\n                \n                <a href=\"/student#s-submit\" class=\"btn btn-outline-primary btn-sm rounded-pill mt-1\">Xem Chi tiết</a>\n                ",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:44.372965+00:00",
               "id": 14,
               "is_read": false,
               "presentation": {
@@ -509,7 +509,7 @@
                   }
                 ],
                 "attachments": [],
-                "body_html": "<p><strong> QA lecturer 10 đã phê duyệt Đề cương nghiên cứu chi tiết</strong></p>\n            <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_outline.pdf)</p>\n            <p>Kết quả: <span>GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n            <p>Ghi chú: QA meets requirement</p>\n            \n            \n            ",
+                "body_html": "<p><strong> QA lecturer 10 đã phê duyệt Đề cương nghiên cứu chi tiết</strong></p>\n                <p>Đề tài: <strong>QA official research title</strong> (v1 - qa_e2e_outline.pdf)</p>\n                <p>Kết quả: <span>GVHD ĐÃ PHÊ DUYỆT (ĐẠT)</span></p>\n                <p>Ghi chú: QA meets requirement</p>\n                \n                \n                ",
                 "category": "Kết quả xét duyệt",
                 "kind": "approved",
                 "metadata": [],
@@ -521,8 +521,8 @@
             },
             {
               "content": "\n                <p>Xin chào <strong>QA student 5</strong>,</p>\n                <p>Đề tài NCKH <strong>QA end to end research project</strong> của nhóm bạn đã được Khoa chính thức phê duyệt!</p>\n                \n                <a href=\"/student#s-chat\" class=\"btn btn-success rounded-pill btn-sm mt-2\">Vào phòng Chat Nhóm</a>\n                ",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.337731+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:43.114634+00:00",
               "id": 11,
               "is_read": false,
               "presentation": {
@@ -545,8 +545,8 @@
             },
             {
               "content": "\n                    <p>Xin chào <strong>QA student 5</strong>,</p>\n                    <p>Giảng viên hướng dẫn vừa đồng ý tham gia đề tài NCKH: <strong>QA end to end research project</strong> của nhóm bạn.</p>\n                    <div style=\"color:#166534;font-size:13px\"><strong>Ghi chú &amp; Định hướng từ Giảng viên:</strong><div class=\"mt-1 rich-content-display\">QA mentor accepts</div></div>\n                    <p>Hiện tại, đề tài đang chờ Khoa/Viện phê duyệt chính thức.</p>\n                    <a href=\"/student#s-group\" class=\"btn btn-primary rounded-pill btn-sm mt-2\">Xem Tiến độ</a>\n                    ",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.167379+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:43.074813+00:00",
               "id": 7,
               "is_read": false,
               "presentation": {
@@ -569,8 +569,8 @@
             },
             {
               "content": "<p>🎉 <strong>Tất cả thành viên trong nhóm đã đồng ý tham gia!</strong></p><p>Hồ sơ đề tài <strong>QA end to end research project</strong> đã được tự động chuyển tới Giảng viên hướng dẫn <strong>QA lecturer 10</strong> để xem xét phê duyệt.</p>",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.037941+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:43.030742+00:00",
               "id": 6,
               "is_read": false,
               "presentation": {
@@ -588,8 +588,8 @@
             },
             {
               "content": "<p>Sinh viên <strong>QA student 6</strong> đã <span class=\"text-success fw-bold\">đồng ý</span> tham gia nhóm <strong>Nhóm QA end to end research project</strong> (Đề tài: <em>QA end to end research project</em>).</p><i class=\"fa-solid fa-users me-1\"></i> Xem thành viên nhóm",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:40.029407+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:43.016850+00:00",
               "id": 4,
               "is_read": false,
               "presentation": {
@@ -607,8 +607,8 @@
             },
             {
               "content": "<p>Đề tài <strong>QA end to end research project</strong> đã được đăng ký thành công!</p><p>Hệ thống đã gửi lời mời tới các thành viên nhóm. Đề tài đang ở trạng thái <em>Chờ thành viên xác nhận</em> trước khi gửi tới Giảng viên hướng dẫn.</p>",
-              "created_at": "20/12/2026 13:50",
-              "created_at_iso": "2026-12-20T06:50:39.993466+00:00",
+              "created_at": "21/12/2026 16:12",
+              "created_at_iso": "2026-12-21T09:12:42.960136+00:00",
               "id": 3,
               "is_read": false,
               "presentation": {
@@ -737,9 +737,9 @@
           "response": [
             {
               "description": "Cột mốc NCKH: Other topic milestone",
-              "end": "2027-01-04 13:50:42",
+              "end": "2027-01-05 16:12:45",
               "id": "ms_2",
-              "start": "2027-01-04 13:50:42",
+              "start": "2027-01-05 16:12:45",
               "status": "milestone",
               "title": "🚩 Deadline: Other topic milestone"
             }

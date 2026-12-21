@@ -545,10 +545,12 @@ function applyTopicFiltering() {
         }
 
         if (statusMatch && searchMatch) {
+            row.hidden = false;
             row.classList.remove('d-none');
             row.style.display = '';
             visibleCount++;
         } else {
+            row.hidden = true;
             row.classList.add('d-none');
             row.style.display = 'none';
         }

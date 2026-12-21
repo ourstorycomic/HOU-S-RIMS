@@ -1,6 +1,6 @@
 """Faculty-wide progress reporting rounds, with explicit mandatory report policies."""
 from flask import Blueprint,request,jsonify,session,abort
-from models import db,ProgressRound,RoundMilestone,Milestone,MilestonePolicy,Topic,GroupMember,Notification,Batch,User
+from models import db,ProgressRound,RoundMilestone,Milestone,MilestonePolicy,Topic,GroupMember,Notification,Batch,User,Evaluation
 from API.routes.progress import _parse_deadline
 from business_rules import now_local,audit
 from email_utils import send_email_async
@@ -22,6 +22,8 @@ def rounds():
         return jsonify(error='Tên, đợt và hạn báo cáo tương lai là bắt buộc.'),400
     ids=data.get('topic_ids')
     query=Topic.query.filter_by(batch_id=batch.id,status='approved')
+    query=query.filter(Topic.id.notin_(db.select(Evaluation.topic_id)),
+        (Topic.defense_status.is_(None)) | Topic.defense_status.notin_(['passed','failed']))
     if ids is not None:
         if not isinstance(ids,list) or not ids:return jsonify(error='Chọn ít nhất một đề tài.'),400
         query=query.filter(Topic.id.in_(ids))
@@ -38,7 +40,7 @@ def rounds():
         recipients.add(topic.mentor_id)
         recipients.update(gm.student_id for gm in GroupMember.query.filter_by(group_id=topic.group_id).filter(GroupMember.status.in_(['accepted','joined'])).all())
     audit('create_progress_round','progress_round',round.id,{'topic_ids':[t.id for t in topics],'required':round.required})
-    db.session.commit()
+    db.session.flush()
     for uid in recipients:
         user=db.session.get(User,uid) if uid else None
         if not user:continue

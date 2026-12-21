@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "PASS": 9
+  },
+  "cases": [
+    {
+      "case": "student login and page",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "lecturer login and page",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "faculty login and page",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "live rejects batch array name",
+      "status": "PASS",
+      "http_status": 400
+    },
+    {
+      "case": "admin login and page",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "serves assets/js/rich_text.js",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "serves assets/js/portal.js",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "serves assets/js/app.js",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "serves assets/css/profile_evidence.css",
+      "status": "PASS",
+      "http_status": 200
+    }
+  ]
+}

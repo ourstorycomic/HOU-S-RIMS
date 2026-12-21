@@ -1,0 +1,170 @@
+{
+  "summary": {
+    "PASS": 40,
+    "FAIL": 0
+  },
+  "cases": [
+    {
+      "name": "student profile renders without a covering backdrop",
+      "status": "PASS"
+    },
+    {
+      "name": "achievement required fields rich text source rows and save",
+      "status": "PASS"
+    },
+    {
+      "name": "edit existing achievement and close leaves page usable",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile profile dialog stays within viewport",
+      "status": "PASS"
+    },
+    {
+      "name": "lecturer profile offers editable photo and research interests",
+      "status": "PASS"
+    },
+    {
+      "name": "faculty batch dates reject equal endpoints in the actual form",
+      "status": "PASS"
+    },
+    {
+      "name": "faculty lecturer editor preserves official unit and quota",
+      "status": "PASS"
+    },
+    {
+      "name": "faculty topics filters and search execute without duplicate declarations",
+      "status": "PASS"
+    },
+    {
+      "name": "faculty approval shows the assigned mentor and supports cancellation",
+      "status": "PASS"
+    },
+    {
+      "name": "admin portal loads and has no forced logout",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/dashboard",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/mentors",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/members",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/register",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/group",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/calendar",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/book-slot",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/chat",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/result",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/templates",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /student/submit",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /analysis",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /repository",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/approve",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/progress",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/chat",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/calendar",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/slots",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/council",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /lecturer/verification",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/dashboard",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/topics",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/students",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/council",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/rubric",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/stats",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/assignment",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime page /faculty/verification",
+      "status": "PASS"
+    },
+    {
+      "name": "browser recorded no uncaught application exceptions",
+      "status": "PASS"
+    },
+    {
+      "name": "browser pages loaded without internal HTTP failures",
+      "status": "PASS"
+    }
+  ],
+  "exceptions": [],
+  "network_errors": []
+}

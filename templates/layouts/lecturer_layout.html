@@ -44,7 +44,7 @@
                         </div>
                     </div>
                     <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
-                        <li><a class="dropdown-item" href="/profile/{{ session.get('user_id') }}">Hồ sơ khoa học & minh chứng</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('lecturer.dashboard') }}">Hồ sơ khoa học</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất</a></li>
                     </ul>
@@ -59,105 +59,6 @@
 {% block lecturer_content %}{% endblock %}
 </div>
 </div> <!-- Close content-area -->
-<div class="modal fade" id="modalEditProfile" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header bg-primary text-white py-3 px-4">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-id-card me-2"></i>Cập nhật Hồ sơ Khoa học & Chuyên môn</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="mb-3"><label class="form-label" for="profAvatar">Ảnh đại diện (PNG/JPEG/WEBP, tối đa 5 MB)</label><input class="form-control" id="profAvatar" type="file" accept=".png,.jpg,.jpeg,.webp"></div>
-                    <p class="small"><a href="/profile/{{ session.get('user_id') }}">Cập nhật ảnh, thành tích, kinh nghiệm và minh chứng trong Portfolio</a></p>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold text-dark">Họ và Tên</label>
-                            <input type="text" class="form-control rounded-3" id="profFullName" value="{{ current_user.full_name if current_user else '' }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold text-dark">Bộ môn trực thuộc</label>
-                            <input class="form-control" id="profFaculty" value="{{ current_user.faculty or '' }}" readonly>
-                            <small class="text-muted">Đơn vị quản lý lấy từ dữ liệu nội bộ.</small>
-                        </div>
-                    </div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold text-dark">Email công vụ</label>
-                            <input type="email" class="form-control rounded-3 bg-light" id="profEmail" value="{{ current_user.email if current_user else '' }}" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold text-dark">Số điện thoại liên hệ</label>
-                            <input type="text" class="form-control rounded-3" id="profPhone" value="{{ current_user.phone or '' }}" placeholder="Ví dụ: 0912345678">
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">Hướng nghiên cứu chuyên sâu (Phân cách bằng dấu phẩy)</label>
-                        <input type="text" class="form-control rounded-3" id="profBio" value="{{ current_user.bio or '' }}" placeholder="Ví dụ: Trí tuệ nhân tạo, Học máy, NLP, Xử lý ảnh, IoT, An toàn thông tin...">
-                        <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Hệ thống sẽ dựa vào các từ khóa này để tự động gợi ý giảng viên phù hợp cho sinh viên khi đăng ký đề tài.</small>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="saveLecturerProfile({{ current_user.id if current_user else 0 }})">
-                        <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thay đổi & Đồng bộ
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        async function saveLecturerProfile(userId) {
-            if (!userId) return;
-            const fullName = document.getElementById('profFullName')?.value.trim();
-            const faculty = document.getElementById('profFaculty')?.value.trim();
-            const phone = document.getElementById('profPhone')?.value.trim();
-            const bio = document.getElementById('profBio')?.value.trim();
-
-            if (!fullName) {
-                return Swal.fire('Lỗi', 'Họ và tên giảng viên không được để trống!', 'warning');
-            }
-
-            try {
-                Swal.fire({ title: 'Đang lưu hồ sơ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                const res = await fetch(`/api/profile/${userId}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        full_name: fullName,
-                        faculty: faculty,
-                        phone: phone,
-                        bio: bio
-                    })
-                });
-
-                const data = await res.json();
-                if (res.ok) {
-                    const avatar = document.getElementById('profAvatar')?.files[0];
-                    if (avatar) {
-                        const payload = new FormData();payload.append('avatar',avatar);
-                        const photo = await fetch('/api/user/upload-avatar',{method:'POST',body:payload});
-                        const result = await photo.json();
-                        if (!photo.ok) throw new Error('Thông tin đã lưu; ảnh chưa lưu được. ' + (result.error || 'Vui lòng thử lại.'));
-                    }
-                    bootstrap.Modal.getInstance(document.getElementById('modalEditProfile'))?.hide();
-                    await Swal.fire({
-                        icon: 'success',
-                        title: 'Thành công',
-                        text: 'Đã cập nhật hồ sơ giảng viên và đồng bộ thành công.',
-                        timer: 1800,
-                        showConfirmButton: false
-                    });
-                    window.location.reload();
-                } else {
-                    Swal.fire('Lỗi', data.error || 'Không thể lưu hồ sơ', 'error');
-                }
-            } catch (err) {
-                Swal.fire('Lỗi kết nối', err.message, 'error');
-            }
-        }
-    </script>
-
     <div class="modal fade" id="modalConfirmGuide" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -392,7 +293,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Nội dung trao đổi / Ghi chú cho nhóm</label>
-                        <textarea id="lecturerMeetingDesc" class="form-control" rows="2" placeholder="Ghi chú nội dung nhóm cần chuẩn bị trước..."></textarea>
+                        <textarea id="lecturerMeetingDesc" class="form-control" rows="2" placeholder="Ghi chú nội dung nhóm cần chuẩn bị trước..." data-rich-text></textarea>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Ngày họp dự kiến</label>

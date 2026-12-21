@@ -116,7 +116,7 @@ def run():
         case('registration:more than five members blocked',lambda: expect(registration(members=[1,2,3,4,6,12]),[400]))
         case('invitation:rejection needs reason',lambda: expect(req(client(4),'POST','/api/topics/invitation',json={'group_id':2,'action':'rejected'}),[400]))
         case('invitation:invalid action blocked',lambda: expect(req(client(4),'POST','/api/topics/invitation',json={'group_id':2,'action':'typo'}),[400]))
-        case('group:lowercase student accepted by member API',lambda: expect(req(client(1),'POST','/api/groups/1/members',json={'student_id':5}),[201]))
+        case('group:lowercase student accepted by draft member API',lambda: expect(req(client(3),'POST','/api/groups/2/members',json={'student_id':5}),[201]))
         def cancel_with_progress():
             db.session.add(Progress(milestone_id=2,percentage=40));db.session.commit()
             expect(req(client(3),'DELETE','/api/topics/2'),[200])
@@ -173,7 +173,7 @@ def run():
         case('slots:student cannot create availability',lambda: expect(req(client(1),'POST','/api/slots',json={'dates':['2030-01-01'],'start_time':'09:00','end_time':'10:00'}),[403]))
         # Upload, review, profile, docs.
         def upload(c=None,**extra):
-            data={'topic_id':'1','type':'outline','file':(io.BytesIO(b'%PDF-1.4 QA synthetic report'),'qa_report.pdf')};data.update(extra)
+            data={'topic_id':'1','type':'outline','file':(io.BytesIO(qa_pdf_bytes()),'qa_report.pdf')};data.update(extra)
             return req(c or client(1),'POST','/api/submissions/upload',data=data)
         case('submission:valid upload',lambda: expect(upload(),[201]))
         case('submission:unrelated student blocked',lambda: expect(upload(client(3)),[403]))
@@ -212,7 +212,7 @@ def run():
             for method in rule.methods-{'HEAD','OPTIONS'}:signatures[(str(rule),method)].append(rule.endpoint)
         collisions=[{'path':p,'method':m,'endpoints':v} for (p,m),v in signatures.items() if len(v)>1]
         out={'summary':dict(Counter(x['status'] for x in RESULTS)),'cases':RESULTS,'route_collisions':collisions,'routes':[{'path':str(r),'methods':sorted(r.methods-{'HEAD','OPTIONS'}),'endpoint':r.endpoint} for r in app.url_map.iter_rules()]}
-        (QA/'audit-results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+        write_json_result('audit-results.json',out)
         print(json.dumps({'summary':out['summary'],'collisions':collisions,'failures':[{'name':x['name'],'error':x['error']} for x in RESULTS if x['status']=='FAIL']},ensure_ascii=False,indent=2))
 
 if __name__=='__main__':run()

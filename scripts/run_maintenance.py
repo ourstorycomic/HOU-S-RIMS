@@ -14,17 +14,7 @@ def main():
         from datetime import datetime
         RevokedToken.query.filter(RevokedToken.expires_at<datetime.utcnow()).delete(synchronize_session=False)
         db.session.commit()
-        root=Path(app.config['UPLOAD_FOLDER']).resolve()
-        removed=0
-        for metadata in root.glob('*.meta.json'):
-            try:
-                info=json.loads(metadata.read_text(encoding='utf-8'))
-                if time.time()-float(info.get('created_at',time.time()))<30*86400:continue
-                name=metadata.name.removesuffix('.meta.json')
-                if Path(name).name!=name:continue
-                for candidate in (root/name,root/(name+'.snapshot.json'),metadata):
-                    if candidate.is_file():candidate.unlink()
-                removed+=1
-            except (ValueError,OSError):app.logger.exception('Dataset cleanup failed')
+        from datasets import cleanup_datasets
+        removed=cleanup_datasets()
         print(f'Reminders queued: {len(reminders)}; emails delivered: {delivered}; expired datasets removed: {removed}')
 if __name__=='__main__':main()

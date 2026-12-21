@@ -23,7 +23,7 @@
                                             <i class="fa-solid fa-align-left me-1"></i><span>Mô tả đề tài:</span>
                                         </div>
                                         <div class="text-dark bg-white p-2 rounded border-0" style="max-height: 150px; overflow-y: auto;">
-                                            {{ topic.description | safe }}
+                                            {{ topic.description | rich_text }}
                                         </div>
                                     </div>
                                     {% endif %}

@@ -42,6 +42,8 @@ def photo_evidence_immediate():
         page=req(client(uid),'GET','/profile/1');expect(page,[200]);assert 'QA certificate' in page.text and 'Có minh chứng, chưa xác minh' in page.text
 
 def five_states():
+    from lxml import html
+
     a=add();b=add(proof=True);c=add(proof=True);d=add(proof=True)
     expect(verify(c['verification']['evidence_id']),[200]);expect(verify(d['verification']['evidence_id'],decision='rejected',reason='Không tìm được mã chứng nhận trong dữ liệu của đơn vị cấp.'),[200])
     rows=req(client(3),'GET','/api/profile/1').json
@@ -49,6 +51,26 @@ def five_states():
     assert states=={'self_declared','evidenced','verified','official','rejected'},states
     fragment=req(client(3),'GET','/api/profile/1/portfolio');expect(fragment,[200])
     for status in states:assert 'verify-'+status in fragment.text
+
+    add('skill', name='Python')
+    language = add('skill', name='Tiếng Anh', proof=True)
+    owner_page = req(client(1), 'GET', '/student/profile')
+    expect(owner_page, [200])
+    assert 'Ý nghĩa các trạng thái xác minh' not in owner_page.text
+    assert 'portfolio-scoring-note' not in owner_page.text
+    page = html.fromstring(owner_page.text)
+    badges = page.xpath('//div[@data-portfolio-items]//span[contains(@class,"verify-self_declared")]')
+    assert badges and all('portfolio-print-only' in badge.classes for badge in badges)
+    chips = page.xpath('//ul[@class="portfolio-skill-strip"]/li')
+    assert len(chips) == 2
+    assert [chip.xpath('button[@data-profile-edit]/text()')[0] for chip in chips] == ['Python', 'Tiếng Anh']
+    evidence_id = str(language['verification']['evidence_id'])
+    assert chips[1].xpath('button/@data-evidence-detail') == [evidence_id]
+
+    preview = req(client(1), 'GET', '/api/profile/1/portfolio?preview=1')
+    expect(preview, [200])
+    assert 'Python' in preview.text and 'Tiếng Anh' in preview.text
+    assert 'data-profile-edit' not in preview.text and 'data-evidence-detail' not in preview.text
 
 def optional_request():
     a=add(proof=True);eid=a['verification']['evidence_id'];assert not db.session.get(ProfileEvidence,eid).review_requested
@@ -148,6 +170,106 @@ def valid_formats():
     response=req(client(1),'POST','/api/user/upload-transcript',data={'transcript':(io.BytesIO(qa_pdf_bytes()),'bang_diem.pdf')});expect(response,[200]);assert response.json['verification']['status']=='evidenced'
     assert response.json['evidence']['files'][0]['mime_type']=='application/pdf'
 
+
+def transcript_requires_file():
+    student = client(1)
+    user = db.session.get(User, 1)
+    user.gpa = '3.08'
+    db.session.commit()
+    proof_url = '/api/profile/evidence'
+    upload = req(student, 'POST', proof_url, data={
+        'kind': 'transcript', 'files': (io.BytesIO(image_bytes()), 'bang_diem.png'),
+    })
+    expect(upload, [201])
+    evidence = upload.json['evidence']
+    assert evidence['status'] == 'evidenced' and evidence['claim']['gpa'] == '3.08'
+    assert len(evidence['files']) == 1
+
+    source_only = {'kind': 'transcript', 'issuer': 'Test university', 'reference_code': 'QA-01',
+                   'source_url': 'https://example.edu/qa'}
+    for path in (proof_url, '/api/user/upload-transcript'):
+        rejected = req(student, 'POST', path, data=source_only)
+        expect(rejected, [400])
+        assert 'chọn ảnh hoặc PDF bảng điểm' in rejected.json['error']
+    assert current_evidence(1, 'transcript').id == evidence['id']
+    assert user.gpa == '3.08'
+
+def transcript_saves_gpa_with_file():
+    student = client(1)
+    path = '/api/profile/evidence'
+    original = req(student, 'POST', path, data={
+        'kind': 'transcript', 'gpa': '3,08', 'files': (io.BytesIO(image_bytes()), 'bang_diem.png'),
+    })
+    expect(original, [201])
+    original_id = original.json['evidence']['id']
+    expect(verify(original_id), [200])
+
+    for gpa, file_bytes in (('', image_bytes()), ('4.01', image_bytes()), ('NaN', image_bytes()), ('3.76', b'broken')):
+        expect(req(student, 'POST', path, data={
+            'kind': 'transcript', 'gpa': gpa, 'files': (io.BytesIO(file_bytes), 'bang_diem.png'),
+        }), [400])
+    assert db.session.get(User, 1).gpa == '3.08'
+    assert status_for(1, 'transcript')['status'] == 'verified'
+
+    replacement = req(student, 'POST', path, data={
+        'kind': 'transcript', 'gpa': '3,76', 'files': (io.BytesIO(qa_pdf_bytes()), 'bang_diem.pdf'),
+    })
+    expect(replacement, [201])
+    assert replacement.json['evidence']['claim']['gpa'] == '3.76'
+    assert db.session.get(User, 1).gpa == '3.76'
+    assert not db.session.get(ProfileEvidence, original_id).is_current
+    assert status_for(1, 'transcript')['status'] == 'evidenced'
+    fragment = req(student, 'GET', '/api/profile/1/portfolio')
+    expect(fragment, [200])
+    assert '3.76/4' in fragment.text and 'data-gpa="3.76"' in fragment.text
+
+
+def achievement_date_and_multiple_links():
+    student = client(1)
+    first, second = 'https://example.edu/certificates/a', 'https://example.edu/awards/b'
+    legacy = add(proof=True, name='QA year only', year='2024')
+    legacy_id = legacy['verification']['evidence_id']
+    legacy_row = db.session.get(ProfileEvidence, legacy_id)
+    legacy_row.source_urls = None
+    db.session.commit()
+    expect(verify(legacy_id), [200])
+    before = req(student, 'GET', '/api/profile/evidence')
+    assert before.json['items'][0]['source_urls'] == [legacy_row.source_url]
+
+    path = f'/api/profile/achievements/{legacy["id"]}'
+    payload = {'achieved_on': '2024-02-29', 'reference_code': '', 'source_urls': f'{first}\n\n{second}\n{first}'}
+    expect(req(student, 'PUT', path, json=dict(payload, achieved_on='2024-02-30')), [400])
+    expect(req(student, 'PUT', path, json=dict(payload, source_urls=[first, 'not a URL'])), [400])
+    assert status_for(1, 'achievement', legacy['id'])['status'] == 'verified'
+
+    saved = req(student, 'PUT', path, data=payload, content_type='multipart/form-data')
+    expect(saved, [200])
+    entry = req(student, 'GET', '/api/profile/evidence').json['items'][0]
+    assert entry['source_urls'] == [first, second] and entry['source_url'] == first
+    assert entry['reference_code'] is None and entry['status'] == 'evidenced'
+    assert entry['claim']['achieved_on'] == '2024-02-29' and entry['claim']['year'] == '2024'
+    assert not legacy_row.is_current
+
+    from werkzeug.datastructures import MultiDict
+    repeated = MultiDict([('source_urls', first), ('source_urls', ''), ('source_urls', second), ('source_urls', first)])
+    expect(req(student, 'PUT', path, data=repeated, content_type='multipart/form-data'), [200])
+    current = req(student, 'GET', '/api/profile/evidence').json['items'][0]
+    assert current['source_urls'] == [first, second]
+    assert current['claim']['achieved_on'] == '2024-02-29'
+    invalid = MultiDict([('source_urls', first), ('source_urls', 'invalid second link')])
+    expect(req(student, 'PUT', path, data=invalid, content_type='multipart/form-data'), [400])
+    assert current_evidence(1, 'achievement', legacy['id']).id == current['id']
+
+    profile = req(client(2), 'GET', '/api/profile/1')
+    assert profile.json['achievements'][0]['achieved_on'] == '2024-02-29' and second not in profile.text
+    preview = req(student, 'GET', '/api/profile/1/portfolio?preview=1')
+    assert 'Ngày đạt 29/02/2024' in preview.text
+    old_year = add(name='QA legacy year', year='2023')
+    expect(req(student, 'PUT', f'/api/profile/achievements/{old_year["id"]}',
+               json={'achieved_on': '', 'year': '2023'}), [200])
+    assert 'Năm 2023' in req(student, 'GET', '/api/profile/1/portfolio').text
+
+
 def invalid_format(raw,name):
     item=add();before=ProfileEvidence.query.count()
     response=req(client(1),'POST','/api/profile/evidence',data={'kind':'achievement','item_id':str(item['id']),'files':(io.BytesIO(raw),name)});expect(response,[400]);assert ProfileEvidence.query.count()==before
@@ -220,6 +342,110 @@ def lecturer_portfolio():
     a=add(uid=10,proof=True);page=req(client(1),'GET','/profile/10');expect(page,[200]);assert 'QA certificate' in page.text and 'Có minh chứng, chưa xác minh' in page.text
     expect(verify(a['verification']['evidence_id'],10),[403]);expect(verify(a['verification']['evidence_id'],20),[200])
 
+
+def dialogs_at_page_level():
+    from lxml import html
+
+    for uid, path in ((1, '/student/profile'), (10, '/lecturer/dashboard'), (10, '/profile/10')):
+        response = req(client(uid), 'GET', path)
+        expect(response, [200])
+        page = html.fromstring(response.data.decode('utf-8'))
+        for dialog in ('portfolioEditor', 'portfolioBasic', 'portfolioEvidenceDetail'):
+            matches = page.xpath(f'//body/div[@id="{dialog}"]')
+            assert len(matches) == 1, (path, dialog)
+        for dialog in ('portfolioEditor', 'portfolioBasic'):
+            content = page.xpath(f'//div[@id="{dialog}"]/div/form')
+            assert len(content) == 1 and 'modal-content' in content[0].classes
+        assert not page.xpath('//div[@id="modalEditProfile"]') or uid == 1
+        if uid == 10:
+            assert page.xpath('//textarea[@name="research_interests"]')
+            assert page.xpath('//button[@data-profile-add="achievement"]')
+            assert not page.xpath('//button[@data-profile-add="transcript"]')
+            assert 'QA approved AI project' in response.text
+
+
+def lecturer_profile_update_with_avatar():
+    from business_rules import lecturer_research_interests, settings_for
+    from mentor_suggest import suggest_mentors
+
+    lecturer = client(10)
+    user = db.session.get(User, 10)
+    assert lecturer_research_interests(user) == ['AI', 'machine learning']
+    fields = {'full_name': 'QA Lecturer Updated', 'bio': 'My introduction',
+              'research_interests': 'Học máy\nDữ liệu y tế\nhọc máy'}
+    invalid = req(lecturer, 'PUT', '/api/profile/10',
+                  data=dict(fields, avatar=(io.BytesIO(b'not an image'), 'invalid.png')))
+    expect(invalid, [400])
+    assert user.full_name != fields['full_name'] and not user.avatar_url
+    assert not settings_for(10).get('research_interests')
+
+    saved = req(lecturer, 'PUT', '/api/profile/10',
+                data=dict(fields, avatar=(io.BytesIO(image_bytes()), 'avatar.png')))
+    expect(saved, [200])
+    assert user.bio == fields['bio'] and user.full_name == fields['full_name']
+    assert lecturer_research_interests(user) == ['Học máy', 'Dữ liệu y tế']
+    assert saved.json['avatar_url'] == user.avatar_url
+    expect(req(lecturer, 'GET', f'/static/{user.avatar_url}'), [200])
+    page = req(lecturer, 'GET', '/lecturer/dashboard')
+    expect(page, [200])
+    assert 'My introduction' in page.text and 'Dữ liệu y tế' in page.text
+    expect(req(lecturer, 'PUT', '/api/profile/10', json={'degree': 'TS'}), [403])
+    expect(req(client(1), 'PUT', '/api/profile/1', json={'research_interests': ['Test']}), [403])
+    expect(req(lecturer, 'PUT', '/api/profile/10', json={'research_interests': ['x' * 121]}), [400])
+    expect(req(client(11), 'PUT', '/api/profile/11', json={'research_interests': ['Dữ liệu y tế']}), [200])
+    topic = db.session.get(Topic, 1)
+    matches = suggest_mentors(topic, topic.batch.academic_year)
+    assert any(choice['id'] == 11 and 'du lieu y te' in choice['matched_keywords'] for choice in matches)
+
+def rich_text_round_trip():
+    from lxml import html
+    user = db.session.get(User, 1)
+    user.bio = 'Web & Mobile'
+    db.session.commit()
+    page = req(client(1), 'GET', '/student/profile')
+    expect(page, [200])
+    parsed = html.fromstring(page.text)
+    introduction = parsed.xpath('//section[contains(@class,"portfolio-overview")]')[0].text_content()
+    assert 'Web & Mobile' in introduction and '&amp;' not in introduction
+    assert parsed.xpath('//textarea[@id="portfolioBio" and @data-rich-text]')
+
+    description = '<p>Web &amp; <strong>Mobile</strong></p><ul><li>Ứng dụng học tập</li></ul>'
+    unsafe = description + '<img src=x onerror="QA"><script>QA_script</script>'
+    expect(req(client(1), 'PUT', '/api/profile/1', json={'bio': unsafe}), [200])
+    item = add(proof=True, description=unsafe)
+    expect(verify(item['verification']['evidence_id']), [200])
+    expect(req(client(1), 'PUT', f'/api/profile/achievements/{item["id"]}', json={'description': description}), [200])
+    assert status_for(1, 'achievement', item['id'])['status'] == 'verified'
+    fragment = req(client(1), 'GET', '/api/profile/1/portfolio?preview=1')
+    parsed = html.fromstring(fragment.text)
+    assert parsed.xpath('//div[contains(@class,"rich-text")]//strong[text()="Mobile"]')
+    assert parsed.xpath('//div[contains(@class,"rich-text")]//li[text()="Ứng dụng học tập"]')
+    assert not parsed.xpath('//script|//img[@onerror]')
+    assert 'QA_script' not in fragment.text and 'Web & Mobile' in parsed.text_content()
+    evidence = req(client(1), 'GET', '/api/profile/evidence').json['items'][0]
+    assert evidence['claim']['description'] == description
+
+
+def rich_calendar_content():
+    from html_safety import clean_html
+    from models import Meeting, Milestone, ProgressRound
+    body = '<p><strong>Chuẩn bị báo cáo</strong> &amp; tài liệu</p><script>QA_script</script>'
+    expected = clean_html(body)
+    milestone = db.session.get(Milestone, 1)
+    milestone.description = body
+    meeting = Meeting(title='QA meeting', description=body, organizer_id=1,
+                      start_time=datetime.now() + timedelta(days=10), end_time=datetime.now() + timedelta(days=10, hours=1))
+    db.session.add(meeting)
+    round_record = ProgressRound(batch_id=1, name='QA progress', deadline=datetime.now() + timedelta(days=10), description=body)
+    db.session.add(round_record)
+    db.session.commit()
+    assert meeting.description == milestone.description == round_record.description == expected
+    events = req(client(1), 'GET', '/api/calendar/events')
+    expect(events, [200])
+    assert next(event for event in events.json if event['id'] == meeting.id)['description'] == expected
+    assert 'QA_script' not in events.text
+
+
 def rendered_js_details():
     item=add(proof=True);row=db.session.get(ProfileEvidence,item['verification']['evidence_id'])
     from profile_evidence import serialize
@@ -230,14 +456,22 @@ def rendered_js_details():
     assert '<script>' not in process.stdout and '<img src=x' not in process.stdout and '&lt;script&gt;' in process.stdout and 'Cung cấp minh chứng' in process.stdout
 
 def main():
+    from scripts.migrate_schema import migrate
     with app.app_context():
-        db.create_all()
+        migrate(db.engine, db.metadata, apply=True)
         checks=[('immediate drafts without review',draft_immediate),('image evidence is unverified and immediately public',photo_evidence_immediate),('all five independent status labels',five_states),('optional request notifies only scoped reviewers',optional_request),('lecturer faculty admin and self verification scope',scoped_permissions),('managed unit cannot be forged to gain scope',authority_cannot_be_self_changed),('API and static aliases enforce private file scope',private_files),('source details private while claim labels visible',sources_private),('editing claim invalidates verified credit and preserves history',edit_invalidates),('replacing evidence creates version and invalidates old review',replace_invalidates),('no-op edit preserves verification',same_content_keeps_verification),('name and GPA changes invalidate related evidence',identity_edit_invalidates),('delete retains provenance history',deleted_claim_history),('review requires source method reason and authority',review_requirements),('official scoring requires faculty verification and school rule',scoring_gate),('admin handles fraud without approving profiles',admin_fraud),('valid PNG JPEG WEBP PDF accepted without auto-authentication',valid_formats),('failed upload rolls back claim',bad_file_atomic),('file counts and sizes enforced',file_limits),('public source metadata with no network fetch',public_sources),('claim ownership enforced',ownership),('client cannot forge verification or points',forged_status),('official facts derive from approved and published records',official_truth),('all roles render labels and export controls',staff_and_export_render),('lecturer profile also supports evidence',lecturer_portfolio),('detail rendering escapes all supplied text',rendered_js_details)]
         for name,fn in checks:case('profile-evidence:'+name,fn)
         case('profile-evidence:active PDF fixture rejected',active_pdf_rejected)
         case('profile-evidence:optional request reports absence of authorized reviewer',no_reviewer_request)
         case('profile-evidence:legacy transcript is never implicitly authenticated',legacy_transcript_label)
+        case('profile-evidence:transcripts require an image or PDF and leave GPA unchanged',transcript_requires_file)
+        case('profile-evidence:GPA and transcript update together and keep prior review on failed uploads',transcript_saves_gpa_with_file)
+        case('profile-evidence:achievement date and multiple links work without a certificate code',achievement_date_and_multiple_links)
+        case('profile-evidence:rich introductions and descriptions retain formatting without escaped entities',rich_text_round_trip)
+        case('profile-evidence:meeting and progress descriptions are sanitized consistently',rich_calendar_content)
         case('profile-evidence:normalized static aliases cannot bypass evidence ownership',static_aliases_private)
+        case('profile-evidence:edit dialogs render outside animated page containers',dialogs_at_page_level)
+        case('profile-evidence:lecturer edits photo and research interests from a single form',lecturer_profile_update_with_avatar)
         for name,raw,filename in [('renamed script',b'<script>QA</script>','fake.png'),('corrupt PDF',b'%PDF QA invalid','fake.pdf'),('unsupported SVG',b'<svg/>','fake.svg')]:case('profile-evidence:reject '+name,lambda r=raw,n=filename:invalid_format(r,n))
         output={'summary':dict(Counter(row['status'] for row in RESULTS)),'cases':RESULTS}
         (QA/'profile-evidence-results.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,default=str),encoding='utf-8')

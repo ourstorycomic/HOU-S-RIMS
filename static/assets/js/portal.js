@@ -42,7 +42,14 @@ window.submitCouncilDecisionFile = async () => {
 window.createLecturerAccount = async () => {
     const modal=document.getElementById('modalAddLecturer');
     const fields=modal.querySelectorAll('input');const selects=modal.querySelectorAll('select');
-    const credentials=await Swal.fire({title:'Thông tin đăng nhập',html:'<label>Tên tài khoản<input id="new-account-name" class="swal2-input" autocomplete="off"></label><label>Mật khẩu ban đầu (tối thiểu 12 ký tự)<input id="new-account-password" type="password" class="swal2-input" autocomplete="new-password"></label>',showCancelButton:true,preConfirm:()=>({username:document.getElementById('new-account-name').value,password:document.getElementById('new-account-password').value})});
+    for (const input of fields) if (!input.reportValidity()) return;
+    if (window.RichText && !window.RichText.validate(modal)) return;
+    const credentials=await Swal.fire({title:'Thông tin đăng nhập',html:'<label>Tên tài khoản *<input id="new-account-name" class="swal2-input" autocomplete="off" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]{3,50}" required></label><label>Mật khẩu ban đầu *<input id="new-account-password" type="password" class="swal2-input" autocomplete="new-password" minlength="12" maxlength="256" required></label>',showCancelButton:true,preConfirm:()=>{
+        const username=document.getElementById('new-account-name');
+        const password=document.getElementById('new-account-password');
+        if (!username.reportValidity() || !password.reportValidity()) return false;
+        return {username:username.value,password:password.value};
+    }});
     if(!credentials.isConfirmed)return;
     try {
         const result=await portalRequest('/api/accounts',{...credentials.value,role:'lecturer',full_name:fields[0].value,email:fields[1].value,phone:fields[2].value,quota:Number(fields[3].value),gender:selects[0].value,degree:selects[1].value,faculty:selects[2].value,bio:modal.querySelector('textarea').value});

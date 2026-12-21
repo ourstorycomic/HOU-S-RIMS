@@ -27,7 +27,7 @@ def student_profile():
         if 'bio' in data:
             user.bio = data['bio']
         if 'phone' in data:
-            user.phone = data['phone']
+            user.phone = (data['phone'] or '').strip()
 
         db.session.commit()
 

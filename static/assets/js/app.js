@@ -113,35 +113,39 @@ async function handleGroupInvitation(groupId, action) {
     }
 }
 
-// DATE INPUT CONSTRAINTS
+function validateBatchDateFields(prefix, report = false) {
+    const start = document.getElementById(`${prefix}Start`);
+    const end = document.getElementById(`${prefix}End`);
+    const deadline = document.getElementById(`${prefix}SubmitDeadline`);
+    const earliestEnd = Number.isFinite(start.valueAsNumber)
+        ? new Date(start.valueAsNumber + 86_400_000).toISOString().split('T')[0]
+        : '';
+
+    end.min = earliestEnd;
+    deadline.min = start.value;
+    deadline.max = end.value;
+
+    const wrongOrder = start.value && end.value && end.value <= start.value;
+    end.setCustomValidity(wrongOrder ? 'Ngày kết thúc phải sau ngày bắt đầu.' : '');
+    end.classList.toggle('is-invalid', Boolean(wrongOrder));
+    if (wrongOrder) end.setAttribute('aria-invalid', 'true');
+    else end.removeAttribute('aria-invalid');
+
+    if (report) return [start, end, deadline].every(input => input.reportValidity());
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    
-    const dateInputPairs = [
-        { start: 'createBatchStart', end: 'createBatchEnd' },
-        { start: 'batch-start-date', end: 'batch-end-date' },
-        { start: 'batchStartDate', end: 'batchEndDate' }
-    ];
-    
-    dateInputPairs.forEach(pair => {
-        const startEl = document.getElementById(pair.start);
-        const endEl = document.getElementById(pair.end);
-        
-        if (startEl) {
-            startEl.min = today;
-            startEl.addEventListener('change', function() {
-                if (endEl) {
-                    endEl.min = this.value || today;
-                    if (endEl.value && endEl.value < this.value) {
-                        endEl.value = this.value;
-                    }
-                }
-            });
+    for (const prefix of ['createBatch', 'editBatch']) {
+        const start = document.getElementById(`${prefix}Start`);
+        if (!start) continue;
+        if (prefix === 'createBatch') {
+            start.min = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Ho_Chi_Minh'}).format();
         }
-        if (endEl) {
-            endEl.min = today;
+        for (const field of ['Start', 'End', 'SubmitDeadline']) {
+            document.getElementById(`${prefix}${field}`).addEventListener('input', () => validateBatchDateFields(prefix));
         }
-    });
+        validateBatchDateFields(prefix);
+    }
 });
 
 // APPROVE TOPIC (Giảng viên)
@@ -241,8 +245,39 @@ async function doReject() {
 
 async function facultyApprove(topicId) {
     try {
+        const quotaResponse = await fetch(`/api/topics/${topicId}/quota-info`);
+        const quota = await quotaResponse.json();
+        if (!quotaResponse.ok) throw new Error(quota.error || 'Không tải được thông tin phân công.');
+        const mentor = quota.current_mentor;
+        const payload = {};
+        if (mentor?.is_exceeded) {
+            const options = Object.fromEntries((quota.available_mentors || [])
+                .filter(candidate => candidate.is_available && candidate.id !== mentor.id)
+                .map(candidate => [candidate.id, `${candidate.name} (${candidate.active_groups}/${candidate.max_allowed} nhóm)`]));
+            if (!Object.keys(options).length) {
+                await Swal.fire({title:'Chưa thể phê duyệt',text:'Giảng viên đã đủ chỉ tiêu và chưa có giảng viên phù hợp còn chỗ. Hãy cập nhật phân công trước.',icon:'warning'});
+                return;
+            }
+            const selection = await Swal.fire({title:'Chọn giảng viên thay thế',
+                text:`${mentor.name} đã đủ chỉ tiêu ${mentor.max_allowed} nhóm.`,input:'select',
+                inputOptions:options,inputPlaceholder:'Chọn giảng viên',showCancelButton:true,
+                confirmButtonText:'Tiếp tục',cancelButtonText:'Hủy',
+                inputValidator:value=>value ? undefined : 'Vui lòng chọn giảng viên phù hợp.'});
+            if (!selection.isConfirmed) return;
+            const reason = await Swal.fire({title:'Lý do điều chuyển',input:'textarea',
+                inputAttributes:{maxlength:'5000'},showCancelButton:true,confirmButtonText:'Phê duyệt',cancelButtonText:'Hủy',
+                inputValidator:value=>value?.trim() ? undefined : 'Vui lòng nhập lý do điều chuyển.'});
+            if (!reason.isConfirmed) return;
+            payload.new_mentor_id=Number(selection.value);
+            payload.change_reason=reason.value.trim();
+        } else {
+            const confirmation=await Swal.fire({title:'Phê duyệt đề tài?',
+                text:`Xác nhận hồ sơ với giảng viên hướng dẫn ${mentor?.name || 'đã phân công'} và thông báo cho nhóm.`,
+                icon:'question',showCancelButton:true,confirmButtonText:'Phê duyệt',cancelButtonText:'Hủy'});
+            if (!confirmation.isConfirmed) return;
+        }
         const resp = await fetch(`/api/topics/${topicId}/faculty-approve`, {
-            method: 'POST'
+            method: 'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
         });
         const data = await resp.json();
         if (resp.ok) {
@@ -255,10 +290,10 @@ async function facultyApprove(topicId) {
             });
             location.reload();
         } else {
-            Swal.fire('Lỗi', data.error || 'Không thể phê duyệt.', 'error');
+            Swal.fire({title:'Không thể phê duyệt',text:data.error || 'Hãy kiểm tra trạng thái hồ sơ.',icon:'warning'});
         }
     } catch (e) {
-        Swal.fire('Lỗi kết nối', e.message, 'error');
+        Swal.fire({title:'Không thể thực hiện',text:e.message,icon:'error'});
     }
 }
 
@@ -416,6 +451,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!name || !startDate || !endDate) {
                 Swal.fire('Thiếu thông tin', 'Vui lòng điền đủ tên đợt và ngày.', 'warning'); return;
             }
+            if (endDate <= startDate) {
+                Swal.fire('Ngày chưa hợp lệ', 'Ngày kết thúc phải sau ngày bắt đầu.', 'warning'); return;
+            }
             try {
                 const resp = await fetch('/api/batches', {
                     method: 'POST',
@@ -473,9 +511,12 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             document.getElementById('editBatchId').value = this.getAttribute('data-id');
             document.getElementById('editBatchName').value = this.getAttribute('data-name');
-            document.getElementById('editBatchStart').value = this.getAttribute('data-start');
-            document.getElementById('editBatchSubmitDeadline').value = this.getAttribute('data-deadline');
-            document.getElementById('editBatchEnd').value = this.getAttribute('data-end');
+            const endDate = this.dataset.end || '';
+            const deadline = this.dataset.deadline || '';
+            document.getElementById('editBatchStart').value = this.dataset.start || '';
+            document.getElementById('editBatchEnd').value = endDate;
+            document.getElementById('editBatchSubmitDeadline').value = deadline === endDate ? '' : deadline;
+            validateBatchDateFields('editBatch');
             
             const year = this.getAttribute('data-year');
             if (year) document.getElementById('editBatchYear').value = year;
@@ -547,6 +588,10 @@ async function saveBatch() {
 
     if (!name) {
         Swal.fire('Thiếu thông tin', 'Vui lòng nhập tên đợt triển khai.', 'warning');
+        return;
+    }
+    if (!startDate || !endDate || endDate <= startDate) {
+        Swal.fire('Ngày chưa hợp lệ', 'Chọn ngày bắt đầu và ngày kết thúc sau ngày bắt đầu.', 'warning');
         return;
     }
 
@@ -970,10 +1015,9 @@ async function viewPublicProfile(userId) {
         if (!res.ok) throw new Error('Không thể tải hồ sơ');
         const data = await res.json();
         
-        const fragment = await fetch(`/api/profile/${userId}/portfolio`);
+        const fragment = await fetch(`/api/profile/${userId}/portfolio?preview=1`);
         if (!fragment.ok) throw new Error('Không thể tải Portfolio');
-        content.innerHTML = `<div class="mb-4"><h4 class="fw-bold">${uiText(data.full_name)}</h4><p class="small text-muted">${uiText(data.student_id || data.username)} · ${uiText(data.email)}</p><p>${uiText(data.bio || '')}</p><a class="btn btn-outline-primary btn-sm" href="/profile/${Number(data.id)}">Mở Portfolio đầy đủ</a></div>` + await fragment.text();
-        content.querySelectorAll('.portfolio-actions').forEach(element => element.remove());
+        content.innerHTML = `<div class="mb-4"><h4 class="fw-bold">${uiText(data.full_name)}</h4><p class="small text-muted">${uiText(data.student_id || data.username)} · ${uiText(data.email)}</p><div class="rich-text">${data.bio || ''}</div><a class="btn btn-outline-primary btn-sm" href="/profile/${Number(data.id)}">Mở Portfolio đầy đủ</a></div>` + await fragment.text();
 
     } catch (e) {
         content.innerHTML = `<div class="text-center text-danger py-4"><i class="fa-solid fa-triangle-exclamation mb-2 fs-2"></i><br>${e.message}</div>`;
@@ -1103,16 +1147,11 @@ async function submitCreateBatch() {
     const type = document.getElementById('createBatchType').value;
     const startDate = document.getElementById('createBatchStart').value;
     const endDate = document.getElementById('createBatchEnd').value;
-    const submitDeadlineEl = document.getElementById('createBatchSubmitDeadline');
-    const submitDeadline = (submitDeadlineEl && submitDeadlineEl.value) ? submitDeadlineEl.value : endDate;
+    const submitDeadline = document.getElementById('createBatchSubmitDeadline').value;
     const desc = document.getElementById('createBatchDesc').value.trim();
-    const docPath = document.getElementById('createBatchDoc').value;
-    const docName = docPath ? docPath.split('\\').pop() : '';
     
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai', 'warning');
-    if (startDate && endDate && startDate > endDate) return Swal.fire('Lỗi', 'Ngày bắt đầu không thể sau ngày kết thúc đợt', 'warning');
-    if (startDate && submitDeadline && startDate > submitDeadline) return Swal.fire('Lỗi', 'Hạn nộp đề tài phải sau ngày bắt đầu', 'warning');
-    if (submitDeadline && endDate && submitDeadline > endDate) return Swal.fire('Lỗi', 'Hạn nộp đề tài không thể sau ngày kết thúc đợt', 'warning');
+    if (!validateBatchDateFields('createBatch', true)) return;
     
     try {
         const formData = new FormData();
@@ -1158,74 +1197,6 @@ async function submitCreateBatch() {
     }
 }
 
-// EDIT BATCH MODAL & SUBMIT
-window.openEditBatchModal = function(btn) {
-    if (!btn) return;
-    const id = btn.getAttribute('data-id') || '';
-    const name = btn.getAttribute('data-name') || '';
-    const year = btn.getAttribute('data-year') || '2025-2026';
-    const type = btn.getAttribute('data-type') || 'NCKH Standard';
-    const status = btn.getAttribute('data-status') || 'active';
-    const start = btn.getAttribute('data-start') || '';
-    const deadline = btn.getAttribute('data-deadline') || '';
-    const end = btn.getAttribute('data-end') || deadline;
-    const desc = btn.getAttribute('data-desc') || '';
-    const doc = btn.getAttribute('data-doc') || '';
-
-    const idEl = document.getElementById('editBatchId');
-    if (idEl) idEl.value = id;
-
-    const nameEl = document.getElementById('editBatchName');
-    if (nameEl) nameEl.value = name;
-
-    const yearEl = document.getElementById('editBatchYear');
-    if (yearEl) yearEl.value = year;
-
-    const typeEl = document.getElementById('editBatchType');
-    if (typeEl) typeEl.value = type;
-
-    const statusEl = document.getElementById('editBatchStatus');
-    if (statusEl) statusEl.value = status;
-
-    const startEl = document.getElementById('editBatchStart');
-    if (startEl) startEl.value = start;
-
-    const endEl = document.getElementById('editBatchEnd');
-    if (endEl) endEl.value = end || deadline;
-
-    const deadlineEl = document.getElementById('editBatchSubmitDeadline');
-    if (deadlineEl) deadlineEl.value = deadline || end;
-
-    const editor = document.getElementById('editBatchDescEditor');
-    const textarea = document.getElementById('editBatchDesc');
-    if (editor) editor.innerHTML = desc;
-    if (textarea) textarea.value = desc;
-    if (typeof window.syncEditBatchDesc === 'function') {
-        window.syncEditBatchDesc();
-    }
-
-    const docCurrentEl = document.getElementById('editBatchDocCurrent');
-    if (docCurrentEl) {
-        if (doc && doc.trim()) {
-            const cleanDoc = doc.split(/[/\\]/).pop();
-            docCurrentEl.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-file-circle-check me-1"></i>Tệp hiện tại:</span> <a href="/static/uploads/batches/${encodeURIComponent(cleanDoc)}" target="_blank" class="fw-bold text-primary text-decoration-underline ms-1">${cleanDoc}</a>`;
-            docCurrentEl.style.display = 'block';
-        } else {
-            docCurrentEl.innerHTML = `<span class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Chưa có văn bản hướng dẫn đính kèm.</span>`;
-            docCurrentEl.style.display = 'block';
-        }
-    }
-
-    const fileInput = document.getElementById('editBatchDoc');
-    if (fileInput) fileInput.value = '';
-
-    const modalEl = document.getElementById('modalEditBatch');
-    if (modalEl && typeof bootstrap !== 'undefined') {
-        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-    }
-};
-
 async function submitEditBatch() {
     if (typeof window.syncEditBatchDesc === 'function') {
         window.syncEditBatchDesc();
@@ -1236,26 +1207,23 @@ async function submitEditBatch() {
     const type = document.getElementById('editBatchType')?.value || 'NCKH Standard';
     const startDate = document.getElementById('editBatchStart')?.value || '';
     const endDate = document.getElementById('editBatchEnd')?.value || '';
-    const submitDeadlineEl = document.getElementById('editBatchSubmitDeadline');
-    let submitDeadline = (submitDeadlineEl && submitDeadlineEl.value) ? submitDeadlineEl.value : endDate;
-    if (!submitDeadline && endDate) submitDeadline = endDate;
-    if (endDate && submitDeadline > endDate) submitDeadline = endDate;
+    const submitDeadline = document.getElementById('editBatchSubmitDeadline').value;
 
     const status = document.getElementById('editBatchStatus')?.value || 'active';
     const desc = document.getElementById('editBatchDesc')?.value?.trim() || '';
     
     if (!id) return Swal.fire('Lỗi', 'Không tìm thấy ID của đợt cần chỉnh sửa.', 'error');
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai.', 'warning');
-    if (startDate && endDate && startDate > endDate) return Swal.fire('Lỗi', 'Ngày bắt đầu không thể sau hạn cuối đợt.', 'warning');
+    if (!validateBatchDateFields('editBatch', true)) return;
     
     try {
         const formData = new FormData();
         formData.append('name', name);
         formData.append('academic_year', year);
         formData.append('type', type);
-        if (startDate) formData.append('start_date', startDate);
-        if (submitDeadline) formData.append('submission_deadline', submitDeadline);
-        if (endDate) formData.append('end_date', endDate);
+        formData.append('start_date', startDate);
+        formData.append('submission_deadline', submitDeadline);
+        formData.append('end_date', endDate);
         formData.append('status', status);
         formData.append('description', desc);
         
@@ -1327,44 +1295,6 @@ async function deleteBatch(id, name) {
     }
 }
 window.deleteBatch = deleteBatch;
-
-document.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    
-    const startInput = document.getElementById('createBatchStart');
-    const submitInput = document.getElementById('createBatchSubmitDeadline');
-    const endInput = document.getElementById('createBatchEnd');
-    
-    if (startInput) {
-        startInput.setAttribute('min', today);
-        startInput.addEventListener('change', () => {
-            if (submitInput) submitInput.setAttribute('min', startInput.value);
-            if (endInput) endInput.setAttribute('min', startInput.value);
-        });
-    }
-    
-    if (submitInput) {
-        submitInput.setAttribute('min', today);
-        submitInput.addEventListener('change', () => {
-            if (endInput) endInput.setAttribute('min', submitInput.value);
-            if (startInput && startInput.value > submitInput.value) {
-                startInput.value = submitInput.value;
-            }
-        });
-    }
-    
-    if (endInput) {
-        endInput.setAttribute('min', today);
-        endInput.addEventListener('change', () => {
-            if (submitInput && submitInput.value > endInput.value) {
-                submitInput.value = endInput.value;
-            }
-            if (startInput && startInput.value > endInput.value) {
-                startInput.value = endInput.value;
-            }
-        });
-    }
-});
 
 // Notification presentation is shared in notifications.js.
 function buildModernNotificationHtml(...args) { return window.Communications.detail(...args); }

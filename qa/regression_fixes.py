@@ -41,6 +41,8 @@ def run_regressions():
         case('submission:unsafe supplemental URLs rejected before saving files',submission_link)
         case('analysis:Word report includes reliability item diagnostics',reliability_report)
         case('calendar:response queues email without calling SMTP in request',calendar_outbox)
+        case('batches:creation requires an end date after the start date',batch_create_date_range)
+        case('batches:editing repairs a same-day legacy batch and validates its deadline',batch_edit_date_range)
         for uid in (1,10,20,21):
             case(f'analysis:real account header and notifications for role {uid}',lambda user_id=uid:analysis_role_header(user_id))
         result={'summary':dict(Counter(c['status'] for c in RESULTS)),'cases':RESULTS}
@@ -52,6 +54,46 @@ def profile_settings():
     r=req(client(20),'GET','/api/profile/10');expect(r,[200]);assert r.json['settings']['quota']==8 and r.json['gender']=='Nam'
     from business_rules import mentor_quota
     assert mentor_quota(db.session.get(User,10))==8
+
+
+def batch_create_date_range():
+    faculty = client(20)
+    payload = {'name': 'QA date range', 'academic_year': '2030-2031', 'start_date': '2030-12-31'}
+    for end in ('2030-12-31', '2030-12-30', ''):
+        expect(req(faculty, 'POST', '/api/batches', data=dict(payload, end_date=end)), [400])
+    assert not Batch.query.filter_by(name=payload['name']).first()
+
+    created = req(faculty, 'POST', '/api/batches', data=dict(payload, end_date='2031-01-01'))
+    expect(created, [201])
+    batch = db.session.get(Batch, created.json['batch']['id'])
+    assert batch.start_date == datetime(2030, 12, 31)
+    assert batch.end_date == batch.submission_deadline == datetime(2031, 1, 1)
+
+
+def batch_edit_date_range():
+    faculty = client(20)
+    batch = db.session.get(Batch, 2)
+    batch.start_date = datetime(2030, 6, 1, 9)
+    batch.end_date = batch.submission_deadline = datetime(2030, 6, 1, 17)
+    db.session.commit()
+    url = '/api/batches/2'
+
+    same_day = req(faculty, 'PUT', url, data={'start_date': '2030-06-01'})
+    expect(same_day, [400])
+    assert 'Ngày kết thúc phải sau ngày bắt đầu' in same_day.json['error']
+    expect(req(faculty, 'PUT', url, json={'end_date': '2030-05-31'}), [400])
+    expect(req(faculty, 'PUT', url, data={'end_date': '2030-06-05', 'submission_deadline': '2030-06-06'}), [400])
+    assert batch.end_date == datetime(2030, 6, 1, 17)
+
+    expect(req(faculty, 'PUT', url, data={'end_date': '2030-06-05', 'submission_deadline': '2030-06-03'}), [200])
+    expect(req(faculty, 'PUT', url, json={'end_date': '2030-06-06'}), [200])
+    assert batch.submission_deadline == datetime(2030, 6, 3)
+
+    expect(req(faculty, 'PUT', url, data={'submission_deadline': ''}), [200])
+    expect(req(faculty, 'PUT', url, json={'end_date': '2030-06-07'}), [200])
+    assert batch.start_date == datetime(2030, 6, 1, 9)
+    assert batch.end_date == batch.submission_deadline == datetime(2030, 6, 7)
+
 
 def analysis_role_header(uid):
     marker=f'QA analysis real notification {uid}'
@@ -80,7 +122,7 @@ def progress_round():
 def mandatory_report():
     db.session.add(MilestonePolicy(milestone_id=1,required=True));db.session.commit()
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
-    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','milestone_id':'1','file':(io.BytesIO(b'%PDF QA required'),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
+    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','milestone_id':'1','file':(io.BytesIO(qa_pdf_bytes()),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
     expect(req(client(10),'POST',f'/api/submissions/{sid}/review',json={'status':'approved'}),[200])
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
     expect(req(client(20),'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200])
@@ -218,7 +260,7 @@ def request_outbox():
     from audit_runtime import REAL_SEND_EMAIL_ASYNC
     from unittest.mock import patch
     with patch('API.routes.submissions.send_email_async',REAL_SEND_EMAIL_ASYNC):
-        r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(b'%PDF QA'),'qa.pdf')});expect(r,[201])
+        r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(qa_pdf_bytes()),'qa.pdf')});expect(r,[201])
     assert OutgoingEmail.query.count()>0
     assert {row.status for row in OutgoingEmail.query.all()}=={'pending'}
     assert Submission.query.filter_by(topic_id=1,type='outline').count()==2
@@ -255,7 +297,7 @@ def postgres_schema():
         assert 'CREATE TABLE' in str(CreateTable(table).compile(dialect=dialect()))
 
 def submission_link():
-    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','external_link':'javascript:QA','file':(io.BytesIO(b'%PDF QA'),'qa.pdf')})
+    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','external_link':'javascript:QA','file':(io.BytesIO(qa_pdf_bytes()),'qa.pdf')})
     expect(r,[400]);assert Submission.query.count()==2
 
 def reliability_report():

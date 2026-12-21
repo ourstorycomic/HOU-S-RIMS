@@ -1,0 +1,7 @@
+{
+  "write_api_routes": 93,
+  "request_fields": 380,
+  "form_controls": 217,
+  "tested_feature_controls": 72,
+  "limitation": "Source/form inventory does not imply every field has a browser interaction test. See explicit_cases per field; shared business, file and authorization cases also run in the other QA suites."
+}

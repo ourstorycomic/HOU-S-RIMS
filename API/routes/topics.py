@@ -483,7 +483,7 @@ def register_topic():
             status=topic_status
         )
         db.session.add(registration)
-        db.session.commit() # Transaction completed
+        db.session.flush()
         
         # TUYỆT ĐỐI CHỈ GỬI THÔNG BÁO CHO GIẢNG VIÊN KHI ĐÂY LÀ ĐĂNG KÝ CÁ NHÂN (1 người)
         if topic_status == 'pending' and not has_pending_members:
@@ -513,7 +513,7 @@ def register_topic():
                 content=f"Bạn đã gửi hồ sơ đăng ký đề tài <strong>{topic_title}</strong> tới Giảng viên hướng dẫn <strong>{mentor.full_name if mentor else ''}</strong> thành công! Đang chờ Thầy/Cô xét duyệt."
             )
             db.session.add(student_notif)
-            db.session.commit()
+            db.session.flush()
             
             from email_utils import send_email_async
             if mentor and mentor.email:
@@ -549,8 +549,9 @@ def register_topic():
                 )
             )
             db.session.add(leader_notif)
-            db.session.commit()
+            db.session.flush()
                 
+        db.session.commit()
         return jsonify({'message': 'Topic registered successfully', 'topic_id': new_topic.id, 'status': topic_status, 'group_id': group_id}), 201
     except Exception as e:
         from api_errors import classify_error
@@ -608,6 +609,9 @@ def handle_invitation():
                 elif existing.status in ['rejected', 'declined']:
                     return jsonify({'error': f'Tài khoản {user_label} đã từ chối lời mời này.'}), 400
             return jsonify({'error': f'Không tìm thấy lời mời nhóm #{group_id} cho tài khoản {user_label}. Vui lòng kiểm tra lại tài khoản sinh viên đang đăng nhập!'}), 404
+
+        from business_rules import require_roster_editable
+        require_roster_editable(member.group)
             
         if action == 'accepted':
             from business_rules import validate_members
@@ -843,6 +847,11 @@ def proceed_without_declined(topic_id):
         if not group or group.leader_id != user_id:
             return jsonify({'error': 'Chỉ trưởng nhóm mới có quyền quyết định luồng gửi đề tài này!'}), 403
 
+        if topic.status == 'pending':
+            return jsonify(success=True,topic_status=topic.status,message='Hồ sơ đã được gửi tới giảng viên hướng dẫn.'),200
+        if topic.status != 'waiting_for_members':
+            return jsonify(error='Không thể gửi lại hoặc hạ trạng thái hồ sơ đã chuyển phê duyệt.'),409
+
         # Xóa toàn bộ các thành viên đã từ chối ra khỏi nhóm
         declined_members = GroupMember.query.filter(
             GroupMember.group_id == group.id,
@@ -972,10 +981,14 @@ def update_topic(topic_id):
     data=request.get_json(silent=True) or {}
     if not data:return jsonify(error='Không có dữ liệu cập nhật.'),400
     topic=Topic.query.get_or_404(topic_id)
+    from business_rules import require_ungraded_topic
+    require_ungraded_topic(topic)
     try:
         if data.get('batch_id') and int(data['batch_id'])!=topic.batch_id:
             return jsonify(error='Không chuyển đợt của đề tài đã đăng ký; cần quy trình hồ sơ riêng.'),400
         if data.get('mentor_id') and int(data['mentor_id'])!=topic.mentor_id:
+            if topic.council_id:
+                return jsonify(error='Cần điều chỉnh phân công hội đồng trước khi thay giảng viên hướng dẫn.'),409
             replacement=validate_mentor(data['mentor_id'],topic.batch_id,topic.id,topic)
             from API.routes.assignment import _release_group_slots
             _release_group_slots(topic.group_id,topic.mentor_id)
@@ -987,6 +1000,8 @@ def update_topic(topic_id):
             desired=data['status']
             if desired not in ('pending','waiting_for_members','faculty_pending','approved','rejected'):return jsonify(error='Trạng thái không hợp lệ.'),400
             if desired in ('approved','faculty_pending') and not group_confirmed(topic.group):return jsonify(error='Nhóm chưa xác nhận đầy đủ.'),400
+            if desired=='approved' and topic.status!='faculty_pending':
+                return jsonify(error='Cần giảng viên đồng ý trước khi Khoa phê duyệt chính thức.'),409
             if desired=='approved':validate_mentor(topic.mentor_id,topic.batch_id,topic.id)
             if desired=='rejected' and not str(data.get('reason') or '').strip():return jsonify(error='Cần lý do từ chối.'),400
             if topic.status=='approved':return jsonify(error='Không hạ trạng thái hồ sơ đã phê duyệt bằng form chỉnh sửa.'),409
@@ -998,6 +1013,9 @@ def update_topic(topic_id):
             if topic.group:topic.group.name=('Nhóm '+title)[:100]
         if 'description' in data:topic.description=str(data['description'] or '')[:20000]
         audit('edit_topic','topic',topic.id,{'fields':list(data)})
+        db.session.flush()
+        from business_rules import synchronize_topic_decision
+        synchronize_topic_decision(topic)
         db.session.commit()
         return jsonify(message='Đã cập nhật đề tài.'),200
     except Exception as exc:
@@ -1036,6 +1054,13 @@ def faculty_approve_topic(topic_id):
         data = request.get_json(silent=True) or {}
         new_mentor_id = data.get('new_mentor_id')
         change_reason = data.get('change_reason', '').strip()
+        if topic.status=='approved':
+            if new_mentor_id and int(new_mentor_id)!=topic.mentor_id:
+                return jsonify(error='Dùng quy trình điều chuyển để thay giảng viên của hồ sơ đã phê duyệt.'),409
+            from business_rules import synchronize_topic_decision
+            synchronize_topic_decision(topic)
+            db.session.commit()
+            return jsonify(message='Đề tài đã được Khoa phê duyệt.',topic_id=topic.id),200
         
         from models import User, Group, GroupMember, Notification, Message
         from email_utils import send_email_async
@@ -1068,7 +1093,7 @@ def faculty_approve_topic(topic_id):
                 # Đưa tất cả thành viên vào nhóm chính thức
                 GroupMember.query.filter_by(group_id=group.id).update({'status': 'accepted'})
                 
-        db.session.commit()
+        db.session.flush()
         
         # 1. Send emails and notifications
         assigned_mentor = new_mentor if reassigned else User.query.get(topic.mentor_id)
@@ -1159,6 +1184,9 @@ def faculty_approve_topic(topic_id):
             )
             db.session.add(sys_msg)
 
+        db.session.flush()
+        from business_rules import synchronize_topic_decision
+        synchronize_topic_decision(topic)
         db.session.commit()
         return jsonify({'message': 'Topic approved by faculty', 'reassigned': reassigned}), 200
     except Exception as e:
@@ -1207,6 +1235,9 @@ def update_topic_title(topic_id):
                 allowed = True
         if not allowed:
             return jsonify({'error': 'Bạn không có quyền cập nhật tên đề tài này'}), 403
+
+        from business_rules import require_ungraded_topic
+        require_ungraded_topic(topic)
             
         if not new_title or len(new_title) > 200:
             return jsonify(error='Tên đề tài phải từ 1 đến 200 ký tự.'), 400
@@ -1263,11 +1294,19 @@ def faculty_reject_topic(topic_id):
         if not topic:
             return jsonify({'error': 'Topic not found'}), 404
             
+        if topic.status=='approved' or topic.council_id:
+            return jsonify(error='Hồ sơ đã phê duyệt; không thể hủy kết quả bằng thao tác từ chối đăng ký.'),409
+        if topic.status=='rejected':
+            from business_rules import synchronize_topic_decision
+            synchronize_topic_decision(topic)
+            db.session.commit()
+            return jsonify(message='Đề tài đã được từ chối.'),200
+
         data = request.get_json()
         reason = data.get('note', 'Không phù hợp với tiêu chí của Khoa.')
             
         topic.status = 'rejected'
-        db.session.commit()
+        db.session.flush()
         
         from email_utils import send_email_async
         from models import User, GroupMember, Notification
@@ -1322,6 +1361,9 @@ def faculty_reject_topic(topic_id):
                     """
                     send_email_async(student.email, f"[HOU S-RIMS] Đề tài bị từ chối", f"Đề tài {topic.title} bị từ chối", html_content_student)
                 
+        db.session.flush()
+        from business_rules import synchronize_topic_decision
+        synchronize_topic_decision(topic)
         db.session.commit()
         return jsonify({'message': 'Topic rejected by faculty'}), 200
     except Exception as e:
@@ -1382,6 +1424,11 @@ def approve_topic(topic_id):
             return jsonify(error='Nhóm còn thành viên chưa xác nhận hoặc đã từ chối.'), 400
         if topic.status == 'approved':
             return jsonify(error='Đề tài đã phê duyệt, cần quy trình điều chỉnh của Khoa.'), 409
+        if topic.status==desired:
+            from business_rules import synchronize_topic_decision
+            synchronize_topic_decision(topic)
+            db.session.commit()
+            return jsonify(message='Quyết định đã được ghi nhận.',status=desired),200
         audit('topic_decision', 'topic', topic.id, {'before':topic.status,'after':desired})
         topic.status = desired
         if topic.status == 'approved' and topic.group_id:
@@ -1393,7 +1440,7 @@ def approve_topic(topic_id):
                     group.mentor_id = topic.mentor_id
                 # Đưa tất cả thành viên vào nhóm chính thức
                 GroupMember.query.filter_by(group_id=group.id).update({'status': 'accepted'})
-        db.session.commit()
+        db.session.flush()
         
         from email_utils import send_email_async
         from models import User, GroupMember, Notification
@@ -1456,7 +1503,7 @@ def approve_topic(topic_id):
                     </div>
                     """
                     send_email_async(fac.email, f"[HOU S-RIMS] Đề tài mới chờ Khoa phê duyệt: {topic.title}", f"Đề tài {topic.title} chờ duyệt", email_fac_content)
-            db.session.commit()
+            db.session.flush()
                     
         elif topic.status == 'approved':
             # Faculty approved it, send email to mentor and students
@@ -1551,6 +1598,9 @@ def approve_topic(topic_id):
                         """
                         send_email_async(student.email, f"[HOU S-RIMS] Giảng viên từ chối hướng dẫn đề tài: {topic.title}", f"Giảng viên từ chối đề tài {topic.title}", email_content)
 
+        db.session.flush()
+        from business_rules import synchronize_topic_decision
+        synchronize_topic_decision(topic)
         db.session.commit()
         return jsonify({'message': 'Topic status updated successfully'}), 200
     except Exception as e:
@@ -1596,65 +1646,56 @@ def change_mentor(topic_id):
         return jsonify({'error': 'Giảng viên đã chọn không hợp lệ'}), 400
 
     try:
-        # Cập nhật thông tin mentor và trạng thái đề tài
-        from business_rules import validate_mentor, group_confirmed
-        validate_mentor(new_mentor.id, topic.batch_id, topic.id)
-        topic.mentor_id = new_mentor.id
-        topic.status = 'pending' if group_confirmed(group) else 'waiting_for_members' # # Đưa đề tài trở lại ĐANG CHỜ GV DUYỆT
-        group.mentor_id = new_mentor.id
-        group.status = 'pending_mentor'
-
-        # Cập nhật topic_registrations
-        reg = TopicRegistration.query.filter_by(topic_id=topic.id).first()
-        if reg:
-            reg.mentor_id = new_mentor.id
-            reg.status = 'pending'
-
-        # Gửi thông báo và email cho Giảng viên mới
-        link = f"/lecturer/approve"
-        desc_html = (
-            f"<div style='background: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 16px; margin: 12px 0; border-radius: 6px; border: 1px solid #e2e8f0;'>"
-            f"<strong style='color: #4338ca; display: block; margin-bottom: 6px;'><i class='fa-solid fa-align-left me-1'></i> Mô tả đề tài / Ý tưởng từ sinh viên:</strong>"
-            f"<div class='rich-content-display' style='margin: 0; font-size: 13px; color: #334155; line-height: 1.6;'>{topic.description or ''}</div>"
-            f"</div>"
-        ) if topic.description else ""
-
-        html_content = (
-            f"<p>Xin chào <strong>{new_mentor.full_name}</strong>,</p>"
-            f"<p>Nhóm sinh viên <strong>{group.name}</strong> vừa gửi yêu cầu nhờ bạn hướng dẫn đề tài NCKH: <strong>{topic.title}</strong>.</p>"
-            f"{desc_html}"
-            f"<a href='{link}' class='btn btn-primary rounded-pill btn-sm mt-2'>Phê duyệt Đề tài</a>"
-        )
-        new_notif = Notification(user_id=new_mentor.id, content=html_content)
-        db.session.add(new_notif)
+        from business_rules import select_pending_mentor
+        new_mentor,topic=select_pending_mentor(group,new_mentor.id)
 
         from email_utils import send_email_async
-        if new_mentor.email:
-            email_desc_html = (
-                f"<div style='background: #f1f5f9; border-left: 4px solid #4f46e5; padding: 14px 18px; margin: 14px 0; border-radius: 6px;'>"
-                f"<strong style='color: #312e81; display: block; margin-bottom: 8px;'>Mô tả đề tài / Ý tưởng nghiên cứu từ sinh viên:</strong>"
-                f"<div class='rich-content-display' style='margin: 0; font-size: 14px; color: #1e293b; line-height: 1.6;'>{topic.description or ''}</div>"
+        if topic.status == 'pending':
+            # Gửi thông báo và email cho Giảng viên mới
+            link = f"/lecturer/approve"
+            desc_html = (
+                f"<div style='background: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 16px; margin: 12px 0; border-radius: 6px; border: 1px solid #e2e8f0;'>"
+                f"<strong style='color: #4338ca; display: block; margin-bottom: 6px;'><i class='fa-solid fa-align-left me-1'></i> Mô tả đề tài / Ý tưởng từ sinh viên:</strong>"
+                f"<div class='rich-content-display' style='margin: 0; font-size: 13px; color: #334155; line-height: 1.6;'>{topic.description or ''}</div>"
                 f"</div>"
             ) if topic.description else ""
 
-            email_html = (
-                f"<div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>"
-                f"<h2 style='color: #4f46e5;'>Yêu cầu Hướng dẫn Đề tài NCKH</h2>"
+            html_content = (
                 f"<p>Xin chào <strong>{new_mentor.full_name}</strong>,</p>"
                 f"<p>Nhóm sinh viên <strong>{group.name}</strong> vừa gửi yêu cầu nhờ bạn hướng dẫn đề tài NCKH: <strong>{topic.title}</strong>.</p>"
-                f"{email_desc_html}"
-                f"<p>Vui lòng đăng nhập hệ thống để xem chi tiết và Quyết định Phê duyệt / Từ chối.</p>"
-                f"<a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/approve' style='display: inline-block; padding: 10px 20px; background-color: #4f46e5; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Phê duyệt Đề tài</a>"
-                f"<br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>"
-                f"</div>"
+                f"{desc_html}"
+                f"<a href='{link}' class='btn btn-primary rounded-pill btn-sm mt-2'>Phê duyệt Đề tài</a>"
             )
-            send_email_async(new_mentor.email, f"[HOU S-RIMS] Yêu cầu Hướng dẫn Đề tài NCKH", f"Yêu cầu hướng dẫn đề tài {topic.title}", email_html)
+            new_notif = Notification(user_id=new_mentor.id, content=html_content)
+            db.session.add(new_notif)
+
+            from email_utils import send_email_async
+            if new_mentor.email:
+                email_desc_html = (
+                    f"<div style='background: #f1f5f9; border-left: 4px solid #4f46e5; padding: 14px 18px; margin: 14px 0; border-radius: 6px;'>"
+                    f"<strong style='color: #312e81; display: block; margin-bottom: 8px;'>Mô tả đề tài / Ý tưởng nghiên cứu từ sinh viên:</strong>"
+                    f"<div class='rich-content-display' style='margin: 0; font-size: 14px; color: #1e293b; line-height: 1.6;'>{topic.description or ''}</div>"
+                    f"</div>"
+                ) if topic.description else ""
+
+                email_html = (
+                    f"<div style='font-family: Arial, sans-serif; padding: 20px; color: #333;'>"
+                    f"<h2 style='color: #4f46e5;'>Yêu cầu Hướng dẫn Đề tài NCKH</h2>"
+                    f"<p>Xin chào <strong>{new_mentor.full_name}</strong>,</p>"
+                    f"<p>Nhóm sinh viên <strong>{group.name}</strong> vừa gửi yêu cầu nhờ bạn hướng dẫn đề tài NCKH: <strong>{topic.title}</strong>.</p>"
+                    f"{email_desc_html}"
+                    f"<p>Vui lòng đăng nhập hệ thống để xem chi tiết và Quyết định Phê duyệt / Từ chối.</p>"
+                    f"<a href='{__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/lecturer/approve' style='display: inline-block; padding: 10px 20px; background-color: #4f46e5; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px;'>Phê duyệt Đề tài</a>"
+                    f"<br><br><p style='color: #666; font-size: 12px;'>Trân trọng,<br>Hệ thống HOU S-RIMS</p>"
+                    f"</div>"
+                )
+                send_email_async(new_mentor.email, f"[HOU S-RIMS] Yêu cầu Hướng dẫn Đề tài NCKH", f"Yêu cầu hướng dẫn đề tài {topic.title}", email_html)
 
         # Gửi thông báo cho toàn bộ thành viên nhóm
         for gm in group.members:
             st_notif = Notification(
                 user_id=gm.student_id,
-                content=f"<p>Đề tài <strong>{topic.title}</strong> đã được gửi yêu cầu hướng dẫn tới Giảng viên <strong>{new_mentor.full_name}</strong>. Đang chờ Thầy/Cô phản hồi.</p>"
+                content=(f'Đề tài {topic.title} đã chọn giảng viên {new_mentor.full_name}. '+('Đang chờ giảng viên phản hồi.' if topic.status=='pending' else 'Đang chờ thành viên xác nhận trước khi gửi hồ sơ.'))
             )
             db.session.add(st_notif)
 
@@ -1666,17 +1707,17 @@ def change_mentor(topic_id):
             'topic': {
                 'id': topic.id,
                 'title': topic.title,
-                'status': 'pending',
-                'status_label': 'ĐANG CHỜ GV DUYỆT',
-                'step': 1,
+                'status': topic.status,
+                'status_label': 'ĐANG CHỜ GV DUYỆT' if topic.status=='pending' else 'ĐANG CHỜ THÀNH VIÊN XÁC NHẬN',
+                'step': 1 if topic.status=='pending' else 0,
                 'pct': 0,
                 'mentor_id': new_mentor.id,
                 'mentor_name': new_mentor.full_name,
                 'group_id': group.id,
                 'group_name': group.name,
                 'description': topic.description or '',
-                'has_rejected_members': False,
-                'rejected_names': [],
+                'has_rejected_members': any(gm.status in ('rejected','declined') for gm in group.members),
+                'rejected_names': [gm.student.full_name for gm in group.members if gm.status in ('rejected','declined') and gm.student],
                 'members': [
                     {
                         'student_id': gm.student_id,

@@ -1,0 +1,149 @@
+{% set owns_profile = session.get('user_id') == profile_user.id %}
+{% if owns_profile %}
+<div class="modal fade profile-dialog" id="portfolioEditor" tabindex="-1" aria-labelledby="portfolioEditorTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content" data-portfolio-form>
+            <div class="modal-header">
+                <h2 id="portfolioEditorTitle" class="modal-title">Chỉnh sửa mục hồ sơ</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <input name="kind" type="hidden">
+                <input name="item_id" type="hidden">
+                <div data-claim-fields></div>
+                <p data-existing-proof class="profile-proof-note" hidden></p>
+                <details class="profile-source" data-evidence-source>
+                    <summary data-evidence-summary>Minh chứng và nguồn đối chiếu</summary>
+                    <div class="profile-source-body">
+                        <fieldset class="profile-form-grid border-0 p-0 m-0" data-evidence-metadata>
+                            <div>
+                                <label class="form-label" for="evidenceIssuer">Đơn vị cấp</label>
+                                <input class="form-control" id="evidenceIssuer" name="issuer" maxlength="200" autocomplete="organization">
+                            </div>
+                            <div>
+                                <label class="form-label" for="evidenceCode">Mã chứng nhận</label>
+                                <input class="form-control" id="evidenceCode" name="reference_code" maxlength="150">
+                            </div>
+                            <div class="profile-form-wide">
+                                <div class="profile-links-heading">
+                                    <label class="form-label mb-0" for="evidenceSource">Đường dẫn tra cứu</label>
+                                    <button type="button" class="btn btn-outline-primary profile-link-button" data-source-add aria-label="Thêm đường dẫn tra cứu" title="Thêm đường dẫn tra cứu">+</button>
+                                </div>
+                                <div class="profile-links" data-source-links>
+                                    <div class="profile-link-row" data-source-row>
+                                        <input class="form-control" id="evidenceSource" name="source_urls" type="url" placeholder="https://" maxlength="1000" spellcheck="false" aria-label="Đường dẫn tra cứu 1" aria-describedby="evidenceSourceHelp">
+                                        <button type="button" class="btn btn-outline-secondary profile-link-button" data-source-remove aria-label="Xóa đường dẫn tra cứu 1" title="Xóa đường dẫn tra cứu">&times;</button>
+                                    </div>
+                                </div>
+                                <p class="form-text mb-0" id="evidenceSourceHelp">Tối đa 10 đường dẫn HTTPS.</p>
+                            </div>
+                        </fieldset>
+                        <div class="profile-upload">
+                            <label class="form-label d-block" for="evidenceUploads" data-transcript-upload-label hidden>Bảng điểm <span class="profile-required" aria-hidden="true">*</span></label>
+                            <input id="evidenceUploads" name="files" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" multiple hidden>
+                            <button class="btn btn-outline-secondary btn-sm" type="button" data-choose-file="evidenceUploads">Chọn ảnh hoặc PDF</button>
+                            <span data-evidence-selection class="profile-upload-status" aria-live="polite">Chưa chọn tệp</span>
+                            <p class="form-text mb-0">Tối đa 5 tệp, 10 MB mỗi tệp và 25 MB tổng cộng.</p>
+                            <div data-evidence-previews class="evidence-previews"></div>
+                        </div>
+                    </div>
+                </details>
+                <div class="profile-proof-note mt-3" data-confirm-delete hidden>
+                    <p class="mb-2">Xóa mục này khỏi hồ sơ? Lịch sử xác minh vẫn được lưu.</p>
+                    <button type="button" class="btn btn-danger btn-sm" data-delete-confirm>Đồng ý xóa</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-delete-cancel>Giữ lại</button>
+                </div>
+                <div class="profile-form-error" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger me-auto" data-portfolio-delete hidden>Xóa mục</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu mục</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade profile-dialog" id="portfolioBasic" tabindex="-1" aria-labelledby="portfolioBasicTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content" data-profile-basic-form>
+            <div class="modal-header">
+                <h2 id="portfolioBasicTitle" class="modal-title">{{ 'Chỉnh sửa hồ sơ giảng viên' if profile_user.role == 'lecturer' else 'Chỉnh sửa hồ sơ cá nhân' }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-photo-field">
+                    <div data-avatar-current>
+                        {% if profile_user.avatar_url %}
+                            <img class="portfolio-avatar" src="{{ url_for('static', filename=profile_user.avatar_url) }}" alt="Ảnh đại diện hiện tại">
+                        {% else %}
+                            <span class="portfolio-avatar portfolio-initial" aria-hidden="true">{{ profile_user.full_name[:1] | upper }}</span>
+                        {% endif %}
+                    </div>
+                    <img class="portfolio-avatar" data-avatar-preview alt="Ảnh đại diện mới" hidden>
+                    <div>
+                        <p class="form-label mb-2">Ảnh đại diện</p>
+                        <input id="portfolioAvatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp" hidden>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-choose-file="portfolioAvatar">Chọn ảnh</button>
+                        <button type="button" class="btn btn-link btn-sm" data-clear-avatar hidden>Bỏ ảnh đã chọn</button>
+                        <p class="form-text mb-0">PNG, JPG hoặc WebP, tối đa 5 MB.</p>
+                    </div>
+                </div>
+
+                <div class="profile-form-grid">
+                    <div>
+                        <label class="form-label" for="portfolioFullname">Họ và tên <span class="profile-required" aria-hidden="true">*</span></label>
+                        <input class="form-control" id="portfolioFullname" name="full_name" value="{{ profile_user.full_name }}" maxlength="100" autocomplete="name" data-profile-focus required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="portfolioPhone">Điện thoại</label>
+                        <input class="form-control" id="portfolioPhone" name="phone" type="tel" value="{{ profile_user.phone or '' }}" maxlength="20" autocomplete="tel">
+                    </div>
+                    <div>
+                        <label class="form-label" for="portfolioEmail">Email liên hệ <span class="profile-required" aria-hidden="true">*</span></label>
+                        <input class="form-control" id="portfolioEmail" name="email" type="email" value="{{ profile_user.email }}" maxlength="120" autocomplete="email" required>
+                    </div>
+                    <div>
+                        {% if profile_user.role == 'student' %}
+                        <label class="form-label" for="portfolioGpa">GPA tích lũy (thang 4)</label>
+                        <input class="form-control" id="portfolioGpa" name="gpa" type="number" min="0" max="4" step="any" value="{{ profile_user.gpa or '' }}">
+                        {% else %}
+                        <label class="form-label" for="portfolioFaculty">Đơn vị quản lý</label>
+                        <input class="form-control" id="portfolioFaculty" value="{{ profile_user.faculty or 'Chưa cập nhật' }}" readonly>
+                        {% endif %}
+                    </div>
+                    <div class="profile-form-wide">
+                        <label class="form-label" for="portfolioBio">{{ 'Giới thiệu chuyên môn' if profile_user.role == 'lecturer' else 'Giới thiệu bản thân' }}</label>
+                        <textarea class="form-control" id="portfolioBio" name="bio" rows="3" maxlength="5000" data-rich-text>{{ profile_user.bio or '' }}</textarea>
+                    </div>
+                    {% if profile_user.role == 'lecturer' %}
+                    <div class="profile-form-wide">
+                        <label class="form-label" for="portfolioResearchInterests">Hướng nghiên cứu</label>
+                        <textarea class="form-control" id="portfolioResearchInterests" name="research_interests" rows="3" maxlength="2420" aria-describedby="portfolioResearchHelp">{{ lecturer_research_interests(profile_user) | join('\n') }}</textarea>
+                        <p id="portfolioResearchHelp" class="form-text mb-0">Mỗi hướng một dòng. Các từ khóa được dùng khi gợi ý giảng viên hướng dẫn.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="profile-form-error" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="modal fade profile-dialog" id="portfolioEvidenceDetail" tabindex="-1" aria-labelledby="portfolioEvidenceTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="portfolioEvidenceTitle" class="modal-title">Nguồn minh chứng và lịch sử</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" data-evidence-body></div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button></div>
+        </div>
+    </div>
+</div>

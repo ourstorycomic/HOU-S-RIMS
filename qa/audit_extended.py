@@ -108,7 +108,7 @@ def run_extended():
             expect(req(client(1),'GET','/api/documents/templates/1/download'),[200])
         case('documents:stored filesystem path downloads correctly',download_template)
         def submission_download():
-            r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(b'%PDF QA download'),'qa_download.pdf')});expect(r,[201])
+            r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(qa_pdf_bytes()),'qa_download.pdf')});expect(r,[201])
             expect(req(client(1),'GET',f'/api/submissions/download/{r.json["submission"]["id"]}'),[200])
         case('submission:uploaded report downloads',submission_download)
         def init_db_works():
@@ -119,10 +119,10 @@ def run_extended():
         case('permission:anonymous cannot delete closed batch',lambda:expect(req(client(),'DELETE','/api/batches/2'),[401,403]))
         case('permission:anonymous cannot replace rubric',lambda:expect(req(client(),'PUT','/api/rubrics',json={'id':1,'name':'QA altered','criteria_json':[],'total_score':999}),[401,403]))
         def transcript_council():
-            add_council();r=req(client(20),'POST','/api/councils/1/upload-minutes',data={'file':(io.BytesIO(b'%PDF QA minutes'),'qa_minutes.pdf')});expect(r,[200]);assert MAIL and Notification.query.count()>1
+            add_council();r=req(client(20),'POST','/api/councils/1/upload-minutes',data={'file':(io.BytesIO(qa_pdf_bytes()),'qa_minutes.pdf')});expect(r,[200]);assert MAIL and Notification.query.count()>1
         case('historical:council minutes emit result links to participants',transcript_council)
         def council_decision():
-            add_council();expect(req(client(20),'POST','/api/councils/1/upload-decision',data={'file':(io.BytesIO(b'%PDF QA decision'),'qa_decision.pdf')}),[200])
+            add_council();expect(req(client(20),'POST','/api/councils/1/upload-decision',data={'file':(io.BytesIO(qa_pdf_bytes()),'qa_decision.pdf')}),[200])
         case('historical:council decision file upload supported',council_decision)
         def lecturer_case():
             for u in User.query.filter_by(role='lecturer'):u.role='Lecturer'
@@ -145,9 +145,10 @@ def run_extended():
             assert 'NaN' not in r.get_data(as_text=True),'API emits nonstandard JSON NaN for undefined correlation'
         case('analysis:constant columns produce valid JSON',constant_correlation)
         def phantom_completion():
-            db.session.add(Topic(id=3,title='QA progress defaults',mentor_id=10,batch_id=1,group_id=1,status='approved'));db.session.commit()
-            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'3','type':'progress','file':(io.BytesIO(b'%PDF QA'),'qa_progress.pdf')}),[400])
-            assert Milestone.query.filter_by(topic_id=3,status='completed').count()==0,'Progress upload fabricates a completed milestone before review'
+            before = Milestone.query.filter_by(topic_id=1).count()
+            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','file':(io.BytesIO(qa_pdf_bytes()),'qa_progress.pdf')}),[400])
+            assert Milestone.query.filter_by(topic_id=1,status='completed').count()==0,'Progress upload fabricates a completed milestone before review'
+            assert Milestone.query.filter_by(topic_id=1).count() == before
         case('progress:first upload cannot fabricate completed milestone',phantom_completion)
         case('ai:empty question rejected',lambda:expect(req(client(1),'POST','/api/ai/chat-ideas',json={'message':''}),[400]))
         def ai_missing_key():

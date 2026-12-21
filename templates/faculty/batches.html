@@ -60,7 +60,7 @@
 
                     {% if b.description %}
                     <div class="p-3 rounded-3 bg-light-subtle border border-light-subtle mb-3 rich-content-display text-dark" style="max-height: 120px; overflow-y: auto; font-size: 13px; line-height: 1.6;">
-                        {{ b.description | safe }}
+                        {{ b.description | rich_text }}
                     </div>
                     {% endif %}
 

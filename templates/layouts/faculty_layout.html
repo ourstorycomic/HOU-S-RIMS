@@ -89,9 +89,20 @@
                         <input type="hidden" id="createBatchType" value="NCKH">
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><input type="date" id="createBatchStart" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><input type="date" id="createBatchEnd" class="form-control"></div>
-                        <input type="hidden" id="createBatchSubmitDeadline">
+                        <div class="col-md-6">
+                            <label for="createBatchStart" class="form-label fw-semibold">Ngày bắt đầu</label>
+                            <input type="date" id="createBatchStart" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="createBatchEnd" class="form-label fw-semibold">Ngày kết thúc</label>
+                            <input type="date" id="createBatchEnd" class="form-control" required aria-describedby="createBatchDateHint">
+                            <div id="createBatchDateHint" class="form-text">Ngày kết thúc phải sau ngày bắt đầu.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="createBatchSubmitDeadline" class="form-label fw-semibold">Hạn nộp báo cáo (tùy chọn)</label>
+                            <input type="date" id="createBatchSubmitDeadline" class="form-control" aria-describedby="createBatchDeadlineHint">
+                            <div id="createBatchDeadlineHint" class="form-text">Để trống để dùng ngày kết thúc của đợt.</div>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Mô tả chi tiết / Ghi chú</label>
@@ -123,9 +134,20 @@
                         <div class="col-md-4"><label class="form-label">Trạng thái</label><select id="editBatchStatus" class="form-select"><option value="active">Hoạt động</option><option value="completed">Đã kết thúc</option></select></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><input type="date" id="editBatchStart" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><input type="date" id="editBatchEnd" class="form-control"></div>
-                        <input type="hidden" id="editBatchSubmitDeadline">
+                        <div class="col-md-6">
+                            <label for="editBatchStart" class="form-label fw-semibold">Ngày bắt đầu</label>
+                            <input type="date" id="editBatchStart" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editBatchEnd" class="form-label fw-semibold">Ngày kết thúc</label>
+                            <input type="date" id="editBatchEnd" class="form-control" required aria-describedby="editBatchDateHint">
+                            <div id="editBatchDateHint" class="form-text">Ngày kết thúc phải sau ngày bắt đầu.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editBatchSubmitDeadline" class="form-label fw-semibold">Hạn nộp báo cáo (tùy chọn)</label>
+                            <input type="date" id="editBatchSubmitDeadline" class="form-control" aria-describedby="editBatchDeadlineHint">
+                            <div id="editBatchDeadlineHint" class="form-text">Để trống để dùng ngày kết thúc của đợt.</div>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Mô tả chi tiết / Ghi chú</label>
@@ -149,19 +171,19 @@
                 <div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold">Thêm Giảng viên Khoa</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body p-4 pt-0">
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label">Họ và Tên</label><input type="text" class="form-control" placeholder="Nhập họ tên..."></div>
+                        <div class="col-md-6"><label class="form-label">Họ và tên <span class="text-danger">*</span></label><input type="text" maxlength="100" required class="form-control" placeholder="Nhập họ tên..."></div>
                         <div class="col-md-3"><label class="form-label">Giới tính</label><select class="form-select"><option>Nam</option><option>Nữ</option></select></div>
                         <div class="col-md-3"><label class="form-label">Học hàm/Học vị</label><select class="form-select"><option>Thạc sĩ</option><option>Tiến sĩ</option><option>PGS.TS</option></select></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label">Email công vụ</label><input type="email" class="form-control" placeholder="@hou.edu.vn"></div>
-                        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input type="text" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Email công vụ <span class="text-danger">*</span></label><input type="email" maxlength="120" required class="form-control" placeholder="@hou.edu.vn"></div>
+                        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input type="tel" maxlength="20" class="form-control"></div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-6"><label class="form-label">Bộ môn trực thuộc</label><select class="form-select"><option>Công nghệ phần mềm</option><option>Khoa học máy tính</option><option>Hệ thống thông tin</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" class="form-control" value="5"></div>
+                        <div class="col-md-6"><label class="form-label">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" min="1" max="50" step="1" required class="form-control" value="5"></div>
                     </div>
-                    <div class="mb-0"><label class="form-label">Hướng nghiên cứu chuyên sâu (Dùng để gợi ý đề tài)</label><textarea class="form-control" rows="2" placeholder="Ví dụ: Học máy, IoT, Blockchain..."></textarea></div>
+                    <div class="mb-0"><label class="form-label" for="addLecturerBio">Giới thiệu chuyên môn</label><textarea id="addLecturerBio" maxlength="5000" class="form-control" rows="2" placeholder="Giới thiệu chuyên môn và kinh nghiệm hướng dẫn" data-rich-text></textarea></div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-primary w-100 fw-bold" onclick="createLecturerAccount()">Lưu hồ sơ giảng viên</button></div>
             </div>

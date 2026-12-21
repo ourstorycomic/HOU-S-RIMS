@@ -117,6 +117,8 @@ def add_member(group_id):
         from flask import session
         if group.leader_id != session['user_id']:
             return jsonify(error='Chỉ trưởng nhóm được mời thành viên.'), 403
+        from business_rules import require_roster_editable,synchronize_pending_group
+        require_roster_editable(group)
         validate_members({data['student_id']}, group.batch_id, group.id)
         if len(group.members) >= 5:
             return jsonify(error='Nhóm tối đa 5 thành viên.'), 400
@@ -126,6 +128,7 @@ def add_member(group_id):
             student_id=data['student_id']
         )
         db.session.add(member)
+        synchronize_pending_group(group)
         db.session.commit()
         
         return jsonify({'message': 'Member added successfully'}), 201

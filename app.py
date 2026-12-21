@@ -32,7 +32,9 @@ app.jinja_env.filters['from_json'] = decode_json
 from communications import notification_record
 app.jinja_env.filters['notification_record'] = notification_record
 from profile_evidence import status_for,official_records,private_access
-app.jinja_env.globals.update(profile_verification=status_for,official_profile_records=official_records,profile_evidence_access=private_access)
+from business_rules import lecturer_research_interests
+app.jinja_env.globals.update(profile_verification=status_for,official_profile_records=official_records,
+                             profile_evidence_access=private_access,lecturer_research_interests=lecturer_research_interests)
 import secrets
 from pathlib import Path
 def configured_secret(name):
@@ -132,8 +134,9 @@ with app.app_context():
 
 from security import install_security
 install_security(app)
-from html_safety import install_sanitizer
+from html_safety import install_sanitizer, rich_text
 install_sanitizer()
+app.add_template_filter(rich_text, 'rich_text')
 from email_utils import install_mail_outbox
 install_mail_outbox(app)
 
@@ -277,6 +280,7 @@ def serve_static(filename):
     abort(404)
 
 if __name__ == '__main__':
+    from scripts.migrate_schema import migrate
     with app.app_context():
-        db.create_all()
+        migrate(db.engine, db.metadata, apply=True)
     app.run(debug=os.getenv('FLASK_DEBUG') == '1', port=5000)
