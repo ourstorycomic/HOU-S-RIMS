@@ -6,3 +6,10 @@ body.printing-portfolio{background:white!important;color:#111!important}body.pri
 }
 
 @media print{body.printing-portfolio .content-area>[id]:not(#view-s-profile){display:none!important}body.printing-portfolio #view-s-profile{display:block!important;margin:0!important;padding:0!important}}
+
+.profile-portfolio-modal{color:#1e293b}
+.profile-portfolio-modal .modal-content{border:0;border-radius:14px}
+.profile-portfolio-modal .modal-header,.profile-portfolio-modal .modal-footer{padding:18px 24px}
+.profile-portfolio-modal .modal-body{padding:24px}
+.profile-portfolio-modal form{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+@media(max-width:700px){.profile-portfolio-modal .modal-body{padding:18px}}

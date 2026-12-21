@@ -14,7 +14,8 @@ const cases = [
     { name: 'create: impossible end date', mode: 'create', end: '', badEnd: true, blocked: /không hợp lệ/ },
     { name: 'create: missing start', mode: 'create', start: '', blocked: /ngày bắt đầu/ },
     { name: 'create: missing end', mode: 'create', end: '', blocked: /ngày kết thúc/ },
-    { name: 'create: reversed interval', mode: 'create', start: '2028-03-01', end: '2028-02-29', rangeUnderflow: true, blocked: /không thể sau/ },
+    { name: 'create: reversed interval', mode: 'create', start: '2028-03-01', end: '2028-02-29', rangeUnderflow: true, blocked: /phải sau/ },
+    { name: 'create: same-day interval blocked', mode: 'create', start: '2028-02-29', end: '2028-02-29', blocked: /phải sau/ },
     { name: 'create: past start blocked with a specific reason', mode: 'create', start: '2026-12-04', end: '2027-05-04', blocked: /Ngày bắt đầu.*hôm nay/ },
     { name: 'create: today accepted', mode: 'create', start: '2026-12-21', end: '2027-05-04', expected: '2027-05-04' },
     { name: 'create: leap day accepted', mode: 'create', end: '2028-02-29', deadline: '', expected: '2028-02-29' },
@@ -24,7 +25,7 @@ const cases = [
     { name: 'edit: custom deadline preserved', mode: 'edit', deadline: '2028-01-15', expected: '2028-01-15' },
     { name: 'edit: missing end cannot reuse old date', mode: 'edit', end: '', blocked: /ngày kết thúc/ },
     { name: 'edit: impossible end date', mode: 'edit', end: '', badEnd: true, blocked: /không hợp lệ/ },
-    { name: 'edit: same-day interval accepted', mode: 'edit', start: '2028-02-29', end: '2028-02-29', deadline: '', expected: '2028-02-29' },
+    { name: 'edit: same-day interval blocked', mode: 'edit', start: '2028-02-29', end: '2028-02-29', deadline: '', blocked: /phải sau/ },
     { name: 'edit: existing past start remains editable', mode: 'edit', start: '2026-12-04', end: '2027-05-04', expected: '2027-05-04' }
 ];
 

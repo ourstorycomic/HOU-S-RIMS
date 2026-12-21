@@ -83,8 +83,8 @@ def create_batch():
         except ValueError:
             return jsonify({'error': 'Định dạng Ngày kết thúc không hợp lệ (YYYY-MM-DD)'}), 400
 
-        if start_date > end_date:
-            return jsonify({'error': 'Ngày bắt đầu không được lớn hơn ngày kết thúc đợt!'}), 400
+        if start_date >= end_date:
+            return jsonify({'error': 'Ngày kết thúc phải sau ngày bắt đầu đợt NCKH!'}), 400
 
         from business_rules import now_local
         today = now_local().date()
@@ -263,8 +263,8 @@ def update_batch(batch_id):
         except ValueError:
             return jsonify({'error': 'Định dạng Hạn nộp không hợp lệ!'}), 400
 
-    if new_start and new_end and new_start > new_end:
-        return jsonify({'error': 'Ngày bắt đầu không được lớn hơn ngày kết thúc đợt!'}), 400
+    if new_start and new_end and new_start >= new_end:
+        return jsonify({'error': 'Ngày kết thúc phải sau ngày bắt đầu đợt NCKH!'}), 400
 
     if new_sub and new_start and new_end and (new_sub < new_start or new_sub > new_end):
         return jsonify({'error': 'Hạn nộp báo cáo phải nằm trong khoảng từ Ngày bắt đầu đến Ngày kết thúc!'}), 400

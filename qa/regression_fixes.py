@@ -9,6 +9,7 @@ def run_regressions():
         db.create_all()
         case('profile:quota degree gender persist',profile_settings)
         case('batches:create and edit dates agree with API validation',batch_date_forms)
+        case('profile:portfolio dialogs escape animated containers and keep their controls',portfolio_dialogs)
         case('registration:dates explain availability and enforce the registration window',registration_dates)
         case('accounts:faculty creates lecturer with hashed password',account_create)
         case('accounts:student cannot create staff',lambda:expect(req(client(1),'POST','/api/accounts',json={'role':'lecturer'}),[403]))
@@ -49,12 +50,18 @@ def run_regressions():
         (QA/'fix-regression-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
         print(json.dumps({'summary':result['summary'],'failures':[dict(name=c['name'],error=c['error']) for c in RESULTS if c['status']=='FAIL']},ensure_ascii=False,indent=2))
 
+def portfolio_dialogs():
+    output=subprocess.run(['node',str(QA/'check_portfolio_modals.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    assert json.loads(output.stdout)['passed']
+
+
 def batch_date_forms():
     from unittest.mock import patch
     output=subprocess.run(['node',str(QA/'check_batch_dates.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
     assert output.returncode==0,output.stderr
     results=json.loads(output.stdout)
-    assert results['passed']==18
+    assert results['passed']==19
     assert results['academic_year_checks']==21
     for item in results['payloads']:
         seed()
@@ -78,6 +85,14 @@ def batch_date_forms():
     original_end=db.session.get(Batch,1).end_date
     expect(req(client(20),'PUT','/api/batches/1',data={'end_date':'2028-02-31'}),[400])
     assert db.session.get(Batch,1).end_date==original_end
+    with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+        equal_dates=dict(name='QA equal dates',academic_year='2027-2028',start_date='2028-02-29',end_date='2028-02-29')
+        count=Batch.query.count()
+        response=req(client(20),'POST','/api/batches',data=equal_dates)
+        expect(response,[400]);assert 'phải sau' in response.json['error'] and Batch.query.count()==count
+        response=req(client(20),'PUT','/api/batches/1',data=equal_dates)
+        expect(response,[400]);assert 'phải sau' in response.json['error']
+        assert db.session.get(Batch,1).end_date==original_end
     past=dict(name='QA past start',academic_year='2027-2028',start_date='2026-12-04',end_date='2027-05-04')
     batches_before=Batch.query.count()
     with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):

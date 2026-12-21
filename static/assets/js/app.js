@@ -1207,8 +1207,8 @@ function readBatchDates(prefix) {
         inputs[0][0].focus();
         return null;
     }
-    if (startDate > endDate) {
-        Swal.fire('Khoảng thời gian không hợp lệ', 'Ngày bắt đầu không thể sau ngày kết thúc đợt.', 'warning');
+    if (startDate >= endDate) {
+        Swal.fire('Khoảng thời gian không hợp lệ', 'Ngày kết thúc phải sau ngày bắt đầu đợt NCKH.', 'warning');
         inputs[1][0].focus();
         return null;
     }

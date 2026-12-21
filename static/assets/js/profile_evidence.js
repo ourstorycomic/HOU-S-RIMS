@@ -34,6 +34,14 @@
     const owner = root.dataset.profileOwner, owns = root.dataset.profileOwn === '1';
     const editor = root.querySelector('#portfolioEditor'), detail = root.querySelector('#portfolioEvidenceDetail');
     const form = root.querySelector('[data-portfolio-form]');
+    const basicDialog = root.querySelector('#portfolioBasic');
+    const basic = root.querySelector('[data-profile-basic-form]');
+    // Animated page containers create stacking contexts above/below Bootstrap's body backdrop.
+    // Keep scoped form references, then place every portfolio dialog beside that backdrop.
+    [editor, basicDialog, detail].filter(Boolean).forEach(dialog => {
+        dialog.classList.add('profile-portfolio-modal');
+        document.body.append(dialog);
+    });
     let objectUrls = [], currentItem = null;
     function feedback(message, success = false) {
         const element = root.querySelector('.profile-feedback');
@@ -95,7 +103,7 @@
             if (target.hasAttribute('data-profile-add')) await openEditor(target.dataset.profileAdd);
             else if (target.hasAttribute('data-profile-edit')) await openEditor(target.dataset.profileEdit,target.dataset.id);
             else if (target.hasAttribute('data-evidence-detail')) await showDetail(target.dataset.evidenceDetail);
-            else if (target.hasAttribute('data-profile-basic')) bootstrap.Modal.getOrCreateInstance(root.querySelector('#portfolioBasic')).show();
+            else if (target.hasAttribute('data-profile-basic')) bootstrap.Modal.getOrCreateInstance(basicDialog).show();
             else if (target.hasAttribute('data-profile-print')) {
                 document.body.classList.add('printing-portfolio');
                 window.addEventListener('afterprint',() => document.body.classList.remove('printing-portfolio'),{once:true});
@@ -132,7 +140,6 @@
         try { const result = await api(`/api/profile/${plurals[form.elements.kind.value]}/${form.elements.item_id.value}`,{method:'DELETE'});await refresh();bootstrap.Modal.getInstance(editor).hide();feedback(result.message,true); }
         catch (error) { form.querySelector('.profile-form-error').textContent = error.message; }
     });
-    const basic = root.querySelector('[data-profile-basic-form]');
     let avatarObjectUrl;
     basic.elements.avatar.addEventListener('change', () => {
         if (avatarObjectUrl) URL.revokeObjectURL(avatarObjectUrl);
