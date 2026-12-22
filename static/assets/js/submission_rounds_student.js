@@ -29,8 +29,8 @@
         const main = active.file_requirements.find(item=>item.key==='main');
         document.getElementById('submission-file-input').accept = main.extensions.map(ext=>'.'+ext).join(',');
         const meta = document.getElementById('submission-file-meta');
-        if (meta) meta.textContent = `${main.label}: ${main.extensions.join(', ').toUpperCase()} · tối đa ${main.max_mb} MB. Tổng hồ sơ tối đa 45 MB.`;
-        files.innerHTML = active.file_requirements.filter(item=>item.key!=='main').map(item=>`<div class="round-file-input"><label for="round-file-${esc(item.key)}">${esc(item.label)} ${item.required?'<span class="text-danger">*</span>':'(tùy chọn)'}</label><input class="form-control form-control-sm mt-1" type="file" id="round-file-${esc(item.key)}" data-round-file="${esc(item.key)}" accept="${item.extensions.map(ext=>'.'+esc(ext)).join(',')}" ${active.submission_error?'disabled':''}><small class="text-muted">${esc(item.extensions.join(', '))} · tối đa ${item.max_mb} MB</small></div>`).join('');
+        if (meta) meta.textContent = `${main.label}: ${main.extensions.join(', ').toUpperCase()}${main.max_mb ? ' · tối đa '+main.max_mb+' MB' : ''}. Tổng hồ sơ tối đa 45 MB.`;
+        files.innerHTML = active.file_requirements.filter(item=>item.key!=='main').map(item=>`<div class="round-file-input"><label for="round-file-${esc(item.key)}">${esc(item.label)} ${item.required?'<span class="text-danger">*</span>':'(tùy chọn)'}</label><input class="form-control form-control-sm mt-1" type="file" id="round-file-${esc(item.key)}" data-round-file="${esc(item.key)}" accept="${item.extensions.map(ext=>'.'+esc(ext)).join(',')}" ${active.submission_error?'disabled':''}><small class="text-muted">${esc(item.extensions.join(', '))}${item.max_mb?' · tối đa '+item.max_mb+' MB':''}</small></div>`).join('');
         setButton();
     }
     window.loadStudentReportRounds = async type => {
@@ -76,8 +76,8 @@
     };
     function checkFile(file,item) {
         if(!file || !file.size)throw new Error('Chọn tệp có nội dung cho '+item.label+'.');
-        const ext=file.name.split('.').pop().toLowerCase();
-        if(!item.extensions.includes(ext) || file.size>item.max_mb*1024*1024)throw new Error(item.label+': chỉ nhận '+item.extensions.join(', ')+', tối đa '+item.max_mb+' MB.');
+        const accepted=item.extensions.some(ext=>file.name.toLowerCase().endsWith('.'+ext));
+        if(!accepted || (item.max_mb && file.size>item.max_mb*1024*1024))throw new Error(item.label+': chỉ nhận '+item.extensions.join(', ')+(item.max_mb?', tối đa '+item.max_mb+' MB':'')+'.');
     }
     select.onchange = () => { render(); const topic=document.getElementById('submission-topic-id')?.value; if(topic)renderSubmissionHistory(Number(topic),currentSubmissionType); };
     // Update only availability while a draft is being edited; never rebuild file inputs on a timer.

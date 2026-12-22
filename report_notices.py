@@ -16,7 +16,7 @@ def notice_body(round, title='Triển khai đợt nộp báo cáo', detail='', r
     requirements = json.loads(round.file_requirements_json)
     documents = [doc for doc in round.documents if doc.active]
     files = ''.join(f'<li>{escape(item["label"])} ({"bắt buộc" if item["required"] else "tùy chọn"}) · '
-                    f'{escape(", ".join(item["extensions"]))} · {item["max_mb"]} MB</li>' for item in requirements)
+                    f'{escape(", ".join(item["extensions"]))}' + (f' · tối đa {item["max_mb"]} MB' if item.get('max_mb') else ' · không đặt giới hạn riêng') + '</li>' for item in requirements)
     attachments = ''.join(f'<p><a class="report-round-document" href="/api/submission-rounds/documents/{doc.id}/download">'
                           f'{escape(DOCUMENT_KINDS[doc.kind])}: {escape(document_filename(doc))}</a></p>' for doc in documents)
     return f'''<div class="report-round-notice">

@@ -100,11 +100,34 @@
         catch (failure) { error($('round-page-error'), failure.message); }
         finally { buttons.forEach(([button, disabled]) => { button.disabled = disabled; }); busy = false; }
     }
+    const formatOptions = ['pdf','docx','doc','pptx','ppt','xlsx','xls','zip','txt'];
     function addRequirement(item = {}) {
         const key = item.key || 'item_' + Math.random().toString(36).slice(2, 10);
+        const chosen = item.extensions || ['pdf','docx'];
+        const other = chosen.filter(ext=>!formatOptions.includes(ext));
         const row = document.createElement('div'); row.className = 'round-requirement'; row.dataset.key = key;
-        row.innerHTML = `<div><label class="form-label">Tên mục hồ sơ</label><input class="form-control" data-requirement="label" maxlength="150" required value="${esc(item.label || '')}"></div><div><label class="form-label">Định dạng (cách nhau dấu phẩy)</label><input class="form-control" data-requirement="extensions" required value="${esc((item.extensions || ['pdf','docx']).join(', '))}"></div><div><label class="form-label">Tối đa MB</label><input class="form-control" data-requirement="max_mb" type="number" min="1" max="45" required value="${item.max_mb || 25}"></div><div><label class="form-check"><input type="checkbox" class="form-check-input" data-requirement="required" ${item.required !== false ? 'checked' : ''} ${key === 'main' ? 'disabled' : ''}>Bắt buộc</label></div><button type="button" class="btn btn-outline-danger" data-remove-requirement ${key === 'main' ? 'disabled' : ''} aria-label="Bỏ mục hồ sơ">×</button>`;
+        row.innerHTML = `<div><label for="${key}-label" class="form-label">Tên mục hồ sơ</label><input id="${key}-label" class="form-control" data-requirement="label" maxlength="150" required value="${esc(item.label || '')}"></div>
+            <fieldset class="round-format-options"><legend class="form-label">Định dạng được nhận</legend><div class="round-format-checks">${formatOptions.map(ext=>`<label class="form-check"><input type="checkbox" class="form-check-input" data-extension value="${ext}" ${chosen.includes(ext)?'checked':''}> ${ext.toUpperCase()}</label>`).join('')}<label class="form-check"><input type="checkbox" class="form-check-input" data-extension-other ${other.length?'checked':''}> Khác</label></div>
+            <div class="mt-2" data-other-wrap ${other.length?'':'hidden'}><label for="${key}-other" class="form-label small">Định dạng khác</label><input id="${key}-other" class="form-control" data-other-extensions maxlength="200" placeholder="VD: csv, odt, tar.gz" value="${esc(other.join(', '))}" ${other.length?'required':'disabled'}><small class="text-muted">Nhập phần mở rộng, cách nhau bằng dấu phẩy.</small></div></fieldset>
+            <div><label for="${key}-limit" class="form-label">Tối đa MB <span class="text-muted fw-normal">(tùy chọn)</span></label><input id="${key}-limit" class="form-control" data-requirement="max_mb" type="number" min="1" max="45" step="1" placeholder="Để trống" value="${item.max_mb ?? ''}"></div>
+            <div><label class="form-check"><input type="checkbox" class="form-check-input" data-requirement="required" ${item.required !== false ? 'checked' : ''} ${key === 'main' ? 'disabled' : ''}>Bắt buộc</label></div><button type="button" class="btn btn-outline-danger" data-remove-requirement ${key === 'main' ? 'disabled' : ''} aria-label="Bỏ mục hồ sơ">×</button>`;
         $('round-requirements').append(row);
+    }
+    function readRequirements() {
+        return [...$('round-requirements').children].map(row=>{
+            const chosen=[...row.querySelectorAll('[data-extension]:checked')].map(input=>input.value);
+            if (row.querySelector('[data-extension-other]').checked) {
+                const input=row.querySelector('[data-other-extensions]');
+                const custom=input.value.trim().split(/[,;\s]+/).filter(Boolean).map(ext=>ext.replace(/^\./,'').toLowerCase());
+                if (!custom.length || custom.some(ext=>! /^[a-z0-9]{1,12}(?:\.[a-z0-9]{1,12}){0,2}$/.test(ext))) {
+                    input.focus(); throw new Error('Nhập định dạng khác hợp lệ, ví dụ csv, odt hoặc tar.gz.');
+                }
+                chosen.push(...custom);
+            }
+            if (!chosen.length) { row.querySelector('[data-extension]').focus(); throw new Error('Chọn ít nhất một định dạng cho mỗi mục hồ sơ.'); }
+            const size=row.querySelector('[data-requirement="max_mb"]').value.trim();
+            return {key:row.dataset.key,label:row.querySelector('[data-requirement="label"]').value.trim(),extensions:[...new Set(chosen)],max_mb:size?Number(size):null,required:row.querySelector('[data-requirement="required"]').checked};
+        });
     }
     function readConfig() {
         readEditors();
@@ -118,11 +141,7 @@
         if (data.review_deadline && data.review_deadline < data.deadline) throw new Error('Hạn xét duyệt phải sau hoặc bằng hạn nộp.');
         for (const key of ['required','allow_late','allow_resubmission']) data[key] = fields[key].checked;
         data.reminder_days = fields.reminders.checked ? [3,1] : [];
-        data.file_requirements = [...$('round-requirements').children].map(row => ({key:row.dataset.key,
-            label:row.querySelector('[data-requirement="label"]').value.trim(),
-            extensions:row.querySelector('[data-requirement="extensions"]').value.split(',').map(ext => ext.trim().replace(/^\./,'').toLowerCase()).filter(Boolean),
-            max_mb:Number(row.querySelector('[data-requirement="max_mb"]').value),
-            required:row.querySelector('[data-requirement="required"]').checked}));
+        data.file_requirements = readRequirements();
         if (!editing || editing.status === 'draft') {
             data.topic_ids = [...$('round-topic-options').querySelectorAll('input:checked')].map(input => Number(input.value));
             if (!data.topic_ids.length) throw new Error('Chọn ít nhất một đề tài áp dụng.');
@@ -166,19 +185,19 @@
         fields.reminders.checked = round ? round.reminder_days.length > 0 : true;
         for (const name of ['batch_id','report_type','faculty','review_flow','submitter_role','required']) fields[name].disabled = !!round && round.status !== 'draft' || name === 'faculty' && !options.is_admin;
         $('round-requirements').replaceChildren();
-        for (const item of round?.file_requirements || [{key:'main',label:'Báo cáo chính',required:true,extensions:['pdf','docx'],max_mb:25}]) addRequirement(item);
+        for (const item of round?.file_requirements || [{key:'main',label:'Báo cáo chính',required:true,extensions:['pdf','docx'],max_mb:null}]) addRequirement(item);
         const detail = round ? await api('/' + round.id) : null;
         renderTopics(detail ? detail.targets.map(target => target.topic_id) : options.topics.filter(topic => topic.batch_id === Number(fields.batch_id.value)).map(topic => topic.id));
         $('round-reason-wrap').classList.toggle('d-none', !round || round.status === 'draft');
         fields.reason.required = !!round && round.status !== 'draft';
-        $('round-save').textContent = round?.status === 'published' ? 'Lưu & thông báo thay đổi' : 'Lưu bản nháp';
+        $('round-save').textContent = 'Lưu và ban hành';
         $('round-editor-title').textContent = round ? 'Chỉnh sửa: ' + round.name : 'Thiết lập đợt nộp mới';
         $('round-editor').classList.remove('d-none'); loadEditors(); $('round-editor').scrollIntoView({behavior:'smooth', block:'start'});
     }
     function preview(data, documents = []) {
         const type = options.types[data.report_type] || '';
         const topics = data.topic_ids ? data.topic_ids.length : data.target_count;
-        $('round-preview-body').innerHTML = `<h4>${esc(data.name)}</h4><p><strong>${esc(type)}</strong> · ${topics || 0} đề tài · ${esc(data.faculty || 'Phạm vi cấp trường')}</p><div class="alert alert-info">Nhận từ ${esc(format(data.opens_at))} đến ${esc(format(data.deadline))} (giờ Việt Nam)</div><h6>Thông báo triển khai</h6><div class="round-rich-text ql-editor">${uiRichText(data.description)}</div><h6>Nội dung cần báo cáo</h6><div class="round-rich-text ql-editor">${uiRichText(data.content_requirements)}</div><h6>Hồ sơ cần nộp</h6><ul>${data.file_requirements.map(item => `<li>${esc(item.label)} ${item.required ? '(bắt buộc)' : '(tùy chọn)'} · ${esc(item.extensions.join(', '))} · ${item.max_mb} MB</li>`).join('')}</ul><p>Luồng duyệt: ${data.review_flow === 'mentor' ? 'GVHD' : 'GVHD → Khoa'}. ${data.required ? 'Đợt bắt buộc để đủ điều kiện nghiệm thu.' : 'Đợt bổ sung.'}</p><h6>Tài liệu hướng dẫn</h6>${documents.length ? documents.map(doc => `<p>${doc.url ? `<a href="${esc(doc.url)}">${esc(doc.kind_label)}: ${esc(doc.name)}</a>` : `${esc(doc.kind_label)}: ${esc(doc.name)} (sẽ đính kèm khi lưu)`}</p>`).join('') : '<p class="text-muted">Chưa đính kèm. Có thể bổ sung tài liệu sau khi lưu bản nháp.</p>'}<p><strong>Hỗ trợ:</strong> ${esc(data.contact)}</p>`;
+        $('round-preview-body').innerHTML = `<h4>${esc(data.name)}</h4><p><strong>${esc(type)}</strong> · ${topics || 0} đề tài · ${esc(data.faculty || 'Phạm vi cấp trường')}</p><div class="alert alert-info">Nhận từ ${esc(format(data.opens_at))} đến ${esc(format(data.deadline))} (giờ Việt Nam)</div><h6>Thông báo triển khai</h6><div class="round-rich-text ql-editor">${uiRichText(data.description)}</div><h6>Nội dung cần báo cáo</h6><div class="round-rich-text ql-editor">${uiRichText(data.content_requirements)}</div><h6>Hồ sơ cần nộp</h6><ul>${data.file_requirements.map(item => `<li>${esc(item.label)} ${item.required ? '(bắt buộc)' : '(tùy chọn)'} · ${esc(item.extensions.join(', '))} · ${item.max_mb ? 'tối đa '+item.max_mb+' MB' : 'không đặt giới hạn riêng'}</li>`).join('')}</ul><p>Luồng duyệt: ${data.review_flow === 'mentor' ? 'GVHD' : 'GVHD → Khoa'}. ${data.required ? 'Đợt bắt buộc để đủ điều kiện nghiệm thu.' : 'Đợt bổ sung.'}</p><h6>Tài liệu hướng dẫn</h6>${documents.length ? documents.map(doc => `<p>${doc.url ? `<a href="${esc(doc.url)}">${esc(doc.kind_label)}: ${esc(doc.name)}</a>` : `${esc(doc.kind_label)}: ${esc(doc.name)} (sẽ đính kèm khi lưu)`}</p>`).join('') : '<p class="text-muted">Chưa đính kèm. Có thể chọn mẫu báo cáo đính kèm trong biểu mẫu.</p>'}<p><strong>Hỗ trợ:</strong> ${esc(data.contact)}</p>`;
         const modal = $('roundPreviewModal'); document.body.append(modal);
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
@@ -219,17 +238,24 @@
     form.addEventListener('submit', event => {
         event.preventDefault();
         act(async () => {
-            const data = readConfig();
-            const templates = selectedTemplates();
-            let payload = data;
-            if (templates.length) {
-                payload = new FormData();
-                payload.append('config', JSON.stringify(data));
-                templates.forEach(file=>payload.append('report_templates',file));
-            }
-            const result = await api(editing ? '/' + editing.id : '', payload, editing ? 'PUT' : 'POST');
-            error($('round-form-error')); $('round-editor').classList.add('d-none');
-            await refresh(); await showDetail(result.round.id);
+            try {
+                const data = readConfig();
+                const templates = selectedTemplates();
+                error($('round-form-error'));
+                const count = data.topic_ids?.length ?? editing?.target_count ?? 0;
+                const answer = await Swal.fire({title:editing?.status==='published'?'Xác nhận ban hành thay đổi?':'Xác nhận ban hành đợt nộp?',
+                    text:`${data.name}. Áp dụng cho ${count} đề tài. Hệ thống sẽ lưu và gửi thông báo tài khoản, email đến sinh viên và GVHD của các nhóm đã chọn.`,
+                    icon:'question',showCancelButton:true,confirmButtonText:'Xác nhận ban hành',cancelButtonText:'Kiểm tra lại',focusCancel:true});
+                if (!answer.isConfirmed) return;
+                let payload = data;
+                if (templates.length) {
+                    payload = new FormData(); payload.append('config', JSON.stringify(data));
+                    templates.forEach(file=>payload.append('report_templates',file));
+                }
+                const result = await api(editing ? '/' + editing.id + '/issue' : '/issue', payload, editing ? 'PUT' : 'POST');
+                error($('round-form-error')); $('round-editor').classList.add('d-none');
+                await refresh(); await showDetail(result.round.id);
+            } catch(failure) { error($('round-form-error'),failure.message); }
         });
     });
     $('round-preview-form').onclick = () => { try { preview({...readConfig(),target_count:editing?.target_count},[...(editing?.documents || []),...selectedTemplates().map(file=>({kind_label:'Mẫu báo cáo',name:uiAttachmentName(file.name,'Mẫu báo cáo')}))]); } catch(failure) { error($('round-form-error'), failure.message); } };
@@ -241,6 +267,13 @@
     $('round-new').onclick = () => act(() => showEditor());
     $('round-add-requirement').onclick = () => { if ($('round-requirements').children.length < 8) addRequirement(); };
     $('round-requirements').onclick = event => { if (event.target.closest('[data-remove-requirement]')) event.target.closest('.round-requirement').remove(); };
+    $('round-requirements').onchange = event => {
+        if (!event.target.matches('[data-extension-other]')) return;
+        const row=event.target.closest('.round-requirement'),input=row.querySelector('[data-other-extensions]');
+        row.querySelector('[data-other-wrap]').hidden=!event.target.checked;
+        input.disabled=!event.target.checked; input.required=event.target.checked;
+        if (event.target.checked) input.focus();
+    };
     $('round-select-all').onclick = () => { const inputs = [...$('round-topic-options').querySelectorAll('input:not(:disabled)')]; const selected = !inputs.every(input=>input.checked); inputs.forEach(input=>{input.checked=selected;}); countSelected(); };
     $('round-topic-options').onchange = countSelected;
     fields.batch_id.onchange = () => renderTopics([]); fields.faculty.onchange = () => renderTopics([]);

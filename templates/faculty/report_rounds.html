@@ -40,15 +40,15 @@
             </div>
             <hr class="my-4">
             <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">Hồ sơ sinh viên cần nộp</h5><button type="button" class="btn btn-outline-primary btn-sm" id="round-add-requirement">Thêm mục hồ sơ</button></div>
-            <p class="small text-muted">Báo cáo chính luôn bắt buộc. Mỗi tệp tối đa 45 MB; tổng hồ sơ một lần nộp tối đa 45 MB.</p>
+            <p class="small text-muted">Báo cáo chính luôn bắt buộc. Chọn định dạng được nhận cho từng mục; có thể để trống giới hạn MB. Tổng hồ sơ một lần nộp tối đa 45 MB.</p>
             <div id="round-requirements"></div>
             <hr class="my-4">
-            <h5>Danh sách đề tài áp dụng</h5><p class="small text-muted">Danh sách được chốt khi lưu. Sau công bố, dùng Bổ sung đề tài để thêm nhóm và gửi thông báo riêng.</p>
+            <h5>Danh sách đề tài áp dụng</h5><p class="small text-muted">Danh sách được chốt khi ban hành. Sau đó có thể dùng Bổ sung đề tài để thêm nhóm và gửi thông báo riêng.</p>
             <div class="d-flex flex-wrap gap-2 align-items-center mb-2"><button type="button" id="round-select-all" class="btn btn-sm btn-outline-primary">Chọn tất cả đang hiển thị</button><span id="round-selected-count" class="small fw-bold"></span></div>
             <div id="round-topic-options" class="round-topic-options"></div>
             <div id="round-reason-wrap" class="mt-3 d-none"><label for="round-change-reason" class="form-label">Lý do thay đổi đợt đã công bố</label><textarea id="round-change-reason" name="reason" class="form-control" maxlength="1000" rows="2"></textarea></div>
             <div id="round-form-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
-            <div class="d-flex flex-wrap gap-2 justify-content-end mt-4"><button type="button" class="btn btn-light" id="round-preview-form">Xem trước</button><button type="submit" class="btn btn-primary fw-bold" id="round-save">Lưu bản nháp</button></div>
+            <div class="d-flex flex-wrap gap-2 justify-content-end mt-4"><button type="button" class="btn btn-light" id="round-preview-form">Xem trước</button><button type="submit" class="btn btn-primary fw-bold" id="round-save">Lưu và ban hành</button></div>
         </form>
     </section>
     <div class="round-panel mb-3"><div class="row g-2"><div class="col-md-5"><label for="round-search" class="visually-hidden">Tìm đợt nộp</label><input id="round-search" class="form-control" type="search" placeholder="Tìm tên đợt, năm học hoặc Khoa..."></div><div class="col-md-4"><label for="round-filter-type" class="visually-hidden">Lọc loại báo cáo</label><select id="round-filter-type" class="form-select"><option value="">Tất cả loại báo cáo</option><option value="outline">Đề cương</option><option value="progress">Tiến độ</option><option value="final">Tổng kết</option><option value="slide">Slide & phụ lục</option></select></div><div class="col-md-3"><button class="btn btn-outline-secondary w-100" id="round-refresh">Làm mới danh sách</button></div></div></div>
@@ -57,4 +57,4 @@
 </div>
 <div class="modal fade" id="roundPreviewModal" tabindex="-1" aria-labelledby="round-preview-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content"><div class="modal-header"><h5 id="round-preview-title" class="modal-title">Xem trước thông báo</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div id="round-preview-body" class="modal-body"></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div></div></div></div>
 {% endblock %}
-{% block extra_js %}<script src="{{ url_for('static',filename='assets/js/report_rounds.js') }}?v=7"></script>{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static',filename='assets/js/report_rounds.js') }}?v=8"></script>{% endblock %}

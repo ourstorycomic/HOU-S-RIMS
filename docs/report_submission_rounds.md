@@ -6,16 +6,16 @@ Trang dùng chung cho Khoa và Admin: `/faculty/report-rounds`. Liên kết nằ
 
 1. Chọn **Tạo đợt nộp**, chọn loại báo cáo và đợt NCKH.
 2. Điền mô tả, nội dung cần báo cáo, đầu mối hỗ trợ, thời gian nhận/nộp/xét duyệt. Hai ô **Thông báo triển khai** và **Nội dung cần báo cáo** có thanh công cụ soạn thảo: phông/cỡ chữ, đậm/nghiêng/gạch chân, tiêu đề, danh sách, căn lề, màu chữ/nền, liên kết và xóa định dạng. Định dạng được giữ khi xem trước, mở lại, hiển thị cho sinh viên/GVHD và trong lịch sử yêu cầu. Hạn nộp của đợt mới để trống để thầy cô tự nhập. Thời gian nhập theo `dd/mm/yyyy HH:mm`, giờ Việt Nam.
-3. Chọn cấu trúc hồ sơ (tối đa 8 mục), định dạng, dung lượng và danh sách đề tài. Báo cáo chính luôn bắt buộc; tổng hồ sơ tối đa 45 MB.
-4. Chọn tệp tại **Mẫu báo cáo đính kèm** ngay trong biểu mẫu, rồi lưu nháp. Có thể bổ sung văn bản triển khai, biểu mẫu và tài liệu tham khảo ở phần chi tiết. Mẫu đính kèm được lưu cùng đợt trong một lần; nếu lưu tệp lỗi thì lần lưu đó không tạo bản nháp dở dang.
-5. Xem trước, rồi công bố ngay hoặc đặt lịch trước thời điểm mở nhận.
+3. Chọn cấu trúc hồ sơ (tối đa 8 mục), tick các định dạng được nhận. Tick **Khác** để nhập thêm phần mở rộng như `csv`, `odt`, `tar.gz`. Có thể bỏ trống **Tối đa MB** để không đặt giới hạn riêng; nếu nhập thì từ 1 đến 45 MB. Báo cáo chính luôn bắt buộc; tổng hồ sơ tối đa 45 MB.
+4. Chọn tệp tại **Mẫu báo cáo đính kèm** ngay trong biểu mẫu và chọn danh sách đề tài áp dụng. Có thể bổ sung văn bản triển khai, biểu mẫu và tài liệu tham khảo ở phần chi tiết sau khi ban hành.
+5. Chọn **Xem trước** để kiểm tra, sau đó **Lưu và ban hành**. Hộp xác nhận có **Xác nhận ban hành** và **Kiểm tra lại**. Kiểm tra lại giữ nguyên nội dung/tệp đã nhập và chưa lưu dữ liệu. Xác nhận sẽ lưu cấu hình, tệp mẫu, ban hành, tạo thông báo tài khoản và hàng đợi email trong cùng một giao dịch; nếu lỗi thì thu hồi dữ liệu/tệp vừa tạo, không lưu dở dang.
 6. Theo dõi từng nhóm, xem hồ sơ, duyệt cấp Khoa, gia hạn riêng, bổ sung đề tài và xuất CSV mở bằng Excel.
 
 Khoa chỉ quản lý đơn vị của mình; Admin được chọn phạm vi cấp trường. Tên `CNTT`, `Khoa CNTT` và `Khoa Công nghệ thông tin` được đối chiếu cùng một đơn vị. Không áp dụng so khớp gần đúng giữa các Khoa.
 
 Sinh viên tiếp tục dùng bốn tab tại `/student/submit`. Phần chọn đợt chỉ hiển thị trạng thái, thời hạn và nút **Xem thông báo chi tiết**; mô tả dài, nội dung cần báo cáo và liên kết biểu mẫu nằm trong cửa sổ thông báo. Đợt chưa mở/hết hạn/không đủ quyền đều có lý do cụ thể. Đề tài chưa có đợt được triển khai chỉ xem lịch sử cũ ở giao diện này.
 
-Khi công bố, hệ thống gửi thông báo tài khoản và email đến trưởng nhóm, các thành viên đã xác nhận và GVHD của các đề tài được chọn. Người tham gia nhiều nhóm chỉ nhận một thư cho cùng sự kiện. Lưu bản nháp chưa gửi thông báo. Thông báo và email giữ nội dung/định dạng đã soạn, thời hạn, cấu trúc hồ sơ, đầu mối hỗ trợ và liên kết tải tài liệu; liên kết tải vẫn yêu cầu đăng nhập đúng quyền. **Xem trước email** ở phần chi tiết dùng chính mẫu dựng email khi gửi. Khoa có thể xem số thư chờ/đang gửi/đã gửi/gửi lỗi; “Đã gửi” là máy chủ SMTP đã tiếp nhận, không phải xác nhận người nhận đã đọc.
+Khi công bố, hệ thống gửi thông báo tài khoản và email đến trưởng nhóm, các thành viên đã xác nhận và GVHD của các đề tài được chọn. Người tham gia nhiều nhóm chỉ nhận một thư cho cùng sự kiện. Giao diện tạo mới ban hành ngay sau xác nhận, không có bước lưu bản nháp. Những bản nháp cũ vẫn có thể mở chỉnh sửa rồi ban hành. Thông báo và email giữ nội dung/định dạng đã soạn, thời hạn, cấu trúc hồ sơ, đầu mối hỗ trợ và liên kết tải tài liệu; liên kết tải vẫn yêu cầu đăng nhập đúng quyền. **Xem trước email** ở phần chi tiết dùng chính mẫu dựng email khi gửi. Khoa có thể xem số thư chờ/đang gửi/đã gửi/gửi lỗi; “Đã gửi” là máy chủ SMTP đã tiếp nhận, không phải xác nhận người nhận đã đọc.
 
 Email dùng đầu thư xanh HOU, ô hạn nộp nổi bật, nội dung 16px, thẻ tài liệu và chân thư theo nhận diện hệ thống; bố cục co theo màn hình, không tải ảnh theo dõi từ bên ngoài. Nền tối và màu chữ khó đọc do dán văn bản được loại bỏ ở lúc dán, lưu và hiển thị; tiêu đề, danh sách, màu chữ dễ đọc và tô sáng vẫn được giữ.
 
@@ -65,6 +65,7 @@ Gửi email cần `MAIL_USERNAME`, `MAIL_PASSWORD` hợp lệ và `APP_BASE_URL`
 ```powershell
 .\.venv\Scripts\python.exe qa/check_submission_rounds.py
 .\.venv\Scripts\python.exe qa/check_report_mail.py
+.\.venv\Scripts\python.exe qa/check_report_issuance.py
 .\.venv\Scripts\python.exe qa/check_communications.py
 ```
 

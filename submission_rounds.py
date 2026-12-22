@@ -21,6 +21,8 @@ from document_names import document_filename
 TYPE_LABELS = {'outline': 'Đề cương chi tiết', 'progress': 'Báo cáo tiến độ',
                'final': 'Báo cáo tổng kết', 'slide': 'Slide & phụ lục'}
 EXTENSIONS = {'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip', 'txt'}
+BLOCKED_EXTENSIONS = {'exe','com','msi','msix','scr','pif','dll','sys','cpl','bat','cmd','ps1','vbs','vbe','js','jse','mjs','cjs','html','htm','xhtml','svg','php','asp','aspx','jsp'}
+MAX_REPORT_UPLOAD_MB = 45
 DOCUMENT_KINDS = {'guideline': 'Văn bản triển khai', 'template': 'Biểu mẫu', 'reference': 'Tài liệu tham khảo'}
 
 
@@ -43,7 +45,7 @@ def parse_time(value):
 
 def default_requirements():
     return [dict(key='main', label='Báo cáo chính', required=True,
-                 extensions=['docx', 'pdf', 'pptx', 'zip'], max_mb=25)]
+                 extensions=['docx', 'pdf', 'pptx', 'zip'], max_mb=None)]
 
 
 def scope_name(user):
@@ -125,13 +127,25 @@ def validate_requirements(value):
             raise ValueError('Tên mục hồ sơ phải có từ 2 đến 150 ký tự.')
         extensions = item.get('extensions')
         size = item.get('max_mb')
-        if not isinstance(extensions, list) or not extensions or any(not isinstance(ext, str) or ext not in EXTENSIONS for ext in extensions):
+        if not isinstance(extensions, list) or not 1 <= len(extensions) <= 20:
             raise ValueError('Chọn định dạng tệp hợp lệ cho mỗi mục hồ sơ.')
-        if type(size) is not int or not 1 <= size <= 45 or type(item.get('required')) is not bool:
-            raise ValueError('Dung lượng mỗi tệp từ 1 đến 45 MB; cần xác định mục bắt buộc.')
+        normalized = []
+        for ext in extensions:
+            if not isinstance(ext, str):
+                raise ValueError('Định dạng tệp không hợp lệ.')
+            ext = ext.strip().lower().removeprefix('.')
+            if not re.fullmatch(r'[a-z0-9]{1,12}(?:\.[a-z0-9]{1,12}){0,2}',ext) or ext.rsplit('.',1)[-1] in BLOCKED_EXTENSIONS:
+                raise ValueError('Định dạng không hợp lệ hoặc không được hỗ trợ để nộp hồ sơ: ' + ext)
+            normalized.append(ext)
+        if size == '':
+            size = None
+        if size is not None and (type(size) is not int or not 1 <= size <= MAX_REPORT_UPLOAD_MB):
+            raise ValueError('Giới hạn riêng phải từ 1 đến 45 MB, hoặc để trống.')
+        if type(item.get('required')) is not bool:
+            raise ValueError('Cần xác định mục hồ sơ bắt buộc.')
         keys.add(key)
         result.append(dict(key=key, label=label.strip(), required=item['required'],
-                           extensions=sorted(set(extensions)), max_mb=size))
+                           extensions=sorted(set(normalized)), max_mb=size))
     if 'main' not in keys or not next(item for item in result if item['key'] == 'main')['required']:
         raise ValueError('Báo cáo chính (main) phải là mục bắt buộc.')
     return result
@@ -417,14 +431,16 @@ def validate_file(file, requirement):
         return None
     if len(file.filename) > 255:
         raise ValueError('Tên tệp tối đa 255 ký tự.')
-    extension = Path(file.filename).suffix.lower().lstrip('.')
-    if extension not in requirement['extensions']:
+    extension = next((ext for ext in sorted(requirement['extensions'],key=len,reverse=True)
+                      if file.filename.lower().endswith('.'+ext)), None)
+    if not extension:
         raise ValueError(f'{requirement["label"]}: chỉ nhận {", ".join(requirement["extensions"])}.')
     file.stream.seek(0, 2)
     size = file.stream.tell()
     file.stream.seek(0)
-    if not 0 < size <= requirement['max_mb'] * 1024 * 1024:
-        raise ValueError(f'{requirement["label"]}: tệp phải có nội dung, tối đa {requirement["max_mb"]} MB.')
+    limit = requirement.get('max_mb') or MAX_REPORT_UPLOAD_MB
+    if not 0 < size <= limit * 1024 * 1024:
+        raise ValueError(f'{requirement["label"]}: tệp phải có nội dung, tối đa {limit} MB.')
     header = file.stream.read(8)
     file.stream.seek(0)
     if extension == 'pdf' and not header.startswith(b'%PDF') or extension in ('docx', 'xlsx', 'pptx', 'zip') and not header.startswith(b'PK'):

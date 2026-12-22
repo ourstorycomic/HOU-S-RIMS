@@ -40,7 +40,7 @@ def get_round(id, manage=False):
     return round
 
 
-def save_round_form(user, round=None):
+def save_round_form(user, round=None, *, issue=False):
     """Save the configuration and initial templates in a single transaction."""
     if request.is_json:
         data = request.get_json() or {}
@@ -74,7 +74,9 @@ def save_round_form(user, round=None):
             audit('attach_report_templates', 'submission_round', round.id,
                   {'count': len(files), 'revision': round.revision, 'reason': data.get('reason', '')})
         db.session.flush()
-        if published(round):
+        if issue and round.status == 'draft':
+            publish_round(user, round)
+        elif published(round):
             notify_round(round, f'update:{round.revision}', 'Đã cập nhật yêu cầu / thời hạn', data.get('reason', ''))
         db.session.commit()
     except Exception:
@@ -83,6 +85,15 @@ def save_round_form(user, round=None):
             path.unlink(missing_ok=True)
         raise
     return round
+
+
+@submission_rounds_bp.route('/issue', methods=['POST'])
+@submission_rounds_bp.route('/<int:id>/issue', methods=['PUT'])
+def save_and_issue(id=None):
+    user = staff()
+    round = get_round(id, True) if id is not None else None
+    round = save_round_form(user, round, issue=True)
+    return jsonify(round=round_dict(round, user), message='Đã lưu và ban hành. Thông báo đã tạo, email được đưa vào hàng đợi.'), 200 if id is not None else 201
 
 
 @submission_rounds_bp.route('/options')
