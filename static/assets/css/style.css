@@ -320,6 +320,10 @@ a { text-decoration: none !important; }
     background-color: #fff;
 }
 
+.form-select {
+    padding-right: 2.5rem;
+}
+
 .form-control:focus, .form-select:focus {
     border-color: var(--primary-blue);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
