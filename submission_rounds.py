@@ -16,6 +16,7 @@ from models import (db, User, Batch, Topic, Group, GroupMember, Submission, Mile
                     RoundSubmission, SubmissionFile, SubmissionRoundNotice)
 from business_rules import now_local, audit
 from html_safety import report_text_html
+from document_names import document_filename
 
 TYPE_LABELS = {'outline': 'Đề cương chi tiết', 'progress': 'Báo cáo tiến độ',
                'final': 'Báo cáo tổng kết', 'slide': 'Slide & phụ lục'}
@@ -399,7 +400,7 @@ def round_dict(round, user=None, target=None):
         allow_late=round.allow_late, allow_resubmission=round.allow_resubmission, submitter_role=round.submitter_role,
         file_requirements=json.loads(round.file_requirements_json), reminder_days=json.loads(round.reminder_days_json),
         revision=round.revision, target_count=len(round.targets), can_manage=bool(user and can_manage(user, round)),
-        documents=[dict(id=doc.id, kind=doc.kind, kind_label=DOCUMENT_KINDS[doc.kind], name=doc.original_name,
+        documents=[dict(id=doc.id, kind=doc.kind, kind_label=DOCUMENT_KINDS[doc.kind], name=document_filename(doc),
                         size_bytes=doc.size_bytes, revision=doc.revision, active=doc.active,
                         url=f'/api/submission-rounds/documents/{doc.id}/download') for doc in round.documents if doc.active],
         topic_id=target.topic_id if target else None, milestone_id=target.milestone_id if target else None,

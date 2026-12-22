@@ -336,7 +336,8 @@ def download_document(id):
     path = upload_directory('report-rounds') / doc.storage_name
     if not path.is_file():
         abort(404, description='Tệp hướng dẫn chưa có trong kho lưu trữ.')
-    return send_file(path, as_attachment=True, download_name=doc.original_name)
+    from document_names import document_filename
+    return send_file(path, as_attachment=True, download_name=document_filename(doc))
 
 
 @submission_rounds_bp.route('/files/<int:id>/download')
@@ -435,8 +436,9 @@ def upload_report():
             external_link=external or None, notes=clean_html(notes), version=version, status='submitted', faculty_status='pending')
         db.session.add(sub)
         db.session.flush()
+        from document_names import document_filename
         snapshot = dict(files=requirements, description=round.description, content_requirements=round.content_requirements,
-            contact=round.contact, documents=[dict(id=doc.id, name=doc.original_name, kind_label=DOCUMENT_KINDS[doc.kind],
+            contact=round.contact, documents=[dict(id=doc.id, name=document_filename(doc), kind_label=DOCUMENT_KINDS[doc.kind],
                 url=f'/api/submission-rounds/documents/{doc.id}/download') for doc in round.documents if doc.active])
         db.session.add(RoundSubmission(submission_id=sub.id, round_id=round_id, topic_id=topic_id, version=version,
             is_late=late, configuration_revision=round.revision, requirements_snapshot_json=json.dumps(snapshot, ensure_ascii=False)))

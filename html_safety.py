@@ -64,6 +64,46 @@ def clean_html(value):
     return ''.join(cleaner.parts)
 
 
+def normalize_report_contrast(value):
+    """Remove copied dark-mode backgrounds while keeping readable highlights."""
+    if not value or 'style=' not in value:
+        return value
+    from lxml import html
+    from PIL import ImageColor
+    root = html.fragment_fromstring(value, create_parent='div')
+    changed = False
+    def luminance(color):
+        try:
+            rgb = ImageColor.getrgb(color.strip())[:3]
+        except (ValueError, TypeError):
+            return None
+        channels = [channel / 255 for channel in rgb]
+        channels = [channel / 12.92 if channel <= .04045 else ((channel + .055) / 1.055) ** 2.4 for channel in channels]
+        return sum(weight * channel for weight, channel in zip((.2126,.7152,.0722), channels))
+    def walk(node, background=1):
+        nonlocal changed
+        styles = dict(part.split(':', 1) for part in safe_style(node.get('style', '')).split(';') if ':' in part)
+        bg = luminance(styles.get('background-color', ''))
+        fg = luminance(styles.get('color', ''))
+        if bg is not None:
+            if bg < .18:
+                styles.pop('background-color', None); changed = True
+            else:
+                background = bg
+        if fg is not None and (max(fg,background)+.05)/(min(fg,background)+.05) < 3:
+            styles.pop('color', None); changed = True
+        if styles:
+            node.set('style', ';'.join(f'{key}:{val}' for key,val in styles.items()))
+        else:
+            node.attrib.pop('style', None)
+        for child in node:
+            walk(child, background)
+    walk(root)
+    if not changed:
+        return value
+    return escape(root.text or '') + ''.join(html.tostring(child, encoding='unicode') for child in root)
+
+
 def report_text_html(value):
     """Keep legacy plain text readable and accept only inert report formatting."""
     value = str(value or '').strip()
@@ -71,7 +111,7 @@ def report_text_html(value):
         return ''
     if not re.search(r'</?[a-z][^>]*>', value, re.I):
         return '<p>' + escape(value).replace('\n', '<br>') + '</p>'
-    cleaned = clean_html(value)
+    cleaned = normalize_report_contrast(clean_html(value))
     class TextContent(HTMLParser):
         def __init__(self):
             super().__init__(convert_charrefs=True)

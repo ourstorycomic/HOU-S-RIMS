@@ -17,6 +17,10 @@ Sinh viên tiếp tục dùng bốn tab tại `/student/submit`. Phần chọn �
 
 Khi công bố, hệ thống gửi thông báo tài khoản và email đến trưởng nhóm, các thành viên đã xác nhận và GVHD của các đề tài được chọn. Người tham gia nhiều nhóm chỉ nhận một thư cho cùng sự kiện. Lưu bản nháp chưa gửi thông báo. Thông báo và email giữ nội dung/định dạng đã soạn, thời hạn, cấu trúc hồ sơ, đầu mối hỗ trợ và liên kết tải tài liệu; liên kết tải vẫn yêu cầu đăng nhập đúng quyền. **Xem trước email** ở phần chi tiết dùng chính mẫu dựng email khi gửi. Khoa có thể xem số thư chờ/đang gửi/đã gửi/gửi lỗi; “Đã gửi” là máy chủ SMTP đã tiếp nhận, không phải xác nhận người nhận đã đọc.
 
+Email dùng đầu thư xanh HOU, ô hạn nộp nổi bật, nội dung 16px, thẻ tài liệu và chân thư theo nhận diện hệ thống; bố cục co theo màn hình, không tải ảnh theo dõi từ bên ngoài. Nền tối và màu chữ khó đọc do dán văn bản được loại bỏ ở lúc dán, lưu và hiển thị; tiêu đề, danh sách, màu chữ dễ đọc và tô sáng vẫn được giữ.
+
+Tên tệp có chuỗi mã kho hoặc quá dài được thay bằng tên nghiệp vụ ở giao diện và tên tải xuống, ví dụ **Mẫu đề cương chi tiết.xlsx** hoặc **Hướng dẫn nộp báo cáo tiến độ.pdf**. Các tệp cùng loại được đánh số để phân biệt. Tên gốc và mã lưu trữ vẫn được giữ trong dữ liệu; nội dung tệp và quyền tải không thay đổi. Thiết kế mới áp dụng cho email gửi tiếp theo và phần xem trước.
+
 Hộp thư có **Tất cả**, **Chưa đọc** và **Đã đọc**. Đọc thông báo chỉ cập nhật trạng thái, không xóa bản ghi. Danh sách nhanh ở chuông giới hạn 30 mục và ưu tiên chưa đọc; hộp thư đầy đủ giữ cả lịch sử đã đọc.
 
 GVHD xem yêu cầu và tệp bổ sung tại `/lecturer/progress`. Các bản mới nhất được xác định theo từng đợt; phiên bản của đợt khác không khóa nhầm bài cần duyệt. Khi yêu cầu sửa, có thể nhập hạn nộp lại; mặc định 7 ngày cho bài thuộc đợt triển khai. Bản mới phải được duyệt lại.

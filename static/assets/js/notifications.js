@@ -32,7 +32,7 @@
         if(!view)return '<div class="notice-empty">Đang tải thông báo…</div>';
         const metadata=view.metadata.map(item=>`<div><dt>${esc(item.label)}</dt><dd>${esc(item.value)}</dd></div>`).join('');
         const attachments=view.attachments.map(file=>{
-            const name=file.name.replace(/^[a-f0-9]{32}_/i,'');const extension=(name.split('.').pop()||'').toUpperCase().slice(0,5);
+            const name=uiAttachmentName(file.name);const extension=(name.split('.').pop()||'').toUpperCase().slice(0,5);
             return `<li><span class="notice-file-extension">${esc(extension)}</span><span class="notice-file-name">${esc(name)}</span><a class="notice-button" href="${esc(file.url)}" target="_blank" rel="noopener noreferrer">Tải về</a></li>`;
         }).join('');
         const action=view.actions[0];

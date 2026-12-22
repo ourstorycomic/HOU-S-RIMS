@@ -5,6 +5,7 @@ from communications import email_document
 import email_utils
 import os
 import subprocess
+from lxml import html
 
 
 def formatted_announcement():
@@ -24,7 +25,7 @@ def formatted_announcement():
         assert 'Kế hoạch' in data['content'] and 'Mau_bao_cao.pdf' in data['content']
         rendered=email_document(mail.subject,data['content'],data['html_content'])
         assert 'color:#e60000' in rendered and 'background-color:#ffff00' in rendered and 'text-align:center' in rendered
-        assert 'font-size:1.5em' in rendered and 'font-family:Georgia,serif' in rendered and '<ol>' in rendered
+        assert 'font-size:1.5em' in rendered and 'font-family:Georgia,serif' in rendered and bool(html.fromstring(rendered).xpath('.//ol'))
         assert 'http://127.0.0.1:5000'+url in rendered
         assert ('/student/submit?round_id=' in rendered)==(data['reference']['user_id'] in (1,2))
     for uid in (1,2,10):
@@ -132,11 +133,44 @@ def archived_notifications():
     assert rendered['noticeReadCount']['textContent']>=1
 
 
+def readable_report_design():
+    from html_safety import report_text_html
+    from urllib.parse import unquote
+    dirty='<p><span style="background-color:rgb(40, 45, 51);color:rgb(223, 226, 231)"><strong>Nội dung dễ đọc</strong></span></p>'
+    cleaned=report_text_html(dirty)
+    assert 'Nội dung dễ đọc' in cleaned and '<strong>' in cleaned
+    assert 'background-color' not in cleaned and 'color:' not in cleaned and report_text_html(cleaned)==cleaned
+    assert 'background-color:#ffff00' in report_text_html('<p><span style="background-color:#ffff00;color:#e60000">Tô sáng</span></p>')
+    original='b103fdc9c64d48248f784194b704205a_82277ad80a414de69389bab9866b39c9_RyzeHacks2026_PhanViec.xlsx'
+    response=req(client(20),'POST','/api/submission-rounds',data={'config':json.dumps(payload(report_type='outline',description=dirty)),
+        'report_templates':(io.BytesIO(b'PK\x03\x04QA template'),original)})
+    expect(response,[201]);rid=response.json['round']['id'];doc=response.json['round']['documents'][0]
+    assert doc['name']=='Mẫu đề cương chi tiết.xlsx'
+    assert db.session.get(SubmissionRoundDocument,doc['id']).original_name==original
+    expect(req(client(20),'POST',f'/api/submission-rounds/{rid}/publish',json={}),[200])
+    downloaded=req(client(1),'GET',doc['url']);expect(downloaded,[200])
+    disposition=unquote(downloaded.headers['Content-Disposition'])
+    assert 'Mẫu đề cương chi tiết.xlsx' in disposition and '82277ad' not in disposition
+    expect(req(client(3),'GET',doc['url']),[403])
+    email=req(client(20),'GET',f'/api/submission-rounds/{rid}/email-preview');expect(email,[200])
+    markup=email.get_data(as_text=True)
+    assert 'HẠN NỘP BÁO CÁO' in markup and '#114ca8' in markup and 'max-width:640px' in markup and '@media' in markup
+    assert 'Tải tài liệu' in markup and 'Mẫu đề cương chi tiết.xlsx' in markup and original not in markup
+    assert 'rgb(40, 45, 51)' not in markup and 'rgb(223, 226, 231)' not in markup
+    # An old notice also becomes readable on display, without modifying its text or creating mail.
+    from communications import presentation
+    legacy='<div class="report-round-notice"><h3 class="report-round-title">Triển khai báo cáo: QA</h3>'+dirty+'</div>'
+    view=presentation(legacy)
+    assert 'Nội dung dễ đọc' in view['body_html'] and 'background-color' not in view['body_html']
+    preview=QA/'tmp'/'report-email-preview.html';preview.parent.mkdir(exist_ok=True);preview.write_text(markup,encoding='utf-8')
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
         for name,fn in [('formatted announcements reach students and mentors',formatted_announcement),('scoped SMTP delivers only report email once',scoped_delivery),
                         ('SMTP failures retry and become visible',retry_failed_delivery),('upgrade only exact unsent legacy notices',legacy_queue_upgrade),
-                        ('new attachments appear in update email',new_attachment_in_email),('read notifications persist beyond sync limit',archived_notifications)]:case(name,fn)
-    print(json.dumps({'checks':len(RESULTS),'requests':len(REQUESTS),'failures':[row for row in RESULTS if row['status']!='PASS']},ensure_ascii=True))
+                        ('new attachments appear in update email',new_attachment_in_email),('read notifications persist beyond sync limit',archived_notifications),
+                        ('readable text branded email and business attachment names',readable_report_design)]:case(name,fn)
+    print(json.dumps({'checks':len(RESULTS),'requests':len(REQUESTS),'failures':[{key:row.get(key) for key in ('name','error','trace')} for row in RESULTS if row['status']!='PASS']},ensure_ascii=True))
     sys.exit(0 if all(row['status']=='PASS' for row in RESULTS) else 1)

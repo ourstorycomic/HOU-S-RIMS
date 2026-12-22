@@ -52,10 +52,11 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
                         part = MIMEBase("application", "octet-stream")
                         part.set_payload(attachment.read())
                     encoders.encode_base64(part)
-                    filename = os.path.basename(attachment_path)
+                    from document_names import readable_filename
+                    filename = readable_filename(os.path.basename(attachment_path))
                     part.add_header(
                         "Content-Disposition",
-                        f'attachment; filename="{filename}"',
+                        'attachment', filename=filename,
                     )
                     msg.attach(part)
             

@@ -5,6 +5,7 @@ from html import escape
 from lxml import html
 
 from html_safety import report_text_html, safe_style
+from document_names import document_filename, attachment_label
 
 MAIL_CATEGORY = 'report_round'
 
@@ -17,12 +18,12 @@ def notice_body(round, title='Triển khai đợt nộp báo cáo', detail='', r
     files = ''.join(f'<li>{escape(item["label"])} ({"bắt buộc" if item["required"] else "tùy chọn"}) · '
                     f'{escape(", ".join(item["extensions"]))} · {item["max_mb"]} MB</li>' for item in requirements)
     attachments = ''.join(f'<p><a class="report-round-document" href="/api/submission-rounds/documents/{doc.id}/download">'
-                          f'{escape(DOCUMENT_KINDS[doc.kind])}: {escape(doc.original_name)}</a></p>' for doc in documents)
+                          f'{escape(DOCUMENT_KINDS[doc.kind])}: {escape(document_filename(doc))}</a></p>' for doc in documents)
     return f'''<div class="report-round-notice">
 <h3 class="report-round-title">{escape(title)}: {escape(round.name)}</h3>
 <p class="report-round-sender">{escape(round.faculty or 'Bộ phận quản lý NCKH')}</p>
-<p><strong>{escape(TYPE_LABELS[round.report_type])}</strong> · {len(round.targets)} đề tài · {escape(round.batch.name)} · {escape(round.batch.academic_year)}</p>
-<p>Nhận từ <strong>{round.opens_at:%d/%m/%Y %H:%M}</strong> đến <strong>{round.deadline:%d/%m/%Y %H:%M}</strong> (giờ Việt Nam).</p>
+<p class="report-round-context"><strong>{escape(TYPE_LABELS[round.report_type])}</strong> · {len(round.targets)} đề tài · {escape(round.batch.name)} · {escape(round.batch.academic_year)}</p>
+<p class="report-round-window">Nhận từ <strong>{round.opens_at:%d/%m/%Y %H:%M}</strong> đến <strong>{round.deadline:%d/%m/%Y %H:%M}</strong> (giờ Việt Nam).</p>
 {f'<p><strong>Nội dung cập nhật:</strong> {escape(detail)}</p>' if detail else ''}
 <h4>Thông báo triển khai</h4><div>{report_text_html(round.description)}</div>
 <h4>Nội dung cần báo cáo</h4><div>{report_text_html(round.content_requirements)}</div>
@@ -48,6 +49,17 @@ def formatted_presentation(root):
     byline = plain(sender[0].text_content()) if sender else 'Bộ phận quản lý NCKH'
     for node in heading + sender:
         node.drop_tree()
+    import re
+    dates = []
+    context = ''
+    excluded = []
+    for node in root.xpath('.//p'):
+        value = plain(node.text_content())
+        if ('report-round-context' in node.get('class','').split() or (not context and ' đề tài · ' in value)):
+            context = value; excluded.append(value)
+        if value.startswith('Nhận từ '):
+            dates = re.findall(r'\d{2}/\d{2}/\d{4} \d{2}:\d{2}',value)
+            excluded.append(value)
     attachments, actions = [], []
     for node in list(root.xpath('.//a[@href]')):
         url = safe_link(node.get('href'))
@@ -55,7 +67,7 @@ def formatted_presentation(root):
         if not url:
             node.drop_tag()
         elif 'report-round-document' in classes:
-            attachments.append(dict(name=plain(node.text_content()), url=url)); node.drop_tree()
+            attachments.append(dict(name=attachment_label(plain(node.text_content())), url=url)); node.drop_tree()
         elif 'report-round-action' in classes:
             actions.append(dict(label=plain(node.text_content()), url=url)); node.drop_tree()
     for node in list(root.xpath('.//*[@class="report-round-documents"]')):
@@ -81,7 +93,9 @@ def formatted_presentation(root):
     body = ''.join(html.tostring(child, encoding='unicode') for child in root)
     return dict(kind='submission_round', category='Đợt nộp báo cáo', title=title, sender=byline,
                 tone='attention', metadata=[], body_html=body, summary=plain(body)[:190],
-                attachments=attachments, actions=actions)
+                attachments=attachments, actions=actions,
+                email_summary=dict(context=context, opens_at=dates[0] if dates else '', deadline=dates[-1] if dates else '',
+                                   excluded=excluded, name=title.split(': ',1)[-1]))
 
 
 def smtp_configured():

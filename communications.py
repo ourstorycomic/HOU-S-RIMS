@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 import re,unicodedata,os
 from urllib.parse import urlsplit,quote
 from lxml import html,etree
-from html_safety import clean_html
+from html_safety import clean_html, normalize_report_contrast
 
 DECORATION=re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\ufe0f\u200d]')
 def words(value):
@@ -62,6 +62,7 @@ def presentation(content,created_at=None,subject=None):
     root=html.fragment_fromstring(source or '<p></p>',create_parent='div')
     if root.xpath('.//div[contains(concat(" ",normalize-space(@class)," ")," report-round-notice ")]'):
         from report_notices import formatted_presentation
+        root=html.fragment_fromstring(normalize_report_contrast(source),create_parent='div')
         return formatted_presentation(root)
     text=plain(source)
     kind,category,title,sender,tone=classify((subject or '')+' '+text)
@@ -140,31 +141,5 @@ def notification_record(notification):
 def email_document(subject,content,html_content=None,attachment_paths=None):
     source=html_content or ''.join('<p>'+escape(line)+'</p>' for line in str(content or '').splitlines() if line.strip())
     view=presentation(source,subject=subject)
-    base=os.getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')
-    def absolute(url):return base+url if url.startswith('/') else url
-    root=html.fragment_fromstring(view['body_html'],create_parent='div')
-    for link in root.xpath('.//a[@href]'):link.set('href',absolute(link.get('href')))
-    # Inline formatting is intentionally simple for Gmail and small screens.
-    styles={'p':'margin:0 0 16px;line-height:1.7;','div':'margin:0 0 12px;line-height:1.7;',
-            'table':'width:100%;border-collapse:collapse;margin:16px 0;',
-            'td':'padding:10px;border:1px solid #e2e8f0;text-align:left;vertical-align:top;',
-            'th':'padding:10px;border:1px solid #e2e8f0;text-align:left;background:#f8fafc;',
-            'h1':'font-size:20px;line-height:1.4;margin:24px 0 12px;',
-            'h2':'font-size:18px;line-height:1.4;margin:24px 0 12px;',
-            'h3':'font-size:16px;line-height:1.4;margin:20px 0 12px;'}
-    for node in root.iterdescendants():
-        if node.tag in styles:node.set('style',styles[node.tag]+node.get('style',''))
-    body=''.join(html.tostring(child,encoding='unicode') for child in root)
-    details=''.join(f'<tr><td style="padding:8px 12px;color:#64748b;width:40%;">{escape(item["label"])}</td><td style="padding:8px 12px;font-weight:600;">{escape(item["value"])}</td></tr>' for item in view['metadata'])
-    if details:body='<table style="width:100%;background:#f8fafc;margin:0 0 24px;border-radius:8px;">'+details+'</table>'+body
-    links=view['attachments']
-    files=attachment_paths if isinstance(attachment_paths,list) else [attachment_paths] if attachment_paths else []
-    names=[PurePosixPath(str(path).replace('\\','/')).name for path in files]
-    attachments=''.join(f'<li style="padding:6px 0;"><a href="{escape(absolute(item["url"]),quote=True)}" style="color:#1d4ed8;">{escape(item["name"])}</a></li>' for item in links)
-    attachments+=''.join('<li style="padding:6px 0;">'+escape(name)+'</li>' for name in names)
-    if attachments:body+='<h3 style="font-size:15px;margin:28px 0 8px;">Tài liệu đính kèm</h3><ul style="padding-left:20px;">'+attachments+'</ul>'
-    action=''
-    if view['actions']:
-        link=view['actions'][0]
-        action=f'<p style="margin:28px 0 8px;"><a href="{escape(absolute(link["url"]),quote=True)}" style="display:inline-block;padding:12px 20px;background:#1d4ed8;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">{escape(link["label"])}</a></p>'
-    return f'''<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f1f5f9;color:#1e293b;font-family:Arial,Helvetica,sans-serif;"><div style="display:none;max-height:0;overflow:hidden;">{escape(view['summary'][:140])}</div><table role="presentation" style="width:100%;border-collapse:collapse;"><tr><td style="padding:24px 12px;"><table role="presentation" style="width:100%;max-width:640px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;"><tr><td style="padding:24px 28px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;letter-spacing:.4px;">HOU S-RIMS <span style="color:#94a3b8;">/</span> {escape(view['category'])}</td></tr><tr><td style="padding:28px;font-size:15px;line-height:1.7;overflow-wrap:anywhere;"><h1 style="font-size:23px;line-height:1.4;margin:0 0 24px;color:#0f172a;">{escape(view['title'])}</h1>{body}{action}</td></tr><tr><td style="padding:20px 28px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;line-height:1.6;">Thông báo từ hệ thống quản lý nghiên cứu khoa học sinh viên HOU S-RIMS.<br>Đăng nhập hệ thống để xem trạng thái và hồ sơ mới nhất.</td></tr></table></td></tr></table></body></html>'''
+    from email_layout import render_email
+    return render_email(view,os.getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/'),attachment_paths)

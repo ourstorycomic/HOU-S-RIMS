@@ -29,6 +29,15 @@
                 editor.root.setAttribute('aria-labelledby', id + '-label');
                 $(id + '-label').htmlFor = editor.root.id;
                 field.hidden = true; field.required = false;
+                editor.clipboard.addMatcher(Node.ELEMENT_NODE, (node, delta) => {
+                    for (const op of delta.ops) {
+                        if (!op.attributes) continue;
+                        const colors=uiReportColors(op.attributes.color,op.attributes.background);
+                        if (!colors.color) delete op.attributes.color;
+                        if (!colors.background) delete op.attributes.background;
+                    }
+                    return delta;
+                });
                 editor.on('text-change', () => { field.value = editor.getText().trim() ? editor.root.innerHTML : ''; });
                 const titles = {bold:'In đậm', italic:'In nghiêng', underline:'Gạch chân', strike:'Gạch ngang', blockquote:'Trích dẫn', 'code-block':'Khối mã', header:'Tiêu đề', list:'Danh sách', align:'Căn lề', color:'Màu chữ', background:'Màu nền', link:'Chèn liên kết', clean:'Xóa định dạng', font:'Phông chữ', size:'Cỡ chữ'};
                 editor.getModule('toolbar').container.querySelectorAll('button, select').forEach(control => {
@@ -214,9 +223,9 @@
             await refresh(); await showDetail(result.round.id);
         });
     });
-    $('round-preview-form').onclick = () => { try { preview({...readConfig(),target_count:editing?.target_count},[...(editing?.documents || []),...selectedTemplates().map(file=>({kind_label:'Mẫu báo cáo',name:file.name}))]); } catch(failure) { error($('round-form-error'), failure.message); } };
+    $('round-preview-form').onclick = () => { try { preview({...readConfig(),target_count:editing?.target_count},[...(editing?.documents || []),...selectedTemplates().map(file=>({kind_label:'Mẫu báo cáo',name:uiAttachmentName(file.name,'Mẫu báo cáo')}))]); } catch(failure) { error($('round-form-error'), failure.message); } };
     $('round-report-templates').onchange = () => {
-        $('round-template-selection').textContent = [...$('round-report-templates').files].map(file=>file.name).join(' · ');
+        $('round-template-selection').textContent = [...$('round-report-templates').files].map(file=>uiAttachmentName(file.name,'Mẫu báo cáo')).join(' · ');
         try { selectedTemplates(); error($('round-form-error')); } catch(failure) { error($('round-form-error'),failure.message); }
     };
     $('round-editor-close').onclick = () => $('round-editor').classList.add('d-none');

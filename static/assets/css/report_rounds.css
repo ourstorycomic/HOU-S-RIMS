@@ -11,3 +11,4 @@
 .round-rich-text.ql-editor pre{white-space:pre-wrap;background:#f1f5f9;padding:.6rem;border-radius:.35rem}
 .round-rich-text.ql-editor a{color:#0d6efd}
 .round-email-preview{display:block;width:100%;height:65vh;min-height:350px;border:0;background:#f1f5f9}
+.round-documents a{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
