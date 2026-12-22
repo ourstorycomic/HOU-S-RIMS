@@ -13,7 +13,11 @@ Trang dùng chung cho Khoa và Admin: `/faculty/report-rounds`. Liên kết nằ
 
 Khoa chỉ quản lý đơn vị của mình; Admin được chọn phạm vi cấp trường. Tên `CNTT`, `Khoa CNTT` và `Khoa Công nghệ thông tin` được đối chiếu cùng một đơn vị. Không áp dụng so khớp gần đúng giữa các Khoa.
 
-Sinh viên tiếp tục dùng bốn tab tại `/student/submit`. Mỗi tab chọn một đợt đã công bố, đọc hướng dẫn, tải biểu mẫu và nộp đủ tệp theo yêu cầu. Đợt chưa mở/hết hạn/không đủ quyền đều có lý do cụ thể. Đề tài chưa có đợt được triển khai chỉ xem lịch sử cũ ở giao diện này.
+Sinh viên tiếp tục dùng bốn tab tại `/student/submit`. Phần chọn đợt chỉ hiển thị trạng thái, thời hạn và nút **Xem thông báo chi tiết**; mô tả dài, nội dung cần báo cáo và liên kết biểu mẫu nằm trong cửa sổ thông báo. Đợt chưa mở/hết hạn/không đủ quyền đều có lý do cụ thể. Đề tài chưa có đợt được triển khai chỉ xem lịch sử cũ ở giao diện này.
+
+Khi công bố, hệ thống gửi thông báo tài khoản và email đến trưởng nhóm, các thành viên đã xác nhận và GVHD của các đề tài được chọn. Người tham gia nhiều nhóm chỉ nhận một thư cho cùng sự kiện. Lưu bản nháp chưa gửi thông báo. Thông báo và email giữ nội dung/định dạng đã soạn, thời hạn, cấu trúc hồ sơ, đầu mối hỗ trợ và liên kết tải tài liệu; liên kết tải vẫn yêu cầu đăng nhập đúng quyền. **Xem trước email** ở phần chi tiết dùng chính mẫu dựng email khi gửi. Khoa có thể xem số thư chờ/đang gửi/đã gửi/gửi lỗi; “Đã gửi” là máy chủ SMTP đã tiếp nhận, không phải xác nhận người nhận đã đọc.
+
+Hộp thư có **Tất cả**, **Chưa đọc** và **Đã đọc**. Đọc thông báo chỉ cập nhật trạng thái, không xóa bản ghi. Danh sách nhanh ở chuông giới hạn 30 mục và ưu tiên chưa đọc; hộp thư đầy đủ giữ cả lịch sử đã đọc.
 
 GVHD xem yêu cầu và tệp bổ sung tại `/lecturer/progress`. Các bản mới nhất được xác định theo từng đợt; phiên bản của đợt khác không khóa nhầm bài cần duyệt. Khi yêu cầu sửa, có thể nhập hạn nộp lại; mặc định 7 ngày cho bài thuộc đợt triển khai. Bản mới phải được duyệt lại.
 
@@ -40,20 +44,24 @@ Lệnh tạo bảng/chỉ mục và chuyển các đợt tiến độ cũ. Có t
 
 ## Công bố theo lịch và nhắc hạn
 
-Worker sau kiểm tra lịch mỗi 60 giây, tạo thông báo trong hệ thống và hàng đợi email. Không gửi SMTP trực tiếp:
+Worker sau kiểm tra lịch mỗi 60 giây, tạo thông báo trong hệ thống và hàng đợi email; thêm `--send-mail` để gửi các thư thuộc đợt nộp báo cáo:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/run_report_round_worker.py
+.\.venv\Scripts\python.exe scripts/run_report_round_worker.py --send-mail
 ```
 
 Kiểm tra một lần bằng `--once`. Tiến trình dùng cùng `DATABASE_URL` và `UPLOAD_ROOT` với máy chủ. Chỉ chạy một worker cho mỗi môi trường. Các thông báo có khóa chống trùng theo đợt/người nhận/sự kiện. Nhắc hạn mặc định trước 3 ngày và 1 ngày; không nhắc nhóm đang chờ xét duyệt. Các cột mốc do đợt báo cáo quản lý được loại khỏi luồng nhắc cũ để tránh gửi trùng.
 
-Việc gửi email thật dùng worker bảo trì đã có (`scripts/run_maintenance.py`) và cấu hình SMTP hợp lệ. Khi triển khai máy chủ lâu dài, cấu hình dịch vụ hoặc lịch tác vụ để worker tự chạy lại sau khi máy khởi động. `UPLOAD_ROOT` phải là kho lưu trữ bền vững.
+Gửi email cần `MAIL_USERNAME`, `MAIL_PASSWORD` hợp lệ và `APP_BASE_URL` là URL hệ thống mà người nhận truy cập được. Worker này chỉ gửi hàng đợi có nhãn `report_round`, không gửi các thư lịch sử khác. Bỏ `--send-mail` để chỉ tạo thông báo/xếp hàng. Gửi lỗi được thử lại tối đa 5 lần, với khoảng chờ tăng dần; thiếu cấu hình thì giữ nguyên hàng đợi. Worker bảo trì chung (`scripts/run_maintenance.py`) vẫn có thể gửi toàn bộ hàng đợi khi được vận hành riêng. Khi triển khai máy chủ lâu dài, cấu hình dịch vụ hoặc lịch tác vụ để worker tự chạy lại sau khi máy khởi động. `UPLOAD_ROOT` phải là kho lưu trữ bền vững.
+
+Để nâng cấp đúng những email công bố cũ còn chưa gửi sang mẫu đầy đủ, chạy `python scripts/upgrade_report_round_notices.py` để xem số lượng; thêm `--apply` để áp dụng sau sao lưu. Lệnh chỉ đối chiếu chính xác thư công bố cũ đang chờ và thông báo tương ứng, không tạo thêm thư hay gửi lại thư đã gửi.
 
 ## Kiểm thử
 
 ```powershell
 .\.venv\Scripts\python.exe qa/check_submission_rounds.py
+.\.venv\Scripts\python.exe qa/check_report_mail.py
+.\.venv\Scripts\python.exe qa/check_communications.py
 ```
 
 Bộ kiểm thử dùng dữ liệu giả và chặn SMTP. Không chạy đồng thời các bộ audit cùng dùng `qa/audit.sqlite.db`.

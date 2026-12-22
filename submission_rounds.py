@@ -234,7 +234,7 @@ def create_round(user, data):
     return round
 
 
-def update_round(user, round, data):
+def update_round(user, round, data, *, notify=True):
     require_manager(user, round)
     if round.status in ('cancelled', 'archived'):
         raise ValueError('Đợt đã hủy hoặc lưu trữ không thể chỉnh sửa.')
@@ -261,7 +261,7 @@ def update_round(user, round, data):
     sync_milestones(round)
     audit('update_submission_round', 'submission_round', round.id,
           {'revision': round.revision, 'reason': data.get('reason', '')})
-    if published(round):
+    if notify and published(round):
         notify_round(round, f'update:{round.revision}', 'Đã cập nhật yêu cầu / thời hạn', data.get('reason', ''))
 
 
@@ -316,6 +316,7 @@ def round_recipients(targets):
 
 def notify_round(round, key, title, detail='', targets=None):
     from email_utils import enqueue_mail
+    from report_notices import notice_body, notice_plain, MAIL_CATEGORY
     recipients = round_recipients(targets if targets is not None else round.targets)
     count = 0
     for uid in sorted(recipients):
@@ -324,12 +325,12 @@ def notify_round(round, key, title, detail='', targets=None):
         user = db.session.get(User, uid)
         if not user:
             continue
-        link = '/student/submit' if user.role.lower() == 'student' else '/lecturer/progress'
-        text = f'{title}: {round.name}. Hạn nộp: {round.deadline:%d/%m/%Y %H:%M} (giờ Việt Nam). {detail}'.strip()
+        body = notice_body(round, title, detail, user.role)
         db.session.add(SubmissionRoundNotice(round_id=round.id, user_id=uid, event_key=key))
-        db.session.add(Notification(user_id=uid, content=f'{escape(text)} <a href="{link}?round_id={round.id}">Xem yêu cầu</a>'))
+        db.session.add(Notification(user_id=uid, content=body))
         if user.email:
-            enqueue_mail(user.email, '[HOU S-RIMS] ' + title, text)
+            enqueue_mail(user.email, '[HOU S-RIMS] ' + title + ': ' + round.name, notice_plain(body), body,
+                         category=MAIL_CATEGORY, reference=dict(round_id=round.id, user_id=uid, event_key=key))
         count += 1
     return count
 

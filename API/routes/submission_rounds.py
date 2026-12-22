@@ -64,7 +64,7 @@ def save_round_form(user, round=None):
         if round is None:
             round = create_round(user, data)
         else:
-            update_round(user, round, data)
+            update_round(user, round, data, notify=False)
         for file, size in zip(files, sizes):
             name, path = save_file(file, 'report-rounds')
             saved.append(path)
@@ -73,6 +73,9 @@ def save_round_form(user, round=None):
         if files:
             audit('attach_report_templates', 'submission_round', round.id,
                   {'count': len(files), 'revision': round.revision, 'reason': data.get('reason', '')})
+        db.session.flush()
+        if published(round):
+            notify_round(round, f'update:{round.revision}', 'Đã cập nhật yêu cầu / thời hạn', data.get('reason', ''))
         db.session.commit()
     except Exception:
         db.session.rollback()
@@ -151,7 +154,29 @@ def detail(id):
         history = [dict(action=event.action, actor_id=event.actor_id,
             created_at=event.created_at.isoformat(), details=json.loads(event.details_json)) for event in
             AuditEvent.query.filter_by(entity_type='submission_round', entity_id=str(id)).order_by(AuditEvent.id.desc()).limit(30).all()]
-    return jsonify(round=round_dict(round, user), targets=targets, statistics=statistics, history=history)
+    from report_notices import delivery_status
+    return jsonify(round=round_dict(round, user), targets=targets, statistics=statistics, history=history,
+                   email_delivery=delivery_status(round) if can_manage(user, round) else None)
+
+
+@submission_rounds_bp.route('/<int:id>/email-preview')
+def email_preview(id):
+    staff()
+    round = get_round(id)
+    require_manager(current_user(), round)
+    from report_notices import notice_body, notice_plain
+    from communications import email_document
+    body = notice_body(round)
+    return Response(email_document('[HOU S-RIMS] Triển khai đợt nộp báo cáo: ' + round.name,
+                                  notice_plain(body), body), mimetype='text/html')
+
+
+@submission_rounds_bp.route('/<int:id>/announcement')
+def announcement(id):
+    round = get_round(id)
+    from report_notices import notice_body
+    from communications import presentation
+    return jsonify(presentation=presentation(notice_body(round, role=current_user().role)))
 
 
 @submission_rounds_bp.route('/<int:id>/publish', methods=['POST'])
@@ -261,9 +286,10 @@ def upload_document(id):
         for file, size in zip(files, sizes):
             name, path = save_file(file, 'report-rounds')
             saved.append(path)
-            db.session.add(SubmissionRoundDocument(round_id=id, kind=kind, original_name=file.filename,
+            db.session.add(SubmissionRoundDocument(round=round, kind=kind, original_name=file.filename,
                 storage_name=name, size_bytes=size, revision=round.revision))
         audit('add_round_documents', 'submission_round', id, {'revision': round.revision, 'reason': reason})
+        db.session.flush()
         if published(round):
             notify_round(round, f'documents:{round.revision}', 'Cập nhật tài liệu hướng dẫn', reason)
         db.session.commit()

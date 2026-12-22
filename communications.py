@@ -60,6 +60,9 @@ def presentation(content,created_at=None,subject=None):
     pieces=str(content or '').split('|||')
     source=clean_html(pieces[0]) or ''
     root=html.fragment_fromstring(source or '<p></p>',create_parent='div')
+    if root.xpath('.//div[contains(concat(" ",normalize-space(@class)," ")," report-round-notice ")]'):
+        from report_notices import formatted_presentation
+        return formatted_presentation(root)
     text=plain(source)
     kind,category,title,sender,tone=classify((subject or '')+' '+text)
     metadata=[];actions=[];attachments=[]
@@ -150,7 +153,7 @@ def email_document(subject,content,html_content=None,attachment_paths=None):
             'h2':'font-size:18px;line-height:1.4;margin:24px 0 12px;',
             'h3':'font-size:16px;line-height:1.4;margin:20px 0 12px;'}
     for node in root.iterdescendants():
-        if node.tag in styles:node.set('style',styles[node.tag])
+        if node.tag in styles:node.set('style',styles[node.tag]+node.get('style',''))
     body=''.join(html.tostring(child,encoding='unicode') for child in root)
     details=''.join(f'<tr><td style="padding:8px 12px;color:#64748b;width:40%;">{escape(item["label"])}</td><td style="padding:8px 12px;font-weight:600;">{escape(item["value"])}</td></tr>' for item in view['metadata'])
     if details:body='<table style="width:100%;background:#f8fafc;margin:0 0 24px;border-radius:8px;">'+details+'</table>'+body
