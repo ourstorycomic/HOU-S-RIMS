@@ -147,6 +147,7 @@
                             {% for campaign in t.submission_rounds %}
                             <details class="round-guidance mt-3">
                                 <summary class="fw-bold">{{ campaign.name }} · {{ campaign.type_label }}</summary>
+                                {% if campaign.deleted %}<p class="small text-secondary mt-2 mb-0">Đợt đã xóa · Hồ sơ và lịch sử được giữ để tra cứu, không tiếp tục nhận hoặc xét duyệt bài.</p>{% endif %}
                                 <p class="small mt-2">Nhận từ {{ campaign.opens_at }} · Hạn: {{ campaign.deadline }} (giờ Việt Nam)</p>
                                 <div class="round-rich-text ql-editor small">{{ campaign.description | safe }}</div>
                                 <div class="round-rich-text ql-editor small">{{ campaign.content_requirements | safe }}</div>
@@ -205,7 +206,7 @@
                                                         </span>
                                                         {% endif %}
 
-                                                        {% if sub.round_link %}<span class="badge bg-light text-dark border">{{ sub.round_link.round.name }}</span>{% endif %}
+                                                        {% if sub.round_link %}<span class="badge bg-light text-dark border">{{ sub.round_link.round.name }}{% if sub.round_link.round.is_deleted %} · Đợt đã xóa{% endif %}</span>{% endif %}
                                                         {% if sub.type == 'outline' %}
                                                         <span class="badge rounded-pill fw-bold d-inline-flex align-items-center gap-2 px-3 py-1.5 shadow-sm text-white" 
                                                               style="background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%); font-size: 13px; letter-spacing: 0.2px;">
@@ -342,7 +343,9 @@
                                                 </div>
 
                                                 <div class="d-flex flex-row flex-md-column gap-2 flex-shrink-0 ms-0 ms-md-2 mt-2 mt-md-0 w-100 w-md-auto submission-actions-responsive">
-                                                    {% if sub.is_latest %}
+                                                    {% if sub.round_link and sub.round_link.round.is_deleted %}
+                                                        <span class="badge bg-secondary">Chỉ tra cứu hồ sơ</span>
+                                                    {% elif sub.is_latest %}
                                                         {% if sub.status == 'approved' %}
                                                         <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold text-nowrap d-inline-flex align-items-center justify-content-center gap-1.5 px-3 py-1.5 shadow-2xs" 
                                                             data-sub-id="{{ sub.id }}"

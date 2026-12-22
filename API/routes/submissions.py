@@ -46,7 +46,7 @@ def upload_file():
         target = SubmissionRoundTarget.query.filter_by(topic_id=request.form.get('topic_id')).join(
             __import__('models').SubmissionRound).filter(
             __import__('models').SubmissionRound.report_type == request.form.get('type', 'outline'),
-            __import__('models').SubmissionRound.status != 'draft').first()
+            __import__('models').SubmissionRound.status.notin_(('draft', 'deleted_draft'))).first()
         if target:
             return jsonify(error='Vui lòng chọn đợt nộp để áp dụng đúng thời hạn và yêu cầu hồ sơ.'), 400
     persisted=False

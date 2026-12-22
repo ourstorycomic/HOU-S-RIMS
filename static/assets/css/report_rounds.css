@@ -17,6 +17,15 @@
 .round-panel-close{position:absolute;top:0;right:0;display:grid;place-items:center;width:36px;height:36px;border:1px solid #dce5f2;border-radius:.5rem;background:#f8fafc;color:#475569;font-size:26px;line-height:1;cursor:pointer}
 .round-panel-close:hover{background:#e8eef6;color:#0f172a}.round-panel-close:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 .round-status-filter{width:14rem;max-width:100%;min-width:0;flex:0 1 14rem}
+.round-card{position:relative}.round-card-heading{padding-right:2.7rem;min-height:26px}
+.round-delete-button{position:absolute;top:1.1rem;right:1.1rem;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #fecaca;border-radius:.6rem;background:#fff1f2;color:#dc2626;cursor:pointer}
+.round-delete-button:hover{background:#fee2e2;border-color:#f87171}.round-delete-button:focus-visible{outline:2px solid #dc2626;outline-offset:3px}.round-delete-button:disabled{opacity:.5;cursor:wait}
+.round-delete-confirm{text-align:left!important;overflow-wrap:anywhere}.round-delete-confirm .form-label{display:block;font-size:.95rem;font-weight:600}.round-delete-confirm .form-check{font-size:.95rem;line-height:1.5}
+.round-delete-dialog{max-height:calc(100dvh - 2rem);overflow:hidden;padding-bottom:1rem}
+.round-delete-dialog .swal2-icon{width:3rem;height:3rem;margin:1rem auto 0}.round-delete-dialog .swal2-icon-content{font-size:2rem}
+.round-delete-dialog .swal2-title{font-size:1.5rem;padding:.75rem 1.5rem 0}
+.round-delete-dialog .round-delete-confirm{max-height:calc(100dvh - 18rem);overflow-y:auto;margin:1rem 1.5rem 0;padding:0 .25rem;font-size:1rem}
+.round-delete-dialog .round-delete-confirm p{margin-bottom:.8rem}.round-delete-dialog .swal2-actions{margin-top:1rem}
 
 .round-format-options{min-width:0;margin:0;padding:0;border:0}.round-format-options legend{float:none;width:auto;margin-bottom:.5rem}.round-format-checks{display:flex;flex-wrap:wrap;gap:.45rem .9rem}.round-format-checks .form-check{margin:0;min-width:62px;font-size:.85rem}.round-requirement>button{margin-top:1.75rem}
 @media(max-width:1100px){.round-requirement{grid-template-columns:1fr 145px 100px 42px}.round-format-options{grid-column:1/-1;grid-row:2}.round-requirement>div:first-child{grid-column:1}}

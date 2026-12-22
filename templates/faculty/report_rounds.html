@@ -52,9 +52,10 @@
         </form>
     </section>
     <div class="round-panel mb-3"><div class="row g-2"><div class="col-md-5"><label for="round-search" class="visually-hidden">Tìm đợt nộp</label><input id="round-search" class="form-control" type="search" placeholder="Tìm tên đợt, năm học hoặc Khoa..."></div><div class="col-md-4"><label for="round-filter-type" class="visually-hidden">Lọc loại báo cáo</label><select id="round-filter-type" class="form-select"><option value="">Tất cả loại báo cáo</option><option value="outline">Đề cương</option><option value="progress">Tiến độ</option><option value="final">Tổng kết</option><option value="slide">Slide & phụ lục</option></select></div><div class="col-md-3"><button class="btn btn-outline-secondary w-100" id="round-refresh">Làm mới danh sách</button></div></div></div>
+    <label class="form-check mb-3"><input type="checkbox" id="round-show-deleted" class="form-check-input"> Xem đợt đã xóa</label>
     <div id="round-list" class="row g-3" aria-live="polite"><p>Đang tải đợt nộp...</p></div>
     <section id="round-detail" class="round-panel mt-4 d-none" aria-live="polite"></section>
 </div>
 <div class="modal fade" id="roundPreviewModal" tabindex="-1" aria-labelledby="round-preview-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content"><div class="modal-header"><h5 id="round-preview-title" class="modal-title">Xem trước thông báo</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div id="round-preview-body" class="modal-body"></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div></div></div></div>
 {% endblock %}
-{% block extra_js %}<script src="{{ url_for('static',filename='assets/js/report_rounds.js') }}?v=8"></script>{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static',filename='assets/js/report_rounds.js') }}?v=9"></script>{% endblock %}

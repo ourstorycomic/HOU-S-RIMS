@@ -8,13 +8,13 @@ from pathlib import Path
 from flask import Blueprint, request, jsonify, abort, send_file, Response
 from sqlalchemy import func
 from models import (db, User, Batch, Topic, Submission, SubmissionRound, SubmissionRoundTarget,
-                    SubmissionRoundDocument, SubmissionFile, RoundSubmission, AuditEvent)
+                    SubmissionRoundDocument, SubmissionFile, RoundSubmission, AuditEvent, OutgoingEmail)
 from security import current_user, require_topic
 from business_rules import now_local, audit
 from submission_rounds import (TYPE_LABELS, DOCUMENT_KINDS, can_manage, require_manager, scope_name,
     target_access, visible_to, eligible_topics, create_round, update_round, publish_round, round_dict,
     latest_submission, completed, notify_round, parse_time, select_topics, set_targets, sync_milestones,
-    validate_file, save_file, published, submission_error, effective_deadline, faculty_key)
+    validate_file, save_file, published, submission_error, effective_deadline, faculty_key, round_recipients)
 
 submission_rounds_bp = Blueprint('submission_rounds', __name__, url_prefix='/api/submission-rounds')
 DOCUMENT_RULE = dict(label='Mẫu báo cáo / tài liệu hướng dẫn', required=True,
@@ -35,6 +35,8 @@ def get_round(id, manage=False):
         abort(404)
     if manage:
         require_manager(current_user(), round)
+        if round.is_deleted:
+            abort(409, description='Đợt đã xóa chỉ được tra cứu hồ sơ và lịch sử.')
     elif not visible_to(current_user(), round):
         abort(403)
     return round
@@ -125,13 +127,19 @@ def rounds():
     if topic_id:
         require_topic(topic_id)
     rows = SubmissionRound.query.order_by(SubmissionRound.id.desc()).all()
+    include_deleted = request.args.get('include_deleted') == '1'
     result = []
     for round in rows:
         if topic_id:
             target = next((target for target in round.targets if target.topic_id == topic_id), None)
             if target and target_access(user, target) and visible_to(user, round):
+                # Keep a group's submitted evidence selectable in its history.
+                if round.is_deleted and not latest_submission(round.id, topic_id):
+                    continue
                 result.append(round_dict(round, user, target))
         elif visible_to(user, round):
+            if round.is_deleted and not (include_deleted and can_manage(user, round)):
+                continue
             result.append(round_dict(round, user))
     return jsonify(rounds=result)
 
@@ -220,6 +228,78 @@ def state(id):
         notify_round(round, f'state:{status}', 'Cập nhật trạng thái đợt nộp', reason)
     db.session.commit()
     return jsonify(message='Đã cập nhật trạng thái.')
+
+
+def deletion_impact(round):
+    links = RoundSubmission.query.filter_by(round_id=round.id).order_by(RoundSubmission.submission_id).all()
+    latest = {}
+    for link in sorted(links, key=lambda link: link.version):
+        latest[link.topic_id] = link.submission
+    recipients = sorted(round_recipients(round.targets))
+    will_cancel = round.status == 'published'
+    notify = will_cancel and published(round)
+    snapshot = [round.status, round.revision, round.updated_at.isoformat(), recipients, notify,
+                [(link.submission_id, link.version, link.submission.status, link.submission.faculty_status) for link in links],
+                sorted((doc.id, doc.active) for doc in round.documents),
+                sorted((target.id, target.topic_id) for target in round.targets)]
+    return dict(id=round.id, name=round.name, status=round.status, will_cancel=will_cancel,
+        notify_count=len(recipients) if notify else 0, target_count=len(round.targets),
+        submission_count=len(links), submitted_groups=len({link.topic_id for link in links}),
+        pending_count=sum(not completed(sub) for sub in latest.values()),
+        file_count=sum(len(link.submission.additional_files) + bool(link.submission.file_url) for link in links),
+        document_count=len(round.documents), keeps_approved_results=round.status == 'archived',
+        token=json.dumps(snapshot, ensure_ascii=False, separators=(',', ':')))
+
+
+@submission_rounds_bp.route('/<int:id>/deletion-preview')
+def deletion_preview(id):
+    staff()
+    round = get_round(id, True)
+    return jsonify(impact=deletion_impact(round))
+
+
+@submission_rounds_bp.route('/<int:id>', methods=['DELETE'])
+def delete_round(id):
+    user = staff()
+    round = get_round(id, True)
+    # Uploads and reviews take the same round lock before a target lock.
+    SubmissionRoundTarget.query.filter_by(round_id=id).with_for_update().all()
+    if round.status not in ('draft', 'published', 'cancelled', 'archived'):
+        abort(409, description='Trạng thái đợt không cho phép xóa.')
+    data = request.get_json() or {}
+    reason = data.get('reason')
+    if not isinstance(reason, str) or not 5 <= len(reason.strip()) <= 1000:
+        raise ValueError('Nhập lý do xóa từ 5 đến 1.000 ký tự.')
+    if data.get('confirm_name') != round.name:
+        raise ValueError('Nhập chính xác tên đợt để xác nhận xóa.')
+    impact = deletion_impact(round)
+    if data.get('token') != impact['token']:
+        abort(409, description='Dữ liệu đợt đã thay đổi. Mở lại xác nhận để kiểm tra trước khi xóa.')
+    if impact['will_cancel'] and data.get('confirm_cancel') is not True:
+        raise ValueError('Cần xác nhận hủy triển khai và dừng nhận bài trước khi xóa đợt.')
+    old_status = round.status
+    round.status = 'deleted_' + ('cancelled' if impact['will_cancel'] else old_status)
+    round.updated_at = datetime.utcnow()
+    suppressed = 0
+    if old_status != 'draft':
+        # A queued invitation/reminder must not arrive after its campaign was cancelled.
+        for mail in OutgoingEmail.query.filter(OutgoingEmail.status.in_(('pending', 'failed')),
+                OutgoingEmail.payload_json.contains('"category": "report_round"')).with_for_update().all():
+            payload = json.loads(mail.payload_json)
+            reference = payload.get('reference', {})
+            if payload.get('category') == 'report_round' and reference.get('round_id') == id and reference.get('event_key') not in (
+                    'state:cancelled', 'state:archived', 'delete:cancelled'):
+                mail.status, mail.updated_at = 'cancelled', datetime.utcnow()
+                suppressed += 1
+    if impact['notify_count']:
+        notify_round(round, 'delete:cancelled', 'Hủy đợt nộp báo cáo', reason.strip())
+    audit('delete_submission_round', 'submission_round', id, dict(
+        name=round.name, reason=reason.strip(), from_status=old_status, status=round.status,
+        retained_history=True, suppressed_emails=suppressed,
+        impact={key: value for key, value in impact.items() if key != 'token'}))
+    db.session.commit()
+    return jsonify(message='Đã xóa đợt khỏi danh sách. Hồ sơ, tệp và lịch sử vẫn được lưu để tra cứu.',
+        round=round_dict(round, user))
 
 
 @submission_rounds_bp.route('/<int:id>/targets', methods=['POST'])
@@ -401,6 +481,7 @@ def upload_report():
         round_id, topic_id = int(request.form['round_id']), int(request.form['topic_id'])
     except (KeyError, ValueError, TypeError):
         raise ValueError('Chọn đợt nộp và đề tài hợp lệ.')
+    SubmissionRound.query.filter_by(id=round_id).populate_existing().with_for_update().first()
     # Serialize versions for a group even when two members submit simultaneously.
     target = SubmissionRoundTarget.query.filter_by(round_id=round_id, topic_id=topic_id).with_for_update().first()
     if not target or not target_access(user, target):

@@ -19,16 +19,18 @@ def notice_body(round, title='Triển khai đợt nộp báo cáo', detail='', r
                     f'{escape(", ".join(item["extensions"]))}' + (f' · tối đa {item["max_mb"]} MB' if item.get('max_mb') else ' · không đặt giới hạn riêng') + '</li>' for item in requirements)
     attachments = ''.join(f'<p><a class="report-round-document" href="/api/submission-rounds/documents/{doc.id}/download">'
                           f'{escape(DOCUMENT_KINDS[doc.kind])}: {escape(document_filename(doc))}</a></p>' for doc in documents)
+    cancelled = round.lifecycle_status == 'cancelled'
     return f'''<div class="report-round-notice">
 <h3 class="report-round-title">{escape(title)}: {escape(round.name)}</h3>
 <p class="report-round-sender">{escape(round.faculty or 'Bộ phận quản lý NCKH')}</p>
+{'<p><strong>Đợt đã hủy và dừng nhận bài.</strong> Sinh viên không cần tiếp tục nộp cho đợt này. Hồ sơ và lịch sử đã phát sinh vẫn được lưu để tra cứu; đợt hủy không còn là yêu cầu bắt buộc nghiệm thu.</p>' if cancelled else ''}
 <p class="report-round-context"><strong>{escape(TYPE_LABELS[round.report_type])}</strong> · {len(round.targets)} đề tài · {escape(round.batch.name)} · {escape(round.batch.academic_year)}</p>
 <p class="report-round-window">Nhận từ <strong>{round.opens_at:%d/%m/%Y %H:%M}</strong> đến <strong>{round.deadline:%d/%m/%Y %H:%M}</strong> (giờ Việt Nam).</p>
 {f'<p><strong>Nội dung cập nhật:</strong> {escape(detail)}</p>' if detail else ''}
 <h4>Thông báo triển khai</h4><div>{report_text_html(round.description)}</div>
 <h4>Nội dung cần báo cáo</h4><div>{report_text_html(round.content_requirements)}</div>
 <h4>Hồ sơ cần nộp</h4><ul>{files}</ul>
-<p>Luồng duyệt: {'GVHD' if round.review_flow == 'mentor' else 'GVHD → Khoa'}. {'Đợt bắt buộc để đủ điều kiện nghiệm thu.' if round.required else 'Đợt bổ sung.'}</p>
+<p>Luồng duyệt: {'GVHD' if round.review_flow == 'mentor' else 'GVHD → Khoa'}. {'' if cancelled else 'Đợt bắt buộc để đủ điều kiện nghiệm thu.' if round.required else 'Đợt bổ sung.'}</p>
 <div class="report-round-documents"><h4>Văn bản hướng dẫn &amp; mẫu báo cáo</h4>{attachments or '<p>Thực hiện theo yêu cầu mô tả của đợt.</p>'}</div>
 <p><strong>Hỗ trợ:</strong> {escape(round.contact)}</p>
 <p><a class="report-round-action" href="{link}?round_id={round.id}">{'Mở đợt nộp báo cáo' if role.lower() == 'student' else 'Xem yêu cầu và hồ sơ hướng dẫn'}</a></p>

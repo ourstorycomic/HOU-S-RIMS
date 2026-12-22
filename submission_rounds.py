@@ -104,7 +104,7 @@ def published(round, at=None):
 def visible_to(user, round):
     if can_manage(user, round):
         return True
-    return round.status != 'draft' and bool(round.publication_at and round.publication_at <= now_local()) and any(
+    return round.lifecycle_status != 'draft' and bool(round.publication_at and round.publication_at <= now_local()) and any(
         target_access(user, target) for target in round.targets)
 
 
@@ -251,7 +251,7 @@ def create_round(user, data):
 
 def update_round(user, round, data, *, notify=True):
     require_manager(user, round)
-    if round.status in ('cancelled', 'archived'):
+    if round.is_deleted or round.status in ('cancelled', 'archived'):
         raise ValueError('Đợt đã hủy hoặc lưu trữ không thể chỉnh sửa.')
     config = validated_config(user, data, round)
     if round.status != 'draft':
@@ -357,7 +357,7 @@ def latest_submission(round_id, topic_id):
 
 def latest_active_type(topic_id, report_type):
     rows = Submission.query.filter_by(topic_id=topic_id, type=report_type).order_by(Submission.submitted_at.desc(), Submission.id.desc()).all()
-    return next((sub for sub in rows if not sub.round_link or sub.round_link.round.status not in ('draft', 'cancelled')), None)
+    return next((sub for sub in rows if not sub.round_link or sub.round_link.round.lifecycle_status not in ('draft', 'cancelled')), None)
 
 
 def completed(submission):
@@ -402,7 +402,7 @@ def round_dict(round, user=None, target=None):
     latest = latest_submission(round.id, target.topic_id) if target else None
     deadline = effective_deadline(target, latest) if target else round.deadline
     at = now_local()
-    state = round.status
+    state = 'deleted' if round.is_deleted else round.status
     if round.status == 'published':
         state = 'scheduled' if not published(round, at) else 'upcoming' if at < round.opens_at else 'closed' if at > deadline else 'open'
     return dict(id=round.id, name=round.name, batch_id=round.batch_id, batch_name=round.batch.name,
@@ -410,7 +410,8 @@ def round_dict(round, user=None, target=None):
         faculty=round.faculty, description=report_text_html(round.description), content_requirements=report_text_html(round.content_requirements),
         contact=round.contact, opens_at=iso(round.opens_at), deadline=iso(round.deadline),
         effective_deadline=iso(deadline), review_deadline=iso(round.review_deadline), publication_at=iso(round.publication_at),
-        status=round.status, state=state, review_flow=round.review_flow, required=round.required,
+        status=round.status, state=state, deleted=round.is_deleted, lifecycle_status=round.lifecycle_status,
+        review_flow=round.review_flow, required=round.required,
         allow_late=round.allow_late, allow_resubmission=round.allow_resubmission, submitter_role=round.submitter_role,
         file_requirements=json.loads(round.file_requirements_json), reminder_days=json.loads(round.reminder_days_json),
         revision=round.revision, target_count=len(round.targets), can_manage=bool(user and can_manage(user, round)),
@@ -461,13 +462,13 @@ def review_target(submission, user, data):
     link = submission.round_link
     if not link:
         return None
-    round = link.round
+    round = SubmissionRound.query.filter_by(id=link.round_id).populate_existing().with_for_update().one()
     target = SubmissionRoundTarget.query.filter_by(round_id=round.id, topic_id=submission.topic_id).with_for_update().one()
     if not target_access(user, target):
         abort(403, description='Bài nộp nằm ngoài phạm vi phụ trách.')
     if data.get('status') and user.id != submission.topic.mentor_id:
         abort(403, description='Bước xét duyệt chuyên môn do GVHD phụ trách thực hiện.')
-    if round.status in ('draft', 'cancelled', 'archived'):
+    if round.is_deleted or round.status in ('draft', 'cancelled', 'archived'):
         raise ValueError('Đợt chưa công bố, đã hủy hoặc đã lưu trữ.')
     if latest_submission(round.id, submission.topic_id).id != submission.id:
         raise ValueError('Chỉ được xét duyệt phiên bản mới nhất của đợt nộp này.')

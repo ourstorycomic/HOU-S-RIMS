@@ -3,7 +3,7 @@
     const select = document.getElementById('submission-round-select');
     if (!select) return;
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const labels = {draft:'Nháp', scheduled:'Đã lên lịch', upcoming:'Chưa mở nhận', open:'Đang nhận', closed:'Hết hạn', archived:'Đã lưu trữ', cancelled:'Đã hủy'};
+    const labels = {draft:'Nháp', scheduled:'Đã lên lịch', upcoming:'Chưa mở nhận', open:'Đang nhận', closed:'Hết hạn', archived:'Đã lưu trữ', cancelled:'Đã hủy', deleted:'Đã xóa · lưu hồ sơ'};
     const format = iso => { if (!iso) return ''; const [date,time=''] = iso.split('T'), [year,month,day] = date.split('-'); return `${day}/${month}/${year} ${time.slice(0,5)}`.trim(); };
     let rounds = [], active = null, requestNumber = 0, loadError = '', timer;
     window.selectedReportRoundId = 'legacy';

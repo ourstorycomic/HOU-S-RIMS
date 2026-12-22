@@ -89,6 +89,15 @@ class SubmissionRound(db.Model):
     targets = db.relationship('SubmissionRoundTarget', back_populates='round', cascade='all, delete-orphan')
     documents = db.relationship('SubmissionRoundDocument', back_populates='round', cascade='all, delete-orphan')
 
+    @property
+    def is_deleted(self):
+        return self.status.startswith('deleted_')
+
+    @property
+    def lifecycle_status(self):
+        # Keep the archived/cancelled distinction when removing a round from the list.
+        return self.status.removeprefix('deleted_')
+
 class SubmissionRoundTarget(db.Model):
     __tablename__ = 'submission_round_targets'
     __table_args__ = (db.UniqueConstraint('round_id', 'topic_id', name='uq_submission_round_topic'),)
@@ -324,7 +333,7 @@ class Topic(db.Model):
         if self.status != 'approved':
             return False, 'Đề tài chưa được Khoa phê duyệt chính thức.'
         
-        subs = [sub for sub in self.submissions if not sub.round_link or sub.round_link.round.status not in ('draft', 'cancelled')]
+        subs = [sub for sub in self.submissions if not sub.round_link or sub.round_link.round.lifecycle_status not in ('draft', 'cancelled')]
         
         # 1. Đề cương chi tiết (outline)
         outline_subs = [s for s in subs if s.type == 'outline']
@@ -362,7 +371,7 @@ class Topic(db.Model):
                 return False, f'Báo cáo tiến độ bắt buộc "{milestone.name}" chưa được GVHD và Khoa duyệt.'
         from submission_rounds import completed, latest_submission
         for target in self.report_round_targets:
-            if target.round.required and target.round.status in ('published', 'archived'):
+            if target.round.required and target.round.lifecycle_status in ('published', 'archived'):
                 if not completed(latest_submission(target.round_id, self.id)):
                     return False, f'Chưa hoàn thành đợt nộp bắt buộc "{target.round.name}".'
         return True, 'Đủ điều kiện thành lập Hội đồng.'

@@ -60,12 +60,23 @@ Gửi email cần `MAIL_USERNAME`, `MAIL_PASSWORD` hợp lệ và `APP_BASE_URL`
 
 Để nâng cấp đúng những email công bố cũ còn chưa gửi sang mẫu đầy đủ, chạy `python scripts/upgrade_report_round_notices.py` để xem số lượng; thêm `--apply` để áp dụng sau sao lưu. Lệnh chỉ đối chiếu chính xác thư công bố cũ đang chờ và thông báo tương ứng, không tạo thêm thư hay gửi lại thư đã gửi.
 
-## Kiểm thử
+## Xóa đợt nộp báo cáo
+
+Khoa chỉ được xóa đợt thuộc đơn vị mình; Admin được quản lý toàn hệ thống. Biểu tượng thùng rác đỏ trên thẻ mở bản kiểm tra tác động: số nhóm, phiên bản bài nộp, tệp và hồ sơ còn chờ duyệt. Người thực hiện phải nhập lý do và gõ lại chính xác tên đợt. Nếu dữ liệu thay đổi sau khi mở hộp xác nhận, máy chủ yêu cầu kiểm tra lại.
+
+Xóa là gỡ khỏi danh sách làm việc, giữ dữ liệu phục vụ tra cứu. Đợt đang công bố phải được xác nhận hủy cùng lúc: dừng nhận/xét duyệt bài, dừng lịch nhắc; thông báo tài khoản và email hủy được xếp hàng cho sinh viên, GVHD liên quan. Thư triển khai/nhắc hạn còn chờ được ngừng gửi; thư đã gửi không bị thu hồi. Đợt nháp/chưa đến lịch công bố không phát thông báo; đợt đã hủy/lưu trữ không gửi lại thông báo hủy.
+
+Các trạng thái `deleted_draft`, `deleted_cancelled`, `deleted_archived` dùng cột trạng thái hiện có, không cần thêm cột. `lifecycle_status` giữ ý nghĩa hủy/lưu trữ: đợt hủy không ràng buộc nghiệm thu; kết quả và nghĩa vụ đã ghi nhận ở đợt lưu trữ vẫn được giữ nguyên. Tệp, phiên bản, yêu cầu tại thời điểm nộp, thông báo và audit được giữ; mọi cập nhật vào đợt đã xóa đều bị chặn. Không có thao tác xóa vật lý qua giao diện.
+
+`GET /api/submission-rounds/<id>/deletion-preview` trả thông tin tác động và token phiên kiểm tra; `DELETE /api/submission-rounds/<id>` yêu cầu `reason`, `confirm_name`, `token` và `confirm_cancel=true` nếu đợt còn công bố. Khóa đợt được dùng chung với luồng nộp/xét duyệt để tuần tự hóa thay đổi. Ghi trạng thái, audit và thông báo trong cùng giao dịch. Mục **Xem đợt đã xóa** dùng `include_deleted=1` cho người quản lý đúng phạm vi; sinh viên vẫn có thể chọn đợt đã có bài nộp để xem lại lịch sử.
+
+## Kiểm thử chức năng
 
 ```powershell
 .\.venv\Scripts\python.exe qa/check_submission_rounds.py
 .\.venv\Scripts\python.exe qa/check_report_mail.py
 .\.venv\Scripts\python.exe qa/check_report_issuance.py
+.\.venv\Scripts\python.exe qa/check_report_deletion.py
 .\.venv\Scripts\python.exe qa/check_communications.py
 ```
 
