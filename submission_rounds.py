@@ -361,8 +361,52 @@ def latest_active_type(topic_id, report_type):
 
 
 def completed(submission):
-    return bool(submission and submission.status == 'approved' and (
+    return bool(submission and submission.status == 'approved' and submission.faculty_status != 'revision_required' and (
         submission.round_link and submission.round_link.round.review_flow == 'mentor' or submission.faculty_status == 'approved'))
+
+
+def council_report_readiness(topic):
+    """Council admission requires explicit faculty approval of every announced target."""
+    if topic.status != 'approved':
+        return dict(eligible=False, reason='Đề tài chưa được Khoa phê duyệt chính thức.', rounds=[],
+                    round_count=0, faculty_approved_count=0)
+    targets = SubmissionRoundTarget.query.join(SubmissionRound).filter(
+        SubmissionRoundTarget.topic_id == topic.id,
+        SubmissionRound.status.in_(('published', 'archived', 'deleted_archived')),
+        SubmissionRound.publication_at <= now_local()).order_by(SubmissionRound.id).all()
+    if not targets:
+        return dict(eligible=False, reason='Chưa có đợt nộp báo cáo đã công bố áp dụng cho nhóm.', rounds=[],
+                    round_count=0, faculty_approved_count=0)
+    links = db.session.query(RoundSubmission, Submission).join(Submission,
+        RoundSubmission.submission_id == Submission.id).filter(RoundSubmission.topic_id == topic.id,
+        RoundSubmission.round_id.in_([target.round_id for target in targets])).order_by(
+            RoundSubmission.round_id, RoundSubmission.version.desc()).populate_existing().all()
+    latest = {}
+    for link, sub in links:
+        latest.setdefault(link.round_id, (link, sub))
+    rows, blockers = [], []
+    for target in targets:
+        entry = latest.get(target.round_id)
+        sub = entry[1] if entry else None
+        if not sub:
+            state, label = 'not_submitted', 'Chưa nộp báo cáo'
+        elif sub.status == 'revision_required' or sub.faculty_status == 'revision_required':
+            state, label = 'revision_required', 'Báo cáo đang bị yêu cầu chỉnh sửa'
+        elif sub.status != 'approved':
+            state, label = 'pending_mentor', 'Báo cáo chưa được GVHD phê duyệt'
+        elif sub.faculty_status != 'approved':
+            state, label = 'pending_faculty', 'Báo cáo chưa được Khoa phê duyệt'
+        else:
+            state, label = 'approved', 'Khoa đã phê duyệt'
+        rows.append(dict(round_id=target.round_id, name=target.round.name, state=state, label=label,
+                         submission_id=sub.id if sub else None, version=entry[0].version if entry else None))
+        if state != 'approved':
+            blockers.append(f'"{target.round.name}": {label.lower()}')
+    reason = 'Đủ điều kiện: Khoa đã duyệt báo cáo của tất cả đợt đã công bố áp dụng cho nhóm.'
+    if blockers:
+        reason = '; '.join(blockers[:3]) + (f'; và {len(blockers)-3} đợt chưa hoàn thành khác.' if len(blockers)>3 else '.')
+    return dict(eligible=not blockers, reason=reason, rounds=rows, round_count=len(rows),
+                faculty_approved_count=sum(row['state'] == 'approved' for row in rows))
 
 
 def effective_deadline(target, latest=None):
@@ -458,7 +502,7 @@ def save_file(file, namespace):
     return name, path
 
 
-def review_target(submission, user, data):
+def review_target(submission, user, data, *, faculty_confirmation=False):
     link = submission.round_link
     if not link:
         return None
@@ -468,7 +512,10 @@ def review_target(submission, user, data):
         abort(403, description='Bài nộp nằm ngoài phạm vi phụ trách.')
     if data.get('status') and user.id != submission.topic.mentor_id:
         abort(403, description='Bước xét duyệt chuyên môn do GVHD phụ trách thực hiện.')
-    if round.is_deleted or round.status in ('draft', 'cancelled', 'archived'):
+    archived_confirmation = (faculty_confirmation and round.status == 'archived' and round.review_flow == 'mentor'
+        and user.role.lower() in ('faculty', 'admin') and data.get('faculty_status') == 'approved'
+        and submission.status == 'approved' and submission.faculty_status == 'not_required')
+    if round.is_deleted or round.status in ('draft', 'cancelled') or (round.status == 'archived' and not archived_confirmation):
         raise ValueError('Đợt chưa công bố, đã hủy hoặc đã lưu trữ.')
     if latest_submission(round.id, submission.topic_id).id != submission.id:
         raise ValueError('Chỉ được xét duyệt phiên bản mới nhất của đợt nộp này.')

@@ -223,7 +223,7 @@ def independent_versions():
     response=req(client(10),'POST',f'/api/submissions/{sid}/review',json={'status':'approved'});expect(response,[200])
     assert response.json['submission']['faculty_status']=='not_required'
     assert req(client(20),'GET',f'/api/submission-rounds/{mentor_only}').json['targets'][0]['status']=='completed'
-    expect(req(client(20),'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[400])
+    expect(req(client(20),'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200])
 
 
 def deadlines_revision_extension():
@@ -241,7 +241,7 @@ def deadlines_revision_extension():
     # With repeat submissions enabled, private extension overrides the closed round.
     round.allow_resubmission=True;db.session.commit();expect(upload(rid),[201])
     expect(req(client(20),'POST',f'/api/submission-rounds/{rid}/state',json={'status':'cancelled','reason':'QA hủy đợt triển khai'}),[200])
-    expect(upload(rid),[400]);assert db.session.get(Topic,1).check_council_eligibility()[0]
+    expect(upload(rid),[400]);assert not db.session.get(Topic,1).check_council_eligibility()[0]
 
 
 def late_and_future():
@@ -257,7 +257,7 @@ def cancelled_outline():
     expect(upload(rid,kind='outline'),[201])
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
     expect(req(client(20),'POST',f'/api/submission-rounds/{rid}/state',json={'status':'cancelled','reason':'QA thay kế hoạch đề cương'}),[200])
-    assert db.session.get(Topic,1).check_council_eligibility()[0]
+    assert not db.session.get(Topic,1).check_council_eligibility()[0]
     final=make(report_type='final')
     expect(upload(final,kind='final'),[201])
 

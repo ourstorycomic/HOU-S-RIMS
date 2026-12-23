@@ -43,9 +43,11 @@ function selectSubmissionType(type) {
         if (pill.getAttribute('data-type') === type) {
             pill.classList.remove('btn-light', 'text-muted');
             pill.classList.add('btn-primary', 'active', 'shadow-sm');
+            if(pill.getAttribute('role')==='tab')pill.setAttribute('aria-selected','true');
         } else {
             pill.classList.remove('btn-primary', 'active', 'shadow-sm');
             pill.classList.add('btn-light', 'text-muted');
+            if(pill.getAttribute('role')==='tab')pill.setAttribute('aria-selected','false');
         }
     });
 
@@ -258,7 +260,7 @@ async function submitCurrentReport() {
     } finally {
         if (submitBtn) {
             submitBtn.disabled = typeof reportRoundSubmissionError === 'function' && !!reportRoundSubmissionError();
-            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Xác nhận Nộp tài liệu';
+            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Xác nhận nộp';
         }
     }
 }
@@ -295,12 +297,12 @@ async function renderSubmissionHistory(topicId, filterType = null) {
         if (items.length === 0) {
             const config = SUBMISSION_TYPE_CONFIG[filterType] || {};
             listEl.innerHTML = `
-                <div class="text-center py-5 px-3 text-muted">
+                <div class="submission-history-empty text-center text-muted">
                     <div class="bg-light rounded-circle d-inline-flex p-3 mb-3 text-secondary">
                         <i class="fa-solid fa-folder-open fs-2 opacity-50"></i>
                     </div>
                     <h6 class="fw-bold text-dark mb-1">Chưa có bài nộp nào</h6>
-                    <p class="small text-muted mb-0">Chưa có bài nộp cho mục <strong>${config.badge || 'này'}</strong> trong lịch sử đang xem. Chọn đợt đã mở và đủ điều kiện ở khung bên trái để nộp hồ sơ.</p>
+                    <p class="small text-muted mb-0">Phiên bản đã gửi và phản hồi cho <strong>${config.badge || 'mục này'}</strong> sẽ hiển thị tại đây.</p>
                 </div>
             `;
             return;

@@ -12,6 +12,9 @@
     function setButton() {
         const button = document.getElementById('btn-submit-report');
         if (button) { button.disabled = !!window.reportRoundSubmissionError(); button.title = window.reportRoundSubmissionError(); }
+        const input=document.getElementById('submission-file-input');
+        if(input)input.disabled=!!window.reportRoundSubmissionError();
+        document.getElementById('submission-dropzone')?.setAttribute('aria-disabled',String(!!window.reportRoundSubmissionError()));
         const message = document.getElementById('round-availability-message');
         if(message){message.textContent=window.reportRoundSubmissionError();message.classList.toggle('d-none',!window.reportRoundSubmissionError());}
     }
@@ -25,7 +28,12 @@
         if (!active) {
             guidance.innerHTML = `<p class="small text-muted mb-0">${esc(window.reportRoundSubmissionError())}</p>`; files.replaceChildren(); setButton(); return;
         }
-        guidance.innerHTML = `<div class="d-flex flex-wrap gap-2 mb-2"><span class="badge ${active.state==='open'?'bg-success':'bg-secondary'}">${esc(labels[active.state])}</span>${active.required?'<span class="badge bg-warning-subtle text-dark">Bắt buộc</span>':''}<span class="badge bg-primary-subtle text-primary">Yêu cầu bản ${active.revision}</span></div><p class="small mb-1">Nhận từ <strong>${esc(format(active.opens_at))}</strong></p><p class="small">Hạn nộp: <strong>${esc(format(active.effective_deadline))}</strong> (giờ Việt Nam)</p>${active.revision_deadline?`<p class="small">Hạn chỉnh sửa: ${esc(format(active.revision_deadline))}</p>`:''}<button type="button" class="btn btn-sm btn-outline-primary mb-2" onclick="Communications.openRound(${Number(active.id)})">Xem thông báo chi tiết</button><div id="round-availability-message" class="alert alert-warning small p-2 mb-0 ${active.submission_error?'':'d-none'}">${esc(active.submission_error || '')}</div>${active.allow_late?'<p class="small text-warning-emphasis mt-2 mb-0">Đợt cho phép nhận bài muộn; hệ thống ghi nhận thời điểm nộp thực tế.</p>':''}`;
+        guidance.innerHTML = `<div class="submission-round-badges"><span class="badge ${active.state==='open'?'bg-success':'bg-secondary'}">${esc(labels[active.state])}</span>${active.required?'<span class="badge bg-warning-subtle text-dark">Bắt buộc</span>':''}<span class="badge bg-primary-subtle text-primary">Yêu cầu bản ${active.revision}</span></div>
+            <div class="submission-round-dates"><span>Nhận từ ${esc(format(active.opens_at))}</span><span>Hạn nộp <strong>${esc(format(active.effective_deadline))}</strong> · giờ Việt Nam</span>${active.revision_deadline?`<span>Hạn sửa ${esc(format(active.revision_deadline))}</span>`:''}</div>
+            <button type="button" class="btn btn-sm btn-outline-primary submission-round-detail" onclick="Communications.openRound(${Number(active.id)})">Thông báo chi tiết</button>
+            <div id="round-availability-message" class="alert alert-warning small p-2 ${active.submission_error?'':'d-none'}">${esc(active.submission_error || '')}</div>
+            ${active.allow_late?'<p class="small text-warning-emphasis submission-late-note">Cho phép nộp muộn; thời điểm nộp thực tế được ghi nhận.</p>':''}`;
+
         const main = active.file_requirements.find(item=>item.key==='main');
         document.getElementById('submission-file-input').accept = main.extensions.map(ext=>'.'+ext).join(',');
         const meta = document.getElementById('submission-file-meta');

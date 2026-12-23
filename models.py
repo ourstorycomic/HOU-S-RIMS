@@ -321,60 +321,13 @@ class Topic(db.Model):
     meetings = db.relationship('Meeting', backref='topic', lazy=True)
     milestones = db.relationship('Milestone', backref='topic', lazy=True)
 
+    def council_report_readiness(self):
+        from submission_rounds import council_report_readiness
+        return council_report_readiness(self)
+
     def check_council_eligibility(self):
-        """
-        Kiểm tra điều kiện thành lập Hội đồng nghiệm thu:
-        1. Đề tài status == 'approved' (đã được duyệt chính thức)
-        2. Nhóm đã nộp Đề cương chi tiết ('outline') và Báo cáo tổng kết ('final')
-        3. Cả 2 tài liệu phải có bản mới nhất được GVHD duyệt (status == 'approved')
-           và được Khoa duyệt (faculty_status == 'approved').
-           Nếu Khoa yêu cầu sửa lại (revision_required) hoặc chưa duyệt (pending), đề tài không đủ điều kiện.
-        """
-        if self.status != 'approved':
-            return False, 'Đề tài chưa được Khoa phê duyệt chính thức.'
-        
-        subs = [sub for sub in self.submissions if not sub.round_link or sub.round_link.round.lifecycle_status not in ('draft', 'cancelled')]
-        
-        # 1. Đề cương chi tiết (outline)
-        outline_subs = [s for s in subs if s.type == 'outline']
-        if not outline_subs:
-            return False, 'Chưa nộp Đề cương chi tiết.'
-        latest_outline = max(outline_subs, key=lambda s: (s.submitted_at or datetime.min, s.id or 0))
-        if latest_outline.status != 'approved':
-            return False, 'Đề cương chi tiết chưa được GVHD phê duyệt đạt.'
-        if latest_outline.faculty_status == 'revision_required':
-            return False, 'Đề cương chi tiết đang bị Khoa yêu cầu sửa lại.'
-        if not (latest_outline.round_link and latest_outline.round_link.round.review_flow == 'mentor') and latest_outline.faculty_status != 'approved':
-            return False, 'Đề cương chi tiết đang chờ Khoa phê duyệt.'
-
-        # 2. Báo cáo tổng kết (final)
-        final_subs = [s for s in subs if s.type == 'final']
-        if not final_subs:
-            return False, 'Chưa nộp Báo cáo tổng kết.'
-        latest_final = max(final_subs, key=lambda s: (s.submitted_at or datetime.min, s.id or 0))
-        if latest_final.status != 'approved':
-            return False, 'Báo cáo tổng kết chưa được GVHD phê duyệt đạt.'
-        if latest_final.faculty_status == 'revision_required':
-            return False, 'Báo cáo tổng kết đang bị Khoa yêu cầu sửa lại.'
-        if not (latest_final.round_link and latest_final.round_link.round.review_flow == 'mentor') and latest_final.faculty_status != 'approved':
-            return False, 'Báo cáo tổng kết đang chờ Khoa phê duyệt.'
-
-        for milestone in self.milestones:
-            if SubmissionRoundTarget.query.filter_by(topic_id=self.id, milestone_id=milestone.id).first():
-                continue
-            policy = db.session.get(MilestonePolicy, milestone.id)
-            if not policy or not policy.required:
-                continue
-            reports = [s for s in subs if s.type == 'progress' and s.milestone_id == milestone.id]
-            latest = max(reports, key=lambda s: (s.version or 1, s.submitted_at or datetime.min)) if reports else None
-            if not latest or latest.status != 'approved' or latest.faculty_status != 'approved':
-                return False, f'Báo cáo tiến độ bắt buộc "{milestone.name}" chưa được GVHD và Khoa duyệt.'
-        from submission_rounds import completed, latest_submission
-        for target in self.report_round_targets:
-            if target.round.required and target.round.lifecycle_status in ('published', 'archived'):
-                if not completed(latest_submission(target.round_id, self.id)):
-                    return False, f'Chưa hoàn thành đợt nộp bắt buộc "{target.round.name}".'
-        return True, 'Đủ điều kiện thành lập Hội đồng.'
+        readiness = self.council_report_readiness()
+        return readiness['eligible'], readiness['reason']
 
 class TopicRegistration(db.Model):
     __tablename__ = 'topic_registrations'

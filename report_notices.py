@@ -31,6 +31,7 @@ def notice_body(round, title='Triển khai đợt nộp báo cáo', detail='', r
 <h4>Nội dung cần báo cáo</h4><div>{report_text_html(round.content_requirements)}</div>
 <h4>Hồ sơ cần nộp</h4><ul>{files}</ul>
 <p>Luồng duyệt: {'GVHD' if round.review_flow == 'mentor' else 'GVHD → Khoa'}. {'' if cancelled else 'Đợt bắt buộc để đủ điều kiện nghiệm thu.' if round.required else 'Đợt bổ sung.'}</p>
+{'' if cancelled else '<p>Điều kiện vào hội đồng: bản báo cáo mới nhất ở tất cả đợt đã công bố áp dụng cho nhóm phải được GVHD và Khoa phê duyệt.</p>'}
 <div class="report-round-documents"><h4>Văn bản hướng dẫn &amp; mẫu báo cáo</h4>{attachments or '<p>Thực hiện theo yêu cầu mô tả của đợt.</p>'}</div>
 <p><strong>Hỗ trợ:</strong> {escape(round.contact)}</p>
 <p><a class="report-round-action" href="{link}?round_id={round.id}">{'Mở đợt nộp báo cáo' if role.lower() == 'student' else 'Xem yêu cầu và hồ sơ hướng dẫn'}</a></p>

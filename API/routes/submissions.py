@@ -480,9 +480,8 @@ def faculty_review_submission(sub_id):
     data = request.get_json() or {}
     from submission_rounds import review_target
     from security import current_user
-    review_target(sub, current_user(), data)
-    if sub.round_link and sub.round_link.round.review_flow == 'mentor':
-        return jsonify(error='Đợt này hoàn tất ở bước GVHD duyệt; không cần duyệt cấp Khoa.'), 400
+    review_target(sub, current_user(), {**data, 'faculty_status':data.get('faculty_status') or 'approved'},
+                  faculty_confirmation=True)
     
     new_status = data.get('faculty_status') or 'approved' # 'approved', 'revision_required'
     feedback_text = (data.get('faculty_feedback') or '').strip()

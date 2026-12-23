@@ -27,13 +27,15 @@ GVHD xem yêu cầu và tệp bổ sung tại `/lecturer/progress`. Các bản m
 
 ## Dữ liệu và chính sách
 
+Trang sinh viên dùng chung một bố cục cho `/student/submit` và phần chuyển tab trong cổng sinh viên. Thông tin đợt nằm phía trên, tệp và nút xác nhận ở khu vực chính; lịch sử có chiều cao theo nội dung và vùng cuộn riêng khi có nhiều phiên bản. Ghi chú cùng liên kết bổ trợ được mở theo nhu cầu, giữ đầy đủ trình soạn thảo văn bản. Nút nộp bám đáy vùng thao tác khi nội dung dài; trên điện thoại các phần xếp thành một cột.
+
 - Một đợt nộp thuộc một đợt NCKH và một loại báo cáo; danh sách đề tài áp dụng được lưu cụ thể.
 - Các bảng mới: `submission_rounds`, `submission_round_targets`, `submission_round_documents`, `round_submissions`, `submission_files`, `submission_round_notices`.
 - Bảng `submissions` cũ được giữ nguyên cấu trúc. Liên kết đợt, phiên bản độc lập, thời điểm nộp muộn và ảnh chụp yêu cầu được lưu ở `round_submissions`.
 - Tệp mới dùng mã kho tương đối, được tải qua endpoint kiểm tra quyền. Hướng dẫn ngừng áp dụng vẫn giữ để tra cứu lịch sử.
 - Đợt đã công bố cần lý do khi chỉnh sửa; loại báo cáo, phạm vi và luồng duyệt được cố định. Khi đã có bài nộp, không đổi cấu trúc hồ sơ; cập nhật hướng dẫn bằng văn bản hoặc tạo đợt mới.
 - Hạn đăng ký NCKH không ghi đè hạn nhận của đợt báo cáo. Ngoại lệ gia hạn/chỉnh sửa áp dụng riêng từng nhóm.
-- “Đã nộp” và “Hoàn thành xét duyệt” là hai trạng thái khác nhau. Điều kiện nghiệm thu kiểm tra tất cả đợt bắt buộc chưa bị hủy, theo đúng luồng duyệt của từng đợt.
+- “Đã nộp” và “Hoàn thành xét duyệt” là hai trạng thái khác nhau. Điều kiện vào hội đồng kiểm tra bản nộp mới nhất được GVHD và Khoa phê duyệt ở tất cả đợt đã công bố áp dụng cho nhóm, bỏ qua đợt hủy.
 - Dữ liệu `progress_rounds` cũ được chuyển sang mô hình mới bằng liên kết, không sao chép hoặc xóa bài nộp. Quá trình chuyển không gửi lại thông báo công bố cũ.
 
 ## Cập nhật cơ sở dữ liệu
@@ -60,7 +62,15 @@ Gửi email cần `MAIL_USERNAME`, `MAIL_PASSWORD` hợp lệ và `APP_BASE_URL`
 
 Để nâng cấp đúng những email công bố cũ còn chưa gửi sang mẫu đầy đủ, chạy `python scripts/upgrade_report_round_notices.py` để xem số lượng; thêm `--apply` để áp dụng sau sao lưu. Lệnh chỉ đối chiếu chính xác thư công bố cũ đang chờ và thông báo tương ứng, không tạo thêm thư hay gửi lại thư đã gửi.
 
-## Xóa đợt nộp báo cáo
+## Điều kiện đưa nhóm vào hội đồng
+
+Danh sách xét hội đồng lấy từ các đợt báo cáo đã công bố và áp dụng cho đúng đề tài/nhóm. Mọi đợt trong danh sách này đều phải có phiên bản bài nộp mới nhất được GVHD và Khoa phê duyệt (`status=approved`, `faculty_status=approved`), kể cả đợt bổ sung không đánh dấu bắt buộc. Không dùng bài nộp cũ, bài của nhóm khác hoặc trạng thái `not_required` để thay cho quyết định cấp Khoa. Không có đợt đã công bố áp dụng thì chưa đủ điều kiện; không cố định phải có riêng loại đề cương và tổng kết khi kế hoạch chưa triển khai các loại đó.
+
+Đợt nháp, lịch chưa đến thời điểm công bố và đợt hủy không được tính. Hồ sơ đã lưu trữ, kể cả đợt lưu trữ đã gỡ khỏi danh sách, vẫn giữ kết quả khi xét. Đợt chỉ có GVHD duyệt vẫn cần Khoa xác nhận riêng trước khi vào hội đồng; với đợt loại này đã lưu trữ và còn trạng thái `not_required`, Khoa chỉ được bổ sung quyết định phê duyệt, không sửa hoặc yêu cầu nộp lại hồ sơ đã khóa. Đợt đã xóa giữ nguyên chế độ chỉ tra cứu.
+
+Tạo mới, sửa thành phần đề tài và gom nhóm tự động đều dùng chung phép kiểm tra trên máy chủ. Lúc lưu hội đồng, máy chủ khóa và đọc lại các đợt liên quan trước khi kiểm tra để không dựa vào trạng thái cũ từ giao diện. Form hội đồng hiển thị số đợt đã được Khoa duyệt và danh sách nhóm chưa đủ điều kiện kèm lý do.
+
+## Lưu và tra cứu đợt đã xóa
 
 Khoa chỉ được xóa đợt thuộc đơn vị mình; Admin được quản lý toàn hệ thống. Biểu tượng thùng rác đỏ trên thẻ mở bản kiểm tra tác động: số nhóm, phiên bản bài nộp, tệp và hồ sơ còn chờ duyệt. Người thực hiện phải nhập lý do và gõ lại chính xác tên đợt. Nếu dữ liệu thay đổi sau khi mở hộp xác nhận, máy chủ yêu cầu kiểm tra lại.
 
@@ -77,6 +87,7 @@ Các trạng thái `deleted_draft`, `deleted_cancelled`, `deleted_archived` dùn
 .\.venv\Scripts\python.exe qa/check_report_mail.py
 .\.venv\Scripts\python.exe qa/check_report_issuance.py
 .\.venv\Scripts\python.exe qa/check_report_deletion.py
+.\.venv\Scripts\python.exe qa/check_council_reports.py
 .\.venv\Scripts\python.exe qa/check_communications.py
 ```
 

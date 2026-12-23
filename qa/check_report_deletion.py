@@ -61,7 +61,7 @@ def publication_cancels_and_retains_evidence():
     round=db.session.get(SubmissionRound,rid)
     assert round.status=='deleted_cancelled' and Notification.query.count()==before+3
     assert SubmissionRoundNotice.query.filter_by(round_id=rid,event_key='delete:cancelled').count()==3
-    assert db.session.get(Topic,1).check_council_eligibility()[0]
+    assert not db.session.get(Topic,1).check_council_eligibility()[0]
     assert db.session.get(Submission,sid) and db.session.get(RoundSubmission,sid)==link and path.exists()
     assert db.session.get(SubmissionFile,files[0].id)
     for url in (document['url'],f'/api/submission-rounds/files/{files[0].id}/download',f'/api/submission-rounds/{rid}'):

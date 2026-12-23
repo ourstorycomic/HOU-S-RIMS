@@ -189,7 +189,9 @@ def council():
         Batch.academic_year == current_year,
         Topic.status == 'approved'
     ).all()
-    return render_template('faculty/council.html', councils=councils, mentors=mentors, active_batch=active_batch, topics=topics)
+    eligibility_by_topic = {topic.id: topic.council_report_readiness() for topic in topics}
+    return render_template('faculty/council.html', councils=councils, mentors=mentors, active_batch=active_batch,
+                           topics=topics, eligibility_by_topic=eligibility_by_topic)
 
 @faculty_bp.route('/rubric')
 def rubric():
