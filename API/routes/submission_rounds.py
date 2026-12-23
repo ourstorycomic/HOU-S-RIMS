@@ -116,6 +116,29 @@ def options():
         mentor_name=topic.mentor.full_name if topic.mentor else '') for topic in topics])
 
 
+@submission_rounds_bp.route('/review-options')
+def faculty_review_options():
+    from faculty_report_reviews import options as review_options
+    user = staff()
+    return jsonify(options=review_options(user, review_topic_argument(), request.args.get('report_type')))
+
+
+@submission_rounds_bp.route('/review-workbench')
+def faculty_review_workbench():
+    from faculty_report_reviews import workbench
+    user = staff()
+    return jsonify(workbench(user, request.args.get('key', ''), review_topic_argument()))
+
+
+def review_topic_argument():
+    if 'topic_id' not in request.args:
+        return None
+    value = request.args.get('topic_id', type=int)
+    if value is None or value <= 0:
+        raise ValueError('Mã đề tài không hợp lệ.')
+    return value
+
+
 @submission_rounds_bp.route('', methods=['GET', 'POST'])
 def rounds():
     user = current_user()

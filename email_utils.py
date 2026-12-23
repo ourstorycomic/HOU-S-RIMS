@@ -9,7 +9,7 @@ from email import encoders
 
 def send_notification_email(to_email, subject, content, html_content=None, attachment_paths=None):
     from communications import email_document
-    html_content=email_document(subject,content,html_content,attachment_paths)
+    html_content=email_document(subject,content,html_content,attachment_paths,inline_images=True)
     # Cấu hình email tại đây hoặc qua biến môi trường
     SMTP_SERVER = 'smtp.gmail.com'
     SMTP_PORT = 587
@@ -40,7 +40,17 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
         if html_content:
             alt_part.attach(MIMEText(html_content, 'html', 'utf-8'))
             
-        msg.attach(alt_part)
+        related_part = MIMEMultipart('related')
+        related_part.attach(alt_part)
+        from pathlib import Path
+        from email.mime.image import MIMEImage
+        logo_path = Path(__file__).resolve().parent / 'static' / 'assets' / 'images' / 'logo.png'
+        if logo_path.is_file():
+            logo = MIMEImage(logo_path.read_bytes(), _subtype='png')
+            logo.add_header('Content-ID', '<hou-school-logo>')
+            logo.add_header('Content-Disposition', 'inline', filename='hou-logo.png')
+            related_part.attach(logo)
+        msg.attach(related_part)
             
         # Attach files if provided
         if attachment_paths:

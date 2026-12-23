@@ -4,9 +4,10 @@ from lxml import html
 from document_names import attachment_label, readable_filename
 
 
-def render_email(view, base_url, attachment_paths=None):
+def render_email(view, base_url, attachment_paths=None, *, brand_image_url=None):
     from communications import plain
     absolute = lambda url: base_url + url if url.startswith('/') else url
+    brand_image_url = brand_image_url or base_url + '/static/assets/images/logo.png'
     summary = view.get('email_summary') or {}
     root = html.fragment_fromstring(view['body_html'], create_parent='div')
     for node in list(root.xpath('.//p')):
@@ -72,16 +73,24 @@ def render_email(view, base_url, attachment_paths=None):
     subtitle = summary.get('context') or view['sender']
     preheader = f'{title} · Hạn nộp {deadline}' if deadline else view['summary'][:140]
     return f'''<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{escape(view['title'])}</title>
-<style>body{{margin:0!important;padding:0!important}}@media only screen and (max-width:600px){{.email-outer{{padding:12px 8px!important}}.email-pad{{padding-left:20px!important;padding-right:20px!important}}.email-hero-title{{font-size:25px!important}}.email-cta{{display:block!important;text-align:center!important}}}}</style></head>
+<style>body{{margin:0!important;padding:0!important}}@media only screen and (max-width:600px){{.email-outer{{padding:12px 8px!important}}.email-pad{{padding-left:20px!important;padding-right:20px!important}}.email-hero-title{{font-size:25px!important}}.email-watermark{{display:none!important;width:0!important}}.email-brand-subtitle{{font-size:11px!important}}.email-cta{{display:block!important;text-align:center!important}}}}</style></head>
 <body style="margin:0;background:#edf2f8;color:#26364b;font-family:Arial,Helvetica,sans-serif;">
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;font-size:1px;line-height:1px;color:#edf2f8;">{escape(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#edf2f8"><tr><td class="email-outer" align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #dce6f3;border-radius:12px;overflow:hidden;">
-<tr><td class="email-pad" bgcolor="#114ca8" style="padding:28px 32px 30px;background:#114ca8;background-image:linear-gradient(115deg,#123e8b,#1266cf);border-bottom:5px solid #31c5ef;border-radius:11px 11px 0 0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:20px;font-weight:700;letter-spacing:.3px;color:#ffffff;">HOU <span style="font-weight:400;color:#bfdbfe;">S-RIMS</span></td><td align="right" style="font-size:10px;font-weight:700;letter-spacing:1px;color:#c5eaff;">NCKH SINH VIÊN</td></tr></table>
-<div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#bceaff;margin-top:30px;text-transform:uppercase;">{escape(view['category'])}</div>
-<h1 class="email-hero-title" style="font-size:29px;line-height:1.3;font-weight:700;color:#ffffff;margin:10px 0 13px;">{escape(title)}</h1>
-<p style="font-size:13px;line-height:1.7;color:#d9eaff;margin:0;">{escape(subtitle)}</p></td></tr>
+<tr><td class="email-pad" bgcolor="#103d78" style="padding:24px 32px 28px;background:#103d78;background-image:linear-gradient(115deg,#10366d,#075c99);border-bottom:5px solid #37c8eb;border-radius:11px 11px 0 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="62" valign="middle"><img src="{escape(brand_image_url,quote=True)}" width="48" height="57" alt="Biểu trưng Trường Đại học Mở Hà Nội" style="display:block;width:48px;height:57px;border:0;"></td>
+<td valign="middle"><div style="font-size:15px;font-weight:700;line-height:1.6;letter-spacing:.2px;color:#ffffff;">TRƯỜNG ĐẠI HỌC MỞ HÀ NỘI</div><div class="email-brand-subtitle" style="font-size:12px;line-height:1.7;color:#d9f3ff;">HANOI OPEN UNIVERSITY · HOU S-RIMS</div></td>
+</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;"><tr><td valign="middle" style="color:#ffffff;overflow-wrap:anywhere;">
+<div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#c6f0ff;text-transform:uppercase;">{escape(view['category'])}</div>
+<h1 class="email-hero-title" style="font-size:29px;line-height:1.35;font-weight:700;color:#ffffff;margin:9px 0 12px;">{escape(title)}</h1>
+<p style="font-size:13px;line-height:1.75;color:#edf8ff;margin:0;">{escape(subtitle)}</p>
+<p style="font-size:12px;line-height:1.7;color:#d9f3ff;margin:12px 0 0;">Đơn vị thông báo: <strong style="color:#ffffff;">{escape(view['sender'])}</strong></p>
+</td><td class="email-watermark" width="155" align="right" valign="middle" style="width:155px;padding-left:12px;">
+<img src="{escape(brand_image_url,quote=True)}" width="142" alt="" role="presentation" style="display:block;width:142px;max-width:100%;height:auto;opacity:.22;border:0;">
+</td></tr></table></td></tr>
 {deadline_box}
 <tr><td class="email-pad" style="padding:24px 32px 30px;font-size:16px;line-height:1.75;color:#26364b;overflow-wrap:anywhere;">{body}{attachments}{action}</td></tr>
 <tr><td class="email-pad" bgcolor="#10243e" style="padding:26px 32px;border-top:4px solid #31c5ef;border-radius:0 0 11px 11px;">

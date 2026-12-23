@@ -138,8 +138,9 @@ def notification_record(notification):
         created_at_iso=timestamp.replace(tzinfo=timezone.utc).isoformat() if timestamp else '',
         presentation=presentation(notification.content))
 
-def email_document(subject,content,html_content=None,attachment_paths=None):
+def email_document(subject,content,html_content=None,attachment_paths=None,*,inline_images=False):
     source=html_content or ''.join('<p>'+escape(line)+'</p>' for line in str(content or '').splitlines() if line.strip())
     view=presentation(source,subject=subject)
     from email_layout import render_email
-    return render_email(view,os.getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/'),attachment_paths)
+    return render_email(view,os.getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/'),attachment_paths,
+                        brand_image_url='cid:hou-school-logo' if inline_images else None)

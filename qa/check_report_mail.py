@@ -60,6 +60,10 @@ def scoped_delivery():
         parts=list(message.walk())
         assert any(part.get_content_type()=='text/plain' for part in parts)
         assert any(part.get_content_type()=='text/html' and 'Nội dung cần báo cáo' in part.get_payload(decode=True).decode() for part in parts)
+        images=[part for part in parts if part.get_content_type()=='image/png']
+        assert len(images)==1 and images[0]['Content-ID']=='<hou-school-logo>'
+        markup=next(part.get_payload(decode=True).decode() for part in parts if part.get_content_type()=='text/html')
+        assert 'cid:hou-school-logo' in markup and 'http://127.0.0.1:5000/static/assets/images/logo.png' not in markup
     unrelated=OutgoingEmail.query.filter_by(recipient='other@example.invalid').one()
     assert unrelated.status=='pending' and unrelated.attempts==0
     assert delivery_status(db.session.get(SubmissionRound,rid))['counts']==dict(pending=0,processing=0,sent=3,failed=0)
@@ -154,7 +158,8 @@ def readable_report_design():
     expect(req(client(3),'GET',doc['url']),[403])
     email=req(client(20),'GET',f'/api/submission-rounds/{rid}/email-preview');expect(email,[200])
     markup=email.get_data(as_text=True)
-    assert 'HẠN NỘP BÁO CÁO' in markup and '#114ca8' in markup and 'max-width:640px' in markup and '@media' in markup
+    assert 'HẠN NỘP BÁO CÁO' in markup and '#103d78' in markup and 'max-width:640px' in markup and '@media' in markup
+    assert 'TRƯỜNG ĐẠI HỌC MỞ HÀ NỘI' in markup and 'email-watermark' in markup and '/static/assets/images/logo.png' in markup
     assert 'Tải tài liệu' in markup and 'Mẫu đề cương chi tiết.xlsx' in markup and original not in markup
     assert 'rgb(40, 45, 51)' not in markup and 'rgb(223, 226, 231)' not in markup
     # An old notice also becomes readable on display, without modifying its text or creating mail.
@@ -165,12 +170,41 @@ def readable_report_design():
     preview=QA/'tmp'/'report-email-preview.html';preview.parent.mkdir(exist_ok=True);preview.write_text(markup,encoding='utf-8')
 
 
+def embedded_brand_keeps_documents_and_content():
+    rid=make(name='QA Báo cáo tổng kết với đầy đủ nội dung triển khai',description='<p>QA Nội dung thông báo đầy đủ.</p>',
+        content_requirements='<ol><li>QA Kết quả nghiên cứu</li><li>QA Tài liệu minh chứng</li></ol>')
+    round=db.session.get(SubmissionRound,rid)
+    attachment=QA/'tmp'/'QA-Minh-chung.txt';attachment.parent.mkdir(exist_ok=True);attachment.write_text('QA attachment',encoding='utf-8')
+    messages=[]
+    class SMTP:
+        def starttls(self):pass
+        def login(self,*args):pass
+        def send_message(self,message):messages.append(message)
+        def quit(self):pass
+    body=notice_body(round)
+    with patch.dict(os.environ,{'MAIL_USERNAME':'qa@example.invalid','MAIL_PASSWORD':'qa_fake'}),patch('smtplib.SMTP',return_value=SMTP()):
+        assert REAL_SEND_NOTIFICATION_EMAIL('qa@example.invalid','QA Branded report',notice_plain(body),body,[str(attachment)])
+    assert len(messages)==1 and messages[0].get_content_type()=='multipart/mixed'
+    parts=list(messages[0].walk())
+    assert any(part.get_content_type()=='multipart/related' for part in parts)
+    image=next(part for part in parts if part.get_content_type()=='image/png')
+    assert image.get_payload(decode=True)==(ROOT/'static'/'assets'/'images'/'logo.png').read_bytes()
+    assert image.get_content_disposition()=='inline'
+    assert any(part.get_content_disposition()=='attachment' and part.get_filename()=='QA-Minh-chung.txt' for part in parts)
+    markup=next(part.get_payload(decode=True).decode() for part in parts if part.get_content_type()=='text/html')
+    for expected in (round.name,'QA Nội dung thông báo đầy đủ.','QA Kết quả nghiên cứu','QA Tài liệu minh chứng',
+                     'HẠN NỘP BÁO CÁO','Đơn vị thông báo:','Hồ sơ cần nộp','Hỗ trợ:'):
+        assert expected in markup,expected
+    assert markup.count('src="cid:hou-school-logo"')==2
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
         for name,fn in [('formatted announcements reach students and mentors',formatted_announcement),('scoped SMTP delivers only report email once',scoped_delivery),
                         ('SMTP failures retry and become visible',retry_failed_delivery),('upgrade only exact unsent legacy notices',legacy_queue_upgrade),
                         ('new attachments appear in update email',new_attachment_in_email),('read notifications persist beyond sync limit',archived_notifications),
-                        ('readable text branded email and business attachment names',readable_report_design)]:case(name,fn)
+                        ('readable text branded email and business attachment names',readable_report_design),
+                        ('embedded school branding preserves full content and attachments',embedded_brand_keeps_documents_and_content)]:case(name,fn)
     print(json.dumps({'checks':len(RESULTS),'requests':len(REQUESTS),'failures':[{key:row.get(key) for key in ('name','error','trace')} for row in RESULTS if row['status']!='PASS']},ensure_ascii=True))
     sys.exit(0 if all(row['status']=='PASS' for row in RESULTS) else 1)

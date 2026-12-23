@@ -477,26 +477,41 @@ def faculty_review_submission(sub_id):
         return jsonify({"success": False, "message": "Chỉ Quản trị Khoa mới có quyền phê duyệt cấp Khoa."}), 403
 
     sub = Submission.query.get_or_404(sub_id)
-    data = request.get_json() or {}
-    from submission_rounds import review_target
     from security import current_user
-    review_target(sub, current_user(), {**data, 'faculty_status':data.get('faculty_status') or 'approved'},
-                  faculty_confirmation=True)
-    
-    new_status = data.get('faculty_status') or 'approved' # 'approved', 'revision_required'
-    feedback_text = (data.get('faculty_feedback') or '').strip()
-    approve_topic_flag = data.get('approve_topic', True)
-
+    from submission_rounds import topic_in_scope
+    if not topic_in_scope(current_user(), sub.topic):
+        from flask import abort
+        abort(403, description='Hồ sơ không thuộc đơn vị Khoa phụ trách.')
+    data = request.get_json() or {}
+    from html_safety import report_text_html
+    new_status = data.get('faculty_status') or 'approved'
+    raw_feedback = data.get('faculty_feedback') or ''
     if new_status not in ('approved','revision_required'):
         return jsonify(error='Trạng thái duyệt cấp Khoa không hợp lệ.'), 400
+    if not isinstance(raw_feedback, str) or len(raw_feedback) > 10000:
+        return jsonify(error='Nhận xét phải là văn bản, tối đa 10.000 ký tự.'), 400
+    feedback_text = report_text_html(raw_feedback)
     if new_status == 'revision_required' and not feedback_text:
         return jsonify(error='Vui lòng nhập nội dung cần chỉnh sửa.'), 400
+    from submission_rounds import review_target
+    from security import current_user
+    review_target(sub, current_user(), {**data, 'faculty_status':new_status}, faculty_confirmation=True)
+    if not sub.round_link:
+        sub = Submission.query.filter_by(id=sub_id).populate_existing().with_for_update().one()
+    from faculty_report_reviews import review_token
+    if 'review_token' in data and data['review_token'] != review_token(sub):
+        from flask import abort
+        abort(409, description='Hồ sơ vừa được xử lý hoặc thay đổi. Làm mới danh sách trước khi duyệt.')
     from submission_rounds import latest_submission
     latest = latest_submission(sub.round_link.round_id, sub.topic_id) if sub.round_link else Submission.query.filter_by(topic_id=sub.topic_id,type=sub.type,milestone_id=sub.milestone_id).order_by(Submission.version.desc(),Submission.id.desc()).first()
     if latest.id != sub.id or sub.status != 'approved':
         return jsonify(error='Chỉ duyệt phiên bản mới nhất đã được GVHD phê duyệt.'), 400
     from business_rules import audit
-    audit('faculty_review','submission',sub.id,{'before':sub.faculty_status,'after':new_status})
+    reviewer = current_user()
+    audit('faculty_review','submission',sub.id,{'before':sub.faculty_status,'after':new_status,
+        'faculty_report_review': dict(topic_id=sub.topic_id, round_id=sub.round_link.round_id if sub.round_link else None,
+            version=sub.round_link.version if sub.round_link else sub.version or 1,
+            feedback_html=feedback_text, reviewer_name=reviewer.full_name)})
     sub.faculty_status = new_status
     sub.faculty_reviewer_id = user_id
     sub.faculty_reviewed_at = datetime.utcnow()

@@ -25,6 +25,20 @@ Hộp thư có **Tất cả**, **Chưa đọc** và **Đã đọc**. Đọc thô
 
 GVHD xem yêu cầu và tệp bổ sung tại `/lecturer/progress`. Các bản mới nhất được xác định theo từng đợt; phiên bản của đợt khác không khóa nhầm bài cần duyệt. Khi yêu cầu sửa, có thể nhập hạn nộp lại; mặc định 7 ngày cho bài thuộc đợt triển khai. Bản mới phải được duyệt lại.
 
+## Duyệt báo cáo và lịch sử của Khoa
+
+Mỗi nút hồ sơ trên trang **Đề tài & Nhóm** mở đúng đợt của tài liệu đó; các đợt cùng loại vẫn có biểu mẫu riêng. Nút **Hồ sơ** cho chọn một đợt, không trộn bài nộp của nhiều đợt. Trong trang đợt báo cáo, **Duyệt báo cáo & lịch sử** mở cùng giao diện cho tất cả nhóm thuộc phạm vi Khoa.
+
+Hai cột **Cần Khoa phê duyệt** và **Lịch sử duyệt** độc lập. Hàng chờ chỉ lấy phiên bản mới nhất theo từng nhóm/đợt, đã được GVHD duyệt và chưa có quyết định của Khoa. Sau khi lưu, bài chuyển sang lịch sử ngay trong biểu mẫu. Yêu cầu sửa chuyển sang trạng thái chờ nhóm nộp lại; bản nộp lại chỉ trở về hàng chờ Khoa sau khi GVHD phê duyệt. Những bản đã duyệt không nằm lại trong hàng chờ. Các trạng thái chờ GVHD, chờ nộp lại và chưa nộp được ghi riêng.
+
+Mỗi quyết định mới lưu phiên bản, nhận xét định dạng, người duyệt và thời gian trong `audit_events`. Nhận xét của lần sau không ghi đè ảnh chụp của lần trước. Hồ sơ cũ vẫn đọc được quyết định đã lưu; nhật ký cũ chưa có ảnh chụp nhận xét được ghi chú rõ, không suy đoán nhận xét từng lần. Khoa chỉ xem/duyệt đúng phạm vi của mình, Admin xem toàn bộ. Token trạng thái giúp từ chối lưu từ biểu mẫu đã cũ hoặc đã được người khác xử lý.
+
+API `GET /api/submission-rounds/review-options` trả các đợt được xem; `GET /api/submission-rounds/review-workbench?key=round:<id>` trả hàng chờ, lịch sử và nhóm chưa sẵn sàng. Thêm `topic_id` để giới hạn một nhóm; thêm `report_type` cho danh sách lựa chọn. Hồ sơ trước triển khai dùng khóa riêng theo loại báo cáo/cột mốc. Các quyết định vẫn lưu qua API duyệt Khoa hiện có, kèm `review_token`.
+
+## Nhận diện trường trong email
+
+Phần đầu thư dùng biểu trưng HOU giống trong hệ thống, gồm logo chính và logo mờ làm nền bên phải. Tiêu đề trắng trên nền xanh đậm, nội dung và tài liệu ở nền trắng; tên đơn vị ban hành được hiển thị cùng loại đợt. Xem trước dùng ảnh tĩnh của ứng dụng. Thư gửi thật nhúng một bản logo bằng MIME `multipart/related` và Content-ID `hou-school-logo`, nên hiển thị logo không phụ thuộc vào localhost. Nội dung thuần văn bản, HTML và tệp đính kèm vẫn được giữ. Mẫu mới áp dụng cho thư gửi tiếp theo; không tự gửi lại thư đã gửi.
+
 ## Dữ liệu và chính sách
 
 Trang sinh viên dùng chung một bố cục cho `/student/submit` và phần chuyển tab trong cổng sinh viên. Thông tin đợt nằm phía trên, tệp và nút xác nhận ở khu vực chính; lịch sử có chiều cao theo nội dung và vùng cuộn riêng khi có nhiều phiên bản. Ghi chú cùng liên kết bổ trợ được mở theo nhu cầu, giữ đầy đủ trình soạn thảo văn bản. Nút nộp bám đáy vùng thao tác khi nội dung dài; trên điện thoại các phần xếp thành một cột.
@@ -88,6 +102,7 @@ Các trạng thái `deleted_draft`, `deleted_cancelled`, `deleted_archived` dùn
 .\.venv\Scripts\python.exe qa/check_report_issuance.py
 .\.venv\Scripts\python.exe qa/check_report_deletion.py
 .\.venv\Scripts\python.exe qa/check_council_reports.py
+.\.venv\Scripts\python.exe qa/check_faculty_report_reviews.py
 .\.venv\Scripts\python.exe qa/check_communications.py
 ```
 

@@ -508,10 +508,15 @@ def review_target(submission, user, data, *, faculty_confirmation=False):
         return None
     round = SubmissionRound.query.filter_by(id=link.round_id).populate_existing().with_for_update().one()
     target = SubmissionRoundTarget.query.filter_by(round_id=round.id, topic_id=submission.topic_id).with_for_update().one()
+    db.session.refresh(submission)
     if not target_access(user, target):
         abort(403, description='Bài nộp nằm ngoài phạm vi phụ trách.')
     if data.get('status') and user.id != submission.topic.mentor_id:
         abort(403, description='Bước xét duyệt chuyên môn do GVHD phụ trách thực hiện.')
+    if faculty_confirmation and 'review_token' in data:
+        from faculty_report_reviews import review_token
+        if data['review_token'] != review_token(submission):
+            abort(409, description='Hồ sơ vừa được xử lý hoặc thay đổi. Làm mới danh sách trước khi duyệt.')
     archived_confirmation = (faculty_confirmation and round.status == 'archived' and round.review_flow == 'mentor'
         and user.role.lower() in ('faculty', 'admin') and data.get('faculty_status') == 'approved'
         and submission.status == 'approved' and submission.faculty_status == 'not_required')
