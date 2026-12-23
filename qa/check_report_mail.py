@@ -2,6 +2,7 @@
 from check_submission_rounds import *
 from report_notices import MAIL_CATEGORY, notice_body, notice_plain, upgrade_pending_notices, delivery_status
 from communications import email_document
+from email_layout import DEFAULT_MAIL_LOGO_URL, mail_logo_url
 import email_utils
 import os
 import subprocess
@@ -60,10 +61,11 @@ def scoped_delivery():
         parts=list(message.walk())
         assert any(part.get_content_type()=='text/plain' for part in parts)
         assert any(part.get_content_type()=='text/html' and 'Nội dung cần báo cáo' in part.get_payload(decode=True).decode() for part in parts)
-        images=[part for part in parts if part.get_content_type()=='image/png']
-        assert len(images)==1 and images[0]['Content-ID']=='<hou-school-logo>'
+        assert message.get_content_type()=='multipart/alternative'
+        assert not any(part.get_content_maintype()=='image' or part.get_filename() or part['Content-ID'] for part in parts)
         markup=next(part.get_payload(decode=True).decode() for part in parts if part.get_content_type()=='text/html')
-        assert 'cid:hou-school-logo' in markup and 'http://127.0.0.1:5000/static/assets/images/logo.png' not in markup
+        assert 'cid:' not in markup and 'http://127.0.0.1:5000/static/assets/images/logo.png' not in markup
+        assert markup.count('src="'+mail_logo_url(os.getenv('APP_BASE_URL','http://127.0.0.1:5000'))+'"')==2
     unrelated=OutgoingEmail.query.filter_by(recipient='other@example.invalid').one()
     assert unrelated.status=='pending' and unrelated.attempts==0
     assert delivery_status(db.session.get(SubmissionRound,rid))['counts']==dict(pending=0,processing=0,sent=3,failed=0)
@@ -159,7 +161,8 @@ def readable_report_design():
     email=req(client(20),'GET',f'/api/submission-rounds/{rid}/email-preview');expect(email,[200])
     markup=email.get_data(as_text=True)
     assert 'HẠN NỘP BÁO CÁO' in markup and '#103d78' in markup and 'max-width:640px' in markup and '@media' in markup
-    assert 'TRƯỜNG ĐẠI HỌC MỞ HÀ NỘI' in markup and 'email-watermark' in markup and '/static/assets/images/logo.png' in markup
+    assert 'TRƯỜNG ĐẠI HỌC MỞ HÀ NỘI' in markup and 'email-watermark' in markup
+    assert mail_logo_url(os.getenv('APP_BASE_URL','http://127.0.0.1:5000')) in markup and 'cid:' not in markup
     assert 'Tải tài liệu' in markup and 'Mẫu đề cương chi tiết.xlsx' in markup and original not in markup
     assert 'rgb(40, 45, 51)' not in markup and 'rgb(223, 226, 231)' not in markup
     # An old notice also becomes readable on display, without modifying its text or creating mail.
@@ -170,7 +173,7 @@ def readable_report_design():
     preview=QA/'tmp'/'report-email-preview.html';preview.parent.mkdir(exist_ok=True);preview.write_text(markup,encoding='utf-8')
 
 
-def embedded_brand_keeps_documents_and_content():
+def hosted_brand_keeps_documents_and_content():
     rid=make(name='QA Báo cáo tổng kết với đầy đủ nội dung triển khai',description='<p>QA Nội dung thông báo đầy đủ.</p>',
         content_requirements='<ol><li>QA Kết quả nghiên cứu</li><li>QA Tài liệu minh chứng</li></ol>')
     round=db.session.get(SubmissionRound,rid)
@@ -186,16 +189,52 @@ def embedded_brand_keeps_documents_and_content():
         assert REAL_SEND_NOTIFICATION_EMAIL('qa@example.invalid','QA Branded report',notice_plain(body),body,[str(attachment)])
     assert len(messages)==1 and messages[0].get_content_type()=='multipart/mixed'
     parts=list(messages[0].walk())
-    assert any(part.get_content_type()=='multipart/related' for part in parts)
-    image=next(part for part in parts if part.get_content_type()=='image/png')
-    assert image.get_payload(decode=True)==(ROOT/'static'/'assets'/'images'/'logo.png').read_bytes()
-    assert image.get_content_disposition()=='inline'
-    assert any(part.get_content_disposition()=='attachment' and part.get_filename()=='QA-Minh-chung.txt' for part in parts)
+    assert not any(part.get_content_type()=='multipart/related' or part.get_content_maintype()=='image' or part['Content-ID'] for part in parts)
+    attachments=[part for part in parts if part.get_content_disposition()=='attachment']
+    assert len(attachments)==1 and attachments[0].get_filename()=='QA-Minh-chung.txt'
+    assert attachments[0].get_payload(decode=True)==attachment.read_bytes()
     markup=next(part.get_payload(decode=True).decode() for part in parts if part.get_content_type()=='text/html')
     for expected in (round.name,'QA Nội dung thông báo đầy đủ.','QA Kết quả nghiên cứu','QA Tài liệu minh chứng',
                      'HẠN NỘP BÁO CÁO','Đơn vị thông báo:','Hồ sơ cần nộp','Hỗ trợ:'):
         assert expected in markup,expected
-    assert markup.count('src="cid:hou-school-logo"')==2
+    assert markup.count('src="'+mail_logo_url(os.getenv('APP_BASE_URL','http://127.0.0.1:5000'))+'"')==2
+    assert 'cid:' not in markup and 'hou-logo.png' not in messages[0].as_string()
+
+
+def public_brand_configuration_and_cancelled_notices():
+    with patch.dict(os.environ,{'MAIL_LOGO_URL':''}):
+        for local in ('http://127.0.0.1:5000','https://localhost','https://192.168.1.10','https://[::1]','https://portal.internal'):
+            assert mail_logo_url(local)==DEFAULT_MAIL_LOGO_URL
+        assert mail_logo_url('https://reports.hou.edu.vn')=='https://reports.hou.edu.vn/static/assets/images/logo.png'
+    for invalid in ('cid:logo','data:image/png;base64,QA','http://images.hou.edu.vn/logo.png','https://localhost/logo.png','https://qa:password@images.hou.edu.vn/logo.png'):
+        with patch.dict(os.environ,{'MAIL_LOGO_URL':invalid}):
+            assert mail_logo_url('http://127.0.0.1:5000')==DEFAULT_MAIL_LOGO_URL
+    custom='https://images.hou.edu.vn/identity/hou.png'
+    rid=make()
+    round=db.session.get(SubmissionRound,rid)
+    body=notice_body(round)
+    messages=[]
+    class SMTP:
+        def starttls(self):pass
+        def login(self,*args):pass
+        def send_message(self,message):messages.append(message)
+        def quit(self):pass
+    with patch.dict(os.environ,{'MAIL_LOGO_URL':custom,'MAIL_USERNAME':'qa@example.invalid','MAIL_PASSWORD':'qa_fake'}),patch('smtplib.SMTP',return_value=SMTP()):
+        preview=req(client(20),'GET',f'/api/submission-rounds/{rid}/email-preview');expect(preview,[200])
+        assert html.fromstring(preview.data).xpath('//img/@src')==[custom,custom]
+        assert REAL_SEND_NOTIFICATION_EMAIL('qa@example.invalid','QA preview',notice_plain(body),body)
+        expect(req(client(20),'POST',f'/api/submission-rounds/{rid}/state',json={'status':'cancelled','reason':'QA hủy để kiểm tra email không đính logo'}),[200])
+        cancelled=OutgoingEmail.query.order_by(OutgoingEmail.id.desc()).first()
+        payload=json.loads(cancelled.payload_json)
+        assert REAL_SEND_NOTIFICATION_EMAIL('qa@example.invalid',cancelled.subject,payload['content'],payload['html_content'])
+    for message in messages:
+        assert message.get_content_type()=='multipart/alternative'
+        parts=list(message.walk())
+        assert not any(part.get_filename() or part['Content-ID'] for part in parts)
+        markup=next(part.get_payload(decode=True).decode() for part in parts if part.get_content_type()=='text/html')
+        assert html.fromstring(markup).xpath('//img/@src')==[custom,custom]
+        assert 'cid:' not in markup
+    assert 'QA hủy để kiểm tra' in markup
 
 
 if __name__=='__main__':
@@ -205,6 +244,7 @@ if __name__=='__main__':
                         ('SMTP failures retry and become visible',retry_failed_delivery),('upgrade only exact unsent legacy notices',legacy_queue_upgrade),
                         ('new attachments appear in update email',new_attachment_in_email),('read notifications persist beyond sync limit',archived_notifications),
                         ('readable text branded email and business attachment names',readable_report_design),
-                        ('embedded school branding preserves full content and attachments',embedded_brand_keeps_documents_and_content)]:case(name,fn)
+                        ('hosted branding preserves full content and real attachments',hosted_brand_keeps_documents_and_content),
+                        ('public logo configuration and cancellation without image attachments',public_brand_configuration_and_cancelled_notices)]:case(name,fn)
     print(json.dumps({'checks':len(RESULTS),'requests':len(REQUESTS),'failures':[{key:row.get(key) for key in ('name','error','trace')} for row in RESULTS if row['status']!='PASS']},ensure_ascii=True))
     sys.exit(0 if all(row['status']=='PASS' for row in RESULTS) else 1)

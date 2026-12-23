@@ -37,7 +37,9 @@ API `GET /api/submission-rounds/review-options` trả các đợt được xem; 
 
 ## Nhận diện trường trong email
 
-Phần đầu thư dùng biểu trưng HOU giống trong hệ thống, gồm logo chính và logo mờ làm nền bên phải. Tiêu đề trắng trên nền xanh đậm, nội dung và tài liệu ở nền trắng; tên đơn vị ban hành được hiển thị cùng loại đợt. Xem trước dùng ảnh tĩnh của ứng dụng. Thư gửi thật nhúng một bản logo bằng MIME `multipart/related` và Content-ID `hou-school-logo`, nên hiển thị logo không phụ thuộc vào localhost. Nội dung thuần văn bản, HTML và tệp đính kèm vẫn được giữ. Mẫu mới áp dụng cho thư gửi tiếp theo; không tự gửi lại thư đã gửi.
+Phần đầu thư dùng biểu trưng HOU, gồm logo chính và logo mờ làm nền bên phải. Tiêu đề trắng trên nền xanh đậm, nội dung và tài liệu ở nền trắng; tên đơn vị ban hành được hiển thị cùng loại đợt. Logo dùng URL HTTPS công khai trong cả xem trước và thư gửi, không có MIME ảnh/Content-ID/tệp `hou-logo.png` nên không tạo thêm tệp ảnh ở danh sách đính kèm của Gmail. Nội dung thuần văn bản, HTML và tệp tài liệu thực sự đính kèm vẫn được giữ. Thư không có tài liệu dùng `multipart/alternative`; thư có tài liệu dùng `multipart/mixed` với chính những tệp được chỉ định.
+
+Có thể cấu hình `MAIL_LOGO_URL` trỏ tới ảnh PNG công khai của đơn vị (không yêu cầu đăng nhập). Nếu để trống và `APP_BASE_URL` là HTTPS công khai, dùng logo tĩnh của hệ thống. Với localhost, dùng PNG HOU nền trong suốt từ `https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/hou.png` đã cố định phiên bản; có thể thay bằng URL kho ảnh do trường quản lý khi triển khai. URL không hợp lệ hoặc nội bộ sẽ không được chọn. Chỉ dùng một URL cố định cho mọi người nhận, không chèn tham số theo dõi. Nếu người nhận chặn tải ảnh ngoài, tên trường và toàn bộ nội dung dạng chữ vẫn đọc được. Mẫu mới áp dụng cho thư gửi tiếp theo; không tự gửi lại hoặc sửa thư đã gửi.
 
 ## Dữ liệu và chính sách
 

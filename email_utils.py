@@ -9,7 +9,7 @@ from email import encoders
 
 def send_notification_email(to_email, subject, content, html_content=None, attachment_paths=None):
     from communications import email_document
-    html_content=email_document(subject,content,html_content,attachment_paths,inline_images=True)
+    html_content=email_document(subject,content,html_content,attachment_paths)
     # Cấu hình email tại đây hoặc qua biến môi trường
     SMTP_SERVER = 'smtp.gmail.com'
     SMTP_PORT = 587
@@ -27,48 +27,35 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
         
     try:
         from email.header import Header
-        # Create the root message (mixed is needed if we have attachments)
-        msg = MIMEMultipart('mixed')
-        msg['From'] = f"HOU S-RIMS <{SENDER_EMAIL}>"
-        msg['To'] = to_email
-        msg['Reply-To'] = SENDER_EMAIL
-        msg['Subject'] = Header(subject, 'utf-8')
-        
-        # Create the alternative part for text/html
+        # Branding is loaded by HTTPS, not represented as a MIME attachment.
         alt_part = MIMEMultipart('alternative')
         alt_part.attach(MIMEText(content, 'plain', 'utf-8'))
         if html_content:
             alt_part.attach(MIMEText(html_content, 'html', 'utf-8'))
             
-        related_part = MIMEMultipart('related')
-        related_part.attach(alt_part)
-        from pathlib import Path
-        from email.mime.image import MIMEImage
-        logo_path = Path(__file__).resolve().parent / 'static' / 'assets' / 'images' / 'logo.png'
-        if logo_path.is_file():
-            logo = MIMEImage(logo_path.read_bytes(), _subtype='png')
-            logo.add_header('Content-ID', '<hou-school-logo>')
-            logo.add_header('Content-Disposition', 'inline', filename='hou-logo.png')
-            related_part.attach(logo)
-        msg.attach(related_part)
+        paths = [attachment_paths] if isinstance(attachment_paths, (str, os.PathLike)) else attachment_paths or []
+        files = [path for path in paths if os.path.isfile(path)]
+        msg = MIMEMultipart('mixed') if files else alt_part
+        if files:
+            msg.attach(alt_part)
+        msg['From'] = f"HOU S-RIMS <{SENDER_EMAIL}>"
+        msg['To'] = to_email
+        msg['Reply-To'] = SENDER_EMAIL
+        msg['Subject'] = Header(subject, 'utf-8')
             
         # Attach files if provided
-        if attachment_paths:
-            if isinstance(attachment_paths, str):
-                attachment_paths = [attachment_paths]
-            for attachment_path in attachment_paths:
-                if os.path.exists(attachment_path):
-                    with open(attachment_path, "rb") as attachment:
-                        part = MIMEBase("application", "octet-stream")
-                        part.set_payload(attachment.read())
-                    encoders.encode_base64(part)
-                    from document_names import readable_filename
-                    filename = readable_filename(os.path.basename(attachment_path))
-                    part.add_header(
-                        "Content-Disposition",
-                        'attachment', filename=filename,
-                    )
-                    msg.attach(part)
+        for attachment_path in files:
+            with open(attachment_path, "rb") as attachment:
+                part = MIMEBase("application", "octet-stream")
+                part.set_payload(attachment.read())
+            encoders.encode_base64(part)
+            from document_names import readable_filename
+            filename = readable_filename(os.path.basename(attachment_path))
+            part.add_header(
+                "Content-Disposition",
+                'attachment', filename=filename,
+            )
+            msg.attach(part)
             
         server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
         server.starttls()

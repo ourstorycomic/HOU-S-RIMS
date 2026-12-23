@@ -1,13 +1,47 @@
-"""Responsive HOU transactional email: inline styles and no remote media."""
+"""Responsive HOU email with a public logo URL, never an image attachment."""
+import ipaddress
+import os
 from html import escape
+from urllib.parse import urlsplit
 from lxml import html
 from document_names import attachment_label, readable_filename
+
+
+DEFAULT_MAIL_LOGO_URL = 'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/hou.png'
+
+
+def public_https_url(value):
+    """Validate configuration only; rendering an email never fetches an image."""
+    try:
+        parsed = urlsplit(value)
+        host = (parsed.hostname or '').lower().rstrip('.')
+        if (parsed.scheme != 'https' or not host or parsed.username or parsed.password
+                or parsed.fragment or any(char.isspace() for char in value)
+                or host == 'localhost' or host.endswith(('.localhost', '.local', '.internal', '.test', '.invalid'))):
+            return False
+        try:
+            return ipaddress.ip_address(host).is_global
+        except ValueError:
+            return '.' in host
+    except ValueError:
+        return False
+
+
+def mail_logo_url(base_url):
+    configured = os.getenv('MAIL_LOGO_URL', '').strip()
+    if configured and public_https_url(configured):
+        return configured
+    # A deployed system can serve its own unchanged logo; localhost cannot be
+    # reached by Gmail's image proxy or by other recipients.
+    if public_https_url(base_url) and not urlsplit(base_url).query:
+        return base_url.rstrip('/') + '/static/assets/images/logo.png'
+    return DEFAULT_MAIL_LOGO_URL
 
 
 def render_email(view, base_url, attachment_paths=None, *, brand_image_url=None):
     from communications import plain
     absolute = lambda url: base_url + url if url.startswith('/') else url
-    brand_image_url = brand_image_url or base_url + '/static/assets/images/logo.png'
+    brand_image_url = brand_image_url or mail_logo_url(base_url)
     summary = view.get('email_summary') or {}
     root = html.fragment_fromstring(view['body_html'], create_parent='div')
     for node in list(root.xpath('.//p')):
@@ -80,7 +114,7 @@ def render_email(view, base_url, attachment_paths=None, *, brand_image_url=None)
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #dce6f3;border-radius:12px;overflow:hidden;">
 <tr><td class="email-pad" bgcolor="#103d78" style="padding:24px 32px 28px;background:#103d78;background-image:linear-gradient(115deg,#10366d,#075c99);border-bottom:5px solid #37c8eb;border-radius:11px 11px 0 0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td width="62" valign="middle"><img src="{escape(brand_image_url,quote=True)}" width="48" height="57" alt="Biểu trưng Trường Đại học Mở Hà Nội" style="display:block;width:48px;height:57px;border:0;"></td>
+<td width="62" valign="middle"><img src="{escape(brand_image_url,quote=True)}" width="48" alt="Biểu trưng Trường Đại học Mở Hà Nội" style="display:block;width:48px;height:auto;border:0;"></td>
 <td valign="middle"><div style="font-size:15px;font-weight:700;line-height:1.6;letter-spacing:.2px;color:#ffffff;">TRƯỜNG ĐẠI HỌC MỞ HÀ NỘI</div><div class="email-brand-subtitle" style="font-size:12px;line-height:1.7;color:#d9f3ff;">HANOI OPEN UNIVERSITY · HOU S-RIMS</div></td>
 </tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;"><tr><td valign="middle" style="color:#ffffff;overflow-wrap:anywhere;">
