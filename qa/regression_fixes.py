@@ -197,9 +197,9 @@ def progress_round():
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
 
 def mandatory_report():
-    db.session.add(MilestonePolicy(milestone_id=1,required=True));db.session.commit()
+    round=seed_published_report(reviewed=False)
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
-    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','milestone_id':'1','file':(io.BytesIO(b'%PDF QA required'),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
+    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','round_id':str(round.id),'file':(io.BytesIO(b'%PDF QA required'),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
     expect(req(client(10),'POST',f'/api/submissions/{sid}/review',json={'status':'approved'}),[200])
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
     expect(req(client(20),'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200])
@@ -218,6 +218,7 @@ def blind_grades():
     r=req(client(12),'GET','/api/councils/1/topics/1/evaluations');expect(r,[200]);assert r.json['evaluations']==[]
 
 def council_update():
+    seed_published_report()
     r=req(client(20),'POST','/api/councils',json=council_payload());expect(r,[201])
     expect(req(client(20),'PUT',f'/api/councils/{r.json["id"]}',json={'location':'QA new room'}),[200])
     assert db.session.get(Council,r.json['id']).location=='QA new room'
