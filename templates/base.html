@@ -84,7 +84,7 @@
     <script src="{{ url_for('static',filename='assets/js/notifications.js') }}?v=3"></script>
     <script src="{{ url_for('static',filename='assets/js/profile_evidence.js') }}?v=2"></script>
     <script src="{{ url_for('static',filename='assets/js/profile_verification.js') }}?v=1"></script>
-    {% if session.get('role') in ['faculty', 'admin'] %}<script src="{{ url_for('static',filename='assets/js/faculty_report_reviews.js') }}?v=1"></script>{% endif %}
+    {% if session.get('role') in ['faculty', 'admin'] %}<script src="{{ url_for('static',filename='assets/js/faculty_report_reviews.js') }}?v=2"></script>{% endif %}
     {% block extra_js %}{% endblock %}
 </body>
 </html>

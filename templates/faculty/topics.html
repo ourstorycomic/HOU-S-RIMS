@@ -54,16 +54,16 @@
                                         </td>
                                         <td>
                                             {% if t.report_review_entries %}
-                                            <div class="d-flex flex-column align-items-start gap-2 py-1">
+                                            <div class="d-flex flex-column align-items-start gap-1 py-1">
                                                 {% for item in t.report_review_entries %}
-                                                <button type="button" class="btn btn-sm text-start rounded-3 px-3 py-2 border"
-                                                    style="background: {{ item.bg }}; color: {{ item.color }}; border-color: {{ item.border }}!important; max-width: 330px;"
+                                                <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-bold shadow-2xs d-inline-flex align-items-center text-nowrap"
+                                                    style="background: {{ item.bg }}; color: {{ item.color }}; border: 1px solid {{ item.border }}; font-size: 12px;"
+                                                    title="{{ item.name }}{% if item.round_id %} · #{{ item.round_id }}{% endif %} · Xem chi tiết và phê duyệt"
                                                     data-faculty-review-key="{{ item.review_key }}" data-faculty-topic="{{ t.id }}"
                                                     onclick="openFacultySubmissionsModal({{ t.id }}, {{ t.title|tojson|forceescape }}, {{ t.status|tojson|forceescape }}, 'auto', {{ item.type|tojson|forceescape }}, {{ item.review_key|tojson|forceescape }})">
-                                                    <span class="d-block fw-bold"><i class="fa-solid {{ item.icon }} me-2" aria-hidden="true"></i>{{ item.short_label }}</span>
-                                                    <span class="d-block small mt-1 text-wrap">{{ item.name }}{% if item.round_id %} · #{{ item.round_id }}{% endif %}</span>
-                                                    <span class="badge mt-1 {% if item.mentor_status != 'approved' %}bg-secondary{% elif item.faculty_status == 'approved' %}bg-success{% elif item.faculty_status == 'revision_required' %}bg-warning text-dark{% else %}bg-primary{% endif %}" data-faculty-review-badge>
-                                                        {{ 'Chỉ tra cứu' if item.read_only else 'Chờ GVHD duyệt' if item.mentor_status != 'approved' else 'Khoa đã duyệt' if item.faculty_status == 'approved' else 'Chờ nhóm nộp lại' if item.faculty_status == 'revision_required' else 'Cần Khoa duyệt' }}
+                                                    <i class="fa-solid {{ item.icon }} me-2" aria-hidden="true"></i><span>{{ item.label }}{% if item.round_id and t.report_review_entries|selectattr('type', 'equalto', item.type)|list|length > 1 %} · #{{ item.round_id }}{% endif %}</span>
+                                                    <span class="badge ms-2 rounded-pill {% if item.read_only or item.mentor_status != 'approved' %}bg-secondary{% elif item.faculty_status == 'approved' %}bg-primary{% elif item.faculty_status == 'revision_required' %}bg-warning text-dark{% else %}bg-primary{% endif %}" style="font-size: 9px; padding: 2px 6px;" data-faculty-review-badge>
+                                                        {{ 'Chỉ tra cứu' if item.read_only else 'Chờ GVHD' if item.mentor_status != 'approved' else 'Khoa duyệt' if item.faculty_status == 'approved' else 'Cần sửa' if item.faculty_status == 'revision_required' else 'Chờ Khoa' }}
                                                     </span>
                                                 </button>
                                                 {% endfor %}

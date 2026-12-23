@@ -167,7 +167,7 @@
         document.querySelectorAll('[data-faculty-review-key]').forEach(button=>{
             if(button.dataset.facultyReviewKey===event.detail.key && Number(button.dataset.facultyTopic)===event.detail.topicId){
                 const badge=button.querySelector('[data-faculty-review-badge]');
-                if(badge){badge.className='badge mt-1 '+(event.detail.decision==='approved'?'bg-success':'bg-warning text-dark');badge.textContent=event.detail.decision==='approved'?'Khoa đã duyệt':'Chờ nhóm nộp lại';}
+                if(badge){badge.className='badge ms-2 rounded-pill '+(event.detail.decision==='approved'?'bg-primary':'bg-warning text-dark');badge.textContent=event.detail.decision==='approved'?'Khoa duyệt':'Cần sửa';}
             }
         });
     });
