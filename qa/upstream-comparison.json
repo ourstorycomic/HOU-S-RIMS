@@ -1,7 +1,6 @@
 {
   "checked_at": "2026-12-21T22:32:11.964695+07:00",
   "repository": "https://github.com/ourstorycomic/HOU-S-RIMS.git",
-  "branch": "codex/integrate-upstream-20261221-222352",
   "checkpoint": "fb999b2d9d4c9da63062670a20104d5a2d4f17b1",
   "upstream_main": "c787f4f654437278d50109d10b7de2933818d69a",
   "remote_main_is_ancestor": true,

@@ -7,7 +7,7 @@ Yêu cầu: hợp nhất bản đang sửa với bản mới trên GitHub và ki
 - Remote: `https://github.com/ourstorycomic/HOU-S-RIMS.git`.
 - Đã chạy `git fetch origin --prune`, đối chiếu các nhánh remote, pull request refs và tag refs.
 - `origin/main` đang ở `c787f4f654437278d50109d10b7de2933818d69a` (`fixed all`, 20/12/2026 22:10:27 +07:00), trùng nền của bản cục bộ trước khi lưu checkpoint.
-- Đã lưu toàn bộ 104 tệp thay đổi/thêm mới vào checkpoint cục bộ `fb999b2`, trên nhánh `codex/integrate-upstream-20261221-222352`. Không đẩy lên GitHub.
+- Đã lưu toàn bộ 104 tệp thay đổi/thêm mới vào checkpoint cục bộ `fb999b2`. Tại thời điểm đối chiếu này chưa đẩy lên GitHub.
 - `origin/main` là tổ tiên của checkpoint. Đối chiếu `HEAD...origin/main` tại checkpoint có một commit cục bộ và không có commit main nào còn thiếu.
 - Một số nhánh tính năng tháng 9–11 còn lịch sử riêng. Chưa nhập các nhánh này vì chưa có căn cứ xác định chúng là bản mới người dùng đang nhắc tới.
 - Lệnh `git merge --ff-only origin/main` đã trả `Already up to date`. Chưa thực hiện merge một phiên bản mới: chưa có commit main mới hơn được tìm thấy. Đã yêu cầu người dùng cung cấp nhánh, PR hoặc commit muốn hợp nhất.
