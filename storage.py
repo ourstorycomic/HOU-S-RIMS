@@ -7,6 +7,7 @@ import os
 import io
 import zipfile
 from xml.etree import ElementTree
+from upload_store import write_upload
 
 
 def prepare_upload(file, allowed_extensions):
@@ -98,7 +99,7 @@ def chat_upload(folder):
     original,name,raw=prepare_upload(file,CHAT_EXTENSIONS)
     target=Path(folder);target.mkdir(parents=True,exist_ok=True)
     saved=f'{session["user_id"]}_{uuid4().hex}_{name[:150]}'
-    (target/saved).write_bytes(raw)
+    write_upload(target/saved, raw)
     return jsonify(file_url=f'/static/uploads/chat/{saved}',file_name=original),200
 
 def valid_media_url(value):

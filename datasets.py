@@ -8,6 +8,7 @@ from pathlib import Path
 from flask import abort, current_app, session
 import pandas as pd
 from data_store import DATASETS
+from upload_store import remote_uploads, write_upload, hydrate_upload, delete_upload, discard_upload, list_uploads
 
 def dataset_path(dataset_id):
     if not isinstance(dataset_id, str) or Path(dataset_id).name != dataset_id or '/' in dataset_id or '\\' in dataset_id or '..' in dataset_id:
@@ -33,13 +34,17 @@ def save_dataset(dataset_id, record):
         published['df'].to_json(snapshot_temp,orient='table',date_format='iso',force_ascii=False)
         metadata_temp.write_text(json.dumps(metadata,ensure_ascii=False),encoding='utf8')
         os.replace(snapshot_temp,snapshot)
+        if remote_uploads():
+            write_upload(snapshot, snapshot.read_bytes())
+            # Publish the immutable snapshot first; metadata is its commit pointer.
+            write_upload(Path(str(path)+'.meta.json'), metadata_temp.read_bytes())
         # The atomic metadata replacement publishes one immutable snapshot.
         os.replace(metadata_temp,str(path)+'.meta.json')
         committed=True
     finally:
         snapshot_temp.unlink(missing_ok=True)
         metadata_temp.unlink(missing_ok=True)
-        if not committed:snapshot.unlink(missing_ok=True)
+        if not committed:discard_upload(snapshot)
     record.update(published)
     DATASETS[dataset_id] = published
 
@@ -55,6 +60,8 @@ def get_dataset(dataset_id):
     path = dataset_path(dataset_id)
     record = DATASETS.get(dataset_id)
     meta = Path(str(path)+'.meta.json')
+    if remote_uploads():
+        hydrate_upload(meta, refresh=True)
     disk_meta = json.loads(meta.read_text(encoding='utf-8')) if meta.exists() else None
     if disk_meta is None and record is not None and 'version' in record:
         DATASETS.pop(dataset_id,None)
@@ -62,6 +69,8 @@ def get_dataset(dataset_id):
     if disk_meta and disk_meta.get('owner_id') not in (None,session.get('user_id')):
         abort(403, description='Bạn không có quyền truy cập bộ dữ liệu này.')
     snapshot=snapshot_path(path,disk_meta) if disk_meta else None
+    if snapshot is not None and remote_uploads():
+        hydrate_upload(snapshot)
     if disk_meta and not snapshot.exists():
         DATASETS.pop(dataset_id,None)
         abort(404,description='Không tìm thấy phiên bản dữ liệu đã lưu.')
@@ -86,9 +95,10 @@ def get_dataset(dataset_id):
 
 def delete_dataset_files(dataset_id):
     path=dataset_path(dataset_id)
-    for candidate in path.parent.iterdir():
+    candidates=list_uploads() if remote_uploads() else path.parent.iterdir()
+    for candidate in candidates:
         if candidate.name==path.name or candidate.name.startswith(path.name+'.') and candidate.name.endswith(('.snapshot.json','.meta.json','.tmp')):
-            if candidate.is_file():candidate.unlink()
+            delete_upload(candidate)
     DATASETS.pop(dataset_id,None)
 
 
@@ -97,9 +107,12 @@ def cleanup_datasets(max_age=30*86400,now=None):
     now=time.time() if now is None else now
     root=Path(current_app.config['UPLOAD_FOLDER']).resolve()
     references=set();protected=set();removed=0
-    for metadata in root.glob('*.meta.json'):
+    stored = list_uploads() if remote_uploads() else None
+    metadata_files = [path for path in stored if path.name.endswith('.meta.json')] if stored is not None else root.glob('*.meta.json')
+    for metadata in metadata_files:
         name=metadata.name.removesuffix('.meta.json')
         try:
+            hydrate_upload(metadata, refresh=remote_uploads())
             info=json.loads(metadata.read_text(encoding='utf8'))
             if not isinstance(info,dict):raise ValueError('Invalid dataset metadata')
             path=dataset_path(name)
@@ -113,5 +126,5 @@ def cleanup_datasets(max_age=30*86400,now=None):
     # Keep prior versions briefly for readers already using the previous metadata.
     for snapshot in root.glob('*.snapshot.json'):
         if snapshot not in references and not any(snapshot.name.startswith(name+'.') for name in protected) and now-snapshot.stat().st_mtime>3600:
-            snapshot.unlink()
+            delete_upload(snapshot)
     return removed

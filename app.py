@@ -58,19 +58,8 @@ app.secret_key = configured_secret('SECRET_KEY')
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
                   SESSION_COOKIE_SECURE=os.getenv('APP_ENV') == 'production')
 
-if is_serverless:
-    upload_folder = os.getenv('UPLOAD_ROOT')
-    if not upload_folder:
-        raise RuntimeError('UPLOAD_ROOT must point to durable mounted storage in serverless deployments.')
-else:
-    upload_folder = os.getenv('UPLOAD_ROOT') or os.path.join(os.getcwd(), 'uploads')
-
-try:
-    os.makedirs(upload_folder, exist_ok=True)
-except Exception:
-    pass
-
-app.config['UPLOAD_FOLDER'] = upload_folder
+from upload_store import configure_uploads
+configure_uploads(app, is_serverless)
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024 # 50MB
 
 # Swagger setup
@@ -81,28 +70,7 @@ db_url = (os.getenv('DATABASE_URL') or os.getenv('SUPABASE_DB_URL') or '').strip
 if is_serverless and (not db_url or '[YOUR-' in db_url or db_url.startswith('sqlite:')):
     raise RuntimeError('A persistent PostgreSQL DATABASE_URL is required in serverless deployments.')
 if not db_url or '[YOUR-' in db_url:
-    if is_serverless:
-        # On Vercel / AWS Lambda, repository files in /var/task are strictly read-only.
-        # SQLite database file must be placed in /tmp so write/update operations succeed.
-        tmp_db_path = '/tmp/database.db'
-        if not os.path.exists(tmp_db_path):
-            import shutil
-            candidates = [
-                os.path.join(app.root_path, 'instance', 'database.db'),
-                os.path.join(os.getcwd(), 'instance', 'database.db'),
-                os.path.join(app.root_path, 'database.db'),
-                os.path.join(os.getcwd(), 'database.db'),
-            ]
-            for candidate in candidates:
-                if os.path.exists(candidate) and os.path.getsize(candidate) > 0:
-                    try:
-                        shutil.copy2(candidate, tmp_db_path)
-                        break
-                    except Exception as e:
-                        print(f"Error copying SQLite database to /tmp: {e}")
-        db_url = f'sqlite:///{tmp_db_path}'
-    else:
-        db_url = 'sqlite:///database.db'
+    db_url = 'sqlite:///database.db'
 elif db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
 elif db_url.startswith("postgresql://") and not db_url.startswith("postgresql+"):
@@ -228,6 +196,11 @@ def view_profile(identifier):
 
 @app.route('/static/uploads/<path:filename>')
 def serve_static_uploads_fallback(filename):
+    from upload_store import stored_upload
+    from flask import send_file
+    durable = stored_upload('uploads/' + filename)
+    if durable.is_file():
+        return send_file(durable)
     # 0. Check in /tmp/uploads (for Vercel / serverless runtime)
     tmp_uploads = '/tmp/uploads'
     basename = os.path.basename(filename)

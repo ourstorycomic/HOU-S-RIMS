@@ -1,3 +1,4 @@
+from upload_store import write_upload, discard_upload
 import os
 import time
 from datetime import datetime, timedelta
@@ -100,7 +101,7 @@ def upload_file():
         saved_filename = f"{timestamp_prefix}_{safe_name}"
         save_path = os.path.join(SUBMISSIONS_UPLOAD_DIR, saved_filename)
         
-        web_file_url = os.path.abspath(save_path)
+        web_file_url = f"uploads/submissions/{saved_filename}"
 
         # Calculate version
         latest_prev = Submission.query.filter_by(topic_id=topic.id, type=sub_type).order_by(Submission.version.desc()).first()
@@ -118,7 +119,7 @@ def upload_file():
             assigned_milestone_id = actual_milestone.id
 
         from pathlib import Path
-        Path(save_path).write_bytes(raw)
+        write_upload(save_path, raw)
         new_submission = Submission(
             topic_id=topic.id,
             uploader_id=int(uploader_id) if uploader_id else user_id,
@@ -194,7 +195,7 @@ def upload_file():
 
     except Exception as e:
         if not persisted and 'save_path' in locals() and os.path.isfile(save_path):
-            os.remove(save_path)
+            discard_upload(save_path)
         from api_errors import classify_error
         classify_error(e)
         db.session.rollback()
@@ -252,24 +253,21 @@ def download_file(sub_id):
             from flask import abort
             abort(403)
         from storage import upload_directory
-        path = upload_directory('report-submissions') / os.path.basename(sub.file_url)
+        from upload_store import hydrate_upload
+        path = hydrate_upload(upload_directory('report-submissions') / os.path.basename(sub.file_url)) if sub.file_url.startswith('report-submissions/') else None
         # Imported progress submissions keep their original storage location.
         if sub.file_url.startswith('report-submissions/'):
             if not path.is_file():
                 from flask import abort
                 abort(404)
             return send_file(path, as_attachment=True, download_name=sub.file_name)
-    raw_path = sub.file_url if os.path.isabs(sub.file_url) and os.path.isfile(sub.file_url) else sub.file_url.lstrip('/')
-    if not os.path.exists(raw_path):
-        # Fallback to app upload folder if saved under older path
-        from flask import current_app
-        raw_path = os.path.join(current_app.config.get('UPLOAD_FOLDER', 'uploads'), os.path.basename(sub.file_url))
-    
-    if not os.path.isfile(raw_path):
+    from upload_store import stored_upload
+    raw_path = stored_upload(sub.file_url, 'submissions')
+    if not raw_path.is_file():
         from flask import abort
         abort(404,description='Tệp không còn trong kho lưu trữ.')
     download_name = sub.file_name or os.path.basename(sub.file_url)
-    return send_file(os.path.abspath(raw_path), as_attachment=True, download_name=download_name)
+    return send_file(raw_path, as_attachment=True, download_name=download_name)
 
 
 @submissions_bp.route('/<int:sub_id>/review', methods=['POST'])
@@ -339,7 +337,7 @@ def review_submission(sub_id):
             unique_name = f"feedback_{sub.id}_{uuid4().hex}_{filename}"
             save_path = os.path.join(upload_dir, unique_name)
             from pathlib import Path
-            Path(save_path).write_bytes(raw)
+            write_upload(save_path, raw)
             sub.feedback_file_url = f"uploads/submissions/feedback/{unique_name}"
             sub.feedback_file_name = original
 
@@ -367,7 +365,7 @@ def review_submission(sub_id):
         except Exception:
             db.session.rollback()
             if feedback_file and 'save_path' in locals():
-                Path(save_path).unlink(missing_ok=True)
+                discard_upload(save_path)
             raise
 
         # Notify student team
@@ -423,7 +421,7 @@ def review_submission(sub_id):
     except Exception:
         db.session.rollback()
         if feedback_file and 'save_path' in locals():
-            Path(save_path).unlink(missing_ok=True)
+            discard_upload(save_path)
         raise
 
 
@@ -730,10 +728,8 @@ def download_feedback_file(sub_id):
     sub = Submission.query.get_or_404(sub_id)
     if not sub.feedback_file_url:
         return jsonify({"error": "Không có file đính kèm phản hồi"}), 404
-    file_path = os.path.join('static', sub.feedback_file_url)
-    if not os.path.isfile(file_path):
-        from flask import current_app
-        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], sub.feedback_file_url.removeprefix('uploads/'))
-    if not os.path.exists(file_path):
+    from upload_store import stored_upload
+    file_path = stored_upload(sub.feedback_file_url, 'submissions/feedback')
+    if not file_path.is_file():
         return jsonify({"error": "File không tồn tại trên hệ thống"}), 404
-    return send_file(os.path.abspath(file_path), as_attachment=True, download_name=sub.feedback_file_name or os.path.basename(file_path))
+    return send_file(file_path, as_attachment=True, download_name=sub.feedback_file_name or os.path.basename(file_path))

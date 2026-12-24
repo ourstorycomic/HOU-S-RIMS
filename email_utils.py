@@ -34,7 +34,12 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
             alt_part.attach(MIMEText(html_content, 'html', 'utf-8'))
             
         paths = [attachment_paths] if isinstance(attachment_paths, (str, os.PathLike)) else attachment_paths or []
-        files = [path for path in paths if os.path.isfile(path)]
+        from flask import has_app_context
+        from upload_store import stored_upload
+        files = [stored_upload(path) if has_app_context() else path for path in paths]
+        files = [path for path in files if os.path.isfile(path)]
+        if len(files) != len(paths):
+            raise FileNotFoundError('Tài liệu đính kèm chưa có trong kho lưu trữ.')
         msg = MIMEMultipart('mixed') if files else alt_part
         if files:
             msg.attach(alt_part)

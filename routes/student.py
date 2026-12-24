@@ -120,7 +120,8 @@ def upload_avatar():
             raw=file.read(5*1024*1024+1)
         image=avatar_png(raw)
         name=f'avatar_{user.id}_{uuid4().hex}.png'
-        (upload_directory('avatars')/name).write_bytes(image)
+        from upload_store import write_upload
+        write_upload(upload_directory('avatars')/name, image)
         user.avatar_url=f'uploads/avatars/{name}'
         db.session.commit()
         return jsonify(message='Đã cập nhật ảnh đại diện.',avatar_url=user.avatar_url),200
@@ -139,6 +140,7 @@ def upload_transcript():
         return jsonify(message='Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.',transcript_url=user.transcript_url,
             verification=status_for(user.id,'transcript'),evidence=serialize(row,True)),200
     except Exception as error:
-        for path in paths:path.unlink(missing_ok=True)
+        from upload_store import discard_upload
+        for path in paths:discard_upload(path)
         from api_errors import classify_error
         classify_error(error)

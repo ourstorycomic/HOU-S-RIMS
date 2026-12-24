@@ -1,3 +1,4 @@
+from upload_store import write_upload, discard_upload
 from flask import Blueprint, request, jsonify, session
 from models import db, Council, Rubric, Evaluation, Topic, User, Notification, GroupMember, CouncilMember, Batch
 import json
@@ -103,7 +104,7 @@ def upload_council_minutes(council_id):
     
     unique_name = f"bienban_hd_{council.id}_{uuid4().hex}{ext}"
     save_path = os.path.join(upload_dir, unique_name)
-    Path(save_path).write_bytes(raw)
+    write_upload(save_path, raw)
     
     relative_path = f"uploads/councils/minutes/{unique_name}"
     council.minute_file_url = relative_path
@@ -111,7 +112,7 @@ def upload_council_minutes(council_id):
         db.session.flush()
     except Exception:
         db.session.rollback()
-        Path(save_path).unlink(missing_ok=True)
+        discard_upload(save_path)
         raise
 
     # Gửi file kết quả sau khi họp Hội đồng (Tự động kèm link tải vào thông báo/email cho SV & GV)
@@ -171,7 +172,7 @@ def upload_council_minutes(council_id):
         db.session.commit()
     except Exception as notif_err:
         db.session.rollback()
-        Path(save_path).unlink(missing_ok=True)
+        discard_upload(save_path)
         from api_errors import classify_error
         classify_error(notif_err)
         print(f"Error sending minute notifications: {notif_err}")
@@ -376,7 +377,7 @@ def upload_council_decision(council_id):
     
     unique_name = f"quyetdinh_hd_{council.id}_{uuid4().hex}{ext}"
     save_path = os.path.join(upload_dir, unique_name)
-    Path(save_path).write_bytes(raw)
+    write_upload(save_path, raw)
     
     relative_path = f"uploads/councils/decisions/{unique_name}"
     council.decision_file_url = relative_path
@@ -384,7 +385,7 @@ def upload_council_decision(council_id):
         db.session.commit()
     except Exception:
         db.session.rollback()
-        Path(save_path).unlink(missing_ok=True)
+        discard_upload(save_path)
         raise
     
     return jsonify({

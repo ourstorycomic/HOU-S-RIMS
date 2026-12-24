@@ -4,6 +4,7 @@ from models import db,User,ProfileEvidence,EvidenceFile,EvidenceReview,Notificat
 from profile_evidence import KINDS,LABELS,attach,serialize,status_for,private_access,may_verify,review,official_records
 from business_rules import audit
 from html import escape
+from upload_store import hydrate_upload, discard_upload
 
 evidence_bp=Blueprint('profile_evidence',__name__,url_prefix='/api/profile')
 
@@ -45,7 +46,7 @@ def upload_evidence():
         message = 'Đã lưu GPA và bảng điểm để đối chiếu.' if kind == 'transcript' and 'gpa' in data else 'Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh.'
         return jsonify(message=message,evidence=serialize(row,True)),201
     except Exception as error:
-        for path in paths:path.unlink(missing_ok=True)
+        for path in paths:discard_upload(path)
         from api_errors import classify_error
         classify_error(error)
 
@@ -87,5 +88,7 @@ def evidence_file(file_id):
     if not private_access(file.evidence.owner,actor()):abort(403)
     root=(Path(current_app.config['UPLOAD_FOLDER'])/'profile-evidence').resolve()
     target=(root/file.storage_name).resolve()
-    if target.parent!=root or not target.is_file():abort(404)
+    if target.parent!=root:abort(404)
+    target=hydrate_upload(target)
+    if not target.is_file():abort(404)
     return send_file(target,mimetype=file.mime_type,download_name=file.original_name,as_attachment=request.args.get('download')=='1',max_age=0)

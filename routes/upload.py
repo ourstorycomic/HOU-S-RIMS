@@ -1,3 +1,4 @@
+from upload_store import write_upload, discard_upload
 # routes/upload.py
 from flask import Blueprint, request, jsonify, current_app
 import os
@@ -30,7 +31,7 @@ def api_upload():
         save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], new_name)
         
         from pathlib import Path
-        Path(save_path).write_bytes(raw)
+        write_upload(save_path, raw)
         
         # Đọc thử để lấy danh sách cột gửi về cho Frontend
         cols = []
@@ -71,7 +72,7 @@ def api_upload():
         elif save_path:
             from pathlib import Path
             for suffix in ('','.snapshot.json','.meta.json'):
-                Path(save_path+suffix).unlink(missing_ok=True)
+                discard_upload(save_path+suffix)
         from api_errors import classify_error
         classify_error(e)
         return jsonify({"error": str(e)}), 500

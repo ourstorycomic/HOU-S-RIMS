@@ -142,7 +142,8 @@ def update_profile(user_id):
             from storage import upload_directory
             from uuid import uuid4
             avatar_path = upload_directory('avatars') / f'avatar_{user.id}_{uuid4().hex}.png'
-            avatar_path.write_bytes(avatar_bytes)
+            from upload_store import write_upload
+            write_upload(avatar_path, avatar_bytes)
             values['avatar_url'] = f'uploads/avatars/{avatar_path.name}'
         if settings:
             save_settings(user.id, settings)
@@ -157,7 +158,8 @@ def update_profile(user_id):
     except Exception:
         db.session.rollback()
         if avatar_path:
-            avatar_path.unlink(missing_ok=True)
+            from upload_store import discard_upload
+            discard_upload(avatar_path)
         raise
     if user.id == session['user_id']:
         session['user_name'] = user.full_name

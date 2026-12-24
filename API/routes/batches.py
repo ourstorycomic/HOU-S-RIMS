@@ -1,3 +1,4 @@
+from upload_store import write_upload, discard_upload
 from flask import Blueprint, request, jsonify
 from models import db, Batch
 from datetime import datetime
@@ -123,7 +124,7 @@ def create_batch():
         for original,safe_name,raw in prepared:
             filename = uuid4().hex+'_'+safe_name
             doc_path = os.path.join(upload_dir,filename)
-            Path(doc_path).write_bytes(raw)
+            write_upload(doc_path, raw)
             doc_filenames.append(filename)
             doc_paths.append(doc_path)
                 
@@ -195,12 +196,12 @@ def create_batch():
     except ValueError as error:
         db.session.rollback()
         for path in doc_paths:
-            Path(path).unlink(missing_ok=True)
+            discard_upload(path)
         return jsonify(error=str(error)),400
     except Exception as e:
         db.session.rollback()
         for path in doc_paths:
-            Path(path).unlink(missing_ok=True)
+            discard_upload(path)
         from api_errors import classify_error
         classify_error(e)
 
@@ -298,7 +299,7 @@ def update_batch(batch_id):
             for original,safe_name,raw in prepared:
                 filename = uuid4().hex+'_'+safe_name
                 doc_path = os.path.join(upload_dir,filename)
-                Path(doc_path).write_bytes(raw)
+                write_upload(doc_path, raw)
                 doc_filenames.append(filename)
                 saved_paths.append(Path(doc_path))
             if doc_filenames:
@@ -309,7 +310,7 @@ def update_batch(batch_id):
     except Exception:
         db.session.rollback()
         for path in saved_paths:
-            path.unlink(missing_ok=True)
+            discard_upload(path)
         raise
     return jsonify({'message': 'Batch updated successfully'}), 200
 

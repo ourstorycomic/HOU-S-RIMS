@@ -10,6 +10,7 @@ from sqlalchemy import func
 from models import db,User,Skill,Achievement,Experience,ProfileEvidence,EvidenceFile,EvidenceReview,Notification,Topic,Group,GroupMember,Batch
 from business_rules import audit
 from storage import upload_directory
+from upload_store import write_upload, discard_upload
 
 KINDS={'skill':Skill,'achievement':Achievement,'experience':Experience}
 PLURALS={'skills':'skill','achievements':'achievement','experiences':'experience'}
@@ -237,7 +238,7 @@ def attach(owner,kind,item_id,data,files,*,links=None):
     written=[]
     try:
         for name,raw,mime,suffix in prepared:
-            saved=uuid4().hex+suffix;path=upload_directory('profile-evidence')/saved;path.write_bytes(raw);written.append(path)
+            saved=uuid4().hex+suffix;path=upload_directory('profile-evidence')/saved;write_upload(path,raw);written.append(path)
             db.session.add(EvidenceFile(evidence_id=row.id,storage_name=saved,original_name=name,mime_type=mime,size_bytes=len(raw)))
         db.session.add(EvidenceReview(evidence_id=row.id,actor_id=owner.id,action='submitted',reason='Người dùng cung cấp minh chứng; chưa xác minh nguồn.'))
         if kind=='transcript':
@@ -245,7 +246,7 @@ def attach(owner,kind,item_id,data,files,*,links=None):
         audit('attach_profile_evidence','profile_evidence',row.id,{'kind':kind,'version':version,'file_count':len(prepared)})
         db.session.flush()
     except Exception:
-        for path in written:path.unlink(missing_ok=True)
+        for path in written:discard_upload(path)
         raise
     return row,written
 
@@ -348,5 +349,5 @@ def save_portfolio(kind,item_id=None,remove=False):
         db.session.commit()
         return jsonify(id=item.id,message='Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.',verification=status_for(owner.id,kind,item.id)),201 if created else 200
     except Exception:
-        for path in paths:path.unlink(missing_ok=True)
+        for path in paths:discard_upload(path)
         db.session.rollback();raise

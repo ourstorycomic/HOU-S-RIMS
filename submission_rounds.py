@@ -514,10 +514,11 @@ def validate_file(file, requirement):
 
 def save_file(file, namespace):
     from storage import upload_directory
+    from upload_store import write_upload
     extension = Path(file.filename).suffix.lower()
     name = uuid4().hex + extension
     path = upload_directory(namespace) / name
-    file.save(path)
+    write_upload(path, file.read())
     return name, path
 
 

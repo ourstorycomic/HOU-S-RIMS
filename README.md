@@ -37,6 +37,10 @@ Tài khoản giảng viên/sinh viên được cấp qua chức năng quản tr�
 | `SECRET_KEY`, `JWT_SECRET_KEY` | Hai khóa độc lập, ngẫu nhiên, tối thiểu 32 ký tự |
 | `APP_BASE_URL` | URL HTTPS của hệ thống, dùng cho liên kết trong email |
 | `UPLOAD_ROOT` | Thư mục lưu tệp bền vững, do backend quản lý |
+| `UPLOAD_BACKEND` | `filesystem` cho máy có ổ đĩa bền vững; `supabase` cho Vercel |
+| `SUPABASE_URL` | URL dự án Supabase khi dùng Storage |
+| `SUPABASE_SECRET_KEY` | Khóa chỉ dùng phía máy chủ, truy cập kho tệp riêng tư |
+| `SUPABASE_STORAGE_BUCKET` | Kho tệp riêng tư, mặc định `hou-s-rims-private` |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | Thông tin xác thực SMTP |
 | `GROQ_API_KEY` | Khóa dịch vụ trợ lý AI; có thể để trống khi chưa sử dụng |
 | `GROQ_MODELS` | Danh sách model được tài khoản dịch vụ cho phép, phân cách bằng dấu phẩy |
@@ -61,7 +65,16 @@ và phiếu chấm độc lập. Cần kiểm tra migration trên staging Postgr
 
 Tệp tải lên được lưu ngoài thư mục mã nguồn `static/`. Các đường tải kiểm tra
 đăng nhập và quyền đối với hồ sơ. Triển khai serverless yêu cầu PostgreSQL và
-volume bền vững; filesystem tạm không đáp ứng nhu cầu lưu tài liệu của hệ thống.
+Supabase Storage hoặc volume bền vững. Với `UPLOAD_BACKEND=supabase`, mỗi tệp
+được lưu vào bucket riêng tư trước khi xác nhận thành công; bản trên ổ tạm chỉ
+là cache và được tải lại khi máy chủ khởi động mới. Không dùng publishable/anon
+key thay cho khóa phía máy chủ và không đưa khóa Storage vào JavaScript.
+
+Trên Vercel, đặt các biến trên trong môi trường **Production**, cùng với
+`APP_ENV=production`, hai khóa phiên độc lập và `APP_BASE_URL` là tên miền thật.
+`DATABASE_URL` chỉ đặt ở Development sẽ không có hiệu lực cho Production.
+Đồng bộ tài liệu hiện có vào bucket trước khi chuyển sang Storage; các tệp chỉ
+có trên máy cá nhân không tự xuất hiện trên môi trường triển khai.
 
 ## Email và tác vụ định kỳ
 

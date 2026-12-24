@@ -1,3 +1,4 @@
+from upload_store import write_upload, discard_upload
 """Publication, attachments, target management and reporting for submission rounds."""
 import csv
 import io
@@ -84,7 +85,7 @@ def save_round_form(user, round=None, *, issue=False):
     except Exception:
         db.session.rollback()
         for path in saved:
-            path.unlink(missing_ok=True)
+            discard_upload(path)
         raise
     return round
 
@@ -410,7 +411,7 @@ def upload_document(id):
     except Exception:
         db.session.rollback()
         for path in saved:
-            path.unlink(missing_ok=True)
+            discard_upload(path)
         raise
     return jsonify(message='Đã thêm tài liệu hướng dẫn.', round=round_dict(round, current_user())), 201
 
@@ -447,7 +448,8 @@ def download_document(id):
             RoundSubmission.configuration_revision >= doc.revision).first() for target in round.targets):
             abort(403)
     from storage import upload_directory
-    path = upload_directory('report-rounds') / doc.storage_name
+    from upload_store import hydrate_upload
+    path = hydrate_upload(upload_directory('report-rounds') / doc.storage_name)
     if not path.is_file():
         abort(404, description='Tệp hướng dẫn chưa có trong kho lưu trữ.')
     from document_names import document_filename
@@ -465,7 +467,8 @@ def download_submission_file(id):
     if not target or not target_access(current_user(), target):
         abort(403)
     from storage import upload_directory
-    path = upload_directory('report-submissions') / file.storage_name
+    from upload_store import hydrate_upload
+    path = hydrate_upload(upload_directory('report-submissions') / file.storage_name)
     if not path.is_file():
         abort(404)
     return send_file(path, as_attachment=True, download_name=file.original_name)
@@ -574,7 +577,7 @@ def upload_report():
     except Exception as failure:
         db.session.rollback()
         for path in saved:
-            path.unlink(missing_ok=True)
+            discard_upload(path)
         from sqlalchemy.exc import IntegrityError
         if isinstance(failure, IntegrityError):
             abort(409, description='Nhóm vừa có bài nộp khác. Tải lại lịch sử trước khi gửi tiếp.')

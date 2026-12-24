@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, send_file, request, session, abort, current_app
 from models import DocumentTemplate
 import os
+from upload_store import write_upload, stored_upload, discard_upload
 
 documents_bp = Blueprint('documents_api', __name__, url_prefix='/api/documents')
 
@@ -45,10 +46,12 @@ def download_template(template_id):
         description: Template not found
     """
     template = DocumentTemplate.query.get(template_id)
-    if not template or not os.path.exists(template.file_url):
+    if not template:
         return jsonify({'error': 'Template not found'}), 404
-        
-    return send_file(os.path.abspath(template.file_url), as_attachment=True)
+    path=stored_upload(template.file_url, 'documents')
+    if not path.is_file():
+        abort(404)
+    return send_file(path, as_attachment=True)
 
 @documents_bp.route('/templates/builtin/<string:kind>',methods=['GET'])
 def builtin_template(kind):
@@ -77,12 +80,12 @@ def upload_template():
     original,safe,raw=prepare_upload(file,{'.pdf','.docx','.xlsx','.pptx'})
     folder=Path(current_app.config['UPLOAD_FOLDER'])/'documents';folder.mkdir(parents=True,exist_ok=True)
     path=folder/(uuid4().hex+Path(safe).suffix.lower())
-    row=DocumentTemplate(name=name[:100],file_url=str(path.resolve()),type=request.form.get('type','guideline'))
+    row=DocumentTemplate(name=name[:100],file_url='uploads/documents/'+path.name,type=request.form.get('type','guideline'))
     try:
-        path.write_bytes(raw)
+        write_upload(path, raw)
         db.session.add(row);db.session.commit()
     except Exception:
         db.session.rollback()
-        path.unlink(missing_ok=True)
+        discard_upload(path)
         raise
     return jsonify(id=row.id,message='Đã thêm tài liệu do Khoa ban hành.'),201
