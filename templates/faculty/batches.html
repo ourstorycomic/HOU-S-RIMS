@@ -1,7 +1,7 @@
 {% extends "layouts/faculty_layout.html" %}
 
 {% block faculty_content %}
-<div id="view-f-batches" class="fade-in "><div class="d-flex gap-2 flex-wrap mb-3"><button class="btn btn-outline-primary" onclick="createProgressRound()">Mở đợt báo cáo tiến độ</button><button class="btn btn-outline-secondary" onclick="uploadFacultyTemplate()">Ban hành tài liệu / biểu mẫu</button></div>
+<div id="view-f-batches" class="fade-in "><div class="d-flex gap-2 flex-wrap mb-3"><a class="btn btn-outline-primary" href="{{ url_for('faculty.report_rounds') }}">Triển khai đợt nộp báo cáo</a><button class="btn btn-outline-secondary" onclick="uploadFacultyTemplate()">Ban hành tài liệu / biểu mẫu</button></div>
     <div class="bg-white p-3 p-md-4 rounded-4 shadow-sm mb-4 d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3">
         <div>
             <h5 class="fw-bold mb-1"><i class="fa-solid fa-calendar-days text-primary me-2"></i> QUẢN TRỊ ĐỢT NCKH {{ current_academic_year }}</h5>
@@ -60,7 +60,7 @@
 
                     {% if b.description %}
                     <div class="p-3 rounded-3 bg-light-subtle border border-light-subtle mb-3 rich-content-display text-dark" style="max-height: 120px; overflow-y: auto; font-size: 13px; line-height: 1.6;">
-                        {{ b.description | safe }}
+                        {{ b.description | rich_text }}
                     </div>
                     {% endif %}
 

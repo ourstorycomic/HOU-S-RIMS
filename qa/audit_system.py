@@ -40,7 +40,37 @@ def council_payload(**extra):
     data.update(extra)
     return data
 
+def seed_published_report(topic_id=1, report_type='progress', reviewed=True):
+    """Council fixtures include an announced obligation, not legacy files alone."""
+    from submission_rounds import default_requirements, now_local
+    topic = db.session.get(Topic, topic_id)
+    at = now_local()
+    round = SubmissionRound(name=f'QA published {report_type} for topic {topic_id}',
+        batch_id=topic.batch_id, report_type=report_type, faculty='CNTT', created_by_id=20,
+        description='QA report announcement', content_requirements='QA research results', contact='qa@example.invalid',
+        opens_at=at-timedelta(hours=1), deadline=at+timedelta(days=7), publication_at=at-timedelta(hours=1),
+        status='published', review_flow='mentor_faculty', required=True,
+        file_requirements_json=json.dumps(default_requirements()))
+    db.session.add(round);db.session.flush()
+    db.session.add(SubmissionRoundTarget(round_id=round.id, topic_id=topic_id))
+    if reviewed:
+        sub = Submission(topic_id=topic_id, uploader_id=1, type=report_type,
+            file_url='/qa/example.pdf', file_name='example.pdf', version=1,
+            status='approved', faculty_status='approved', reviewer_id=topic.mentor_id, faculty_reviewer_id=20)
+        db.session.add(sub);db.session.flush()
+        db.session.add(RoundSubmission(submission_id=sub.id, round_id=round.id, topic_id=topic_id, version=1,
+            configuration_revision=round.revision, requirements_snapshot_json=round.file_requirements_json))
+    db.session.commit()
+    return round
+
+
+def eligible_council_request(**changes):
+    seed_published_report()
+    return req(client(20),'POST','/api/councils',json=council_payload(**changes))
+
+
 def add_council():
+    seed_published_report()
     c=Council(id=1,name='QA Council seeded',batch_id=1,meeting_date=(datetime.now()+timedelta(days=30)).date())
     db.session.add(c);db.session.commit()
     db.session.get(Topic,1).council_id=1
@@ -116,7 +146,7 @@ def run():
         case('registration:more than five members blocked',lambda: expect(registration(members=[1,2,3,4,6,12]),[400]))
         case('invitation:rejection needs reason',lambda: expect(req(client(4),'POST','/api/topics/invitation',json={'group_id':2,'action':'rejected'}),[400]))
         case('invitation:invalid action blocked',lambda: expect(req(client(4),'POST','/api/topics/invitation',json={'group_id':2,'action':'typo'}),[400]))
-        case('group:lowercase student accepted by member API',lambda: expect(req(client(1),'POST','/api/groups/1/members',json={'student_id':5}),[201]))
+        case('group:lowercase student accepted by draft member API',lambda: expect(req(client(3),'POST','/api/groups/2/members',json={'student_id':5}),[201]))
         def cancel_with_progress():
             db.session.add(Progress(milestone_id=2,percentage=40));db.session.commit()
             expect(req(client(3),'DELETE','/api/topics/2'),[200])
@@ -126,22 +156,24 @@ def run():
         case('cancellation:nonexistent topic must not delete different topic',cancel_wrong_id)
         case('cancellation:approved project protected',lambda: expect(req(client(1),'DELETE','/api/topics/1'),[400]))
         # Council creation and all historic eligibility/toggle checks.
-        case('council:valid eligible project',lambda: expect(req(client(20),'POST','/api/councils',json=council_payload()),[201]))
-        case('historical:council supervisor blocked when enabled',lambda: expect(req(client(20),'POST','/api/councils',json=council_payload(president=[10])),[400]))
-        case('historical:council supervisor allowed when disabled',lambda: expect(req(client(20),'POST','/api/councils',json=council_payload(president=[10],block_supervisor=False)),[201]))
+        case('council:valid eligible project',lambda: expect(eligible_council_request(),[201]))
+        case('historical:council supervisor blocked when enabled',lambda: expect(eligible_council_request(president=[10]),[400]))
+        case('historical:council supervisor allowed when disabled',lambda: expect(eligible_council_request(president=[10],block_supervisor=False),[201]))
         def no_final():
-            Submission.query.filter_by(type='final').delete();db.session.commit();expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
-        case('historical:council blocks missing final',no_final)
+            seed_published_report(report_type='final',reviewed=False)
+            expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
+        case('council:legacy approval cannot replace an announced final report',no_final)
         def latest_unapproved():
-            db.session.add(Submission(topic_id=1,uploader_id=1,file_url='qa.pdf',type='final',version=2,status='submitted',faculty_status='pending'));db.session.commit()
+            round=seed_published_report(report_type='final')
+            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','round_id':str(round.id),'type':'final','file':(io.BytesIO(qa_pdf_bytes()),'qa_final_v2.pdf')}),[201])
             expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
         case('historical:council checks latest submission version',latest_unapproved)
         def missing_required_progress():
-            db.session.add(MilestonePolicy(milestone_id=1,required=True));db.session.commit()
+            seed_published_report(reviewed=False)
             expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
         case('historical:council requires assigned progress report approval',missing_required_progress)
         for name,payload in [('past meeting',{'meeting_date':'2001-01-01'}),('no meeting time',{'meeting_time':None}),('same lecturer twice',{'secretary':[11]}),('student as president',{'president':[6]}),('no ordinary member',{'members':[]}),('topic from another batch',{'batch_id':2}),('partly nonexistent topics',{'topics':[1,999999]})]:
-            case('council:reject '+name,lambda p=payload: expect(req(client(20),'POST','/api/councils',json=council_payload(**p)),[400,404]))
+            case('council:reject '+name,lambda p=payload: expect(eligible_council_request(**p),[400,404]))
         # Grade integrity and finalization.
         def grade(payload,tid=1):
             add_council();return req(client(11),'POST',f'/api/councils/1/topics/{tid}/grade',json=payload)
@@ -173,7 +205,7 @@ def run():
         case('slots:student cannot create availability',lambda: expect(req(client(1),'POST','/api/slots',json={'dates':['2030-01-01'],'start_time':'09:00','end_time':'10:00'}),[403]))
         # Upload, review, profile, docs.
         def upload(c=None,**extra):
-            data={'topic_id':'1','type':'outline','file':(io.BytesIO(b'%PDF-1.4 QA synthetic report'),'qa_report.pdf')};data.update(extra)
+            data={'topic_id':'1','type':'outline','file':(io.BytesIO(qa_pdf_bytes()),'qa_report.pdf')};data.update(extra)
             return req(c or client(1),'POST','/api/submissions/upload',data=data)
         case('submission:valid upload',lambda: expect(upload(),[201]))
         case('submission:unrelated student blocked',lambda: expect(upload(client(3)),[403]))
@@ -212,7 +244,7 @@ def run():
             for method in rule.methods-{'HEAD','OPTIONS'}:signatures[(str(rule),method)].append(rule.endpoint)
         collisions=[{'path':p,'method':m,'endpoints':v} for (p,m),v in signatures.items() if len(v)>1]
         out={'summary':dict(Counter(x['status'] for x in RESULTS)),'cases':RESULTS,'route_collisions':collisions,'routes':[{'path':str(r),'methods':sorted(r.methods-{'HEAD','OPTIONS'}),'endpoint':r.endpoint} for r in app.url_map.iter_rules()]}
-        (QA/'audit-results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+        write_json_result('audit-results.json',out)
         print(json.dumps({'summary':out['summary'],'collisions':collisions,'failures':[{'name':x['name'],'error':x['error']} for x in RESULTS if x['status']=='FAIL']},ensure_ascii=False,indent=2))
 
 if __name__=='__main__':run()

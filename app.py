@@ -32,7 +32,9 @@ app.jinja_env.filters['from_json'] = decode_json
 from communications import notification_record
 app.jinja_env.filters['notification_record'] = notification_record
 from profile_evidence import status_for,official_records,private_access
-app.jinja_env.globals.update(profile_verification=status_for,official_profile_records=official_records,profile_evidence_access=private_access)
+from business_rules import lecturer_research_interests
+app.jinja_env.globals.update(profile_verification=status_for,official_profile_records=official_records,
+                             profile_evidence_access=private_access,lecturer_research_interests=lecturer_research_interests)
 import secrets
 from pathlib import Path
 def configured_secret(name):
@@ -132,8 +134,9 @@ with app.app_context():
 
 from security import install_security
 install_security(app)
-from html_safety import install_sanitizer
+from html_safety import install_sanitizer, rich_text
 install_sanitizer()
+app.add_template_filter(rich_text, 'rich_text')
 from email_utils import install_mail_outbox
 install_mail_outbox(app)
 
@@ -163,11 +166,13 @@ def internal_error(error):
 def inject_global_user():
     from flask import session
     from models import User, Batch
+    from business_rules import now_local
     user_id = session.get('user_id')
     current_user = User.query.get(user_id) if user_id else None
     active_batches = Batch.query.filter_by(status='active').all()
     active_batch = active_batches[0] if active_batches else None
-    return dict(current_user=current_user, active_batches=active_batches, active_batch=active_batch)
+    return dict(current_user=current_user, active_batches=active_batches, active_batch=active_batch,
+                current_calendar_year=now_local().year)
 
 init_routes(app)
 from API.routes import init_api_routes
@@ -277,6 +282,15 @@ def serve_static(filename):
     abort(404)
 
 if __name__ == '__main__':
+    from scripts.migrate_schema import migrate
     with app.app_context():
-        db.create_all()
+        if db.engine.dialect.name == 'sqlite':
+            migrate(db.engine,db.metadata,apply=True)
+        else:
+            # Remote schemas must be updated through the reviewed migration,
+            # never implicitly when somebody starts the development server.
+            from sqlalchemy import inspect
+            missing = sorted(set(db.metadata.tables) - set(inspect(db.engine).get_table_names()))
+            if missing:
+                raise RuntimeError('Database schema update required before startup. Missing tables: ' + ', '.join(missing))
     app.run(debug=os.getenv('FLASK_DEBUG') == '1', port=5000)

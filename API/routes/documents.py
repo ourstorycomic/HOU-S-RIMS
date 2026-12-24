@@ -73,10 +73,16 @@ def upload_template():
     from models import db
     file=request.files.get('file');name=str(request.form.get('name') or '').strip()
     if not file or not name:return jsonify(error='Cần tên tài liệu và tệp đính kèm.'),400
-    safe=secure_filename(file.filename)
-    if Path(safe).suffix.lower() not in ('.pdf','.docx','.xlsx','.pptx'):return jsonify(error='Định dạng không được hỗ trợ.'),400
+    from storage import prepare_upload
+    original,safe,raw=prepare_upload(file,{'.pdf','.docx','.xlsx','.pptx'})
     folder=Path(current_app.config['UPLOAD_FOLDER'])/'documents';folder.mkdir(parents=True,exist_ok=True)
-    path=folder/(uuid4().hex+'_'+safe[:150]);file.save(path)
+    path=folder/(uuid4().hex+Path(safe).suffix.lower())
     row=DocumentTemplate(name=name[:100],file_url=str(path.resolve()),type=request.form.get('type','guideline'))
-    db.session.add(row);db.session.commit()
+    try:
+        path.write_bytes(raw)
+        db.session.add(row);db.session.commit()
+    except Exception:
+        db.session.rollback()
+        path.unlink(missing_ok=True)
+        raise
     return jsonify(id=row.id,message='Đã thêm tài liệu do Khoa ban hành.'),201

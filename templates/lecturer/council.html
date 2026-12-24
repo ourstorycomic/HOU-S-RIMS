@@ -148,7 +148,7 @@
                 <!-- Nhận xét của giám khảo -->
                 <div class="mb-0">
                     <label class="form-label fw-bold small text-muted">NHẬN XÉT / GÓP Ý CỦA THÀNH VIÊN HỘI ĐỒNG</label>
-                    <textarea class="form-control" id="gradeComments" rows="3" placeholder="Nhập nhận xét về ưu điểm, hạn chế và định hướng phát triển của đề tài..."></textarea>
+                    <textarea class="form-control" id="gradeComments" rows="3" placeholder="Nhập nhận xét về ưu điểm, hạn chế và định hướng phát triển của đề tài..." data-rich-text></textarea>
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
@@ -349,8 +349,8 @@ async function viewCouncilGrades(councilId, topicId, topicTitle) {
                     return `
                         <tr>
                             <td>
-                                <strong>${e.evaluator_name}</strong>
-                                ${e.comments ? `<br><small class="text-muted">"${e.comments}"</small>` : ''}
+                                <strong>${uiText(e.evaluator_name)}</strong>
+                                ${e.comments ? `<div class="rich-text small text-muted mt-2">${e.comments}</div>` : ''}
                             </td>
                             <td class="text-center fw-bold text-primary">${e.score} đ</td>
                         </tr>

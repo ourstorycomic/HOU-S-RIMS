@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="current-user-id" content="{{ session.get('user_id', '') }}">
     <title>{% block title %}HOU S-RIMS{% endblock %}</title>
-    <script src="{{ url_for('static', filename='assets/js/safe_ui.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/safe_ui.js') }}?v=3"></script>
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}?v=3">
-    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/communications.css') }}?v=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}?v=5">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/communications.css') }}?v=3">
     
     <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/logo.png') }}">
     
@@ -26,8 +26,12 @@
     <!-- Quill.js for Rich Text Editor -->
     <link href="https://cdn.jsdelivr.net/npm/quill@1.3.6/dist/quill.snow.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/quill@1.3.6/dist/quill.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/rich_text.css') }}?v=1">
 
-    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/profile_evidence.css') }}?v=1">
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/profile_evidence.css') }}?v=7">
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/report_rounds.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/submission_workspace.css') }}?v=1">
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/faculty_report_reviews.css') }}?v=1">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -67,18 +71,22 @@
     </div>
 
     {% block modals %}{% endblock %}
+    {% if session.get('role') in ['faculty', 'admin'] %}{% include 'components/faculty_report_review_modal.html' %}{% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ url_for('static', filename='assets/js/script.js') }}?v=20261220.3"></script>
+    <script src="{{ url_for('static', filename='assets/js/script.js') }}?v=20261221.4"></script>
     <script src="{{ url_for('static', filename='assets/js/main.js') }}?v=4"></script>
-    <script src="{{ url_for('static', filename='assets/js/chat.js') }}?v=20261220.3"></script>
-    <script src="{{ url_for('static', filename='assets/js/app.js') }}?v=20261220.3"></script>
-    <script src="{{ url_for('static', filename='assets/js/submissions.js') }}?v=20261220.3"></script>
+    <script src="{{ url_for('static', filename='assets/js/chat.js') }}?v=20261221.1"></script>
+    <script src="{{ url_for('static', filename='assets/js/app.js') }}?v=20261224.1"></script>
+    <script src="{{ url_for('static', filename='assets/js/submissions.js') }}?v=20261223.1"></script>
+    <script src="{{ url_for('static', filename='assets/js/submission_rounds_student.js') }}?v=6"></script>
 
-    <script src="{{ url_for('static',filename='assets/js/portal.js') }}?v=20261220.3"></script>
-    <script src="{{ url_for('static',filename='assets/js/notifications.js') }}?v=1"></script>
-    <script src="{{ url_for('static',filename='assets/js/profile_evidence.js') }}?v=1"></script>
+    <script src="{{ url_for('static',filename='assets/js/portal.js') }}?v=20261221.1"></script>
+    <script src="{{ url_for('static',filename='assets/js/notifications.js') }}?v=3"></script>
+    <script src="{{ url_for('static',filename='assets/js/profile_evidence.js') }}?v=8"></script>
+    <script src="{{ url_for('static',filename='assets/js/rich_text.js') }}?v=1"></script>
     <script src="{{ url_for('static',filename='assets/js/profile_verification.js') }}?v=1"></script>
+    {% if session.get('role') in ['faculty', 'admin'] %}<script src="{{ url_for('static',filename='assets/js/faculty_report_reviews.js') }}?v=2"></script>{% endif %}
     {% block extra_js %}{% endblock %}
 </body>
 </html>

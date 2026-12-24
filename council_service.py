@@ -29,6 +29,11 @@ def validate(data, council=None):
     topics = Topic.query.filter(Topic.id.in_(ids)).with_for_update().all()
     if len(topics) != len(ids):
         raise ValueError('Danh sách có đề tài không tồn tại.')
+    # Use the same round locks as submission, review, publication and cancellation.
+    from models import SubmissionRound, SubmissionRoundTarget
+    SubmissionRound.query.join(SubmissionRoundTarget).filter(
+        SubmissionRoundTarget.topic_id.in_(ids)).order_by(SubmissionRound.id).populate_existing().with_for_update(
+            of=SubmissionRound).all()
     for topic in topics:
         if topic.batch_id != batch.id or (topic.council_id and (not council or topic.council_id != council.id)):
             raise ValueError('Đề tài khác đợt hoặc đã thuộc hội đồng khác.')
@@ -51,7 +56,7 @@ def validate(data, council=None):
     if len(lecturers) != len(all_ids):
         raise ValueError('Thành viên hội đồng phải là giảng viên hợp lệ.')
     block = data.get('block_supervisor', True)
-    block = block.lower() in ('true','1','yes') if isinstance(block,str) else bool(block)
+    block = block.strip().lower() in ('true','1','yes') if isinstance(block,str) else bool(block)
     if block and any(t.mentor_id in all_ids for t in topics):
         raise ValueError('GVHD không được nghiệm thu đề tài do mình hướng dẫn khi bật chặn.')
     # A lecturer can serve on different councils only at different times.
@@ -84,7 +89,7 @@ def save(data, council=None, commit=True):
         t.council_id=council.id
         t.presentation_time=None  # One published council session, no per-group fixed times.
     audit('save_council','council',council.id,{'topic_ids':[t.id for t in checked['topics']]})
-    db.session.commit() if commit else db.session.flush()
+    db.session.flush()
     from email_utils import send_email_async
     recipient_ids = set(sum(checked['roles'].values(),[]))
     for t in checked['topics']:

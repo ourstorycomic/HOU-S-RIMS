@@ -11,7 +11,10 @@ os.chdir(QA)
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stderr.reconfigure(encoding='utf-8')
-os.environ['DATABASE_URL'] = 'sqlite:///' + (QA / 'audit.sqlite.db').as_posix()
+database_name=os.environ.get('HOU_QA_DATABASE_NAME','audit.sqlite.db')
+if Path(database_name).name!=database_name or '/' in database_name or '\\' in database_name:
+    raise ValueError('QA database name must be a local filename.')
+os.environ['DATABASE_URL'] = 'sqlite:///' + (QA / database_name).as_posix()
 for key in ('SUPABASE_DB_URL', 'VERCEL', 'AWS_LAMBDA_FUNCTION_NAME', 'LAMBDA_TASK_ROOT', 'GROQ_API_KEY'):
     os.environ.pop(key, None)
 import dotenv
@@ -58,6 +61,46 @@ def qa_pdf_bytes():
     from io import BytesIO
     writer=PdfWriter();writer.add_blank_page(width=300,height=400)
     stream=BytesIO();writer.write(stream);return stream.getvalue()
+
+
+def qa_docx_bytes():
+    from io import BytesIO
+    from zipfile import ZipFile
+    stream = BytesIO()
+    with ZipFile(stream, 'w') as archive:
+        archive.writestr('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        archive.writestr('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body/></w:document>')
+    return stream.getvalue()
+
+
+def qa_xlsx_bytes():
+    from io import BytesIO
+    from zipfile import ZipFile
+    stream = BytesIO()
+    with ZipFile(stream, 'w') as archive:
+        archive.writestr('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        archive.writestr('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>')
+    return stream.getvalue()
+
+
+def write_json_result(filename,value):
+    """Publish complete QA artifacts despite transient Windows file-reader locks."""
+    import json,time
+    from uuid import uuid4
+    target=QA/filename
+    assert target.resolve().parent==QA.resolve()
+    temporary=QA/(uuid4().hex+'.result.tmp')
+    try:
+        temporary.write_text(json.dumps(value,ensure_ascii=False,indent=2,default=str),encoding='utf8')
+        for attempt in range(5):
+            try:
+                os.replace(temporary,target)
+                return
+            except OSError:
+                if attempt==4:raise
+                time.sleep(0.1*(attempt+1))
+    finally:
+        temporary.unlink(missing_ok=True)
 
 def seed():
     db.session.remove()

@@ -1,0 +1,1139 @@
+{
+  "summary": {
+    "PASS": 6,
+    "FAIL": 28
+  },
+  "steps": 145,
+  "cases": [
+    {
+      "name": "complete research lifecycle with required progress",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/approve",
+          "http_status": 400,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 6
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/approve",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/faculty-approve",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/faculty-review",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/4/faculty-review",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/4/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/4/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/5/faculty-review",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/5/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/5/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-minutes",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "http_status": 200,
+          "actor": 5
+        }
+      ]
+    },
+    {
+      "name": "approved application cannot be downgraded by proceed action",
+      "status": "FAIL",
+      "error": "POST /api/topics/1/proceed-without-declined: 200: {'message': 'Đã loại bỏ thành viên từ chối và chuyển hồ sơ đề tài tới QA lecturer 10 thành công!', 'success': True, 'topic_status': 'pending'}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 103, in proceed_approved\n    denied(1,'POST','/api/topics/1/proceed-without-declined',json={})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 32, in send\n    assert response.status_code in codes, f'{method} {path}: {response.status_code}: {response.get_json(silent=True)}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /api/topics/1/proceed-without-declined: 200: {'message': 'Đã loại bỏ thành viên từ chối và chuyển hồ sơ đề tài tới QA lecturer 10 thành công!', 'success': True, 'topic_status': 'pending'}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/proceed-without-declined",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "decline proceed and retry preserve decisions",
+      "status": "FAIL",
+      "error": "Retry resent notifications or changed the application",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 114, in decline_and_retry\n    assert state()==before,'Retry resent notifications or changed the application'\n           ^^^^^^^^^^^^^^^\nAssertionError: Retry resent notifications or changed the application\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 6
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/proceed-without-declined",
+          "http_status": 200,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/proceed-without-declined",
+          "http_status": 200,
+          "actor": 5
+        }
+      ]
+    },
+    {
+      "name": "pending mentor choice updates every registration",
+      "status": "FAIL",
+      "error": "Group and topic disagree about mentor",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 131, in pending_mentor_consistency\n    assert db.session.get(Topic,2).mentor_id==db.session.get(Group,2).mentor_id==10,'Group and topic disagree about mentor'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Group and topic disagree about mentor\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/2/select_mentor",
+          "http_status": 200,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "removing last pending invite advances application",
+      "status": "FAIL",
+      "error": "Application remained stuck waiting for a removed invitee",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 143, in remove_waiting_member\n    assert db.session.get(Topic,2).status=='pending','Application remained stuck waiting for a removed invitee'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Application remained stuck waiting for a removed invitee\n",
+      "steps": [
+        {
+          "method": "DELETE",
+          "path": "/api/groups/2/members/4",
+          "http_status": 200,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "reassignment cannot approve unconfirmed membership",
+      "status": "FAIL",
+      "error": "POST /api/assignment/reassign: 200: {'mentor_id': 10, 'mentor_name': 'QA lecturer 10', 'message': 'Đã điều chuyển đề tài sang Thầy/Cô QA lecturer 10 và cập nhật nhóm chat thành công!', 'released_slots': 0, 'status': 'approved', 'topic_id': 2}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 148, in unconfirmed_reassignment\n    denied(20,'POST','/api/assignment/reassign',json={'topic_id':2,'new_mentor_id':10,'reason':'QA reassignment'})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 32, in send\n    assert response.status_code in codes, f'{method} {path}: {response.status_code}: {response.get_json(silent=True)}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /api/assignment/reassign: 200: {'mentor_id': 10, 'mentor_name': 'QA lecturer 10', 'message': 'Đã điều chuyển đề tài sang Thầy/Cô QA lecturer 10 và cập nhật nhóm chat thành công!', 'released_slots': 0, 'status': 'approved', 'topic_id': 2}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/assignment/reassign",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "legacy report revision requires faculty reapproval",
+      "status": "FAIL",
+      "error": "Old faculty approval survived a mentor revision request",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 154, in feedback_roundtrip\n    assert row.faculty_status=='pending','Old faculty approval survived a mentor revision request'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Old faculty approval survived a mentor revision request\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/feedback",
+          "http_status": 200,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "report cannot change after grading begins",
+      "status": "FAIL",
+      "error": "POST /api/submissions/upload: 201: {'message': 'Nộp Báo cáo tổng kết đề tài thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'flow.pdf', 'file_url': '/api/submissions/download/3', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 2}, 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 328, in <lambda>\n    ('report cannot change after grading begins',lambda:report_after_grading()),\n                                                        ~~~~~~~~~~~~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 164, in report_after_grading\n    denied(1,'POST','/api/submissions/upload',data=upload())\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/submissions/upload: 201: {'message': 'Nộp Báo cáo tổng kết đề tài thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'flow.pdf', 'file_url': '/api/submissions/download/3', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 2}, 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "report cannot change after result is published",
+      "status": "FAIL",
+      "error": "POST /api/submissions/upload: 201: {'message': 'Nộp Báo cáo tổng kết đề tài thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'flow.pdf', 'file_url': '/api/submissions/download/3', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 2}, 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 329, in <lambda>\n    ('report cannot change after result is published',lambda:report_after_grading(True)),\n                                                             ~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 164, in report_after_grading\n    denied(1,'POST','/api/submissions/upload',data=upload())\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/submissions/upload: 201: {'message': 'Nộp Báo cáo tổng kết đề tài thành công (Phiên bản 2)!', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'flow.pdf', 'file_url': '/api/submissions/download/3', 'id': 3, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'submitted', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 2}, 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "grade requires still-eligible documents",
+      "status": "FAIL",
+      "error": "POST /api/councils/1/topics/1/grade: 200: {'avg_score': 8.0, 'defense_status': 'pending', 'message': 'Đã lưu phiếu chấm.', 'score': 8.0}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 175, in stale_documents_grade\n    denied(11,'POST',f'/api/councils/{cid}/topics/1/grade',json={'rubric_id':1,'criteria_scores':{'1':8}})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 32, in send\n    assert response.status_code in codes, f'{method} {path}: {response.status_code}: {response.get_json(silent=True)}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /api/councils/1/topics/1/grade: 200: {'avg_score': 8.0, 'defense_status': 'pending', 'message': 'Đã lưu phiếu chấm.', 'score': 8.0}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "publication rechecks document eligibility",
+      "status": "FAIL",
+      "error": "POST /api/councils/1/topics/1/result: 200: {'defense_score': 8.0, 'defense_status': 'passed', 'message': 'Đã cập nhật kết quả.'}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 181, in stale_documents_publish\n    denied(20,'POST',f'/api/councils/{cid}/topics/1/result',json={'defense_status':'passed'})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 32, in send\n    assert response.status_code in codes, f'{method} {path}: {response.status_code}: {response.get_json(silent=True)}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /api/councils/1/topics/1/result: 200: {'defense_score': 8.0, 'defense_status': 'passed', 'message': 'Đã cập nhật kết quả.'}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "repeat publication is idempotent",
+      "status": "FAIL",
+      "error": "Publishing identical result generated duplicate notifications/audit",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 188, in repeat_publication\n    assert state()==before and len(MAIL)==mail_count,'Publishing identical result generated duplicate notifications/audit'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Publishing identical result generated duplicate notifications/audit\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "failed result and explicit reopening",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 409,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "delete booked calendar event releases slot",
+      "status": "FAIL",
+      "error": "DELETE /api/calendar/events/1: 409: {'error': 'Dữ liệu trùng hoặc đang được sử dụng. Vui lòng tải lại và kiểm tra.'}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 202, in delete_booked_meeting\n    send(1,'DELETE',f'/api/calendar/events/{mid}')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 32, in send\n    assert response.status_code in codes, f'{method} {path}: {response.status_code}: {response.get_json(silent=True)}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: DELETE /api/calendar/events/1: 409: {'error': 'Dữ liệu trùng hoặc đang được sử dụng. Vui lòng tải lại và kiểm tra.'}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/calendar/events/1",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "reject booked calendar event releases slot",
+      "status": "FAIL",
+      "error": "Rejected meeting left the availability reserved",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 212, in reject_booked_meeting\n    assert slot.status=='open' and slot.meeting_id is None,'Rejected meeting left the availability reserved'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Rejected meeting left the availability reserved\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "PUT",
+          "path": "/api/calendar/events/1/status",
+          "http_status": 200,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "completed batch cannot create a new booking",
+      "status": "FAIL",
+      "error": "POST /api/slots/1/book: 200: {'message': 'Đăng ký thành công', 'slot': {'booked_by_id': 1, 'booked_by_name': 'QA student 1', 'date': '2026-12-28', 'end': '09:30', 'end_time': '2026-12-28 09:30', 'group_id': 1, 'group_name': 'QA Group approved', 'id': 1, 'lecturer_id': 10, 'lecturer_name': 'QA lecturer 10', 'location': None, 'note': None, 'start': '09:00', 'start_time': '2026-12-28 09:00', 'status': 'booked'}}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 219, in closed_batch_booking\n    denied(1,'POST',f'/api/slots/{r.json[\"slots\"][0][\"id\"]}/book',json={'group_id':1})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 32, in send\n    assert response.status_code in codes, f'{method} {path}: {response.status_code}: {response.get_json(silent=True)}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /api/slots/1/book: 200: {'message': 'Đăng ký thành công', 'slot': {'booked_by_id': 1, 'booked_by_name': 'QA student 1', 'date': '2026-12-28', 'end': '09:30', 'end_time': '2026-12-28 09:30', 'group_id': 1, 'group_name': 'QA Group approved', 'id': 1, 'lecturer_id': 10, 'lecturer_name': 'QA lecturer 10', 'location': None, 'note': None, 'start': '09:00', 'start_time': '2026-12-28 09:00', 'status': 'booked'}}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "prior booking survives new active batch selection",
+      "status": "FAIL",
+      "error": "New active batch hid an existing booking",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 228, in prior_bookings_visible\n    assert any(row['id']==sid for row in response.json),'New active batch hid an existing booking'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: New active batch hid an existing booking\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "GET",
+          "path": "/api/slots/my-bookings",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "profile proof request review edit export",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "http_status": 201,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/achievements/1",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1/portfolio?preview=1",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "http_status": 409,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "group chat becomes accessible only after acceptance",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/chat/2/messages",
+          "http_status": 403,
+          "actor": 4
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 4
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/2/messages",
+          "http_status": 201,
+          "actor": 4
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/2/messages",
+          "http_status": 200,
+          "actor": 3
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/private/4/messages",
+          "http_status": 201,
+          "actor": 3
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/private/3/messages",
+          "http_status": 200,
+          "actor": 4
+        }
+      ]
+    },
+    {
+      "name": "dataset upload clean reload analyze plot Word PowerBI",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/plot",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/generate_doc",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/powerbi/generate_info",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 403,
+          "actor": 2
+        }
+      ]
+    },
+    {
+      "name": "failed cleaning leaves cached data unchanged",
+      "status": "FAIL",
+      "error": "Failed clean changed the in-memory dataset",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 286, in failed_clean_keeps_cache\n    assert DATASETS[did]['df'].equals(before),'Failed clean changed the in-memory dataset'\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\nAssertionError: Failed clean changed the in-memory dataset\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 500,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "failed metadata publication preserves disk data",
+      "status": "FAIL",
+      "error": "Failed clean published a new snapshot despite old metadata",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 302, in failed_dataset_publication\n    assert r.json['stats'][0]['n']==4,'Failed clean published a new snapshot despite old metadata'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Failed clean published a new snapshot despite old metadata\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 500,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "different worker revisions invalidate memory cache",
+      "status": "FAIL",
+      "error": "Same integer version concealed a different worker revision",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 317, in dataset_revision_collision\n    assert len(get_dataset(did)['df'])==3,'Same integer version concealed a different worker revision'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Same integer version concealed a different worker revision\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects standard invitation",
+      "status": "FAIL",
+      "error": "POST /api/groups/1/invite: 201: {'member': {'email': 'qa5@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 5', 'group_id': 1, 'id': 5, 'status': 'invited', 'student_id': 'SV0005', 'user_id': 5}, 'message': 'Đã gửi lời mời thành công đến sinh viên QA student 5 (SV0005)!', 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 349, in <lambda>\n    result.append(('official roster rejects '+label,lambda p=path,m=method,d=data:frozen_roster(p,m,d)))\n                                                                                  ~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 121, in frozen_roster\n    denied(1,method,path,json=payload or {})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/groups/1/invite: 201: {'member': {'email': 'qa5@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 5', 'group_id': 1, 'id': 5, 'status': 'invited', 'student_id': 'SV0005', 'user_id': 5}, 'message': 'Đã gửi lời mời thành công đến sinh viên QA student 5 (SV0005)!', 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/invite",
+          "http_status": 201,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects member addition",
+      "status": "FAIL",
+      "error": "POST /api/groups/1/members: 201: {'message': 'Member added successfully'}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 349, in <lambda>\n    result.append(('official roster rejects '+label,lambda p=path,m=method,d=data:frozen_roster(p,m,d)))\n                                                                                  ~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 121, in frozen_roster\n    denied(1,method,path,json=payload or {})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/groups/1/members: 201: {'message': 'Member added successfully'}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/members",
+          "http_status": 201,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects direct invitation",
+      "status": "FAIL",
+      "error": "POST /api/groups/invite_direct: 201: {'group_id': 1, 'group_name': 'QA Group approved', 'member': {'email': 'qa5@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 5', 'group_id': 1, 'id': 5, 'status': 'invited', 'student_id': 'SV0005', 'user_id': 5}, 'message': 'Đã gửi lời mời tham gia nhóm tới sinh viên QA student 5 (SV0005) thành công!', 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 349, in <lambda>\n    result.append(('official roster rejects '+label,lambda p=path,m=method,d=data:frozen_roster(p,m,d)))\n                                                                                  ~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 121, in frozen_roster\n    denied(1,method,path,json=payload or {})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/groups/invite_direct: 201: {'group_id': 1, 'group_name': 'QA Group approved', 'member': {'email': 'qa5@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 5', 'group_id': 1, 'id': 5, 'status': 'invited', 'student_id': 'SV0005', 'user_id': 5}, 'message': 'Đã gửi lời mời tham gia nhóm tới sinh viên QA student 5 (SV0005) thành công!', 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/invite_direct",
+          "http_status": 201,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects member removal",
+      "status": "FAIL",
+      "error": "DELETE /api/groups/1/members/2: 200: {'message': 'Đã xóa thành viên / hủy lời mời thành công!', 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 349, in <lambda>\n    result.append(('official roster rejects '+label,lambda p=path,m=method,d=data:frozen_roster(p,m,d)))\n                                                                                  ~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 121, in frozen_roster\n    denied(1,method,path,json=payload or {})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: DELETE /api/groups/1/members/2: 200: {'message': 'Đã xóa thành viên / hủy lời mời thành công!', 'success': True}\n",
+      "steps": [
+        {
+          "method": "DELETE",
+          "path": "/api/groups/1/members/2",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects mentor choice",
+      "status": "FAIL",
+      "error": "POST /api/groups/1/select_mentor: 200: {'group': {'batch_id': 1, 'created_at': '21/12/2026 08:49', 'id': 1, 'leader_id': 1, 'leader_name': 'QA student 1', 'leader_student_id': 'SV0001', 'members': [{'email': 'qa1@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 1', 'group_id': 1, 'id': 1, 'status': 'accepted', 'student_id': 'SV0001', 'user_id': 1}, {'email': 'qa2@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 2', 'group_id': 1, 'id': 2, 'status': 'accepted', 'student_id': 'SV0002', 'user_id': 2}], 'mentor_faculty': 'CNTT', 'mentor_id': 11, 'mentor_name': 'QA lecturer 11', 'name': 'QA Group approved', 'status': 'pending_mentor', 'topic_id': 1, 'topic_status': 'approved', 'topic_title': 'QA approved AI project'}, 'message': 'Đã gửi yêu cầu hướng dẫn đến Thầy/Cô QA lecturer 11 thành công!', 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 349, in <lambda>\n    result.append(('official roster rejects '+label,lambda p=path,m=method,d=data:frozen_roster(p,m,d)))\n                                                                                  ~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 121, in frozen_roster\n    denied(1,method,path,json=payload or {})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/groups/1/select_mentor: 200: {'group': {'batch_id': 1, 'created_at': '21/12/2026 08:49', 'id': 1, 'leader_id': 1, 'leader_name': 'QA student 1', 'leader_student_id': 'SV0001', 'members': [{'email': 'qa1@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 1', 'group_id': 1, 'id': 1, 'status': 'accepted', 'student_id': 'SV0001', 'user_id': 1}, {'email': 'qa2@example.invalid', 'faculty': 'CNTT', 'full_name': 'QA student 2', 'group_id': 1, 'id': 2, 'status': 'accepted', 'student_id': 'SV0002', 'user_id': 2}], 'mentor_faculty': 'CNTT', 'mentor_id': 11, 'mentor_name': 'QA lecturer 11', 'name': 'QA Group approved', 'status': 'pending_mentor', 'topic_id': 1, 'topic_status': 'approved', 'topic_title': 'QA approved AI project'}, 'message': 'Đã gửi yêu cầu hướng dẫn đến Thầy/Cô QA lecturer 11 thành công!', 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/select_mentor",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "published result rejects mentor report revision",
+      "status": "FAIL",
+      "error": "POST /api/submissions/2/review: 200: {'message': 'Đã cập nhật đánh giá bài nộp: GVHD YÊU CẦU CHỈNH SỬA', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': '[15:49:46 21/12/2026] QA change', 'feedback_at': '21/12/2026 08:49', 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [{'text': 'QA change', 'time': '15:49:46 21/12/2026'}], 'file_name': 'example.pdf', 'file_url': '/api/submissions/download/2', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': 10, 'reviewer_name': 'QA lecturer 10', 'status': 'revision_required', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 357, in <lambda>\n    result.append(('published result rejects '+label,lambda p=path,u=uid,m=method,d=data:published_transition(p,u,m,d)))\n                                                                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 169, in published_transition\n    denied(uid,method,path.format(cid=cid),json=payload)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/submissions/2/review: 200: {'message': 'Đã cập nhật đánh giá bài nộp: GVHD YÊU CẦU CHỈNH SỬA', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'pending', 'feedback': '[15:49:46 21/12/2026] QA change', 'feedback_at': '21/12/2026 08:49', 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [{'text': 'QA change', 'time': '15:49:46 21/12/2026'}], 'file_name': 'example.pdf', 'file_url': '/api/submissions/download/2', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': 10, 'reviewer_name': 'QA lecturer 10', 'status': 'revision_required', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/review",
+          "http_status": 200,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "published result rejects legacy report revision",
+      "status": "FAIL",
+      "error": "POST /api/submissions/2/feedback: 200: {'message': 'Đã lưu ghi chú thành công.', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'approved', 'feedback': '[15:49:47 21/12/2026] QA change', 'feedback_at': '21/12/2026 08:49', 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [{'text': 'QA change', 'time': '15:49:47 21/12/2026'}], 'file_name': 'example.pdf', 'file_url': '/api/submissions/download/2', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': 10, 'reviewer_name': 'QA lecturer 10', 'status': 'revision_required', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 357, in <lambda>\n    result.append(('published result rejects '+label,lambda p=path,u=uid,m=method,d=data:published_transition(p,u,m,d)))\n                                                                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 169, in published_transition\n    denied(uid,method,path.format(cid=cid),json=payload)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/submissions/2/feedback: 200: {'message': 'Đã lưu ghi chú thành công.', 'submission': {'external_link': None, 'faculty_feedback': None, 'faculty_reviewed_at': None, 'faculty_reviewer_name': None, 'faculty_status': 'approved', 'feedback': '[15:49:47 21/12/2026] QA change', 'feedback_at': '21/12/2026 08:49', 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [{'text': 'QA change', 'time': '15:49:47 21/12/2026'}], 'file_name': 'example.pdf', 'file_url': '/api/submissions/download/2', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': 10, 'reviewer_name': 'QA lecturer 10', 'status': 'revision_required', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/feedback",
+          "http_status": 200,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "published result rejects faculty report revision",
+      "status": "FAIL",
+      "error": "POST /api/submissions/2/faculty-review: 200: {'message': 'Khoa đã cập nhật phê duyệt: KHOA YÊU CẦU CHỈNH SỬA / HOÀN THIỆN', 'submission': {'external_link': None, 'faculty_feedback': '[15:49:47 21/12/2026] QA change', 'faculty_reviewed_at': '21/12/2026 08:49', 'faculty_reviewer_name': 'QA faculty 20', 'faculty_status': 'revision_required', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/api/submissions/download/2', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'approved', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 357, in <lambda>\n    result.append(('published result rejects '+label,lambda p=path,u=uid,m=method,d=data:published_transition(p,u,m,d)))\n                                                                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 169, in published_transition\n    denied(uid,method,path.format(cid=cid),json=payload)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/submissions/2/faculty-review: 200: {'message': 'Khoa đã cập nhật phê duyệt: KHOA YÊU CẦU CHỈNH SỬA / HOÀN THIỆN', 'submission': {'external_link': None, 'faculty_feedback': '[15:49:47 21/12/2026] QA change', 'faculty_reviewed_at': '21/12/2026 08:49', 'faculty_reviewer_name': 'QA faculty 20', 'faculty_status': 'revision_required', 'feedback': None, 'feedback_at': None, 'feedback_file_name': None, 'feedback_file_url': None, 'feedback_list': [], 'file_name': 'example.pdf', 'file_url': '/api/submissions/download/2', 'id': 2, 'milestone_id': None, 'milestone_name': None, 'notes': None, 'reviewer_id': None, 'reviewer_name': None, 'status': 'approved', 'submitted_at': '21/12/2026 08:49', 'topic_id': 1, 'type': 'final', 'uploader_id': 1, 'uploader_name': 'QA student 1', 'version': 1}, 'success': True}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "published result rejects student title edit",
+      "status": "FAIL",
+      "error": "POST /api/topics/1/update-title: 200: {'group_name': 'Nhóm QA changed after publication', 'message': 'Cập nhật tên đề tài thành công', 'success': True, 'topic': {'description': None, 'id': 1, 'title': 'QA changed after publication'}}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 357, in <lambda>\n    result.append(('published result rejects '+label,lambda p=path,u=uid,m=method,d=data:published_transition(p,u,m,d)))\n                                                                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 169, in published_transition\n    denied(uid,method,path.format(cid=cid),json=payload)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: POST /api/topics/1/update-title: 200: {'group_name': 'Nhóm QA changed after publication', 'message': 'Cập nhật tên đề tài thành công', 'success': True, 'topic': {'description': None, 'id': 1, 'title': 'QA changed after publication'}}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/1/update-title",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "published result rejects staff title edit",
+      "status": "FAIL",
+      "error": "PUT /api/topics/1: 200: {'message': 'Đã cập nhật đề tài.'}",
+      "trace": "Traceback (most recent call last):\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 375, in main\n    operation()\n    ~~~~~~~~~^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 357, in <lambda>\n    result.append(('published result rejects '+label,lambda p=path,u=uid,m=method,d=data:published_transition(p,u,m,d)))\n                                                                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 169, in published_transition\n    denied(uid,method,path.format(cid=cid),json=payload)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\HOU-S-RIMS\\qa\\check_flow_paths.py\", line 38, in denied\n    response = send(uid,method,path,(400,403,404,409),**kwargs)\nAssertionError: PUT /api/topics/1: 200: {'message': 'Đã cập nhật đề tài.'}\n",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "PUT",
+          "path": "/api/topics/1",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "published result rejects staff reassignment",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignment/reassign",
+          "http_status": 400,
+          "actor": 20
+        }
+      ]
+    }
+  ]
+}

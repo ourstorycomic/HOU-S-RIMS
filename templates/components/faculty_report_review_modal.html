@@ -1,0 +1,20 @@
+<div class="modal fade" id="facultyReportReviewModal" tabindex="-1" aria-labelledby="faculty-review-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-lg-down faculty-review-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div><h2 class="modal-title" id="faculty-review-title">Duyệt báo cáo cấp Khoa</h2><p class="small text-muted mb-0" id="faculty-review-context"></p></div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng duyệt báo cáo"></button>
+            </div>
+            <div class="modal-body">
+                <div class="faculty-review-toolbar">
+                    <div><label class="form-label" for="faculty-review-round">Đợt báo cáo đang duyệt</label><select id="faculty-review-round" class="form-select"></select></div>
+                    <div><label class="form-label" for="faculty-review-search">Tìm nhóm / đề tài</label><input id="faculty-review-search" type="search" class="form-control" placeholder="Tên nhóm, đề tài hoặc mã đề tài..."></div>
+                    <button type="button" class="btn btn-outline-secondary" id="faculty-review-refresh"><i class="fa-solid fa-rotate-right me-1" aria-hidden="true"></i>Làm mới</button>
+                </div>
+                <div id="faculty-review-message" class="alert d-none py-2" role="status" aria-live="polite"></div>
+                <div id="faculty-review-content" aria-live="polite"><p class="text-muted">Chọn riêng một đợt báo cáo để duyệt và xem lịch sử.</p></div>
+            </div>
+            <div class="modal-footer"><small class="text-muted me-auto">Mỗi đợt có danh sách chờ duyệt và lịch sử riêng. Thời gian hiển thị theo giờ Việt Nam.</small><button class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div>
+        </div>
+    </div>
+</div>

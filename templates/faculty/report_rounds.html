@@ -1,0 +1,61 @@
+{% extends "layouts/faculty_layout.html" %}
+{% block title %}Đợt nộp báo cáo - HOU S-RIMS{% endblock %}
+{% block faculty_content %}
+<div id="report-round-manager">
+    <div class="round-hero mb-4">
+        <div><div class="small text-uppercase opacity-75 mb-2">Triển khai & theo dõi hồ sơ NCKH</div><h3 class="fw-bold mb-2">Đợt nộp báo cáo</h3><p class="mb-0">Ban hành yêu cầu, biểu mẫu và thời hạn cho từng nhóm nghiên cứu.</p></div>
+        <button class="btn btn-light fw-bold" id="round-new"><i class="fa-solid fa-plus me-2"></i>Tạo đợt nộp</button>
+    </div>
+    <div id="round-page-error" class="alert alert-danger d-none" role="alert"></div>
+    <section class="round-panel mb-4 d-none" id="round-editor" aria-labelledby="round-editor-title">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h4 id="round-editor-title" class="mb-0">Thiết lập đợt nộp</h4><button type="button" class="btn btn-light" id="round-editor-close">Đóng biểu mẫu</button></div>
+        <form id="round-form">
+            <input type="hidden" name="id">
+            <div class="row g-3">
+                <div class="col-lg-8"><label for="round-name" class="form-label">Tên đợt nộp <span class="text-danger">*</span></label><input id="round-name" name="name" class="form-control" required minlength="3" maxlength="150" placeholder="VD: Báo cáo tiến độ lần 1 – NCKH 2026–2027"></div>
+                <div class="col-lg-4"><label for="round-type" class="form-label">Loại báo cáo</label><select id="round-type" name="report_type" class="form-select"><option value="outline">Đề cương chi tiết</option><option value="progress">Báo cáo tiến độ</option><option value="final">Báo cáo tổng kết</option><option value="slide">Slide & phụ lục</option></select></div>
+                <div class="col-md-6"><label for="round-batch" class="form-label">Đợt NCKH / Năm học</label><select id="round-batch" name="batch_id" class="form-select" required></select></div>
+                <div class="col-md-6"><label for="round-faculty" class="form-label">Đơn vị áp dụng</label><select id="round-faculty" name="faculty" class="form-select"></select></div>
+                <div class="col-md-4"><label for="round-opens" class="form-label">Bắt đầu nhận (giờ Việt Nam)</label><div class="input-group round-date"><input id="round-opens" name="opens_at" class="form-control" placeholder="dd/mm/yyyy HH:mm" autocomplete="off" required><button type="button" class="btn btn-outline-secondary" data-calendar="opens_at" aria-label="Chọn thời điểm bắt đầu"><i class="fa-regular fa-calendar"></i></button><input type="datetime-local" data-native="opens_at" class="round-native" tabindex="-1" aria-hidden="true"></div></div>
+                <div class="col-md-4"><label for="round-deadline" class="form-label">Hạn nộp (giờ Việt Nam)</label><div class="input-group round-date"><input id="round-deadline" name="deadline" class="form-control" placeholder="dd/mm/yyyy HH:mm" autocomplete="off" required><button type="button" class="btn btn-outline-secondary" data-calendar="deadline" aria-label="Chọn hạn nộp"><i class="fa-regular fa-calendar"></i></button><input type="datetime-local" data-native="deadline" class="round-native" tabindex="-1" aria-hidden="true"></div></div>
+                <div class="col-md-4"><label for="round-review-deadline" class="form-label">Hạn xét duyệt (tùy chọn)</label><div class="input-group round-date"><input id="round-review-deadline" name="review_deadline" class="form-control" placeholder="dd/mm/yyyy HH:mm" autocomplete="off"><button type="button" class="btn btn-outline-secondary" data-calendar="review_deadline" aria-label="Chọn hạn xét duyệt"><i class="fa-regular fa-calendar"></i></button><input type="datetime-local" data-native="review_deadline" class="round-native" tabindex="-1" aria-hidden="true"></div></div>
+                <div class="col-md-6"><label id="round-description-label" for="round-description" class="form-label">Thông báo triển khai <span class="text-danger">*</span></label><div class="round-rich-input"><textarea id="round-description" name="description" class="form-control" rows="5" maxlength="10000" required placeholder="Mục đích, đối tượng, thông tin chung của đợt nộp..."></textarea><div id="round-description-editor" hidden></div></div></div>
+                <div class="col-md-6"><label id="round-content-label" for="round-content" class="form-label">Nội dung cần báo cáo <span class="text-danger">*</span></label><div class="round-rich-input"><textarea id="round-content" name="content_requirements" class="form-control" rows="5" maxlength="10000" required placeholder="Công việc hoàn thành, kết quả, khó khăn, kế hoạch tiếp theo..."></textarea><div id="round-content-editor" hidden></div></div></div>
+                <div class="col-12">
+                    <label for="round-report-templates" class="form-label">Mẫu báo cáo đính kèm</label>
+                    <input id="round-report-templates" name="report_templates" type="file" class="form-control" multiple accept=".pdf,.doc,.docx,.xlsx,.pptx,.zip">
+                    <div class="small text-muted mt-1">Chọn biểu mẫu để sinh viên tải về và làm báo cáo. Tối đa 8 tệp, mỗi tệp 20 MB, tổng 45 MB.</div>
+                    <div id="round-template-selection" class="small mt-2" aria-live="polite"></div>
+                    <div id="round-existing-templates" class="small mt-2"></div>
+                </div>
+                <div class="col-12"><label for="round-contact" class="form-label">Đầu mối hỗ trợ <span class="text-danger">*</span></label><input id="round-contact" name="contact" class="form-control" maxlength="300" required placeholder="Đơn vị / người phụ trách, email hoặc số điện thoại"></div>
+                <div class="col-md-6"><label for="round-flow" class="form-label">Luồng xét duyệt</label><select id="round-flow" name="review_flow" class="form-select"><option value="mentor_faculty">GVHD → Khoa</option><option value="mentor">GVHD duyệt</option></select></div>
+                <div class="col-md-6"><label for="round-submitter" class="form-label">Người nộp thay mặt nhóm</label><select id="round-submitter" name="submitter_role" class="form-select"><option value="members">Trưởng nhóm hoặc thành viên đã xác nhận</option><option value="leader">Chỉ trưởng nhóm</option></select></div>
+                <div class="col-12 d-flex flex-wrap gap-4">
+                    <label class="form-check"><input type="checkbox" name="required" class="form-check-input" checked> Bắt buộc để đủ điều kiện nghiệm thu</label>
+                    <label class="form-check"><input type="checkbox" name="allow_resubmission" class="form-check-input" checked> Cho phép cập nhật bài nộp trong hạn</label>
+                    <label class="form-check"><input type="checkbox" name="allow_late" class="form-check-input"> Nhận bài muộn và đánh dấu</label>
+                    <label class="form-check"><input type="checkbox" name="reminders" class="form-check-input" checked> Nhắc trước 3 ngày và 1 ngày</label>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">Hồ sơ sinh viên cần nộp</h5><button type="button" class="btn btn-outline-primary btn-sm" id="round-add-requirement">Thêm mục hồ sơ</button></div>
+            <p class="small text-muted">Báo cáo chính luôn bắt buộc. Chọn định dạng được nhận cho từng mục; có thể để trống giới hạn MB. Tổng hồ sơ một lần nộp tối đa 45 MB.</p>
+            <div id="round-requirements"></div>
+            <hr class="my-4">
+            <h5>Danh sách đề tài áp dụng</h5><p class="small text-muted">Danh sách được chốt khi ban hành. Sau đó có thể dùng Bổ sung đề tài để thêm nhóm và gửi thông báo riêng.</p>
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-2"><button type="button" id="round-select-all" class="btn btn-sm btn-outline-primary">Chọn tất cả đang hiển thị</button><span id="round-selected-count" class="small fw-bold"></span></div>
+            <div id="round-topic-options" class="round-topic-options"></div>
+            <div id="round-reason-wrap" class="mt-3 d-none"><label for="round-change-reason" class="form-label">Lý do thay đổi đợt đã công bố</label><textarea id="round-change-reason" name="reason" class="form-control" maxlength="1000" rows="2"></textarea></div>
+            <div id="round-form-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
+            <div class="d-flex flex-wrap gap-2 justify-content-end mt-4"><button type="button" class="btn btn-light" id="round-preview-form">Xem trước</button><button type="submit" class="btn btn-primary fw-bold" id="round-save">Lưu và ban hành</button></div>
+        </form>
+    </section>
+    <div class="round-panel mb-3"><div class="row g-2"><div class="col-md-5"><label for="round-search" class="visually-hidden">Tìm đợt nộp</label><input id="round-search" class="form-control" type="search" placeholder="Tìm tên đợt, năm học hoặc Khoa..."></div><div class="col-md-4"><label for="round-filter-type" class="visually-hidden">Lọc loại báo cáo</label><select id="round-filter-type" class="form-select"><option value="">Tất cả loại báo cáo</option><option value="outline">Đề cương</option><option value="progress">Tiến độ</option><option value="final">Tổng kết</option><option value="slide">Slide & phụ lục</option></select></div><div class="col-md-3"><button class="btn btn-outline-secondary w-100" id="round-refresh">Làm mới danh sách</button></div></div></div>
+    <label class="form-check mb-3"><input type="checkbox" id="round-show-deleted" class="form-check-input"> Xem đợt đã xóa</label>
+    <div id="round-list" class="row g-3" aria-live="polite"><p>Đang tải đợt nộp...</p></div>
+    <section id="round-detail" class="round-panel mt-4 d-none" aria-live="polite"></section>
+</div>
+<div class="modal fade" id="roundPreviewModal" tabindex="-1" aria-labelledby="round-preview-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content"><div class="modal-header"><h5 id="round-preview-title" class="modal-title">Xem trước thông báo</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div id="round-preview-body" class="modal-body"></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div></div></div></div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static',filename='assets/js/report_rounds.js') }}?v=11"></script>{% endblock %}

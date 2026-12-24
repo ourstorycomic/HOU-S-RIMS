@@ -48,12 +48,17 @@ def run_extended():
         case('approval:faculty must wait for mentor approval',faculty_before_mentor)
         case('approval:mentor report revision sends notification and mail',lambda:review_mail())
         def update_council_supervisor():
-            add_council();expect(req(client(20),'PUT','/api/councils/1',json=council_payload(president=[10],block_supervisor=True)),[400])
+            seed_published_report();add_council();expect(req(client(20),'PUT','/api/councils/1',json=council_payload(president=[10],block_supervisor=True)),[400])
         case('council:update still blocks supervisor',update_council_supervisor)
         def update_council_eligibility():
-            add_council();db.session.get(Submission,2).faculty_status='revision_required';db.session.commit();expect(req(client(20),'PUT','/api/councils/1',json=council_payload()),[400])
+            round=seed_published_report(report_type='final');add_council()
+            link=RoundSubmission.query.filter_by(round_id=round.id).one()
+            db.session.get(Submission,link.submission_id).faculty_status='revision_required';db.session.commit()
+            expect(req(client(20),'PUT','/api/councils/1',json=council_payload()),[400])
         case('council:update rechecks latest document eligibility',update_council_eligibility)
-        case('council:auto grouping eligible topics',lambda:expect(req(client(20),'POST','/api/councils/auto-group-topics',json={'batch_id':1,'max_topics_per_council':5}),[200]))
+        def auto_eligible():
+            seed_published_report();expect(req(client(20),'POST','/api/councils/auto-group-topics',json={'batch_id':1,'max_topics_per_council':5}),[200])
+        case('council:auto grouping eligible topics',auto_eligible)
         def auto_supervisor_fallback():
             for uid in (13,14,15):db.session.get(User,uid).role='student'
             for tid,mid in [(3,11),(4,12)]:
@@ -62,9 +67,11 @@ def run_extended():
             for tid in (3,4):
                 for typ in ('outline','final'):db.session.add(Submission(topic_id=tid,uploader_id=1,file_url='qa.pdf',type=typ,status='approved',faculty_status='approved'))
             db.session.commit()
+            for tid in (1,3,4):seed_published_report(topic_id=tid)
             r=req(client(20),'POST','/api/councils/auto-group-topics',json={'batch_id':1,'apply':True});expect(r,[400,409])
         case('council:auto grouping must stop when every lecturer is supervisor',auto_supervisor_fallback)
         def auto_notifications():
+            seed_published_report()
             r=req(client(20),'POST','/api/councils/auto-group-topics',json={'batch_id':1,'apply':True,'meeting_date':(datetime.now()+timedelta(days=30)).strftime('%Y-%m-%d'),'meeting_time':'09:00'});expect(r,[201]);assert MAIL,'Auto-apply creates councils without emailing participants'
         case('historical:auto-created councils send participant notifications and mail',auto_notifications)
         case('assignment:student denied',lambda:expect(req(client(1),'GET','/api/assignment/requests'),[403]))
@@ -108,7 +115,7 @@ def run_extended():
             expect(req(client(1),'GET','/api/documents/templates/1/download'),[200])
         case('documents:stored filesystem path downloads correctly',download_template)
         def submission_download():
-            r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(b'%PDF QA download'),'qa_download.pdf')});expect(r,[201])
+            r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'outline','file':(io.BytesIO(qa_pdf_bytes()),'qa_download.pdf')});expect(r,[201])
             expect(req(client(1),'GET',f'/api/submissions/download/{r.json["submission"]["id"]}'),[200])
         case('submission:uploaded report downloads',submission_download)
         def init_db_works():
@@ -119,10 +126,10 @@ def run_extended():
         case('permission:anonymous cannot delete closed batch',lambda:expect(req(client(),'DELETE','/api/batches/2'),[401,403]))
         case('permission:anonymous cannot replace rubric',lambda:expect(req(client(),'PUT','/api/rubrics',json={'id':1,'name':'QA altered','criteria_json':[],'total_score':999}),[401,403]))
         def transcript_council():
-            add_council();r=req(client(20),'POST','/api/councils/1/upload-minutes',data={'file':(io.BytesIO(b'%PDF QA minutes'),'qa_minutes.pdf')});expect(r,[200]);assert MAIL and Notification.query.count()>1
+            add_council();r=req(client(20),'POST','/api/councils/1/upload-minutes',data={'file':(io.BytesIO(qa_pdf_bytes()),'qa_minutes.pdf')});expect(r,[200]);assert MAIL and Notification.query.count()>1
         case('historical:council minutes emit result links to participants',transcript_council)
         def council_decision():
-            add_council();expect(req(client(20),'POST','/api/councils/1/upload-decision',data={'file':(io.BytesIO(b'%PDF QA decision'),'qa_decision.pdf')}),[200])
+            add_council();expect(req(client(20),'POST','/api/councils/1/upload-decision',data={'file':(io.BytesIO(qa_pdf_bytes()),'qa_decision.pdf')}),[200])
         case('historical:council decision file upload supported',council_decision)
         def lecturer_case():
             for u in User.query.filter_by(role='lecturer'):u.role='Lecturer'
@@ -145,8 +152,10 @@ def run_extended():
             assert 'NaN' not in r.get_data(as_text=True),'API emits nonstandard JSON NaN for undefined correlation'
         case('analysis:constant columns produce valid JSON',constant_correlation)
         def phantom_completion():
-            db.session.add(Topic(id=3,title='QA progress defaults',mentor_id=10,batch_id=1,group_id=1,status='approved'));db.session.commit()
-            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'3','type':'progress','file':(io.BytesIO(b'%PDF QA'),'qa_progress.pdf')}),[400])
+            db.session.add(Group(id=3,name='QA progress group',leader_id=5,mentor_id=10,batch_id=1,status='approved'));db.session.flush()
+            db.session.add(GroupMember(group_id=3,student_id=5,status='accepted'))
+            db.session.add(Topic(id=3,title='QA progress defaults',mentor_id=10,batch_id=1,group_id=3,status='approved'));db.session.commit()
+            expect(req(client(5),'POST','/api/submissions/upload',data={'topic_id':'3','type':'progress','file':(io.BytesIO(qa_pdf_bytes()),'qa_progress.pdf')}),[400])
             assert Milestone.query.filter_by(topic_id=3,status='completed').count()==0,'Progress upload fabricates a completed milestone before review'
         case('progress:first upload cannot fabricate completed milestone',phantom_completion)
         case('ai:empty question rejected',lambda:expect(req(client(1),'POST','/api/ai/chat-ideas',json={'message':''}),[400]))

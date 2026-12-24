@@ -143,7 +143,7 @@ async function submitLecturerMeeting() {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
                 topic_id: parseInt(topicId),
-                title: title,
+                titleText: title,
                 description: desc,
                 start_time: `${date}T${startTime}`,
                 end_time: `${date}T${endTime}`
@@ -236,12 +236,12 @@ document.addEventListener('DOMContentLoaded', function() {
             var isMyMeeting = (window.currentUserId && orgId === window.currentUserId);
             var bgColor = status === 'pending' ? '#f59e0b' : (isMilestone ? '#dc3545' : '#6366f1'); // warning vs danger vs indigo
             var iconHtml = isMilestone ? '<i class="fa-solid fa-flag text-white me-1"></i>' : '';
-            var titleHtml = '<span class="text-truncate flex-grow-1 text-white" title="' + arg.event.title + '">' + iconHtml + arg.event.title + '</span>';
+            var titleHtml = '<span class="text-truncate flex-grow-1 text-white" title="' + uiText(arg.event.title) + '">' + iconHtml + uiText(arg.event.title) + '</span>';
             var deleteBtn = '';
             
             if (status === 'pending') {
                 var pendingLabel = isMyMeeting ? ' (Chờ SV)' : ' (SV hẹn)';
-                titleHtml = '<span class="text-truncate flex-grow-1 text-white" title="' + arg.event.title + pendingLabel + '">' + arg.event.title + pendingLabel + '</span>';
+                titleHtml = '<span class="text-truncate flex-grow-1 text-white" title="' + uiText(arg.event.title) + pendingLabel + '">' + uiText(arg.event.title) + pendingLabel + '</span>';
                 deleteBtn = '<i class="fa-solid fa-xmark ms-1 text-white" style="cursor:pointer;" onclick="revokeMeeting(' + arg.event.id + ', event)"></i>';
             }
             
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (isMyMeeting) {
                     Swal.fire({
                         title: title + ' (Chờ SV xác nhận)',
-                        html: `<b>Thời gian:</b> ${start}<br><b>Mô tả:</b> ${desc}<br><div class="alert alert-info small mt-2 mb-0">Lịch họp do bạn đề xuất, đang chờ sinh viên trong nhóm xác nhận tham gia.</div>`,
+                        html: `<b>Thời gian:</b> ${start}<br><b>Mô tả:</b><div class="rich-text mt-2">${desc}</div><br><div class="alert alert-info small mt-2 mb-0">Lịch họp do bạn đề xuất, đang chờ sinh viên trong nhóm xác nhận tham gia.</div>`,
                         icon: 'info',
                         showCancelButton: true,
                         confirmButtonText: 'Đóng',
@@ -275,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     Swal.fire({
                         title: 'Yêu cầu đặt lịch từ Sinh viên',
-                        html: `<b>Tiêu đề:</b> ${title}<br><b>Thời gian:</b> ${start}<br><b>Mô tả:</b> ${desc}`,
+                        html: `<b>Tiêu đề:</b> ${title}<br><b>Thời gian:</b> ${start}<br><b>Mô tả:</b><div class="rich-text mt-2">${desc}</div>`,
                         icon: 'info',
                         showCancelButton: true,
                         showDenyButton: true,
@@ -300,8 +300,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             } else {
                 Swal.fire({
-                    title: title,
-                    html: `<b>Thời gian:</b> ${start}<br><b>Mô tả:</b> ${desc}`,
+                    titleText: title,
+                    html: `<b>Thời gian:</b> ${start}<br><b>Mô tả:</b><div class="rich-text mt-2">${desc}</div>`,
                     icon: 'info'
                 });
             }

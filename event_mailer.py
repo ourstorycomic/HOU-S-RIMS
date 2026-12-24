@@ -286,6 +286,9 @@ def check_and_send_deadline_reminders():
         ).all()
 
         for m in milestones:
+            from models import SubmissionRoundTarget
+            if SubmissionRoundTarget.query.filter_by(milestone_id=m.id).first():
+                continue  # Submission campaigns own their reminder policy and deduplication.
             topic = Topic.query.get(m.topic_id)
             if not topic or not topic.group_id:
                 continue

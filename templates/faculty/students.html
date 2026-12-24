@@ -51,16 +51,16 @@
                 <div class="modal-body p-4 pt-3">
                     <input type="hidden" id="editStudentId">
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold">MSSV</label><input type="text" class="form-control" id="editStudentCode"></div>
-                        <div class="col-md-6"><label class="form-label fw-bold">Họ và tên</label><input type="text" class="form-control" id="editStudentName"></div>
+                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentCode">MSSV</label><input type="text" class="form-control" id="editStudentCode" readonly></div>
+                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentName">Họ và tên <span class="text-danger">*</span></label><input type="text" class="form-control" id="editStudentName" maxlength="100" required></div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Email</label>
-                        <input type="email" class="form-control" id="editStudentEmail">
+                        <label class="form-label fw-bold" for="editStudentEmail">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="editStudentEmail" maxlength="120" required>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold">Số điện thoại</label><input type="text" class="form-control" id="editStudentPhone"></div>
-                        <div class="col-md-6"><label class="form-label fw-bold">Chuyên ngành</label><input type="text" class="form-control" id="editStudentFaculty"></div>
+                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentPhone">Số điện thoại</label><input type="tel" class="form-control" id="editStudentPhone" maxlength="20"></div>
+                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentFaculty">Khoa / đơn vị quản lý</label><input type="text" class="form-control" id="editStudentFaculty" maxlength="100"></div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">
@@ -85,6 +85,9 @@
     }
 
     async function submitEditStudent() {
+        for (const input of document.querySelectorAll('#modalEditStudent input')) {
+            if (!input.reportValidity()) return;
+        }
         const id = document.getElementById('editStudentId').value;
         const name = document.getElementById('editStudentName').value.trim();
         const email = document.getElementById('editStudentEmail').value.trim();
@@ -104,7 +107,8 @@
             if (res.ok) {
                 Swal.fire('Thành công', 'Đã cập nhật sinh viên!', 'success').then(() => location.reload());
             } else {
-                Swal.fire('Lỗi', 'Cập nhật thất bại', 'error');
+                const data = await res.json().catch(() => ({}));
+                Swal.fire({title:'Không thể lưu hồ sơ', text:data.error || data.message || 'Cập nhật thất bại.', icon:'warning'});
             }
         } catch (e) { console.error(e); }
     }

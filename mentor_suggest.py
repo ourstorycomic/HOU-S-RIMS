@@ -10,6 +10,8 @@ import unicodedata
 
 from sqlalchemy import func
 from models import db, User, Topic, Batch
+from business_rules import lecturer_research_interests, mentor_quota
+from communications import plain
 
 MAX_TOPICS_PER_MENTOR = int(os.getenv('MENTOR_MAX_TOPICS', '5'))
 SAME_DEPT_BONUS = 3
@@ -18,7 +20,7 @@ SAME_DEPT_BONUS = 3
 # Text normalization and keyword matching.
 def normalize(text):
     """Chữ thường, bỏ dấu tiếng Việt, gọn khoảng trắng."""
-    s = (text or '').lower().replace('đ', 'd')
+    s = plain(text).lower().replace('đ', 'd')
     s = unicodedata.normalize('NFD', s)
     s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
     return re.sub(r'\s+', ' ', s).strip()
@@ -26,7 +28,7 @@ def normalize(text):
 
 def keywords(text):
     """'Học máy, IoT; Blockchain' -> {'hoc may', 'iot', 'blockchain'}"""
-    parts = re.split(r'[,;/|\n]+', text or '')
+    parts = re.split(r'[,;/|\n]+', plain(text))
     result = {k for k in (normalize(p) for p in parts) if len(k) >= 2}
     concepts = {
         'ai':('ai','tri tue nhan tao','hoc may','machine learning','deep learning'),
@@ -62,7 +64,7 @@ def get_department(user):
     if fac and fac not in ('Khoa Công nghệ thông tin', 'Khoa CNTT', 'Công nghệ thông tin', 'CNTT'):
         return fac if fac.startswith('Bộ môn') else f'Bộ môn {fac}'
 
-    bio = ((user.bio or '') + ' ' + (user.full_name or '')).lower()
+    bio = (plain(user.bio) + ' ' + (user.full_name or '')).lower()
     if any(k in bio for k in ['an toan', 'an toàn', 'bao mat', 'bảo mật', 'mat ma', 'mật mã', 'giau tin', 'giấu tin', 'ma doc', 'mã độc', 'nhung', 'nhúng', 'iot']):
         return 'Bộ môn Mạng & An toàn thông tin'
     if any(k in bio for k in ['phan mem', 'phần mềm', 'saas', 'front-end', 'react', 'chuyen doi so', 'chuyển đổi số', 'qr code', 'mobile', 'web design']):
@@ -115,8 +117,8 @@ def mentor_stats(academic_year):
         out.append({'id': u.id, 'full_name': u.full_name, 'faculty': u.faculty,
                     'department': get_department(u),
                     'current_topics': l['total'], 'approved': l['approved'],
-                    'pending': l['pending'], 'quota': __import__('business_rules').mentor_quota(u),
-                    'available': l['total'] < __import__('business_rules').mentor_quota(u)})
+                    'pending': l['pending'], 'quota': mentor_quota(u),
+                    'available': l['total'] < mentor_quota(u)})
     return out
 
 
@@ -129,7 +131,7 @@ def suggest_mentors(topic, academic_year, include_all=False):
     ref = db.session.get(User, topic.mentor_id) if topic.mentor_id else None
     ref_dept_name = get_department(ref) if ref else ''
     ref_dept = normalize(ref_dept_name)
-    ref_kw = keywords(ref.bio) if ref else set()
+    ref_kw = keywords(', '.join(lecturer_research_interests(ref))) if ref else set()
     topic_text = f'{topic.title or ""} {topic.description or ""}'
     loads = mentor_loads(academic_year)
 
@@ -139,7 +141,8 @@ def suggest_mentors(topic, academic_year, include_all=False):
             continue
         cand_dept_name = get_department(u)
         cand_dept = normalize(cand_dept_name)
-        score, same_dept, matched = match_info(ref_dept, ref_kw, topic_text, cand_dept, u.bio)
+        interests = lecturer_research_interests(u)
+        score, same_dept, matched = match_info(ref_dept, ref_kw, topic_text, cand_dept, ', '.join(interests))
         # A guessed department alone is not evidence of matching research expertise.
         explicit_department = bool(u.faculty and u.faculty not in ('CNTT','Khoa CNTT','Khoa Công nghệ thông tin','Công nghệ thông tin'))
         same_specialty = bool(matched) or (same_dept and explicit_department and not ref_kw)
@@ -150,10 +153,11 @@ def suggest_mentors(topic, academic_year, include_all=False):
             'id': u.id, 'full_name': u.full_name, 'email': u.email, 'faculty': u.faculty,
             'department': cand_dept_name,
             'ref_department': ref_dept_name,
-            'bio': u.bio, 'same_department': same_dept, 'matched_keywords': matched,
+            'bio': plain(u.bio), 'same_department': same_dept, 'matched_keywords': matched,
+            'research_interests': interests,
             'same_specialty': same_specialty, 'score': score,
             'current_topics': l['total'], 'approved': l['approved'], 'pending': l['pending'],
-            'quota': __import__('business_rules').mentor_quota(u), 'available': l['total'] < __import__('business_rules').mentor_quota(u),
+            'quota': mentor_quota(u), 'available': l['total'] < mentor_quota(u),
         })
     result.sort(key=lambda m: (not m['available'], -m['score'], m['current_topics'], m['full_name'] or ''))
     return result

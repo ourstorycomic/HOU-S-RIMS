@@ -14,6 +14,10 @@ for name in ('VERCEL','AWS_LAMBDA_FUNCTION_NAME','LAMBDA_TASK_ROOT'):os.environ.
 from app import app
 from models import db
 from scripts.migrate_schema import migrate
-with app.app_context():migrate(db.engine,db.metadata,True)
+with app.app_context():
+    migrate(db.engine,db.metadata,True)
+    from submission_rounds import migrate_legacy_rounds
+    migrate_legacy_rounds()
+    db.session.commit()
 
 if __name__=='__main__':app.run(host='127.0.0.1',port=5000,debug=False,use_reloader=False)

@@ -1,100 +1,22 @@
 {% extends "layouts/lecturer_layout.html" %}
+{% block title %}Hồ sơ giảng viên · HOU S-RIMS{% endblock %}
 
 {% block lecturer_content %}
 <div id="view-l-profile" class="fade-in">
-            {% if active_batch %}
-            <div class="alert bg-primary text-white border-0 shadow-lg rounded-4 mb-4 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-                    <div>
-                        <h4 class="fw-bold mb-2">Đợt nghiên cứu khoa học đang mở</h4>
-                        <p class="mb-0 opacity-75 fs-6">
-                            Đợt <strong>{{ active_batch.name }}</strong> đã bắt đầu. Mời thầy/cô xem và duyệt đề tài hướng dẫn sinh viên.
-                            <br><small><i class="fa-regular fa-clock me-1"></i> Hạn cuối nhận đăng ký: {{ active_batch.submission_deadline.strftime('%d/%m/%Y') if active_batch.submission_deadline else 'Chưa công bố' }}</small>
-                        </p>
-                    </div>
-                    <div class="mt-3 mt-md-0">
-                        <a href="{{ url_for('lecturer.approve') }}" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm text-nowrap">
-                            Duyệt đề tài ngay <i class="fa-solid fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            <div class="row g-4">
-                    <div class="col-md-4">
-                        <div class="card border-0 shadow-sm rounded-4 p-4 text-center mb-4 bg-white">
-                            <div class="mx-auto bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center mb-3 fw-bold fs-2" style="width: 80px; height: 80px;">
-                                {% if current_user.avatar_url %}<img src="{{ url_for('static',filename=current_user.avatar_url) }}" alt="Ảnh đại diện" class="rounded-circle w-100 h-100 object-fit-cover">{% else %}{{ current_user.full_name[0] if (current_user and current_user.full_name) else 'G' }}{% endif %}
-                            </div>
-                            <h5 class="fw-bold mb-1 text-dark">{{ current_user.full_name if current_user else 'Giảng Viên' }}</h5>
-                            <div class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill small mb-2">
-                                <i class="fa-solid fa-building me-1"></i>{{ current_user.faculty or 'Khoa Công nghệ thông tin' }}
-                            </div>
-                            <p class="text-muted small mb-1"><i class="fa-regular fa-envelope me-1"></i>{{ current_user.email if current_user else '' }}</p>
-                            <p class="text-muted small mb-3"><i class="fa-solid fa-phone me-1"></i>{{ current_user.phone or 'Chưa cập nhật SĐT' }}</p>
-                            <button class="btn btn-primary rounded-pill px-4 fw-bold w-100 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalEditProfile">
-                                <i class="fa-solid fa-user-pen me-2"></i>Chỉnh sửa hồ sơ
-                            </button>
-                            <a href="/profile/{{ current_user.id }}" class="btn btn-outline-secondary mt-2 w-100">Portfolio & minh chứng</a>
-                        </div>
-                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-                            <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-chart-pie me-2"></i> Chỉ số NCKH & Hướng dẫn</h6>
-                            <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
-                                <span class="text-muted small fw-bold">BỘ MÔN</span>
-                                <span class="fw-bold text-dark">{{ current_user.faculty or 'CNTT' }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
-                                <span class="text-muted small fw-bold">CHỜ DUYỆT</span>
-                                <span class="fw-bold text-warning">{{ global_pending_topics_count if global_pending_topics_count is defined else 0 }} đề tài</span>
-                            </div>
-                            <div class="d-flex justify-content-between">
-                                <span class="text-muted small fw-bold">ĐANG HƯỚNG DẪN</span>
-                                <span class="fw-bold text-success">{{ global_my_groups_count if global_my_groups_count is defined else 0 }} nhóm</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Hướng nghiên cứu chuyên sâu</h6>
-                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalEditProfile">
-                                    <i class="fa-solid fa-pen me-1"></i> Chỉnh sửa
-                                </button>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                {% if current_user and current_user.bio %}
-                                    {% for kw in current_user.bio.split(',') %}
-                                        {% if kw.strip() %}
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fs-7">
-                                            <i class="fa-solid fa-tag me-1"></i>{{ kw.strip() }}
-                                        </span>
-                                        {% endif %}
-                                    {% endfor %}
-                                {% else %}
-                                    <span class="text-muted small fst-italic">Chưa thiết lập từ khóa hướng nghiên cứu. Nhấn chỉnh sửa để thêm từ khóa giúp hệ thống tự động gợi ý đề tài.</span>
-                                {% endif %}
-                            </div>
-                            <hr class="my-3 text-muted opacity-25">
-                            <div>
-                                <h6 class="fw-bold small text-muted text-uppercase mb-2">Giới thiệu & Chuyên môn</h6>
-                                <p class="text-dark small mb-0" style="line-height: 1.7;">
-                                    {{ current_user.bio if (current_user and current_user.bio) else 'Giảng viên chưa cập nhật phần giới thiệu chuyên môn.' }}
-                                </p>
-                            </div>
-                        </div>
-                        
-                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-book-bookmark text-primary me-2"></i>Hồ sơ khoa học & Đồng bộ dữ liệu</h6>
-                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Hồ sơ cập nhật trên hệ thống</span>
-                            </div>
-                            <div class="p-3 bg-light rounded-3 text-muted small">
-                                <i class="fa-solid fa-circle-check text-success me-1"></i>
-                                Thông tin tự khai hiển thị ngay. Ảnh/PDF, đơn vị cấp và căn cứ đối chiếu được quản lý theo từng mục trong Portfolio; cập nhật hồ sơ không tự xác minh nguồn.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="lecturer-profile-activity profile-no-print">
+        <div>
+            <h1>Hồ sơ giảng viên</h1>
+            {% if active_batch %}<p>{{ active_batch.name }}{% if active_batch.academic_year %} · Năm học {{ active_batch.academic_year }}{% endif %}</p>{% endif %}
         </div>
+        <nav aria-label="Công việc hướng dẫn">
+            <a href="{{ url_for('lecturer.approve') }}"><strong>{{ global_pending_topics_count }}</strong> Đề tài chờ duyệt</a>
+            <a href="{{ url_for('lecturer.progress') }}"><strong>{{ global_my_groups_count }}</strong> Nhóm đang hướng dẫn</a>
+        </nav>
+    </div>
+    {% with profile_user=current_user %}{% include 'components/profile_portfolio.html' %}{% endwith %}
+</div>
+{% endblock %}
+
+{% block modals %}
+    {% with profile_user=current_user %}{% include 'components/profile_dialogs.html' %}{% endwith %}
 {% endblock %}

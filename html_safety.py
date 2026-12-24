@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import re
 
-TAGS={'p','br','strong','b','em','i','u','s','ul','ol','li','blockquote','div','span','h1','h2','h3','h4','h5','h6','table','thead','tbody','tr','th','td','a','small','hr','font'}
+TAGS={'p','br','strong','b','em','i','u','s','ul','ol','li','blockquote','pre','code','div','span','h1','h2','h3','h4','h5','h6','table','thead','tbody','tr','th','td','a','small','hr','font'}
 DROP={'script','style','iframe','object','embed','svg','math','template'}
 
 def safe_style(value):
@@ -63,14 +63,88 @@ def clean_html(value):
     cleaner=Cleaner();cleaner.feed(str(value));cleaner.close()
     return ''.join(cleaner.parts)
 
+def rich_text(value):
+    from markupsafe import Markup
+    return Markup(clean_html(value) or '')
+
+def normalize_report_contrast(value):
+    """Remove copied dark-mode backgrounds while keeping readable highlights."""
+    if not value or 'style=' not in value:
+        return value
+    from lxml import html
+    from PIL import ImageColor
+    root = html.fragment_fromstring(value, create_parent='div')
+    changed = False
+    def luminance(color):
+        try:
+            rgb = ImageColor.getrgb(color.strip())[:3]
+        except (ValueError, TypeError):
+            return None
+        channels = [channel / 255 for channel in rgb]
+        channels = [channel / 12.92 if channel <= .04045 else ((channel + .055) / 1.055) ** 2.4 for channel in channels]
+        return sum(weight * channel for weight, channel in zip((.2126,.7152,.0722), channels))
+    def walk(node, background=1):
+        nonlocal changed
+        styles = dict(part.split(':', 1) for part in safe_style(node.get('style', '')).split(';') if ':' in part)
+        bg = luminance(styles.get('background-color', ''))
+        fg = luminance(styles.get('color', ''))
+        if bg is not None:
+            if bg < .18:
+                styles.pop('background-color', None); changed = True
+            else:
+                background = bg
+        if fg is not None and (max(fg,background)+.05)/(min(fg,background)+.05) < 3:
+            styles.pop('color', None); changed = True
+        if styles:
+            node.set('style', ';'.join(f'{key}:{val}' for key,val in styles.items()))
+        else:
+            node.attrib.pop('style', None)
+        for child in node:
+            walk(child, background)
+    walk(root)
+    if not changed:
+        return value
+    return escape(root.text or '') + ''.join(html.tostring(child, encoding='unicode') for child in root)
+
+
+def report_text_html(value):
+    """Keep legacy plain text readable and accept only inert report formatting."""
+    value = str(value or '').strip()
+    if not value:
+        return ''
+    if not re.search(r'</?[a-z][^>]*>', value, re.I):
+        return '<p>' + escape(value).replace('\n', '<br>') + '</p>'
+    cleaned = normalize_report_contrast(clean_html(value))
+    class TextContent(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.text = []
+        def handle_data(self, data):
+            self.text.append(data)
+    text = TextContent()
+    text.feed(cleaned)
+    if not ''.join(text.text).replace('\u200b', '').strip():
+        return ''
+    return cleaned
+
 def install_sanitizer():
     from sqlalchemy import event
     from sqlalchemy.orm import Session
-    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience
+    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience,Meeting,Milestone,ProgressRound,Evaluation
     from models import db
     from sqlalchemy.orm.attributes import set_committed_value
     def fields_for(obj):
-        return ('description',) if isinstance(obj,(Topic,Batch,Achievement,Experience)) else ('notes','feedback','faculty_feedback') if isinstance(obj,Submission) else ('content',) if isinstance(obj,(Notification,Message)) else ('bio',) if isinstance(obj,User) else ()
+        if isinstance(obj, (Topic, Batch, Achievement, Experience, Meeting, Milestone, ProgressRound)):
+            return ('description',)
+        if isinstance(obj, Submission):
+            return ('notes', 'feedback', 'faculty_feedback')
+        if isinstance(obj, (Notification, Message)):
+            return ('content',)
+        if isinstance(obj, User):
+            return ('bio',)
+        if isinstance(obj, Evaluation):
+            return ('comments',)
+        return ()
     @event.listens_for(db.Model,'load',propagate=True)
     def sanitize_existing(obj,context):
         # Older records are also safe on read, without changing data in read-only requests.

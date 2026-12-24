@@ -19,6 +19,8 @@ from API.routes.slots import slots_bp
 from API.routes.assignment import assignment_bp
 
 def init_api_routes(app):
+    from API.routes.submission_rounds import submission_rounds_bp
+    app.register_blueprint(submission_rounds_bp)
     from API.routes.profile_evidence import evidence_bp
     app.register_blueprint(evidence_bp)
     from API.routes.progress_rounds import progress_rounds_bp

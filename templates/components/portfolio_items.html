@@ -1,50 +1,70 @@
-{% set owns_profile = session.get('user_id') == profile_user.id %}
-{% set can_view_evidence = profile_evidence_access(profile_user) %}
-{% set totals = namespace(eligible=0) %}
-{% for item in achievements %}{% if profile_verification(profile_user.id,'achievement',item.id).scoring_eligible %}{% set totals.eligible = totals.eligible + 1 %}{% endif %}{% endfor %}
-{% macro state(info) %}<span class="verify-state verify-{{ info.status }}">{{ info.label }}</span>{% endmacro %}
+{% set owns_profile = not portfolio_preview and session.get('user_id') == profile_user.id %}
+{% set can_view_evidence = not portfolio_preview and profile_evidence_access(profile_user) %}
+{% macro state(info, print_only=false) %}
+    <span class="verify-state verify-{{ info.status }}{% if print_only or info.status == 'self_declared' %} portfolio-print-only{% endif %}">{{ info.label }}</span>
+{% endmacro %}
 {% macro item_card(item,kind) %}
 {% set info = profile_verification(profile_user.id,kind,item.id) %}
 <article class="portfolio-item" data-kind="{{ kind }}" data-item-id="{{ item.id }}">
     <h4>{{ item.project_name if kind == 'experience' else item.name }}</h4>
-    {% if kind == 'achievement' and item.year %}<p class="portfolio-meta">Năm {{ item.year }}</p>{% endif %}
+    {% if kind == 'achievement' and item.achieved_on %}<p class="portfolio-meta">Ngày đạt {{ item.achieved_on.strftime('%d/%m/%Y') }}</p>
+    {% elif kind == 'achievement' and item.year %}<p class="portfolio-meta">Năm {{ item.year }}</p>{% endif %}
     {% if kind == 'experience' %}<p class="portfolio-meta">{{ item.role or 'Chưa ghi vai trò' }}{% if item.duration %} · {{ item.duration }}{% endif %}</p>{% endif %}
-    {% if kind != 'skill' and item.description %}<p class="portfolio-description">{{ item.description }}</p>{% endif %}
+    {% if item.description %}<div class="portfolio-description rich-text">{{ item.description | rich_text }}</div>{% endif %}
     {{ state(info) }}
     {% if info.issuer %}<p class="portfolio-meta mt-2 mb-0">Đơn vị cấp: {{ info.issuer }}</p>{% endif %}
     {% if info.reviewed_at %}<p class="portfolio-meta mt-2 mb-0">{{ info.reviewer_name }} · {{ info.reviewed_at }}</p>{% endif %}
     {% if info.scoring_eligible %}<p class="portfolio-rule">Đủ điều kiện xét điểm NCKH theo: {{ info.rule_reference }}</p>{% endif %}
     <div class="portfolio-actions profile-no-print">
-        {% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-secondary" data-profile-edit="{{ kind }}" data-id="{{ item.id }}">Chỉnh sửa / minh chứng</button>{% endif %}
+        {% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-secondary" data-profile-edit="{{ kind }}" data-id="{{ item.id }}">Chỉnh sửa</button>{% endif %}
         {% if can_view_evidence and info.evidence_id %}<button type="button" class="btn btn-sm btn-light" data-evidence-detail="{{ info.evidence_id }}">Nguồn & lịch sử</button>{% endif %}
     </div>
 </article>
 {% endmacro %}
-<div class="portfolio-scoring-note">
-    <strong>{{ totals.eligible }} thành tích đủ điều kiện xét điểm NCKH.</strong>
-    Thành tích tự khai hoặc chưa xác minh không được tính điểm chính thức. Việc quy đổi điểm phải theo quy chế nhà trường.
-</div>
 <div class="portfolio-grid">
-{% for kind,title,entries in [('achievement','Thành tích & chứng nhận',achievements),('experience','Kinh nghiệm dự án',experiences),('skill','Kỹ năng',skills)] %}
+{% for kind,title,entries in [('achievement','Thành tích & chứng nhận',achievements),('experience','Kinh nghiệm dự án',experiences)] %}
 <section class="portfolio-panel">
     <div class="portfolio-section-head"><h3>{{ title }}</h3>{% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-primary profile-no-print" data-profile-add="{{ kind }}">Thêm</button>{% endif %}</div>
     {% for item in entries %}{{ item_card(item,kind) }}{% else %}<p class="portfolio-empty">Chưa có thông tin.</p>{% endfor %}
 </section>
 {% endfor %}
 </div>
+<section class="portfolio-panel portfolio-skills mt-3">
+    <div class="portfolio-section-head">
+        <h3>Kỹ năng và ngôn ngữ</h3>
+        {% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-primary profile-no-print" data-profile-add="skill" aria-label="Thêm kỹ năng hoặc ngôn ngữ">Thêm</button>{% endif %}
+    </div>
+    {% if skills %}
+    <ul class="portfolio-skill-strip" tabindex="0" aria-label="Kỹ năng và ngôn ngữ">
+        {% for skill in skills %}
+        {% set info = profile_verification(profile_user.id, 'skill', skill.id) %}
+        <li class="portfolio-skill-tag">
+            {% if owns_profile %}
+            <button type="button" class="portfolio-skill-name" data-profile-edit="skill" data-id="{{ skill.id }}" aria-label="Chỉnh sửa {{ skill.name }}">{{ skill.name }}</button>
+            {% else %}<span class="portfolio-skill-name">{{ skill.name }}</span>{% endif %}
+            {% if can_view_evidence and info.evidence_id %}
+            <button type="button" class="verify-state verify-{{ info.status }} portfolio-skill-source profile-no-print" data-evidence-detail="{{ info.evidence_id }}" aria-label="Nguồn và lịch sử của {{ skill.name }}: {{ info.label }}">{{ info.label }}</button>
+            {{ state(info, print_only=true) }}
+            {% else %}{{ state(info) }}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}<p class="portfolio-empty">Chưa có kỹ năng hoặc ngôn ngữ.</p>{% endif %}
+</section>
+{% if profile_user.role == 'student' or profile_user.transcript_url %}
 <section class="portfolio-panel mt-4">
-    <div class="portfolio-section-head"><h3>Bảng điểm học tập</h3>{% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-primary profile-no-print" data-profile-add="transcript">Cập nhật minh chứng</button>{% endif %}</div>
     {% set transcript = profile_verification(profile_user.id,'transcript') %}
-    {% if profile_user.gpa %}<p>GPA tự khai: <strong>{{ profile_user.gpa }}/4</strong>. Trạng thái dưới đây áp dụng cho nội dung và minh chứng bảng điểm.</p>{% endif %}
+    <div class="portfolio-section-head"><h3>Bảng điểm học tập</h3>{% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-primary profile-no-print" data-profile-add="transcript" data-gpa="{{ profile_user.gpa or '' }}">{{ 'Cập nhật bảng điểm' if transcript.evidence_id or profile_user.transcript_url else 'Tải bảng điểm' }}</button>{% endif %}</div>
+    {% if profile_user.gpa %}<p class="portfolio-meta mb-2">GPA tích lũy <strong>{{ profile_user.gpa }}/4</strong></p>{% endif %}
     {{ state(transcript) }}
     {% if transcript.issuer %}<p class="portfolio-meta mt-2">Đơn vị cấp: {{ transcript.issuer }}</p>{% endif %}
     {% if transcript.reviewed_at %}<p class="portfolio-meta">{{ transcript.reviewer_name }} · {{ transcript.reviewed_at }}</p>{% endif %}
     {% if transcript.evidence_id and can_view_evidence %}<div class="portfolio-actions profile-no-print"><button class="btn btn-sm btn-light" data-evidence-detail="{{ transcript.evidence_id }}">Nguồn & lịch sử</button></div>
     {% elif profile_user.transcript_url and owns_profile %}<p class="small text-muted mt-2">Có tệp tải lên trước đây, chưa có kết quả xác minh nguồn. Hãy cập nhật minh chứng để quản lý phiên bản và lịch sử.</p>{% endif %}
 </section>
+{% endif %}
 <section class="portfolio-panel mt-4">
-    <div class="portfolio-section-head"><h3>Hoạt động NCKH từ hệ thống</h3></div>
-    <p class="portfolio-meta">Tự động đối chiếu hồ sơ đề tài đã được duyệt và kết quả được công bố trên HOU S-RIMS.</p>
+    <div class="portfolio-section-head"><h3>{{ 'Đề tài hướng dẫn đã được duyệt' if profile_user.role == 'lecturer' else 'Hoạt động NCKH từ hệ thống' }}</h3></div>
     {% for record in official_profile_records(profile_user.id) %}
     <article class="portfolio-item">
         <h4>{{ record.title }}</h4>

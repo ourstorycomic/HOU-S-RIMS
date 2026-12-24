@@ -3,15 +3,47 @@ from pathlib import Path
 import json,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1]
 SUITES=[('audit_system.py','audit-results.json'),('audit_extended.py','audit-extended-results.json'),('audit_workflow.py','audit-workflow-results.json'),('regression_fixes.py','fix-regression-results.json'),('check_communications.py','communications-results.json'),('check_profile_evidence.py','profile-evidence-results.json')]
+SUITES.append(('check_validation.py','validation-results.json'))
+SUITES.append(('check_flow_paths.py','flow-path-results.json'))
+SUITES += [(script,None) for script in ('check_submission_rounds.py','check_council_reports.py',
+    'check_faculty_report_reviews.py','check_report_deletion.py','check_report_issuance.py','check_report_mail.py')]
 
 def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--start-at',choices=[script for script,_ in SUITES])
+    options=parser.parse_args()
     rows=[]
-    for script,result in SUITES:
+    start=next((i for i,(script,_) in enumerate(SUITES) if script==options.start_at),0)
+    if start:
+        prior=json.loads((ROOT/'qa'/'fix-summary.json').read_text(encoding='utf-8'))['suites']
+        for (script,_),row in zip(SUITES[:start],prior):
+            if row['suite']!=script or row['exit_code'] or row['summary'].get('FAIL') or not row['summary'].get('PASS'):
+                raise RuntimeError('Cannot resume without successful prior evidence: '+script)
+            rows.append(row)
+        if len(rows)!=start:raise RuntimeError('Missing prior suite evidence')
+    for script,result in SUITES[start:]:
         log=ROOT/'qa'/('final-'+script.removesuffix('.py')+'.log')
         with log.open('w',encoding='utf-8') as stream:
             process=subprocess.run([sys.executable,'-X','utf8',str(ROOT/'qa'/script)],cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT)
-        data=json.loads((ROOT/'qa'/result).read_text(encoding='utf-8')) if not process.returncode else {}
-        summary=data.get('summary',{});issues=[]
+        data={};issues=[]
+        if not process.returncode:
+            if result:
+                data=json.loads((ROOT/'qa'/result).read_text(encoding='utf-8'))
+            else:
+                # Report suites print a bounded JSON result and fail their exit
+                # code on any failed case, without creating a tracked artifact.
+                for line in reversed(log.read_text(encoding='utf-8').splitlines()):
+                    try:
+                        output=json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(output,dict) and isinstance(output.get('checks'),int) and isinstance(output.get('failures'),list):
+                        failed=len(output['failures'])
+                        data={'summary':{'PASS':output['checks']-failed,'FAIL':failed}}
+                        break
+                if not data:issues.append('Missing report-suite result summary')
+        summary=data.get('summary',{})
         if data.get('route_collisions'):issues+=data['route_collisions']
         for page in data.get('rendered_pages',[]):
             if page['script_errors'] or page['duplicate_ids'] or page['missing_assets']:issues.append(page)

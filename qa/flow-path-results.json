@@ -1,0 +1,1586 @@
+{
+  "summary": {
+    "PASS": 60
+  },
+  "steps": 203,
+  "cases": [
+    {
+      "name": "complete research lifecycle with required progress",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/approve",
+          "http_status": 400,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 6
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/approve",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/faculty-approve",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/faculty-review",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/3/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/4/faculty-review",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/4/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/4/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/5/faculty-review",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/5/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/5/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/3/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-minutes",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "http_status": 200,
+          "actor": 5
+        }
+      ]
+    },
+    {
+      "name": "approved application cannot be downgraded by proceed action",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/proceed-without-declined",
+          "http_status": 409,
+          "actor": 1
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/topics/1",
+          "http_status": 400,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "decline proceed and retry preserve decisions",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 6
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/proceed-without-declined",
+          "http_status": 200,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/proceed-without-declined",
+          "http_status": 200,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/approve",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/faculty-approve",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/proceed-without-declined",
+          "http_status": 409,
+          "actor": 5
+        }
+      ]
+    },
+    {
+      "name": "pending mentor choice updates every registration",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/2/select_mentor",
+          "http_status": 200,
+          "actor": 3
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 4
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "http_status": 403,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "http_status": 200,
+          "actor": 14
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/2/faculty-approve",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "removing last pending invite advances application",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "DELETE",
+          "path": "/api/groups/2/members/4",
+          "http_status": 200,
+          "actor": 3
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "http_status": 200,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "reassignment cannot approve unconfirmed membership",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/assignment/reassign",
+          "http_status": 409,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "legacy report revision requires faculty reapproval",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/feedback",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/feedback",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "report cannot change after grading begins",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "report cannot change after result is published",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "grade requires still-eligible documents",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/faculty-review",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 409,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "publication rechecks document eligibility",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 409,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "repeat publication is idempotent",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "failed result and explicit reopening",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 400,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 409,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "delete booked calendar event releases slot",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/calendar/events/1",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 2
+        }
+      ]
+    },
+    {
+      "name": "reject booked calendar event releases slot",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "PUT",
+          "path": "/api/calendar/events/1/status",
+          "http_status": 200,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "completed batch cannot create a new booking",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 403,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "prior booking survives new active batch selection",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/slots",
+          "http_status": 201,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/book",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "GET",
+          "path": "/api/slots/my-bookings",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/slots/1/cancel",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "profile proof request review edit export",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/profile/achievements",
+          "http_status": 201,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/request",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "PUT",
+          "path": "/api/profile/achievements/1",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "GET",
+          "path": "/api/profile/1/portfolio?preview=1",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/profile/evidence/1/review",
+          "http_status": 409,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "group chat becomes accessible only after acceptance",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/chat/2/messages",
+          "http_status": 403,
+          "actor": 4
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 4
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/2/messages",
+          "http_status": 201,
+          "actor": 4
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/2/messages",
+          "http_status": 200,
+          "actor": 3
+        },
+        {
+          "method": "POST",
+          "path": "/api/chat/private/4/messages",
+          "http_status": 201,
+          "actor": 3
+        },
+        {
+          "method": "GET",
+          "path": "/api/chat/private/3/messages",
+          "http_status": 200,
+          "actor": 4
+        }
+      ]
+    },
+    {
+      "name": "dataset upload clean reload analyze plot Word PowerBI",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/plot",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/generate_doc",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/powerbi/generate_info",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 403,
+          "actor": 2
+        }
+      ]
+    },
+    {
+      "name": "failed cleaning leaves cached data unchanged",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 500,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "failed metadata publication preserves disk data",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 500,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "different worker revisions invalidate memory cache",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "mentor and faculty decisions update registration status",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "http_status": 201,
+          "actor": 5
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/invitation",
+          "http_status": 200,
+          "actor": 6
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/approve",
+          "http_status": 200,
+          "actor": 10
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/3/faculty-approve",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "mentor decision retry is idempotent",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "http_status": 200,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "faculty decision retry is idempotent",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/faculty-approve",
+          "http_status": 200,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "faculty cannot reject an officially approved project",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/1/faculty-reject",
+          "http_status": 409,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "empty roster cannot receive official approval",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/faculty-approve",
+          "http_status": 400,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "chat rename compatibility works for accepted student",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/0/update-title",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "chat rename compatibility works for assigned mentor",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/0/update-title",
+          "http_status": 200,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "chat rename compatibility rejects outsider",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/0/update-title",
+          "http_status": 403,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "chat rename compatibility preserves published title",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/0/update-title",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "removal uses the intended membership row",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "DELETE",
+          "path": "/api/groups/2/members/7",
+          "http_status": 200,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "legacy datasets upgrade without losing cleaned data",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/clean",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "expiration removes every snapshot and cached data",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/analysis/descriptive",
+          "http_status": 404,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "student ID removal targets the intended member",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "DELETE",
+          "path": "/api/groups/2/members/by-student/7",
+          "http_status": 200,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "changing mentor preserves declined-member workflow",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/change-mentor",
+          "http_status": 200,
+          "actor": 3
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/2/proceed-without-declined",
+          "http_status": 200,
+          "actor": 3
+        }
+      ]
+    },
+    {
+      "name": "active mentors include every owned active batch",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/api/slots/mentors",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "published project cannot gain a new reporting obligation",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "http_status": 400,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "corrupt dataset metadata does not interrupt other expiration",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/upload",
+          "http_status": 200,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "registration notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/register",
+          "http_status": 500,
+          "actor": 5
+        }
+      ]
+    },
+    {
+      "name": "upload notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/upload",
+          "http_status": 500,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "review notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/review",
+          "http_status": 500,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "faculty review notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/faculty-review",
+          "http_status": 500,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "feedback notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/submissions/1/feedback",
+          "http_status": 500,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "minutes notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/upload-minutes",
+          "http_status": 500,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "round notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/progress-rounds",
+          "http_status": 500,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "mentor decision notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/approve",
+          "http_status": 500,
+          "actor": 11
+        }
+      ]
+    },
+    {
+      "name": "faculty decision notification failure rolls back the command",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/topics/2/faculty-approve",
+          "http_status": 500,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects standard invitation",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/invite",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects member addition",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/members",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects direct invitation",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/invite_direct",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects member removal",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "DELETE",
+          "path": "/api/groups/1/members/2",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "official roster rejects mentor choice",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/groups/1/select_mentor",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "published result rejects mentor report revision",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/review",
+          "http_status": 409,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "published result rejects legacy report revision",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/feedback",
+          "http_status": 409,
+          "actor": 10
+        }
+      ]
+    },
+    {
+      "name": "published result rejects faculty report revision",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/submissions/2/faculty-review",
+          "http_status": 409,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "published result rejects student title edit",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/topics/1/update-title",
+          "http_status": 409,
+          "actor": 1
+        }
+      ]
+    },
+    {
+      "name": "published result rejects staff title edit",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "PUT",
+          "path": "/api/topics/1",
+          "http_status": 409,
+          "actor": 20
+        }
+      ]
+    },
+    {
+      "name": "published result rejects staff reassignment",
+      "status": "PASS",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/api/councils",
+          "http_status": 201,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 11
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 12
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/grade",
+          "http_status": 200,
+          "actor": 13
+        },
+        {
+          "method": "POST",
+          "path": "/api/councils/1/topics/1/result",
+          "http_status": 200,
+          "actor": 20
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignment/reassign",
+          "http_status": 409,
+          "actor": 20
+        }
+      ]
+    }
+  ]
+}

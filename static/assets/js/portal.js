@@ -42,7 +42,14 @@ window.submitCouncilDecisionFile = async () => {
 window.createLecturerAccount = async () => {
     const modal=document.getElementById('modalAddLecturer');
     const fields=modal.querySelectorAll('input');const selects=modal.querySelectorAll('select');
-    const credentials=await Swal.fire({title:'Thông tin đăng nhập',html:'<label>Tên tài khoản<input id="new-account-name" class="swal2-input" autocomplete="off"></label><label>Mật khẩu ban đầu (tối thiểu 12 ký tự)<input id="new-account-password" type="password" class="swal2-input" autocomplete="new-password"></label>',showCancelButton:true,preConfirm:()=>({username:document.getElementById('new-account-name').value,password:document.getElementById('new-account-password').value})});
+    for (const input of fields) if (!input.reportValidity()) return;
+    if (window.RichText && !window.RichText.validate(modal)) return;
+    const credentials=await Swal.fire({title:'Thông tin đăng nhập',html:'<label>Tên tài khoản *<input id="new-account-name" class="swal2-input" autocomplete="off" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]{3,50}" required></label><label>Mật khẩu ban đầu *<input id="new-account-password" type="password" class="swal2-input" autocomplete="new-password" minlength="12" maxlength="256" required></label>',showCancelButton:true,preConfirm:()=>{
+        const username=document.getElementById('new-account-name');
+        const password=document.getElementById('new-account-password');
+        if (!username.reportValidity() || !password.reportValidity()) return false;
+        return {username:username.value,password:password.value};
+    }});
     if(!credentials.isConfirmed)return;
     try {
         const result=await portalRequest('/api/accounts',{...credentials.value,role:'lecturer',full_name:fields[0].value,email:fields[1].value,phone:fields[2].value,quota:Number(fields[3].value),gender:selects[0].value,degree:selects[1].value,faculty:selects[2].value,bio:modal.querySelector('textarea').value});
@@ -50,14 +57,7 @@ window.createLecturerAccount = async () => {
     } catch(error) { Swal.fire('Lỗi',error.message,'error'); }
 };
 window.createProgressRound = async () => {
-    const batches=await fetch('/api/batches').then(r=>r.json());
-    const rows=Array.isArray(batches)?batches:(batches.batches || []);
-    const current=rows.find(b=>b.status==='active');
-    if(!current)return Swal.fire('Chưa có đợt','Cần đợt NCKH đang hoạt động.','warning');
-    const answer=await Swal.fire({title:'Mở đợt báo cáo tiến độ',html:'<label>Tên đợt<input id="round-name" class="swal2-input"></label><label>Hạn nộp<input id="round-deadline" type="datetime-local" class="swal2-input"></label><p>Áp dụng cho tất cả đề tài đã phê duyệt trong đợt hiện tại. Báo cáo này bắt buộc để đủ điều kiện nghiệm thu.</p>',showCancelButton:true,preConfirm:()=>({name:document.getElementById('round-name').value,deadline:document.getElementById('round-deadline').value,batch_id:current.id,required:true})});
-    if(!answer.isConfirmed)return;
-    try {const result=await portalRequest('/api/progress-rounds',answer.value);await Swal.fire('Thành công',result.message,'success');location.reload();}
-    catch(error){Swal.fire('Lỗi',error.message,'error');}
+    location.href = '/faculty/report-rounds?new=progress';
 };
 window.uploadFacultyTemplate = async () => {
     const answer=await Swal.fire({title:'Tài liệu do Khoa ban hành',html:'<label>Tên tài liệu<input id="template-name" class="swal2-input"></label><input id="template-file" type="file" accept=".pdf,.docx,.xlsx,.pptx" class="swal2-file">',showCancelButton:true,preConfirm:()=>({name:document.getElementById('template-name').value,file:document.getElementById('template-file').files[0]})});

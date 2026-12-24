@@ -8,6 +8,7 @@ let activeChatType = "group";
 let lastMessageCount = 0;
 let lastMessageSignature = '';
 let pendingUploadFile = null;
+let chatSendInProgress = false;
 
 // Get current user ID embedded by Jinja in the page via meta tag
 function getCurrentUserId() {
@@ -191,25 +192,24 @@ function cancelChatUpload() {
 }
 
 async function sendChatMessage(groupId) {
+    if (chatSendInProgress) return;
     const targetGroup = groupId || activeChatId;
+    const targetType = activeChatType;
     if (!targetGroup) {
         Swal.fire('Chưa chọn nhóm', 'Vui lòng chọn nhóm chat trước khi gửi.', 'warning');
         return;
     }
 
     const inputField = document.getElementById('chat-input-field');
-    const content = (inputField ? inputField.value : '').trim();
+    const draft = inputField ? inputField.value : '';
+    const content = draft.trim();
     
     if (!content && !pendingUploadFile) return;
 
-    const messageContent = content;
+    const messageContent = escapeChatText(content);
     const fileToUpload = pendingUploadFile;
 
-    // 1. Xóa nội dung ô nhập ngay lập tức để người dùng có thể gõ tiếp (không phải chờ)
-    if (inputField) inputField.value = '';
-    cancelChatUpload();
-
-    // 2. Optimistic UI: Hiển thị bong bóng tin nhắn lên khung chat ngay tức thì (0ms)
+    // Keep the draft until the server acknowledges it.
     const container = document.getElementById('chat-messages-container');
     const myUserId = getCurrentUserId();
     const now = new Date();
@@ -220,7 +220,6 @@ async function sendChatMessage(groupId) {
         if (placeholder) placeholder.remove();
     }
 
-    messageContent = escapeChatText(messageContent);
     let optimisticContent = messageContent;
     let tempBlobUrl = null;
 
@@ -254,26 +253,30 @@ async function sendChatMessage(groupId) {
         container.scrollTop = container.scrollHeight;
     }
 
-    // 3. Xử lý upload file (nếu có đính kèm)
+    chatSendInProgress = true;
+    const sendButton = document.getElementById('chat-send-btn');
+    const wasDisabled = sendButton?.disabled;
+    if (sendButton) sendButton.disabled = true;
+
     let messageType = 'text';
     let fileUrl = null;
     let fileName = null;
+    let stage = 'message';
 
-    if (fileToUpload) {
-        const formData = new FormData();
-        formData.append('file', fileToUpload);
+    try {
+        if (fileToUpload) {
+            stage = 'upload';
+            const formData = new FormData();
+            formData.append('file', fileToUpload);
 
-        try {
-            const uploadRes = await fetch(activeChatType === "group" ? `/api/chat/${targetGroup}/upload` : `/api/chat/private/${targetGroup}/upload`, {
+            const uploadRes = await fetch(targetType === "group" ? `/api/chat/${targetGroup}/upload` : `/api/chat/private/${targetGroup}/upload`, {
                 method: 'POST',
                 body: formData
             });
 
             if (!uploadRes.ok) {
-                if (tempBubble) tempBubble.remove();
-                const err = await uploadRes.json();
-                Swal.fire('Lỗi upload', err.error || 'Lỗi khi tải file lên', 'error');
-                return;
+                const err = await uploadRes.json().catch(() => ({}));
+                throw new Error(err.error || 'Không tải được tệp đính kèm. Vui lòng thử lại.');
             }
 
             const uploadData = await uploadRes.json();
@@ -288,20 +291,9 @@ async function sendChatMessage(groupId) {
             } else {
                 messageType = 'file';
             }
-        } catch (error) {
-            console.error('Error uploading file:', error);
-            if (tempBubble) tempBubble.remove();
-            Swal.fire('Lỗi upload', 'Lỗi kết nối khi tải file lên', 'error');
-            return;
-        } finally {
-            if (tempBlobUrl) {
-                URL.revokeObjectURL(tempBlobUrl);
-            }
         }
-    }
 
-    // 4. Gửi tin nhắn ngầm tới server
-    try {
+        stage = 'message';
         const payload = { 
             content: messageContent,
             message_type: messageType,
@@ -310,13 +302,17 @@ async function sendChatMessage(groupId) {
         };
         if (myUserId) payload.sender_id = myUserId;
 
-        const response = await fetch(activeChatType === "group" ? `/api/chat/${targetGroup}/messages` : `/api/chat/private/${targetGroup}/messages`, {
+        const response = await fetch(targetType === "group" ? `/api/chat/${targetGroup}/messages` : `/api/chat/private/${targetGroup}/messages`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
 
         if (response.ok) {
+            if (activeChatId === targetGroup && activeChatType === targetType) {
+                if (inputField && inputField.value === draft) inputField.value = '';
+                if (pendingUploadFile === fileToUpload) cancelChatUpload();
+            }
             if (tempBubble) {
                 const statusEl = tempBubble.querySelector('.text-end.mt-1');
                 if (statusEl) {
@@ -324,18 +320,26 @@ async function sendChatMessage(groupId) {
                 }
             }
             // Đồng bộ dữ liệu chính thức từ server
-            await fetchChatMessages(true);
-            if (activeChatType === 'private') {
+            if (activeChatId === targetGroup && activeChatType === targetType) await fetchChatMessages(true);
+            if (targetType === 'private') {
                 fetchPrivateConversations();
             }
         } else {
-            if (tempBubble) tempBubble.remove();
-            const err = await response.json();
-            Swal.fire('Lỗi', err.error || 'Không gửi được tin nhắn', 'error');
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.error || 'Không gửi được tin nhắn. Vui lòng thử lại.');
         }
     } catch (error) {
         if (tempBubble) tempBubble.remove();
         console.error('Error sending message:', error);
+        Swal.fire({
+            title: stage === 'upload' ? 'Không tải được tệp' : 'Không gửi được tin nhắn',
+            text: error instanceof TypeError ? 'Mất kết nối tới máy chủ. Nội dung đang soạn vẫn được giữ lại, vui lòng thử lại.' : error.message,
+            icon: 'error'
+        });
+    } finally {
+        chatSendInProgress = false;
+        if (sendButton) sendButton.disabled = wasDisabled;
+        if (tempBlobUrl) URL.revokeObjectURL(tempBlobUrl);
     }
 }
 

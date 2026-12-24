@@ -1,6 +1,6 @@
 """Faculty-wide progress reporting rounds, with explicit mandatory report policies."""
 from flask import Blueprint,request,jsonify,session,abort
-from models import db,ProgressRound,RoundMilestone,Milestone,MilestonePolicy,Topic,GroupMember,Notification,Batch,User
+from models import db,ProgressRound,RoundMilestone,Milestone,MilestonePolicy,Topic,GroupMember,Notification,Batch,User,Evaluation
 from API.routes.progress import _parse_deadline
 from business_rules import now_local,audit
 from email_utils import send_email_async
@@ -10,8 +10,12 @@ progress_rounds_bp=Blueprint('progress_rounds',__name__,url_prefix='/api/progres
 @progress_rounds_bp.route('',methods=['GET','POST'])
 def rounds():
     if session.get('role') not in ('faculty','admin'):abort(403)
+    from security import current_user
+    from submission_rounds import eligible_topics, import_legacy_round, can_manage
+    actor = current_user()
     if request.method=='GET':
-        rows=ProgressRound.query.order_by(ProgressRound.id.desc()).all()
+        rows=[r for r in ProgressRound.query.order_by(ProgressRound.id.desc()).all() if session.get('role') == 'admin' or all(
+            row.topic_id in {t.id for t in eligible_topics(actor, r.batch_id)} for row in RoundMilestone.query.filter_by(round_id=r.id).all())]
         return jsonify([dict(id=r.id,name=r.name,batch_id=r.batch_id,deadline=r.deadline.isoformat(),required=r.required,
             topics=[x.topic_id for x in RoundMilestone.query.filter_by(round_id=r.id).all()]) for r in rows])
     data=request.get_json(silent=True) or {}
@@ -22,10 +26,15 @@ def rounds():
         return jsonify(error='Tên, đợt và hạn báo cáo tương lai là bắt buộc.'),400
     ids=data.get('topic_ids')
     query=Topic.query.filter_by(batch_id=batch.id,status='approved')
+    query=query.filter(Topic.id.notin_(db.select(Evaluation.topic_id)),
+        (Topic.defense_status.is_(None)) | Topic.defense_status.notin_(['passed','failed']))
     if ids is not None:
         if not isinstance(ids,list) or not ids:return jsonify(error='Chọn ít nhất một đề tài.'),400
         query=query.filter(Topic.id.in_(ids))
     topics=query.all()
+    allowed={topic.id for topic in eligible_topics(actor,batch.id)}
+    if ids is not None and any(topic.id not in allowed for topic in topics):abort(403)
+    topics=[topic for topic in topics if topic.id in allowed]
     if not topics or (ids is not None and len(topics)!=len(set(ids))):return jsonify(error='Danh sách có đề tài không hợp lệ.'),400
     round=ProgressRound(name=name,batch_id=batch.id,deadline=deadline,required=data.get('required',True) is True,description=str(data.get('description') or '')[:5000])
     db.session.add(round);db.session.flush()
@@ -38,7 +47,9 @@ def rounds():
         recipients.add(topic.mentor_id)
         recipients.update(gm.student_id for gm in GroupMember.query.filter_by(group_id=topic.group_id).filter(GroupMember.status.in_(['accepted','joined'])).all())
     audit('create_progress_round','progress_round',round.id,{'topic_ids':[t.id for t in topics],'required':round.required})
-    db.session.commit()
+    db.session.flush()
+    import_legacy_round(round)
+    db.session.flush()
     for uid in recipients:
         user=db.session.get(User,uid) if uid else None
         if not user:continue

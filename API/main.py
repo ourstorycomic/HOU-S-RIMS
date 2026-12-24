@@ -181,7 +181,8 @@ def plot_column(df, cols, show_pct=False):
         
         ax.set_ylabel("Tỉ lệ (%)" if show_pct else "Số lượng phản hồi", fontsize=11)
         ax.set_title(f"Phân bố: {truncate_label(col, 60)}", fontweight='bold', pad=20)
-        ax.set_xticklabels(short_codes, rotation=0, ha='center', fontsize=11)
+        ax.set_xticks([bar.get_x()+bar.get_width()/2 for bar in bars], short_codes,
+                      rotation=0, ha='center', fontsize=11)
         
         for bar, v in zip(bars, display_values):
             label = f"{v:.1f}%" if show_pct else str(int(v))

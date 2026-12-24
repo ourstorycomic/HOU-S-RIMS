@@ -5,6 +5,7 @@ import os
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from uuid import uuid4
+from pathlib import Path
 
 evaluation_bp = Blueprint('evaluation_api', __name__, url_prefix='/api')
 
@@ -86,10 +87,9 @@ def upload_council_minutes(council_id):
     if not file or file.filename == '':
         return jsonify({'error': 'Tên file không hợp lệ!'}), 400
         
-    filename = secure_filename(file.filename)
-    ext = os.path.splitext(filename)[1].lower()
-    if ext not in ['.pdf', '.jpg', '.jpeg', '.png']:
-        return jsonify({'error': 'Chỉ chấp nhận file scan định dạng PDF, JPG hoặc PNG!'}), 400
+    from storage import prepare_upload
+    _,filename,raw = prepare_upload(file,{'.pdf','.jpg','.jpeg','.png'})
+    ext = Path(filename).suffix.lower()
         
     is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
     if is_serverless:
@@ -103,11 +103,16 @@ def upload_council_minutes(council_id):
     
     unique_name = f"bienban_hd_{council.id}_{uuid4().hex}{ext}"
     save_path = os.path.join(upload_dir, unique_name)
-    file.save(save_path)
+    Path(save_path).write_bytes(raw)
     
     relative_path = f"uploads/councils/minutes/{unique_name}"
     council.minute_file_url = relative_path
-    db.session.commit()
+    try:
+        db.session.flush()
+    except Exception:
+        db.session.rollback()
+        Path(save_path).unlink(missing_ok=True)
+        raise
 
     # Gửi file kết quả sau khi họp Hội đồng (Tự động kèm link tải vào thông báo/email cho SV & GV)
     try:
@@ -165,6 +170,8 @@ def upload_council_minutes(council_id):
                                 )
         db.session.commit()
     except Exception as notif_err:
+        db.session.rollback()
+        Path(save_path).unlink(missing_ok=True)
         from api_errors import classify_error
         classify_error(notif_err)
         print(f"Error sending minute notifications: {notif_err}")
@@ -185,6 +192,10 @@ def update_topic_result(council_id, topic_id):
     data=request.get_json(silent=True) or {}
     status=data.get('defense_status')
     if status not in ('passed','failed','pending'):return jsonify(error='Trạng thái không hợp lệ.'),400
+    if status != 'pending':
+        db.session.expire(topic,['submissions','milestones'])
+        eligible,reason=topic.check_council_eligibility()
+        if not eligible:return jsonify(error=reason),409
     evaluations=Evaluation.query.filter_by(council_id=council.id,topic_id=topic.id).all()
     members={m.mentor_id for m in council.members}
     if status!='pending' and (len(members)<3 or {e.evaluator_id for e in evaluations}!=members):
@@ -194,6 +205,8 @@ def update_topic_result(council_id, topic_id):
         return jsonify(error='Kết quả không khớp điểm trung bình (ngưỡng đạt 5/10).'),400
     if data.get('defense_score') not in (None,'') and (score is None or abs(finite_score(data['defense_score'],10)-score)>0.01):
         return jsonify(error='Điểm tổng kết được tính từ phiếu chấm, không được ghi đè.'),400
+    if topic.defense_status==status and topic.defense_score==score:
+        return jsonify(message='Kết quả đã được cập nhật.',defense_status=status,defense_score=score),200
     audit('publish_result','topic',topic.id,{'before':topic.defense_status,'after':status,'score':score})
     topic.defense_status=status;topic.defense_score=score
     from email_utils import send_email_async
@@ -267,6 +280,9 @@ def grade_topic(council_id, topic_id):
         return jsonify(error='Chỉ thành viên hội đồng được ghi phiếu chấm độc lập.'),403
     if topic.defense_status in ('passed','failed'):
         return jsonify(error='Kết quả đã chốt. Khoa cần mở lại trước khi chỉnh điểm.'),409
+    db.session.expire(topic,['submissions','milestones'])
+    eligible,reason=topic.check_council_eligibility()
+    if not eligible:return jsonify(error=reason),409
     data=request.get_json(silent=True) or {}
     rubric=db.session.get(Rubric,data.get('rubric_id') or 1)
     if not rubric:
@@ -344,10 +360,9 @@ def upload_council_decision(council_id):
     if not file or file.filename == '':
         return jsonify({'error': 'Tên file không hợp lệ!'}), 400
         
-    filename = secure_filename(file.filename)
-    ext = os.path.splitext(filename)[1].lower()
-    if ext not in ['.pdf', '.jpg', '.jpeg', '.png']:
-        return jsonify({'error': 'Chỉ chấp nhận file scan định dạng PDF, JPG hoặc PNG!'}), 400
+    from storage import prepare_upload
+    _,filename,raw = prepare_upload(file,{'.pdf','.jpg','.jpeg','.png'})
+    ext = Path(filename).suffix.lower()
         
     is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
     if is_serverless:
@@ -361,11 +376,16 @@ def upload_council_decision(council_id):
     
     unique_name = f"quyetdinh_hd_{council.id}_{uuid4().hex}{ext}"
     save_path = os.path.join(upload_dir, unique_name)
-    file.save(save_path)
+    Path(save_path).write_bytes(raw)
     
     relative_path = f"uploads/councils/decisions/{unique_name}"
     council.decision_file_url = relative_path
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        Path(save_path).unlink(missing_ok=True)
+        raise
     
     return jsonify({
         'message': 'Đã tải lên Quyết định thành lập Hội đồng thành công!',

@@ -151,6 +151,11 @@ def reassign():
         return _err('Không tìm thấy đề tài', 404)
     if topic.status not in REASSIGNABLE:
         return _err(f'Đề tài đang ở trạng thái "{topic.status}", không thể chuyển GV', 400)
+    from business_rules import group_confirmed
+    if not group_confirmed(topic.group):
+        return _err('Nhóm phải xác nhận đầy đủ thành viên trước khi phân công chính thức.',409)
+    if topic.council_id or topic.defense_status in ('passed','failed'):
+        return _err('Đề tài đã có hội đồng; cần điều chỉnh hồ sơ hội đồng trước khi đổi giảng viên hướng dẫn.',409)
     if topic.status == 'approved' and not d.get('confirm_approved'):
         return _err('Đề tài đã được phê duyệt chính thức, cần xác nhận trước khi chuyển GV',
                     409, code='CONFIRM_APPROVED')

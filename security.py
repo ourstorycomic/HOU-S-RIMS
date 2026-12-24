@@ -51,6 +51,10 @@ def require_council(council_id):
 def install_security(app):
     @app.before_request
     def authorize():
+        from input_validation import validate_request
+        for value in (request.view_args or {}).values():
+            if isinstance(value, int) and not 0 <= value <= 2_147_483_647:
+                abort(404)
         g.user = db.session.get(User, session.get('user_id')) if session.get('user_id') else None
         if g.user:
             session['role'] = (g.user.role or '').lower()
@@ -102,6 +106,7 @@ def install_security(app):
             abort(400,description='Nội dung JSON phải là một đối tượng.')
         endpoint = request.endpoint or ''
         if endpoint in {'auth.api_login', 'auth_api.register', 'auth_api.login'}:
+            validate_request()
             return
         if endpoint == 'notifications_api.trigger_deadline_reminders':
             expected = os.getenv('CRON_SECRET', '')
@@ -121,6 +126,14 @@ def install_security(app):
         args = request.view_args or {}
         method = request.method
         prefix, _, name = endpoint.partition('.')
+        if prefix in ('accounts','progress_rounds') and role() not in STAFF:
+            abort(403)
+        if prefix == 'slots_api' and name == 'create_slots' and role() != 'lecturer':
+            abort(403)
+        if prefix == 'slots_api' and name == 'book_slot' and role() != 'student':
+            abort(403)
+        if prefix == 'topics' and name == 'register_topic' and role() != 'student':
+            abort(403)
         if prefix in {'batches', 'assignment_api'} and role() not in STAFF:
             if not (prefix == 'batches' and method == 'GET'):
                 abort(403)
@@ -139,10 +152,18 @@ def install_security(app):
         if prefix == 'progress_api' and 'topic_id' in args:
             require_topic(args['topic_id'], manage=method != 'GET')
         if prefix == 'topics' and 'topic_id' in args:
+            resolved_topic_id=args['topic_id']
+            if name=='update_topic_title' and resolved_topic_id==0:
+                from input_validation import validate_field,identifier
+                data=request.get_json(silent=True) or {}
+                validate_field(data.get('group_id'),identifier('Nhóm'))
+                resolved=Topic.query.filter_by(group_id=int(data['group_id'])).first()
+                if not resolved:abort(404)
+                resolved_topic_id=resolved.id
             if name == 'approve_topic':
-                require_topic(args['topic_id'], manage=True)
+                require_topic(resolved_topic_id, manage=True)
             elif name not in ('cancel_topic',):
-                require_topic(args['topic_id'])
+                require_topic(resolved_topic_id)
         if prefix == 'submissions_api':
             sub = db.session.get(Submission, args.get('sub_id')) if 'sub_id' in args else None
             tid = args.get('topic_id') or (sub.topic_id if sub else None)
@@ -171,6 +192,7 @@ def install_security(app):
                 meeting.topic and meeting.topic.mentor_id == g.user.id):
                 if name != 'update_event_status' or not topic_access(meeting.topic):
                     abort(403)
+        validate_request()
 
     @app.after_request
     def response_headers(response):

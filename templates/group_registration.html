@@ -425,7 +425,7 @@
 
                                     <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
                                         {% for mentor in mentors[:3] %}
-                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/60 transition group cursor-pointer" onclick="handleQuickSelectMentor({{ mentor.id }}, {{ (mentor.full_name)|tojson|forceescape }}, {{ (mentor.faculty or '')|tojson|forceescape }}, {{ (mentor.email)|tojson|forceescape }}, {{ ((mentor.bio or '') | replace('\'', '\\\''))|tojson|forceescape }})">
+                                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/60 transition group cursor-pointer" onclick="handleQuickSelectMentor({{ mentor.id }}, {{ (mentor.full_name)|tojson|forceescape }}, {{ (mentor.faculty or '')|tojson|forceescape }}, {{ (mentor.email)|tojson|forceescape }}, {{ (((mentor.bio | striptags) or '') | replace('\'', '\\\''))|tojson|forceescape }})">
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <div class="w-8 h-8 rounded-lg bg-blue-100 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                                                     {{ mentor.full_name[0] if mentor.full_name else 'T' }}
@@ -524,7 +524,7 @@
                 <div class="mentor-card-item p-4 rounded-xl border border-slate-200 hover:border-primary/60 bg-white hover:shadow-md transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                      data-name="{{ mentor.full_name | lower }}"
                      data-faculty="{{ (mentor.faculty or 'Khoa CNTT') | lower }}"
-                     data-bio="{{ (mentor.bio or '') | lower }}">
+                     data-bio="{{ ((mentor.bio | striptags) or '') | lower }}">
                     <div class="flex items-start gap-3.5 min-w-0">
                         <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
                             {{ mentor.full_name[0] if mentor.full_name else 'T' }}
@@ -532,14 +532,14 @@
                         <div class="min-w-0">
                             <h4 class="font-bold text-slate-900 text-xs md:text-sm">{{ mentor.full_name }}</h4>
                             <div class="text-[11px] text-slate-500 font-medium">{{ mentor.faculty or 'Khoa CNTT' }} • {{ mentor.email }}</div>
-                            {% if mentor.bio %}
+                            {% if (mentor.bio | striptags) %}
                             <div class="text-[11px] text-slate-600 mt-1 line-clamp-1">
-                                <i class="fa-solid fa-tag text-[9px] text-primary me-1"></i>{{ mentor.bio }}
+                                <i class="fa-solid fa-tag text-[9px] text-primary me-1"></i>{{ (mentor.bio | striptags) }}
                             </div>
                             {% endif %}
                         </div>
                     </div>
-                    <button onclick="handleSelectMentorFromModal({{ mentor.id }}, {{ (mentor.full_name)|tojson|forceescape }}, {{ (mentor.faculty or '')|tojson|forceescape }}, {{ (mentor.email)|tojson|forceescape }}, {{ ((mentor.bio or '') | replace('\'', '\\\''))|tojson|forceescape }})"
+                    <button onclick="handleSelectMentorFromModal({{ mentor.id }}, {{ (mentor.full_name)|tojson|forceescape }}, {{ (mentor.faculty or '')|tojson|forceescape }}, {{ (mentor.email)|tojson|forceescape }}, {{ (((mentor.bio | striptags) or '') | replace('\'', '\\\''))|tojson|forceescape }})"
                             class="px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-xl font-semibold text-xs shadow-2xs transition shrink-0 w-full sm:w-auto text-center">
                         Chọn Giảng viên
                     </button>
@@ -568,7 +568,7 @@
             name: '{{ current_group.mentor.full_name }}',
             faculty: '{{ current_group.mentor.faculty or "" }}',
             email: '{{ current_group.mentor.email }}',
-            bio: '{{ (current_group.mentor.bio or "") | replace("\'", "\\\'") }}'
+            bio: '{{ ((current_group.mentor.bio | striptags) or "") | replace("\'", "\\\'") }}'
         };
         {% endif %}
 

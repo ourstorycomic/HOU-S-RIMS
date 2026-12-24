@@ -2,10 +2,30 @@ from flask import Blueprint, request, jsonify
 from models import db, Batch
 from datetime import datetime
 from uuid import uuid4
+from pathlib import Path
 from academic_year import current_academic_year
-import re
+from business_rules import academic_year_error
 
 batches_bp = Blueprint('batches', __name__, url_prefix='/api/batches')
+
+
+def parse_batch_date(value, label):
+    if value is None or value == '':
+        raise ValueError(f'Vui lòng chọn {label}.')
+    try:
+        return datetime.strptime(value, '%Y-%m-%d')
+    except (TypeError, ValueError):
+        raise ValueError(f'{label.capitalize()} không hợp lệ. Dùng định dạng YYYY-MM-DD.') from None
+
+
+def validate_batch_schedule(start, end, deadline):
+    if start is None or end is None:
+        raise ValueError('Vui lòng chọn cả ngày bắt đầu và ngày kết thúc.')
+    if end.date() <= start.date():
+        raise ValueError('Ngày kết thúc phải sau ngày bắt đầu.')
+    if deadline is not None and not start.date() <= deadline.date() <= end.date():
+        raise ValueError('Hạn nộp báo cáo phải nằm trong khoảng từ ngày bắt đầu đến ngày kết thúc.')
+
 
 @batches_bp.route('', methods=['POST'])
 def create_batch():
@@ -45,9 +65,12 @@ def create_batch():
     if not name:
         return jsonify({'error': 'Thiếu trường bắt buộc: Tên đợt (name)'}), 400
 
-    academic_year = (data.get('academic_year') or current_academic_year()).strip()
-    if not re.fullmatch(r'\d{4}-\d{4}',academic_year) or int(academic_year[5:])!=int(academic_year[:4])+1:
-        return jsonify(error='Năm học có dạng YYYY-YYYY, hai năm liên tiếp.'),400
+    academic_year = data.get('academic_year') or current_academic_year()
+    if isinstance(academic_year,str):
+        academic_year = academic_year.strip()
+    year_error = academic_year_error(academic_year)
+    if year_error:
+        return jsonify(error=year_error),400
     if data.get('status','active') not in ('active','completed','hidden'):
         return jsonify(error='Trạng thái đợt không hợp lệ.'),400
     # Ràng buộc nghiệp vụ: Mỗi năm học chỉ được triển khai duy nhất 1 đợt NCKH
@@ -60,38 +83,25 @@ def create_batch():
     import os
     from werkzeug.utils import secure_filename
     
+    doc_paths = []
     try:
         batch_name = (data.get('name') or '').strip()
         if not batch_name or not 3<=len(batch_name)<=100:
             return jsonify({'error': 'Tên Đợt NCKH phải có từ 3 đến 100 ký tự!'}), 400
 
-        if not data.get('start_date'):
-            return jsonify({'error': 'Vui lòng chọn Ngày bắt đầu đợt NCKH!'}), 400
-        if not data.get('end_date'):
-            return jsonify({'error': 'Vui lòng chọn Ngày kết thúc đợt NCKH!'}), 400
-
         try:
-            start_date = datetime.strptime(data['start_date'], '%Y-%m-%d')
-        except ValueError:
-            return jsonify({'error': 'Định dạng Ngày bắt đầu không hợp lệ (YYYY-MM-DD)'}), 400
-
-        try:
-            end_date = datetime.strptime(data['end_date'], '%Y-%m-%d')
-        except ValueError:
-            return jsonify({'error': 'Định dạng Ngày kết thúc không hợp lệ (YYYY-MM-DD)'}), 400
-
-        if start_date > end_date:
-            return jsonify({'error': 'Ngày bắt đầu không được lớn hơn ngày kết thúc đợt!'}), 400
-
-        if data.get('submission_deadline'):
-            try:
-                submission_deadline = datetime.strptime(data['submission_deadline'], '%Y-%m-%d')
-            except ValueError:
-                return jsonify({'error': 'Định dạng Hạn nộp báo cáo không hợp lệ (YYYY-MM-DD)'}), 400
-            if submission_deadline < start_date or submission_deadline > end_date:
-                return jsonify({'error': 'Hạn nộp báo cáo phải nằm trong khoảng từ Ngày bắt đầu đến Ngày kết thúc đợt!'}), 400
-        else:
-            submission_deadline = end_date
+            start_date = parse_batch_date(data.get('start_date'), 'ngày bắt đầu')
+            end_date = parse_batch_date(data.get('end_date'), 'ngày kết thúc')
+            deadline_value = data.get('submission_deadline')
+            submission_deadline = (end_date if deadline_value in (None, '')
+                                   else parse_batch_date(deadline_value, 'hạn nộp báo cáo'))
+            validate_batch_schedule(start_date, end_date, submission_deadline)
+            from business_rules import now_local
+            today=now_local().date()
+            if start_date.date()<today:
+                raise ValueError(f'Ngày bắt đầu đợt mới phải từ hôm nay ({today:%d/%m/%Y}) trở đi.')
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
             
         doc_filenames = []
         doc_paths = []
@@ -106,16 +116,16 @@ def create_batch():
         except Exception:
             pass
         
-        for file in files:
-            if file and file.filename != '':
-                filename = secure_filename(file.filename)
-                if os.path.splitext(filename)[1].lower() not in ('.pdf','.docx','.xlsx','.pptx'):
-                    return jsonify(error='Tài liệu hướng dẫn chỉ nhận PDF, DOCX, XLSX hoặc PPTX.'),400
-                filename = uuid4().hex+'_'+filename[:160]
-                doc_path = os.path.join(upload_dir, filename)
-                file.save(doc_path)
-                doc_filenames.append(filename)
-                doc_paths.append(doc_path)
+        from storage import prepare_upload
+        from pathlib import Path
+        prepared = [prepare_upload(file,{'.pdf','.docx','.xlsx','.pptx'})
+                    for file in files if file and file.filename]
+        for original,safe_name,raw in prepared:
+            filename = uuid4().hex+'_'+safe_name
+            doc_path = os.path.join(upload_dir,filename)
+            Path(doc_path).write_bytes(raw)
+            doc_filenames.append(filename)
+            doc_paths.append(doc_path)
                 
         doc_filename_str = '|'.join(doc_filenames) if doc_filenames else ''
         
@@ -126,12 +136,12 @@ def create_batch():
             end_date=end_date,
             submission_deadline=submission_deadline,
             status=data.get('status', 'active'),
-            academic_year=data.get('academic_year', current_academic_year()),
+            academic_year=academic_year,
             description=data.get('description'),
             guidance_doc=doc_filename_str
         )
         db.session.add(new_batch)
-        db.session.commit()
+        db.session.flush()
         
         from models import User, Notification
         from email_utils import send_email_async as send_notification_email
@@ -182,13 +192,17 @@ def create_batch():
                 'status': new_batch.status
             }
         }), 201
-    except ValueError:
-        return jsonify({'error': 'Invalid date format. Use YYYY-MM-DD'}), 400
+    except ValueError as error:
+        db.session.rollback()
+        for path in doc_paths:
+            Path(path).unlink(missing_ok=True)
+        return jsonify(error=str(error)),400
     except Exception as e:
+        db.session.rollback()
+        for path in doc_paths:
+            Path(path).unlink(missing_ok=True)
         from api_errors import classify_error
         classify_error(e)
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
 
 @batches_bp.route('', methods=['GET'])
 def get_batches():
@@ -216,7 +230,12 @@ def get_batches():
 @batches_bp.route('/<int:batch_id>', methods=['PUT'])
 def update_batch(batch_id):
     batch = Batch.query.get_or_404(batch_id)
-    data = request.form
+    data = (request.get_json(silent=True) or {}) if request.is_json else request.form
+    new_academic_year=batch.academic_year
+    if 'academic_year' in data:
+        new_academic_year=(data.get('academic_year') or '').strip()
+        year_error=academic_year_error(new_academic_year, existing=batch.academic_year)
+        if year_error:return jsonify(error=year_error),400
     
     import os
     from werkzeug.utils import secure_filename
@@ -227,78 +246,71 @@ def update_batch(batch_id):
             return jsonify({'error': 'Tên Đợt NCKH phải có từ 3 đến 100 ký tự!'}), 400
         batch.name = name
 
-    new_start = batch.start_date
-    new_end = batch.end_date
-    new_sub = batch.submission_deadline
-
-    if data.get('start_date'):
+    if {'start_date', 'end_date', 'submission_deadline'}.intersection(data):
         try:
-            new_start = datetime.strptime(data['start_date'], '%Y-%m-%d')
-        except ValueError:
-            return jsonify({'error': 'Định dạng Ngày bắt đầu không hợp lệ!'}), 400
-
-    if data.get('end_date'):
-        try:
-            new_end = datetime.strptime(data['end_date'], '%Y-%m-%d')
-        except ValueError:
-            return jsonify({'error': 'Định dạng Ngày kết thúc không hợp lệ!'}), 400
-
-    if data.get('submission_deadline'):
-        try:
-            new_sub = datetime.strptime(data['submission_deadline'], '%Y-%m-%d')
-        except ValueError:
-            return jsonify({'error': 'Định dạng Hạn nộp không hợp lệ!'}), 400
-
-    if new_start and new_end and new_start > new_end:
-        return jsonify({'error': 'Ngày bắt đầu không được lớn hơn ngày kết thúc đợt!'}), 400
-
-    if new_sub and new_start and new_end and (new_sub < new_start or new_sub > new_end):
-        return jsonify({'error': 'Hạn nộp báo cáo phải nằm trong khoảng từ Ngày bắt đầu đến Ngày kết thúc!'}), 400
-
-    batch.start_date = new_start
-    batch.end_date = new_end
-    batch.submission_deadline = new_sub
+            start = batch.start_date
+            end = batch.end_date
+            deadline = batch.submission_deadline
+            if 'start_date' in data:
+                start = parse_batch_date(data['start_date'], 'ngày bắt đầu')
+            if 'end_date' in data:
+                end = parse_batch_date(data['end_date'], 'ngày kết thúc')
+            if 'submission_deadline' in data:
+                value = data['submission_deadline']
+                deadline = end if value in (None, '') else parse_batch_date(value, 'hạn nộp báo cáo')
+            elif 'end_date' in data and deadline == batch.end_date:
+                deadline = end
+            validate_batch_schedule(start, end, deadline)
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+        batch.start_date = start
+        batch.end_date = end
+        batch.submission_deadline = deadline
     if data.get('status'):
         if data['status'] not in ('active','completed','hidden'):
             return jsonify(error='Trạng thái đợt không hợp lệ.'),400
         batch.status = data['status']
     if 'description' in data:
         batch.description = data['description']
-    if data.get('academic_year'):
-        value=data['academic_year']
-        if not re.fullmatch(r'\d{4}-\d{4}',value) or int(value[5:])!=int(value[:4])+1:
-            return jsonify(error='Năm học không hợp lệ.'),400
-        batch.academic_year = value
+    batch.academic_year = new_academic_year
     if batch.status=='active' and Batch.query.filter(Batch.academic_year==batch.academic_year,Batch.status=='active',Batch.id!=batch.id).first():
         return jsonify(error='Năm học đã có một đợt NCKH đang mở.'),409
     batch.type='NCKH'
         
-    files = request.files.getlist('guidance_doc')
-    if files and any(f.filename for f in files):
-        doc_filenames = []
-        is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
-        if is_serverless:
-            upload_dir = str(__import__('storage').upload_directory('batches'))
-        else:
-            upload_dir = str(__import__('storage').upload_directory('batches'))
-        try:
-            os.makedirs(upload_dir, exist_ok=True)
-        except Exception:
-            pass
-        for file in files:
-            if file and file.filename != '':
-                filename = secure_filename(file.filename)
-                if os.path.splitext(filename)[1].lower() not in ('.pdf','.docx','.xlsx','.pptx'):
-                    return jsonify(error='Tài liệu hướng dẫn chỉ nhận PDF, DOCX, XLSX hoặc PPTX.'),400
-                filename = uuid4().hex+'_'+filename[:160]
-                doc_path = os.path.join(upload_dir, filename)
-                file.save(doc_path)
+    saved_paths = []
+    try:
+        files = request.files.getlist('guidance_doc')
+        if files and any(f.filename for f in files):
+            doc_filenames = []
+            is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
+            if is_serverless:
+                upload_dir = str(__import__('storage').upload_directory('batches'))
+            else:
+                upload_dir = str(__import__('storage').upload_directory('batches'))
+            try:
+                os.makedirs(upload_dir, exist_ok=True)
+            except Exception:
+                pass
+            from storage import prepare_upload
+            from pathlib import Path
+            prepared = [prepare_upload(file,{'.pdf','.docx','.xlsx','.pptx'})
+                        for file in files if file and file.filename]
+            for original,safe_name,raw in prepared:
+                filename = uuid4().hex+'_'+safe_name
+                doc_path = os.path.join(upload_dir,filename)
+                Path(doc_path).write_bytes(raw)
                 doc_filenames.append(filename)
-        if doc_filenames:
-            # Replace the guidance document list when new files are supplied.
-            batch.guidance_doc = '|'.join(doc_filenames)
+                saved_paths.append(Path(doc_path))
+            if doc_filenames:
+                # Replace the guidance document list when new files are supplied.
+                batch.guidance_doc = '|'.join(doc_filenames)
             
-    db.session.commit()
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        for path in saved_paths:
+            path.unlink(missing_ok=True)
+        raise
     return jsonify({'message': 'Batch updated successfully'}), 200
 
 def cascade_delete_batch_data(batch_id):

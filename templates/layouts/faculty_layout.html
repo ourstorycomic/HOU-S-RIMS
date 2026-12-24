@@ -77,11 +77,9 @@
                             <label class="form-label">Năm học áp dụng</label>
                             <input type="text" id="createBatchYear" class="form-control" placeholder="YYYY-YYYY" value="{{ current_academic_year }}" list="faculty-year-options">
                             <datalist id="faculty-year-options">
-                                <option value="2024-2025"></option>
-                                <option value="2025-2026"></option>
-                                <option value="2026-2027"></option>
-                                <option value="2027-2028"></option>
-                                <option value="2028-2029"></option>
+                                {% for year in range(current_calendar_year, current_calendar_year + 5) %}
+                                <option value="{{ year }}-{{ year + 1 }}"></option>
+                                {% endfor %}
                             </datalist>
                         </div>
                     </div>
@@ -89,8 +87,8 @@
                         <input type="hidden" id="createBatchType" value="NCKH">
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><input type="date" id="createBatchStart" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><input type="date" id="createBatchEnd" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="createBatchStartDisplay"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><div class="batch-date-control"><div class="input-group"><input type="text" id="createBatchStartDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="createBatchStartPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày bắt đầu"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="createBatchStart" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="createBatchEndDisplay"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><div class="batch-date-control"><div class="input-group"><input type="text" id="createBatchEndDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="createBatchEndPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày kết thúc"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="createBatchEnd" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
                         <input type="hidden" id="createBatchSubmitDeadline">
                     </div>
                     <div class="mb-3">
@@ -115,7 +113,7 @@
                         <div class="col-md-8"><label class="form-label">Tên đợt triển khai</label><input type="text" id="editBatchName" class="form-control"></div>
                         <div class="col-md-4">
                             <label class="form-label">Năm học áp dụng</label>
-                            <input type="text" id="editBatchYear" class="form-control" placeholder="VD: 2025-2026" list="faculty-year-options">
+                            <input type="text" id="editBatchYear" class="form-control" placeholder="YYYY-YYYY" list="faculty-year-options">
                         </div>
                     </div>
                     <div class="row g-3 mb-3">
@@ -123,8 +121,8 @@
                         <div class="col-md-4"><label class="form-label">Trạng thái</label><select id="editBatchStatus" class="form-select"><option value="active">Hoạt động</option><option value="completed">Đã kết thúc</option></select></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><input type="date" id="editBatchStart" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><input type="date" id="editBatchEnd" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="editBatchStartDisplay"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><div class="batch-date-control"><div class="input-group"><input type="text" id="editBatchStartDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="editBatchStartPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày bắt đầu"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="editBatchStart" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="editBatchEndDisplay"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><div class="batch-date-control"><div class="input-group"><input type="text" id="editBatchEndDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="editBatchEndPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày kết thúc"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="editBatchEnd" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
                         <input type="hidden" id="editBatchSubmitDeadline">
                     </div>
                     <div class="mb-3">
@@ -149,19 +147,19 @@
                 <div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold">Thêm Giảng viên Khoa</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body p-4 pt-0">
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label">Họ và Tên</label><input type="text" class="form-control" placeholder="Nhập họ tên..."></div>
+                        <div class="col-md-6"><label class="form-label">Họ và tên <span class="text-danger">*</span></label><input type="text" maxlength="100" required class="form-control" placeholder="Nhập họ tên..."></div>
                         <div class="col-md-3"><label class="form-label">Giới tính</label><select class="form-select"><option>Nam</option><option>Nữ</option></select></div>
                         <div class="col-md-3"><label class="form-label">Học hàm/Học vị</label><select class="form-select"><option>Thạc sĩ</option><option>Tiến sĩ</option><option>PGS.TS</option></select></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label">Email công vụ</label><input type="email" class="form-control" placeholder="@hou.edu.vn"></div>
-                        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input type="text" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Email công vụ <span class="text-danger">*</span></label><input type="email" maxlength="120" required class="form-control" placeholder="@hou.edu.vn"></div>
+                        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input type="tel" maxlength="20" class="form-control"></div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-6"><label class="form-label">Bộ môn trực thuộc</label><select class="form-select"><option>Công nghệ phần mềm</option><option>Khoa học máy tính</option><option>Hệ thống thông tin</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" class="form-control" value="5"></div>
+                        <div class="col-md-6"><label class="form-label">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" min="1" max="50" step="1" required class="form-control" value="5"></div>
                     </div>
-                    <div class="mb-0"><label class="form-label">Hướng nghiên cứu chuyên sâu (Dùng để gợi ý đề tài)</label><textarea class="form-control" rows="2" placeholder="Ví dụ: Học máy, IoT, Blockchain..."></textarea></div>
+                    <div class="mb-0"><label class="form-label" for="addLecturerBio">Giới thiệu chuyên môn</label><textarea id="addLecturerBio" maxlength="5000" class="form-control" rows="2" placeholder="Giới thiệu chuyên môn và kinh nghiệm hướng dẫn" data-rich-text></textarea></div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-primary w-100 fw-bold" onclick="createLecturerAccount()">Lưu hồ sơ giảng viên</button></div>
             </div>
