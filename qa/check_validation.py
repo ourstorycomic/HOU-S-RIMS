@@ -1,6 +1,6 @@
 """Field-by-field API validation checks using the isolated QA database."""
 from audit_runtime import *
-from audit_system import council_payload
+from audit_system import council_payload, seed_published_report
 from copy import deepcopy
 from collections import Counter
 from dataclasses import dataclass
@@ -64,9 +64,14 @@ class Action:
 def setup_council():
     from council_service import save
     from flask import session
+    seed_published_report()
     with app.test_request_context():
         session['user_id'] = 20
         save(council_payload())
+
+
+def setup_announced_report():
+    seed_published_report()
 
 
 def setup_meeting():
@@ -181,7 +186,7 @@ def actions():
         Action('council','/api/councils',20,council_payload(),
                {'name':text_cases(255,True),'batch_id':id_cases(),'topics':list_cases(),
                 'president':list_cases(),'secretary':list_cases(),'members':list_cases(),
-                'location':text_cases(255),'decision_number':text_cases(100),'block_supervisor':boolean_cases()}),
+                'location':text_cases(255),'decision_number':text_cases(100),'block_supervisor':boolean_cases()},setup=setup_announced_report),
         Action('rubric','/api/rubrics',20,{'name':'QA rubric','total_score':10,'criteria_json':[{'id':1,'name':'Quality','max_score':10}]},
                {'name':text_cases(100,True),'total_score':[('boolean',True),('NaN',float('nan')),('negative',-1)],
                 'criteria_json':[('object',{}),('empty',[]),('null item',[None]),('nested array',[[]]),('string item',['invalid'])]}),
@@ -223,7 +228,7 @@ def actions():
         Action('evidence review','/api/profile/evidence/1/review',10,review,deepcopy(reason_fields),setup=setup_evidence),
         Action('evidence fraud decision','/api/profile/evidence/1/fraud',21,review,deepcopy(reason_fields),setup=setup_evidence),
         Action('automatic council plan','/api/councils/auto-group-topics',20,{'batch_id':1,'max_topics_per_council':5,'apply':False},
-               {'batch_id':id_cases(),'max_topics_per_council':[('zero',0),('below minimum',1),('above maximum',11),('fraction',2.5),('boolean',True)],'apply':boolean_cases()}),
+               {'batch_id':id_cases(),'max_topics_per_council':[('zero',0),('below minimum',1),('above maximum',11),('fraction',2.5),('boolean',True)],'apply':boolean_cases()},setup=setup_announced_report),
     ]
     for analysis,cols in (('descriptive',['x','y']),('correlation',['x','y']),('reliability',['x','y']),
                           ('chi2',['group','category']),('anova',['group','x'])):
@@ -696,10 +701,29 @@ def main():
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--section',choices=('all','fields','files','contracts'),default='all')
+    parser.add_argument('--recheck-features',nargs='+',help='Replace selected feature cases in an existing full result artifact')
     options = parser.parse_args()
     from scripts.migrate_schema import migrate
     with app.app_context():
         migrate(db.engine,db.metadata,apply=True)
+        if options.recheck_features:
+            selected=set(options.recheck_features)
+            available={action.name:action for action in actions()}
+            if selected-set(available):raise ValueError('Unknown feature')
+            prior=json.loads((QA/'validation-results.json').read_text(encoding='utf-8'))['cases']
+            RESULTS.extend(row for row in prior if row['feature'] not in selected)
+            from input_validation import REQUIRED_FIELDS
+            for name in options.recheck_features:
+                action=available[name]
+                run_case(action)
+                for field,cases in action.fields.items():
+                    for label,value in cases:run_case(action,field,label,value)
+                endpoint=app.url_map.bind('localhost').match(action.path,method=action.method)[0]
+                for field in REQUIRED_FIELDS.get(endpoint,()):
+                    if field in action.payload:run_case(action,field,'missing required key',omit=True)
+            if 'council' in selected:
+                run_case(available['council'],'name','exact maximum accepted','x'*255,valid=True)
+            return save_results()
         if options.section in ('all','fields'):
             from input_validation import REQUIRED_FIELDS
             for action in actions():

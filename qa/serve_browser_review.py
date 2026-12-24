@@ -9,6 +9,7 @@ with app.app_context():
     from scripts.migrate_schema import migrate
     migrate(db.engine,db.metadata,apply=True)
     seed()
+    (QA/'browser-report.pdf').write_bytes(qa_pdf_bytes())
 
 if __name__=='__main__':
     app.run(host='127.0.0.1',port=5056,debug=False,use_reloader=False)

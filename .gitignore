@@ -96,4 +96,6 @@ scratch/
 # Private runtime files and local secrets (never commit user uploads).
 /uploads/
 /static/uploads/
+/qa/chrome-*/
+/qa/browser-report.pdf
 *.key

@@ -1,13 +1,13 @@
 {
-  "total_checks": 3022,
-  "passed": 3022,
+  "total_checks": 3179,
+  "passed": 3179,
   "failed": 0,
   "suites": [
     {
       "suite": "audit_system.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 254
+        "PASS": 268
       },
       "render_or_route_issues": 0,
       "result": "audit-results.json"
@@ -16,7 +16,7 @@
       "suite": "audit_extended.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 183
+        "PASS": 204
       },
       "render_or_route_issues": 0,
       "result": "audit-extended-results.json"
@@ -34,7 +34,7 @@
       "suite": "regression_fixes.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 40
+        "PASS": 45
       },
       "render_or_route_issues": 0,
       "result": "fix-regression-results.json"
@@ -61,7 +61,7 @@
       "suite": "check_validation.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 2410
+        "PASS": 2476
       },
       "render_or_route_issues": 0,
       "result": "validation-results.json"
@@ -74,21 +74,66 @@
       },
       "render_or_route_issues": 0,
       "result": "flow-path-results.json"
+    },
+    {
+      "suite": "check_submission_rounds.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 19,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
+    },
+    {
+      "suite": "check_council_reports.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 7,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
+    },
+    {
+      "suite": "check_faculty_report_reviews.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 7,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
+    },
+    {
+      "suite": "check_report_deletion.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 5,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
+    },
+    {
+      "suite": "check_report_issuance.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 4,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
+    },
+    {
+      "suite": "check_report_mail.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 9,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
     }
-  ],
-  "verification": {
-    "source_checkpoint": "fb999b2d9d4c9da63062670a20104d5a2d4f17b1",
-    "tested_at": "2026-12-21T22:32:12.041564+07:00",
-    "backend_checks": 3022,
-    "backend_suites": 8,
-    "workflow_scenarios": 60,
-    "workflow_http_steps": 203,
-    "chrome_headless_checks": 40,
-    "chrome_runtime_exceptions": 0,
-    "chrome_internal_http_failures": 0,
-    "live_http_checks": 9,
-    "new_upstream_main_commits": 0,
-    "merge_of_new_version_performed": false,
-    "production_integrations_verified": false
-  }
+  ]
 }

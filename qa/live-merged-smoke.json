@@ -1,0 +1,79 @@
+{
+  "summary": {
+    "PASS": 15,
+    "FAIL": 0
+  },
+  "cases": [
+    {
+      "case": "student existing account login",
+      "status": "PASS"
+    },
+    {
+      "case": "student /student/profile",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "student /student/submit",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "student /api/notifications",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "lecturer existing account login",
+      "status": "PASS"
+    },
+    {
+      "case": "lecturer /lecturer/dashboard",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "lecturer /lecturer/progress",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "lecturer /api/submission-rounds",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "faculty existing account login",
+      "status": "PASS"
+    },
+    {
+      "case": "faculty /faculty/report-rounds",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "faculty /faculty/topics",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "faculty /api/submission-rounds/options",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "admin existing account login",
+      "status": "PASS"
+    },
+    {
+      "case": "admin /admin",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "case": "admin /faculty/report-rounds",
+      "status": "PASS",
+      "http_status": 200
+    }
+  ]
+}

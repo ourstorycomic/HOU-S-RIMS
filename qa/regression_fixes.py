@@ -8,6 +8,10 @@ def run_regressions():
     with app.app_context():
         db.create_all()
         case('profile:quota degree gender persist',profile_settings)
+        case('batches:create and edit dates agree with API validation',batch_date_forms)
+        case('batches:historical year is preserved while editing an existing batch',historical_batch_year)
+        case('profile:portfolio dialogs escape animated containers and keep their controls',portfolio_dialogs)
+        case('registration:dates explain availability and enforce the registration window',registration_dates)
         case('accounts:faculty creates lecturer with hashed password',account_create)
         case('accounts:student cannot create staff',lambda:expect(req(client(1),'POST','/api/accounts',json={'role':'lecturer'}),[403]))
         case('progress:faculty creates mandatory reporting round',progress_round)
@@ -37,6 +41,7 @@ def run_regressions():
         case('mail:successful HTTP operation persists its queued mail',request_outbox)
         case('dataset:other worker snapshot replaces stale cached version',dataset_worker)
         case('ui:generated chat HTML quotes and names stay inert',generated_chat)
+        case('chat:group and private sends reach the API and preserve failed drafts',chat_sending)
         case('schema:PostgreSQL driver and schema compilation work without connection',postgres_schema)
         case('submission:unsafe supplemental URLs rejected before saving files',submission_link)
         case('analysis:Word report includes reliability item diagnostics',reliability_report)
@@ -48,6 +53,130 @@ def run_regressions():
         result={'summary':dict(Counter(c['status'] for c in RESULTS)),'cases':RESULTS}
         (QA/'fix-regression-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
         print(json.dumps({'summary':result['summary'],'failures':[dict(name=c['name'],error=c['error']) for c in RESULTS if c['status']=='FAIL']},ensure_ascii=False,indent=2))
+
+def historical_batch_year():
+    row=db.session.get(Batch,2)
+    original=row.academic_year
+    expect(req(client(20),'PUT','/api/batches/2',json={'name':'QA historical edit','academic_year':original}),[200])
+    assert row.academic_year==original and row.name=='QA historical edit'
+    expect(req(client(20),'PUT','/api/batches/2',json={'academic_year':'2001-2002'}),[400])
+    assert row.academic_year==original
+
+
+def portfolio_dialogs():
+    output=subprocess.run(['node',str(QA/'check_portfolio_modals.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    assert json.loads(output.stdout)['passed']
+
+
+def batch_date_forms():
+    from unittest.mock import patch
+    output=subprocess.run(['node',str(QA/'check_batch_dates.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    results=json.loads(output.stdout)
+    assert results['passed']==19
+    assert results['academic_year_checks']==21
+    assert results['day_first_checks']==23
+    for item in results['payloads']:
+        seed()
+        if item['method']=='PUT':
+            db.session.add(Batch(id=90,name='QA old batch',academic_year='2027-2028',status='active',
+                start_date=datetime(2026,9,2),end_date=datetime(2026,9,2),submission_deadline=datetime(2026,9,2)))
+            db.session.commit()
+        with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+            response=req(client(20),item['method'],item['url'],data=item['data'])
+        expect(response,[201] if item['method']=='POST' else [200])
+        batch=db.session.get(Batch,response.json['batch']['id'] if item['method']=='POST' else 90)
+        for field in ('start_date','end_date','submission_deadline'):
+            assert getattr(batch,field).strftime('%Y-%m-%d')==item['data'][field],item['name']
+        assert batch.academic_year==item['data']['academic_year'],item['name']
+        if item['name']=='create: today accepted':
+            with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+                expect(registration(batch_id=batch.id),[201])
+    seed()
+    invalid=dict(name='QA invalid date',academic_year='2027-2028',start_date='2027-09-09',end_date='2028-02-31')
+    expect(req(client(20),'POST','/api/batches',data=invalid),[400])
+    original_end=db.session.get(Batch,1).end_date
+    expect(req(client(20),'PUT','/api/batches/1',data={'end_date':'2028-02-31'}),[400])
+    assert db.session.get(Batch,1).end_date==original_end
+    with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+        equal_dates=dict(name='QA equal dates',academic_year='2027-2028',start_date='2028-02-29',end_date='2028-02-29')
+        count=Batch.query.count()
+        response=req(client(20),'POST','/api/batches',data=equal_dates)
+        expect(response,[400]);assert 'phải sau' in response.json['error'] and Batch.query.count()==count
+        response=req(client(20),'PUT','/api/batches/1',data=equal_dates)
+        expect(response,[400]);assert 'phải sau' in response.json['error']
+        assert db.session.get(Batch,1).end_date==original_end
+    past=dict(name='QA past start',academic_year='2027-2028',start_date='2026-12-04',end_date='2027-05-04')
+    batches_before=Batch.query.count()
+    with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+        response=req(client(20),'POST','/api/batches',data=past)
+    expect(response,[400])
+    assert 'hôm nay (21/12/2026)' in response.json['error']
+    assert Batch.query.count()==batches_before
+    with patch('business_rules.now_local',return_value=datetime(2026,12,21,12)):
+        for value in ('2024-2025','2025-2026'):
+            response=req(client(20),'POST','/api/batches',data=dict(name='QA old academic year',academic_year=value,start_date='2030-01-01',end_date='2031-01-01'))
+            expect(response,[400]);assert 'năm hiện tại (2026)' in response.json['error']
+            before=(db.session.get(Batch,1).name,db.session.get(Batch,1).academic_year)
+            response=req(client(20),'PUT','/api/batches/1',data=dict(name='QA must not persist',academic_year=value))
+            expect(response,[400]);assert 'năm hiện tại (2026)' in response.json['error']
+            assert (db.session.get(Batch,1).name,db.session.get(Batch,1).academic_year)==before
+        db.session.get(Batch,1).status='completed';db.session.commit()
+        response=req(client(20),'POST','/api/batches',data=dict(name='QA current academic year',academic_year='2026-2027',start_date='2026-12-21',end_date='2027-08-31'))
+        expect(response,[201]);assert db.session.get(Batch,response.json['batch']['id']).academic_year=='2026-2027'
+        page=req(client(20),'GET','/faculty/batches');expect(page,[200]);body=page.get_data(as_text=True)
+        assert 'Hai năm liên tiếp, tự đồng bộ' not in body
+        for mode in ('create','edit'):
+            for part in ('Start','End'):
+                assert f'<input type="text" id="{mode}Batch{part}Display"' in body
+        assert '<option value="2024-2025">' not in body and '<option value="2026-2027">' in body
+        expect(req(client(21),'GET','/admin',follow_redirects=True),[200])
+
+
+def registration_dates():
+    from business_rules import batch_registration_error,now_local
+    import re
+    now=now_local()
+    batch=db.session.get(Batch,1)
+    batch.start_date=now+timedelta(days=3)
+    batch.end_date=now+timedelta(days=30)
+    db.session.commit()
+    groups_before=Group.query.count()
+    response=registration()
+    expect(response,[400])
+    message=batch_registration_error(batch)
+    assert response.json['error']==message and batch.start_date.strftime('%d/%m/%Y') in message
+    assert Group.query.count()==groups_before
+    page=req(client(5),'GET','/student/register');expect(page,[200])
+    body=page.get_data(as_text=True)
+    assert message in body
+    assert 'disabled' in re.search(r'<button[^>]*id="submitTopicRegistration"[^>]*>',body).group()
+    parser=PageParser();parser.feed(body)
+    compiler="const vm=require('vm');let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{for(const code of JSON.parse(s))new vm.Script(code)});"
+    output=subprocess.run(['node','-e',compiler],input=json.dumps(parser.scripts),capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    batch.start_date=now-timedelta(days=10)
+    batch.end_date=now-timedelta(days=1)
+    db.session.commit()
+    response=registration();expect(response,[400]);assert 'đã kết thúc' in response.json['error']
+    batch.status='completed'
+    db.session.commit()
+    response=registration();expect(response,[400]);assert 'không nhận đăng ký' in response.json['error']
+    response=registration(batch_id=999999);expect(response,[400]);assert 'Chưa có đợt' in response.json['error']
+    batch.status='active'
+    batch.start_date=now.replace(hour=0,minute=0,second=0,microsecond=0)
+    batch.end_date=batch.start_date
+    db.session.commit()
+    assert batch_registration_error(batch,at=now.replace(hour=23,minute=59,second=59)) is None
+    assert batch_registration_error(batch,at=batch.start_date-timedelta(seconds=1))
+    assert batch_registration_error(batch,at=batch.start_date+timedelta(days=1))
+    page=req(client(5),'GET','/student/register');expect(page,[200])
+    body=page.get_data(as_text=True)
+    assert 'disabled' not in re.search(r'<button[^>]*id="submitTopicRegistration"[^>]*>',body).group()
+    response=registration();expect(response,[201])
+    assert db.session.get(Topic,response.json['topic_id']).batch_id==batch.id
+
 
 def profile_settings():
     expect(req(client(20),'PUT','/api/profile/10',json={'quota':8,'degree':'Tiến sĩ','gender':'Nam'}),[200])
@@ -120,9 +249,9 @@ def progress_round():
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
 
 def mandatory_report():
-    db.session.add(MilestonePolicy(milestone_id=1,required=True));db.session.commit()
+    round=seed_published_report(reviewed=False)
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
-    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','milestone_id':'1','file':(io.BytesIO(qa_pdf_bytes()),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
+    r=req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','type':'progress','round_id':str(round.id),'file':(io.BytesIO(qa_pdf_bytes()),'qa_required.pdf')});expect(r,[201]);sid=r.json['submission']['id']
     expect(req(client(10),'POST',f'/api/submissions/{sid}/review',json={'status':'approved'}),[200])
     assert not db.session.get(Topic,1).check_council_eligibility()[0]
     expect(req(client(20),'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200])
@@ -141,6 +270,7 @@ def blind_grades():
     r=req(client(12),'GET','/api/councils/1/topics/1/evaluations');expect(r,[200]);assert r.json['evaluations']==[]
 
 def council_update():
+    seed_published_report()
     r=req(client(20),'POST','/api/councils',json=council_payload());expect(r,[201])
     expect(req(client(20),'PUT',f'/api/councils/{r.json["id"]}',json={'location':'QA new room'}),[200])
     assert db.session.get(Council,r.json['id']).location=='QA new room'
@@ -273,6 +403,31 @@ def dataset_worker():
     expect(req(client(1),'POST','/api/clean',json={'dataset_id':did,'drop_duplicates':True}),[200])
     DATASETS[did]=old
     r=req(client(1),'POST','/api/analysis/descriptive',json={'dataset_id':did,'cols':['x']});expect(r,[200]);assert r.json['stats'][0]['n']==2
+
+def chat_sending():
+    output=subprocess.run(['node',str(ROOT/'qa/check_chat_send.js')],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
+    assert output.returncode==0,output.stderr
+    result=json.loads(output.stdout)
+    assert result['checks']==10
+    for item in result['payloads']:
+        response=req(client(1),'POST',item['url'],json=item['payload'])
+        expect(response,[201])
+        saved=db.session.get(Message,response.json['data']['id'])
+        assert saved.sender_id==1 and saved.content==item['payload']['content']
+        assert saved.message_type==item['payload']['message_type']
+        assert (saved.group_id,saved.receiver_id)==((1,None) if item['url']=='/api/chat/1/messages' else (None,2))
+        recipient=client(2)
+        path='/api/chat/1/messages' if saved.group_id else '/api/chat/private/1/messages'
+        inbox=req(recipient,'GET',path)
+        expect(inbox,[200])
+        assert any(message['id']==saved.id for message in inbox.json)
+    expect(req(client(10),'POST','/api/chat/1/messages',json={'content':'QA lecturer reply'}),[201])
+    expect(req(client(3),'POST','/api/chat/1/messages',json={'content':'QA outsider'}),[403])
+    for uid,path in [(1,'/student/chat'),(10,'/lecturer/chat')]:
+        page=req(client(uid),'GET',path)
+        expect(page,[200])
+        assert 'assets/js/chat.js?v=20261221.1' in page.get_data(as_text=True)
+
 
 def generated_chat():
     # Execute the actual renderer against a minimal DOM; this is not a browser test.

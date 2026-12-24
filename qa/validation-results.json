@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 2410
+    "PASS": 2476
   },
   "cases": [
     {
@@ -7987,942 +7987,6 @@
       "status": "PASS"
     },
     {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": null,
-      "input_case": "valid",
-      "http_status": 201,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "NUL",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "invalid Unicode",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "empty",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "whitespace",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "over length",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "below minimum length",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "fraction",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "negative",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "zero",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "invalid string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "nested object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "nested array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "boolean item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "fraction item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "nested object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "nested array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "boolean item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "fraction item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "nested object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "nested array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "boolean item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "fraction item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "nested object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "nested array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "boolean item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "fraction item",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "NUL",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "invalid Unicode",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "location",
-      "input_case": "over length",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "NUL",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "invalid Unicode",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "decision_number",
-      "input_case": "over length",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "block_supervisor",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "block_supervisor",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "block_supervisor",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "block_supervisor",
-      "input_case": "invalid string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "NUL",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "invalid Unicode",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "empty",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "whitespace",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "over length",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "past",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "invalid date",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "NUL",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "invalid Unicode",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "empty",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "whitespace",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "null",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "over length",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "invalid time",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "batch_id",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_date",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "meeting_time",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "topics",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "president",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "secretary",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "members",
-      "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
       "feature": "rubric",
       "method": "POST",
       "path": "/api/rubrics",
@@ -11718,159 +10782,6 @@
       "path": "/api/profile/evidence/1/fraud",
       "field": "reason",
       "input_case": "missing required key",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": null,
-      "input_case": "valid",
-      "http_status": 200,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "fraction",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "negative",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "zero",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "batch_id",
-      "input_case": "invalid string",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "max_topics_per_council",
-      "input_case": "zero",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "max_topics_per_council",
-      "input_case": "below minimum",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "max_topics_per_council",
-      "input_case": "above maximum",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "max_topics_per_council",
-      "input_case": "fraction",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "max_topics_per_council",
-      "input_case": "boolean",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "apply",
-      "input_case": "object",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "apply",
-      "input_case": "array",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "apply",
-      "input_case": "number",
-      "http_status": 400,
-      "status": "PASS"
-    },
-    {
-      "feature": "automatic council plan",
-      "method": "POST",
-      "path": "/api/councils/auto-group-topics",
-      "field": "apply",
-      "input_case": "invalid string",
       "http_status": 400,
       "status": "PASS"
     },
@@ -15749,15 +14660,6 @@
       "method": "POST",
       "path": "/api/calendar/events",
       "field": "title",
-      "input_case": "exact maximum accepted",
-      "http_status": 201,
-      "status": "PASS"
-    },
-    {
-      "feature": "council",
-      "method": "POST",
-      "path": "/api/councils",
-      "field": "name",
       "input_case": "exact maximum accepted",
       "http_status": 201,
       "status": "PASS"
@@ -20804,6 +19706,600 @@
       "status": "PASS"
     },
     {
+      "feature": "JSON contract: submission_rounds.rounds",
+      "method": "POST",
+      "path": "/api/submission-rounds",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.rounds",
+      "method": "POST",
+      "path": "/api/submission-rounds",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.rounds",
+      "method": "POST",
+      "path": "/api/submission-rounds",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.rounds",
+      "method": "POST",
+      "path": "/api/submission-rounds",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.rounds",
+      "method": "POST",
+      "path": "/api/submission-rounds",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.rounds",
+      "method": "POST",
+      "path": "/api/submission-rounds",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.detail",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.detail",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.detail",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.detail",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.detail",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.detail",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.delete_round",
+      "method": "DELETE",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.delete_round",
+      "method": "DELETE",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.delete_round",
+      "method": "DELETE",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.delete_round",
+      "method": "DELETE",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.delete_round",
+      "method": "DELETE",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.delete_round",
+      "method": "DELETE",
+      "path": "/api/submission-rounds/1",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.upload_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/documents",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.upload_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/documents",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.upload_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/documents",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.upload_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/documents",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.upload_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/documents",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.upload_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/documents",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1/issue",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1/issue",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1/issue",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1/issue",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1/issue",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "PUT",
+      "path": "/api/submission-rounds/1/issue",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.publish",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/publish",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.publish",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/publish",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.publish",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/publish",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.publish",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/publish",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.publish",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/publish",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.publish",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/publish",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.state",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/state",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.state",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/state",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.state",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/state",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.state",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/state",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.state",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/state",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.state",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/state",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.add_targets",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.add_targets",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.add_targets",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.add_targets",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.add_targets",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.add_targets",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.extension",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets/1/extension",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.extension",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets/1/extension",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.extension",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets/1/extension",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.extension",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets/1/extension",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.extension",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets/1/extension",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.extension",
+      "method": "POST",
+      "path": "/api/submission-rounds/1/targets/1/extension",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.retire_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/documents/1/retire",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.retire_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/documents/1/retire",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.retire_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/documents/1/retire",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.retire_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/documents/1/retire",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.retire_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/documents/1/retire",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.retire_document",
+      "method": "POST",
+      "path": "/api/submission-rounds/documents/1/retire",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "POST",
+      "path": "/api/submission-rounds/issue",
+      "field": "request body",
+      "input_case": "JSON null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "POST",
+      "path": "/api/submission-rounds/issue",
+      "field": "request body",
+      "input_case": "JSON list",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "POST",
+      "path": "/api/submission-rounds/issue",
+      "field": "request body",
+      "input_case": "JSON number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "POST",
+      "path": "/api/submission-rounds/issue",
+      "field": "request body",
+      "input_case": "JSON boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "POST",
+      "path": "/api/submission-rounds/issue",
+      "field": "request body",
+      "input_case": "JSON string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "JSON contract: submission_rounds.save_and_issue",
+      "method": "POST",
+      "path": "/api/submission-rounds/issue",
+      "field": "request body",
+      "input_case": "malformed JSON",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
       "feature": "JSON contract: submissions_api.faculty_review_submission",
       "method": "POST",
       "path": "/api/submissions/1/faculty-review",
@@ -21827,6 +21323,1104 @@
       "field": "request body",
       "input_case": "malformed JSON",
       "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "invalid Unicode",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "below minimum length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "nested object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "nested array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "boolean item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "fraction item",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "invalid Unicode",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "location",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "invalid Unicode",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "decision_number",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "block_supervisor",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "invalid Unicode",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "past",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "invalid date",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "NUL",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "invalid Unicode",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "empty",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "whitespace",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "null",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "over length",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "invalid time",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "batch_id",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_date",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "meeting_time",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "topics",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "president",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "secretary",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "members",
+      "input_case": "missing required key",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": null,
+      "input_case": "valid",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "negative",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "batch_id",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "max_topics_per_council",
+      "input_case": "zero",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "max_topics_per_council",
+      "input_case": "below minimum",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "max_topics_per_council",
+      "input_case": "above maximum",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "max_topics_per_council",
+      "input_case": "fraction",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "max_topics_per_council",
+      "input_case": "boolean",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "apply",
+      "input_case": "object",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "apply",
+      "input_case": "array",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "apply",
+      "input_case": "number",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "automatic council plan",
+      "method": "POST",
+      "path": "/api/councils/auto-group-topics",
+      "field": "apply",
+      "input_case": "invalid string",
+      "http_status": 400,
+      "status": "PASS"
+    },
+    {
+      "feature": "council",
+      "method": "POST",
+      "path": "/api/councils",
+      "field": "name",
+      "input_case": "exact maximum accepted",
+      "http_status": 201,
       "status": "PASS"
     }
   ]

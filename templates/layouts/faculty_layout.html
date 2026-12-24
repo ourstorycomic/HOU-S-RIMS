@@ -77,11 +77,9 @@
                             <label class="form-label">Năm học áp dụng</label>
                             <input type="text" id="createBatchYear" class="form-control" placeholder="YYYY-YYYY" value="{{ current_academic_year }}" list="faculty-year-options">
                             <datalist id="faculty-year-options">
-                                <option value="2024-2025"></option>
-                                <option value="2025-2026"></option>
-                                <option value="2026-2027"></option>
-                                <option value="2027-2028"></option>
-                                <option value="2028-2029"></option>
+                                {% for year in range(current_calendar_year, current_calendar_year + 5) %}
+                                <option value="{{ year }}-{{ year + 1 }}"></option>
+                                {% endfor %}
                             </datalist>
                         </div>
                     </div>
@@ -89,20 +87,9 @@
                         <input type="hidden" id="createBatchType" value="NCKH">
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label for="createBatchStart" class="form-label fw-semibold">Ngày bắt đầu</label>
-                            <input type="date" id="createBatchStart" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="createBatchEnd" class="form-label fw-semibold">Ngày kết thúc</label>
-                            <input type="date" id="createBatchEnd" class="form-control" required aria-describedby="createBatchDateHint">
-                            <div id="createBatchDateHint" class="form-text">Ngày kết thúc phải sau ngày bắt đầu.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="createBatchSubmitDeadline" class="form-label fw-semibold">Hạn nộp báo cáo (tùy chọn)</label>
-                            <input type="date" id="createBatchSubmitDeadline" class="form-control" aria-describedby="createBatchDeadlineHint">
-                            <div id="createBatchDeadlineHint" class="form-text">Để trống để dùng ngày kết thúc của đợt.</div>
-                        </div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="createBatchStartDisplay"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><div class="batch-date-control"><div class="input-group"><input type="text" id="createBatchStartDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="createBatchStartPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày bắt đầu"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="createBatchStart" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="createBatchEndDisplay"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><div class="batch-date-control"><div class="input-group"><input type="text" id="createBatchEndDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="createBatchEndPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày kết thúc"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="createBatchEnd" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
+                        <input type="hidden" id="createBatchSubmitDeadline">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Mô tả chi tiết / Ghi chú</label>
@@ -126,7 +113,7 @@
                         <div class="col-md-8"><label class="form-label">Tên đợt triển khai</label><input type="text" id="editBatchName" class="form-control"></div>
                         <div class="col-md-4">
                             <label class="form-label">Năm học áp dụng</label>
-                            <input type="text" id="editBatchYear" class="form-control" placeholder="VD: 2025-2026" list="faculty-year-options">
+                            <input type="text" id="editBatchYear" class="form-control" placeholder="YYYY-YYYY" list="faculty-year-options">
                         </div>
                     </div>
                     <div class="row g-3 mb-3">
@@ -134,20 +121,9 @@
                         <div class="col-md-4"><label class="form-label">Trạng thái</label><select id="editBatchStatus" class="form-select"><option value="active">Hoạt động</option><option value="completed">Đã kết thúc</option></select></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label for="editBatchStart" class="form-label fw-semibold">Ngày bắt đầu</label>
-                            <input type="date" id="editBatchStart" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="editBatchEnd" class="form-label fw-semibold">Ngày kết thúc</label>
-                            <input type="date" id="editBatchEnd" class="form-control" required aria-describedby="editBatchDateHint">
-                            <div id="editBatchDateHint" class="form-text">Ngày kết thúc phải sau ngày bắt đầu.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="editBatchSubmitDeadline" class="form-label fw-semibold">Hạn nộp báo cáo (tùy chọn)</label>
-                            <input type="date" id="editBatchSubmitDeadline" class="form-control" aria-describedby="editBatchDeadlineHint">
-                            <div id="editBatchDeadlineHint" class="form-text">Để trống để dùng ngày kết thúc của đợt.</div>
-                        </div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="editBatchStartDisplay"><i class="fa-regular fa-calendar-plus me-1 text-primary"></i> Ngày bắt đầu</label><div class="batch-date-control"><div class="input-group"><input type="text" id="editBatchStartDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="editBatchStartPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày bắt đầu"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="editBatchStart" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold" for="editBatchEndDisplay"><i class="fa-regular fa-calendar-check me-1 text-success"></i> Ngày kết thúc</label><div class="batch-date-control"><div class="input-group"><input type="text" id="editBatchEndDisplay" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" title="Ngày/tháng/năm (dd/mm/yyyy)"><button type="button" id="editBatchEndPicker" class="btn btn-outline-secondary" aria-label="Chọn ngày kết thúc"><i class="fa-regular fa-calendar"></i></button></div><input type="date" id="editBatchEnd" class="batch-date-native" tabindex="-1" aria-hidden="true"></div></div>
+                        <input type="hidden" id="editBatchSubmitDeadline">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Mô tả chi tiết / Ghi chú</label>

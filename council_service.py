@@ -29,6 +29,11 @@ def validate(data, council=None):
     topics = Topic.query.filter(Topic.id.in_(ids)).with_for_update().all()
     if len(topics) != len(ids):
         raise ValueError('Danh sách có đề tài không tồn tại.')
+    # Use the same round locks as submission, review, publication and cancellation.
+    from models import SubmissionRound, SubmissionRoundTarget
+    SubmissionRound.query.join(SubmissionRoundTarget).filter(
+        SubmissionRoundTarget.topic_id.in_(ids)).order_by(SubmissionRound.id).populate_existing().with_for_update(
+            of=SubmissionRound).all()
     for topic in topics:
         if topic.batch_id != batch.id or (topic.council_id and (not council or topic.council_id != council.id)):
             raise ValueError('Đề tài khác đợt hoặc đã thuộc hội đồng khác.')

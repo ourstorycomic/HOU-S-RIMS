@@ -144,6 +144,17 @@
                             </div>
                             
                             <!-- SECTION 1: TÀI LIỆU & BÁO CÁO ĐÃ NỘP (Đề cương chi tiết, Báo cáo tiến độ, Slide...) -->
+                            {% for campaign in t.submission_rounds %}
+                            <details class="round-guidance mt-3">
+                                <summary class="fw-bold">{{ campaign.name }} · {{ campaign.type_label }}</summary>
+                                {% if campaign.deleted %}<p class="small text-secondary mt-2 mb-0">Đợt đã xóa · Hồ sơ và lịch sử được giữ để tra cứu, không tiếp tục nhận hoặc xét duyệt bài.</p>{% endif %}
+                                <p class="small mt-2">Nhận từ {{ campaign.opens_at }} · Hạn: {{ campaign.deadline }} (giờ Việt Nam)</p>
+                                <div class="round-rich-text ql-editor small">{{ campaign.description | safe }}</div>
+                                <div class="round-rich-text ql-editor small">{{ campaign.content_requirements | safe }}</div>
+                                {% for doc in campaign.documents %}<p class="small mb-1"><a href="{{ doc.url }}">{{ doc.kind_label }}: {{ doc.name }}</a></p>{% endfor %}
+                                <p class="small mt-2 mb-0">Hỗ trợ: {{ campaign.contact }}</p>
+                            </details>
+                            {% endfor %}
                             <div class="mt-4 pt-3 border-top">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                                     <h6 class="fw-bold mb-0 text-dark">
@@ -178,7 +189,7 @@
                                                         {% if sub.is_latest %}
                                                         <span class="badge bg-primary text-white border border-primary fw-bold d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-size: 12px;">
                                                             <i class="fa-solid fa-code-branch"></i>
-                                                            <span>v{{ sub.version or 1 }}</span>
+                                                            <span>v{{ sub.display_version }}</span>
                                                         </span>
                                                         <span class="badge bg-success text-white px-2.5 py-1.5 rounded-pill fw-bold d-inline-flex align-items-center gap-1 shadow-xs" style="font-size: 11px;">
                                                             <i class="fa-solid fa-sparkles"></i>
@@ -187,7 +198,7 @@
                                                         {% else %}
                                                         <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-bold d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-size: 12px;">
                                                             <i class="fa-solid fa-code-branch"></i>
-                                                            <span>v{{ sub.version or 1 }}</span>
+                                                            <span>v{{ sub.display_version }}</span>
                                                         </span>
                                                         <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1.5 rounded-pill fw-semibold d-inline-flex align-items-center gap-1.5" style="font-size: 11px;">
                                                             <i class="fa-solid fa-clock-rotate-left text-muted"></i>
@@ -195,6 +206,7 @@
                                                         </span>
                                                         {% endif %}
 
+                                                        {% if sub.round_link %}<span class="badge bg-light text-dark border">{{ sub.round_link.round.name }}{% if sub.round_link.round.is_deleted %} · Đợt đã xóa{% endif %}</span>{% endif %}
                                                         {% if sub.type == 'outline' %}
                                                         <span class="badge rounded-pill fw-bold d-inline-flex align-items-center gap-2 px-3 py-1.5 shadow-sm text-white" 
                                                               style="background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%); font-size: 13px; letter-spacing: 0.2px;">
@@ -238,7 +250,8 @@
                                                         </span>
                                                         {% endif %}
 
-                                                        {% if sub.faculty_status == 'approved' %}
+                                                        {% if sub.faculty_status == 'not_required' %}<span class="badge bg-success">GVHD đã duyệt · Chờ Khoa xác nhận xét hội đồng</span>
+                                                        {% elif sub.faculty_status == 'approved' %}
                                                         <span class="badge bg-primary text-white border border-primary px-2.5 py-1.5 rounded-pill fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 12px;">
                                                             <i class="fa-solid fa-stamp"></i>
                                                             <span>Khoa đã duyệt</span>
@@ -330,7 +343,9 @@
                                                 </div>
 
                                                 <div class="d-flex flex-row flex-md-column gap-2 flex-shrink-0 ms-0 ms-md-2 mt-2 mt-md-0 w-100 w-md-auto submission-actions-responsive">
-                                                    {% if sub.is_latest %}
+                                                    {% if sub.round_link and sub.round_link.round.is_deleted %}
+                                                        <span class="badge bg-secondary">Chỉ tra cứu hồ sơ</span>
+                                                    {% elif sub.is_latest %}
                                                         {% if sub.status == 'approved' %}
                                                         <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold text-nowrap d-inline-flex align-items-center justify-content-center gap-1.5 px-3 py-1.5 shadow-2xs" 
                                                             data-sub-id="{{ sub.id }}"
@@ -376,6 +391,7 @@
                                                         <span>Đã khóa đánh giá</span>
                                                     </button>
                                                     {% endif %}
+                                                    {% for file in sub.additional_files %}<a class="btn btn-sm btn-outline-secondary" href="/api/submission-rounds/files/{{ file.id }}/download">{{ file.label }}: {{ file.original_name }}</a>{% endfor %}
                                                     <a href="/api/submissions/download/{{ sub.id }}" class="btn btn-sm btn-outline-primary rounded-pill fw-bold text-nowrap d-inline-flex align-items-center justify-content-center gap-1.5 px-3 py-1.5">
                                                         <i class="fa-solid fa-download"></i>
                                                         <span>Tải về xem</span>
@@ -637,6 +653,11 @@
                         </div>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label" for="feedbackRevisionDeadline">Hạn nộp lại khi yêu cầu chỉnh sửa</label>
+                        <input type="text" id="feedbackRevisionDeadline" class="form-control" placeholder="dd/mm/yyyy HH:mm" autocomplete="off">
+                        <small class="text-muted">Với bài nộp theo đợt: để trống sẽ cho nhóm 7 ngày để chỉnh sửa, kể cả khi đợt đã hết hạn.</small>
+                    </div>
                     <input type="hidden" id="feedbackSubId">
                 </div>
             </div>
@@ -697,6 +718,8 @@ function selectStatusOption(statusValue) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const dialog = document.getElementById('modalFeedback');
+    if (dialog) document.body.append(dialog);
     document.querySelectorAll('.status-option').forEach(card => {
         card.addEventListener('click', () => {
             const radio = card.querySelector('input[type="radio"]');
@@ -719,6 +742,7 @@ function handleFeedbackClick(btn) {
 
 function openFeedbackModal(subId, feedbackListJson, currentStatus, fileUrl = '', fileName = '') {
     document.getElementById('feedbackSubId').value = subId;
+    document.getElementById('feedbackRevisionDeadline').value = '';
     
     const editor = document.getElementById('feedbackTextEditor');
     if (editor) editor.innerHTML = '';
@@ -794,6 +818,8 @@ function saveFeedback() {
     const formData = new FormData();
     formData.append('status', status);
     formData.append('feedback', newNote);
+    const revisionTime = document.getElementById('feedbackRevisionDeadline');
+    if (status === 'revision_required' && revisionTime?.value.trim()) formData.append('revision_deadline', revisionTime.value.trim());
     const fileInput = document.getElementById('feedbackFileInput');
     if (fileInput && fileInput.files && fileInput.files.length > 0) {
         formData.append('feedback_file', fileInput.files[0]);

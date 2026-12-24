@@ -40,7 +40,37 @@ def council_payload(**extra):
     data.update(extra)
     return data
 
+def seed_published_report(topic_id=1, report_type='progress', reviewed=True):
+    """Council fixtures include an announced obligation, not legacy files alone."""
+    from submission_rounds import default_requirements, now_local
+    topic = db.session.get(Topic, topic_id)
+    at = now_local()
+    round = SubmissionRound(name=f'QA published {report_type} for topic {topic_id}',
+        batch_id=topic.batch_id, report_type=report_type, faculty='CNTT', created_by_id=20,
+        description='QA report announcement', content_requirements='QA research results', contact='qa@example.invalid',
+        opens_at=at-timedelta(hours=1), deadline=at+timedelta(days=7), publication_at=at-timedelta(hours=1),
+        status='published', review_flow='mentor_faculty', required=True,
+        file_requirements_json=json.dumps(default_requirements()))
+    db.session.add(round);db.session.flush()
+    db.session.add(SubmissionRoundTarget(round_id=round.id, topic_id=topic_id))
+    if reviewed:
+        sub = Submission(topic_id=topic_id, uploader_id=1, type=report_type,
+            file_url='/qa/example.pdf', file_name='example.pdf', version=1,
+            status='approved', faculty_status='approved', reviewer_id=topic.mentor_id, faculty_reviewer_id=20)
+        db.session.add(sub);db.session.flush()
+        db.session.add(RoundSubmission(submission_id=sub.id, round_id=round.id, topic_id=topic_id, version=1,
+            configuration_revision=round.revision, requirements_snapshot_json=round.file_requirements_json))
+    db.session.commit()
+    return round
+
+
+def eligible_council_request(**changes):
+    seed_published_report()
+    return req(client(20),'POST','/api/councils',json=council_payload(**changes))
+
+
 def add_council():
+    seed_published_report()
     c=Council(id=1,name='QA Council seeded',batch_id=1,meeting_date=(datetime.now()+timedelta(days=30)).date())
     db.session.add(c);db.session.commit()
     db.session.get(Topic,1).council_id=1
@@ -126,22 +156,24 @@ def run():
         case('cancellation:nonexistent topic must not delete different topic',cancel_wrong_id)
         case('cancellation:approved project protected',lambda: expect(req(client(1),'DELETE','/api/topics/1'),[400]))
         # Council creation and all historic eligibility/toggle checks.
-        case('council:valid eligible project',lambda: expect(req(client(20),'POST','/api/councils',json=council_payload()),[201]))
-        case('historical:council supervisor blocked when enabled',lambda: expect(req(client(20),'POST','/api/councils',json=council_payload(president=[10])),[400]))
-        case('historical:council supervisor allowed when disabled',lambda: expect(req(client(20),'POST','/api/councils',json=council_payload(president=[10],block_supervisor=False)),[201]))
+        case('council:valid eligible project',lambda: expect(eligible_council_request(),[201]))
+        case('historical:council supervisor blocked when enabled',lambda: expect(eligible_council_request(president=[10]),[400]))
+        case('historical:council supervisor allowed when disabled',lambda: expect(eligible_council_request(president=[10],block_supervisor=False),[201]))
         def no_final():
-            Submission.query.filter_by(type='final').delete();db.session.commit();expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
-        case('historical:council blocks missing final',no_final)
+            seed_published_report(report_type='final',reviewed=False)
+            expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
+        case('council:legacy approval cannot replace an announced final report',no_final)
         def latest_unapproved():
-            db.session.add(Submission(topic_id=1,uploader_id=1,file_url='qa.pdf',type='final',version=2,status='submitted',faculty_status='pending'));db.session.commit()
+            round=seed_published_report(report_type='final')
+            expect(req(client(1),'POST','/api/submissions/upload',data={'topic_id':'1','round_id':str(round.id),'type':'final','file':(io.BytesIO(qa_pdf_bytes()),'qa_final_v2.pdf')}),[201])
             expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
         case('historical:council checks latest submission version',latest_unapproved)
         def missing_required_progress():
-            db.session.add(MilestonePolicy(milestone_id=1,required=True));db.session.commit()
+            seed_published_report(reviewed=False)
             expect(req(client(20),'POST','/api/councils',json=council_payload()),[400])
         case('historical:council requires assigned progress report approval',missing_required_progress)
         for name,payload in [('past meeting',{'meeting_date':'2001-01-01'}),('no meeting time',{'meeting_time':None}),('same lecturer twice',{'secretary':[11]}),('student as president',{'president':[6]}),('no ordinary member',{'members':[]}),('topic from another batch',{'batch_id':2}),('partly nonexistent topics',{'topics':[1,999999]})]:
-            case('council:reject '+name,lambda p=payload: expect(req(client(20),'POST','/api/councils',json=council_payload(**p)),[400,404]))
+            case('council:reject '+name,lambda p=payload: expect(eligible_council_request(**p),[400,404]))
         # Grade integrity and finalization.
         def grade(payload,tid=1):
             add_council();return req(client(11),'POST',f'/api/councils/1/topics/{tid}/grade',json=payload)

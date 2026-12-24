@@ -331,6 +331,7 @@ SCHEMAS.update({
         'student_code':text('Mã sinh viên',50,required=True)},
     'profile_evidence.review_evidence':REVIEW_FIELDS,'profile_evidence.reject_fraud':REVIEW_FIELDS,
     'submissions_api.upload_file':{'topic_id':identifier('Đề tài'),'milestone_id':identifier('Mốc báo cáo',optional=True),
+        'round_id':identifier('Đợt nộp',optional=True),
         'notes':text('Ghi chú',5000,rich=True),'external_link':text('Link bổ trợ',500),
         'type':enum('Loại báo cáo',('outline','progress','final','slide'))},
     'submissions_api.review_submission':{'feedback':text('Nhận xét',5000,rich=True),
@@ -382,10 +383,30 @@ REQUIRED_FIELDS = {
     'assistant.api_assistant':('prompt',),'powerbi.api_generate_pbi_info':('dataset_id',),
 }
 
+ROUND_CONFIG_FIELDS = {
+    'name': text('Tên đợt nộp',150,required=True), 'batch_id': identifier('Đợt NCKH'),
+    'faculty': text('Đơn vị áp dụng',100), 'contact': text('Đầu mối hỗ trợ',300),
+    'opens_at': text('Thời điểm mở nhận',40,required=True), 'deadline': text('Hạn nộp',40,required=True),
+    'review_deadline': text('Hạn xét duyệt',40),
+    'description': text('Mô tả',10000,rich=True), 'content_requirements': text('Yêu cầu báo cáo',10000,rich=True),
+    'reason': Rule('text','Lý do thay đổi',maximum=1000,nullable=False),
+    'required': boolean('Bắt buộc'), 'allow_late': boolean('Nộp muộn'), 'allow_resubmission': boolean('Nộp lại'),
+    'reminder_days': collection('Ngày nhắc hạn',integer('Ngày nhắc hạn',1,30),maximum=30),
+    'topic_ids': collection('Đề tài',identifier('Đề tài'),minimum=1,unique=True),
+}
+for endpoint in ('rounds','detail','save_and_issue'):
+    SCHEMAS['submission_rounds.'+endpoint] = ROUND_CONFIG_FIELDS
+for endpoint in ('state','add_targets','extension','retire_document','upload_document','delete_round'):
+    SCHEMAS['submission_rounds.'+endpoint] = {'reason': text('Lý do',1000,required=True)}
+SCHEMAS['submission_rounds.state']['status'] = enum('Trạng thái',('archived','cancelled'))
+SCHEMAS['submission_rounds.add_targets']['topic_ids'] = ROUND_CONFIG_FIELDS['topic_ids']
+SCHEMAS['submission_rounds.extension']['deadline'] = text('Hạn gia hạn',40,required=True)
+SCHEMAS['submission_rounds.publish'] = {'publication_at':text('Thời điểm công bố',40)}
+
 
 def validate_request():
     from flask import request
-    if request.method not in ('POST','PUT','PATCH'):
+    if request.method not in ('POST','PUT','PATCH','DELETE'):
         return
     data = request.get_json(silent=True) if request.is_json else request.form
     if data is None:

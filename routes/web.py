@@ -27,7 +27,8 @@ def admin_page():
 def repository_page():
     from models import Submission,DocumentTemplate
     from security import topic_access
-    reports=[s for s in Submission.query.filter_by(type='final',status='approved',faculty_status='approved').order_by(Submission.submitted_at.desc()).all() if topic_access(s.topic)]
+    from submission_rounds import completed
+    reports=[s for s in Submission.query.filter_by(type='final',status='approved').order_by(Submission.submitted_at.desc()).all() if topic_access(s.topic) and completed(s)]
     return render_template('repository.html',reports=reports,documents=DocumentTemplate.query.all())
 
 @web_bp.route('/analysis')
@@ -67,6 +68,8 @@ def student_page(tab_name='explore'):
     batches = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).all()
     if not batches:
         batches = Batch.query.filter(Batch.status != 'hidden').order_by(Batch.id.desc()).all()
+    from business_rules import batch_registration_error
+    registration_errors = {batch.id: batch_registration_error(batch) for batch in batches}
     active_batch = batches[0] if (batches and batches[0].status == 'active') else None
     active_batch_id = active_batch.id if active_batch else None
 
@@ -222,6 +225,7 @@ def student_page(tab_name='explore'):
                            approved_chat_groups=approved_chat_groups,
                            my_topics=my_topics,
                            batches=batches,
+                           registration_errors=registration_errors,
                            mentors=mentors,
                            faculties=faculties,
                            notifications=notifications,

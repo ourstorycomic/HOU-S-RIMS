@@ -270,7 +270,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
                         <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-layer-group me-2"></i> GOM NHÓM BÁO CÁO THEO LĨNH VỰC</h6>
-                        <small class="text-muted">Chọn các nhóm đề tài theo hướng nghiên cứu; dùng giờ họp chung của hội đồng</small>
+                        <small class="text-muted">Chỉ chọn nhóm có bản nộp mới nhất được GVHD và Khoa duyệt ở tất cả đợt báo cáo đã công bố áp dụng cho nhóm.</small>
                     </div>
                     <!-- Bộ lọc lĩnh vực nhanh -->
                     <div class="d-flex gap-1" id="fieldFilterTabs">
@@ -278,6 +278,20 @@
                     </div>
                 </div>
 
+                {% set blocked_topics = namespace(items=[]) %}
+                {% for t in topics if not t.council_id and not eligibility_by_topic[t.id].eligible %}
+                    {% set blocked_topics.items = blocked_topics.items + [t] %}
+                {% endfor %}
+                {% if blocked_topics.items %}
+                <details class="border rounded-3 p-3 mb-3" id="council-report-blockers">
+                    <summary class="fw-semibold text-secondary">{{ blocked_topics.items|length }} nhóm chưa đủ điều kiện báo cáo</summary>
+                    <ul class="small mt-2 mb-0">
+                        {% for t in blocked_topics.items %}
+                        <li class="mb-2"><strong>{{ t.group.name if t.group else t.title }}</strong> · Khoa đã duyệt {{ eligibility_by_topic[t.id].faculty_approved_count }}/{{ eligibility_by_topic[t.id].round_count }} đợt<br>{{ eligibility_by_topic[t.id].reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
+                {% endif %}
                 <div class="bg-light p-3 rounded-4 mb-3 border" style="max-height: 280px; overflow-y: auto;">
                     <div class="row g-3" id="topicSelectionGrid">
                         {% if not topics or topics|length == 0 %}
@@ -290,10 +304,11 @@
                         <div class="col-12 text-center py-4" id="emptyAllAssignedTopics" style="display: none;">
                             <i class="fa-solid fa-folder-open fs-2 text-warning mb-2 d-block"></i>
                             <div class="fw-bold text-dark mb-1">Chưa có đề tài nào đủ điều kiện thành lập Hội đồng</div>
-                            <small class="text-muted">Nhóm đề tài bắt buộc phải nộp đầy đủ <strong>Đề cương chi tiết</strong> và <strong>Báo cáo tổng kết</strong>, đồng thời được Giảng viên &amp; Khoa phê duyệt đạt yêu cầu (không bị yêu cầu sửa) mới đủ điều kiện thành lập Hội đồng nghiệm thu.</small>
+                            <small class="text-muted">Nhóm cần nộp và được Khoa phê duyệt bản mới nhất ở từng đợt báo cáo đã công bố áp dụng cho mình. Bài còn chờ duyệt hoặc bị yêu cầu sửa chưa đủ điều kiện.</small>
                         </div>
                         {% for t in topics %}
-                        {% set eligible_tuple = t.check_council_eligibility() %}
+                        {% set readiness = eligibility_by_topic[t.id] %}
+                        {% set eligible_tuple = (readiness.eligible, readiness.reason) %}
                         <div class="col-md-6 topic-item-card" 
                              data-field="{{ t.field or 'Khác' }}" 
                              data-mentor-id="{{ t.mentor_id or '' }}" 
@@ -316,7 +331,7 @@
                                         <div class="mt-2 pt-1 border-top">
                                             {% if eligible_tuple[0] %}
                                             <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 10px;">
-                                                <i class="fa-solid fa-circle-check me-1"></i>Đủ hồ sơ (Đề cương &amp; Báo cáo đạt)
+                                                <i class="fa-solid fa-circle-check me-1"></i>Khoa đã duyệt {{ readiness.faculty_approved_count }}/{{ readiness.round_count }} đợt báo cáo
                                             </span>
                                             {% else %}
                                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 10px;">
@@ -812,7 +827,7 @@ async function createCouncil() {
             const reason = card.getAttribute('data-reason') || 'Chưa đủ điều kiện hồ sơ';
             _councilSubmitting = false;
             if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận thành lập'; }
-            return Swal.fire('Chưa đủ điều kiện thành lập Hội đồng', `Đề tài chưa đủ điều kiện: ${reason}. Nhóm cần nộp đầy đủ Đề cương chi tiết và Báo cáo tổng kết được Khoa duyệt đạt.`, 'warning');
+            return Swal.fire('Chưa đủ điều kiện thành lập Hội đồng', `Đề tài chưa đủ điều kiện: ${reason}. Nhóm cần được Khoa duyệt bản nộp mới nhất ở tất cả đợt báo cáo đã công bố áp dụng cho mình.`, 'warning');
         }
     }
 

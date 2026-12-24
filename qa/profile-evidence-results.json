@@ -317,7 +317,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -325,7 +325,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -341,7 +341,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -351,7 +351,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -384,7 +384,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "rejected",
@@ -392,7 +392,7 @@
                   "method": "official_lookup",
                   "reason": "Không tìm được mã chứng nhận trong dữ liệu của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 3,
@@ -408,7 +408,7 @@
               "review_note": "Không tìm được mã chứng nhận trong dữ liệu của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -418,7 +418,7 @@
               ],
               "status": "rejected",
               "status_label": "Bị từ chối xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -473,7 +473,7 @@
                   "evidence_id": 2,
                   "issuer": "QA issuing university",
                   "label": "Đã xác minh",
-                  "reviewed_at": "21/12/2026 22:26",
+                  "reviewed_at": "24/12/2026 12:10",
                   "reviewer_name": "QA lecturer 10",
                   "rule_reference": null,
                   "scoring_eligible": false,
@@ -490,7 +490,7 @@
                   "evidence_id": 3,
                   "issuer": "QA issuing university",
                   "label": "Bị từ chối xác minh",
-                  "reviewed_at": "21/12/2026 22:26",
+                  "reviewed_at": "24/12/2026 12:10",
                   "reviewer_name": "QA lecturer 10",
                   "rule_reference": null,
                   "scoring_eligible": false,
@@ -663,7 +663,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "requested",
@@ -671,7 +671,7 @@
                   "method": null,
                   "reason": "Chủ hồ sơ đề nghị xác minh theo nhu cầu.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -679,7 +679,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -695,7 +695,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -705,7 +705,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -795,7 +795,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -803,7 +803,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -819,7 +819,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -829,7 +829,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -862,7 +862,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -870,7 +870,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -878,7 +878,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -894,7 +894,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA faculty 20",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -904,7 +904,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -946,7 +946,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -954,7 +954,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -962,7 +962,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -978,7 +978,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA faculty 20",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -988,7 +988,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ]
@@ -1038,7 +1038,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -1046,7 +1046,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -1054,7 +1054,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -1070,7 +1070,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA faculty 20",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -1080,7 +1080,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ]
@@ -1175,7 +1175,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 401,
           "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
         },
@@ -1190,7 +1190,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 200,
           "response": {
             "bytes": 95,
@@ -1207,7 +1207,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
@@ -1222,7 +1222,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 200,
           "response": {
             "bytes": 95,
@@ -1239,7 +1239,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
@@ -1254,7 +1254,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 200,
           "response": {
             "bytes": 95,
@@ -1272,7 +1272,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 200,
           "response": {
             "bytes": 95,
@@ -1289,7 +1289,7 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/profile-evidence/3a1e56b861b44dafa5bd12cbf3a4c450.png",
+          "path": "/static/uploads/profile-evidence/57eabbd99d1e4a2e9f8c9683b8a9817d.png",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
@@ -1354,7 +1354,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -1362,7 +1362,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu mã QA-PRIVATE-CODE từ đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -1378,7 +1378,7 @@
               "review_note": "Đã đối chiếu mã QA-PRIVATE-CODE từ đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -1388,7 +1388,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -1409,7 +1409,7 @@
                   "evidence_id": 1,
                   "issuer": "QA issuing university",
                   "label": "Đã xác minh",
-                  "reviewed_at": "21/12/2026 22:26",
+                  "reviewed_at": "24/12/2026 12:10",
                   "reviewer_name": "QA lecturer 10",
                   "rule_reference": null,
                   "scoring_eligible": false,
@@ -1524,7 +1524,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -1532,7 +1532,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -1548,7 +1548,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA faculty 20",
               "rule_reference": "Quy chế NCKH số QA-2026, Điều 5",
               "scoring_eligible": true,
@@ -1558,7 +1558,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -1651,7 +1651,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -1659,7 +1659,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -1675,7 +1675,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -1685,7 +1685,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -1718,7 +1718,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -1742,7 +1742,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 2
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -1778,7 +1778,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 2,
@@ -1802,7 +1802,7 @@
                 "source_urls": [],
                 "status": "evidenced",
                 "status_label": "Có minh chứng, chưa xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 2
               },
               {
@@ -1827,7 +1827,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -1835,7 +1835,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "invalidated",
@@ -1843,7 +1843,7 @@
                     "method": null,
                     "reason": "Minh chứng được thay thế bằng phiên bản mới.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -1859,7 +1859,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA lecturer 10",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -1869,7 +1869,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ],
@@ -1940,7 +1940,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -1948,7 +1948,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -1964,7 +1964,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -1974,7 +1974,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -1991,7 +1991,7 @@
               "evidence_id": 1,
               "issuer": "QA issuing university",
               "label": "Đã xác minh",
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2051,7 +2051,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2059,7 +2059,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2075,7 +2075,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2085,7 +2085,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2118,7 +2118,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -2142,11 +2142,11 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
-            "transcript_url": "uploads/profile-evidence/0b3412f0e8bc46a88da1cadb498cfd32.pdf",
+            "transcript_url": "uploads/profile-evidence/9e243993bd8140e98abe306f0a719b96.pdf",
             "verification": {
               "evidence_id": 2,
               "issuer": "",
@@ -2186,7 +2186,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2194,7 +2194,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -2210,7 +2210,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2218,7 +2218,7 @@
               "source_urls": [],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2294,7 +2294,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2302,7 +2302,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2318,7 +2318,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2328,7 +2328,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2491,7 +2491,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2499,7 +2499,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2515,7 +2515,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2525,7 +2525,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2558,7 +2558,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2566,7 +2566,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2574,7 +2574,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2590,7 +2590,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA faculty 20",
               "rule_reference": "Quy chế NCKH QA-2026, Điều 5",
               "scoring_eligible": true,
@@ -2600,7 +2600,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2660,7 +2660,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2668,7 +2668,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2676,7 +2676,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "rejected",
@@ -2684,7 +2684,7 @@
                   "method": "official_lookup",
                   "reason": "Đơn vị cấp đã thu hồi xác nhận theo thông báo chính thức.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2700,7 +2700,7 @@
               "review_note": "Đơn vị cấp đã thu hồi xác nhận theo thông báo chính thức.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA faculty 20",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2710,7 +2710,7 @@
               ],
               "status": "rejected",
               "status_label": "Bị từ chối xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2768,7 +2768,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2776,7 +2776,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2792,7 +2792,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2802,7 +2802,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -2859,7 +2859,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -2867,7 +2867,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "fraud_rejected",
@@ -2875,7 +2875,7 @@
                   "method": "fraud_report",
                   "reason": "Đã xác định nội dung giả mạo theo hồ sơ gốc.",
                   "reference": "QA Fraud Case 2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2891,7 +2891,7 @@
               "review_note": "Đã xác định nội dung giả mạo theo hồ sơ gốc.",
               "review_reference": "QA Fraud Case 2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA admin 21",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -2901,7 +2901,7 @@
               ],
               "status": "rejected",
               "status_label": "Bị từ chối xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã ghi nhận xử lý gian lận và lưu lịch sử."
@@ -2959,7 +2959,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -2983,7 +2983,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -3016,7 +3016,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -3040,7 +3040,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 2
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -3073,7 +3073,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 3,
@@ -3097,7 +3097,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 3
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -3130,7 +3130,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 4,
@@ -3154,11 +3154,11 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu bảng điểm với nhãn có minh chứng, chưa xác minh.",
-            "transcript_url": "uploads/profile-evidence/85c5e42a308f4652b06621274219367a.pdf",
+            "transcript_url": "uploads/profile-evidence/a0648ed6648f493cb8a7d8c297db5481.pdf",
             "verification": {
               "evidence_id": 4,
               "issuer": "",
@@ -3326,7 +3326,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -3352,7 +3352,7 @@
               ],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -3377,7 +3377,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -3401,7 +3401,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 2
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -3578,7 +3578,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -3586,7 +3586,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -3602,7 +3602,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -3612,7 +3612,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -3740,7 +3740,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -3748,7 +3748,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -3764,7 +3764,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA faculty 20",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -3774,7 +3774,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -3917,7 +3917,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -3941,7 +3941,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh."
@@ -3996,7 +3996,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -4020,7 +4020,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu GPA và bảng điểm để đối chiếu."
@@ -4053,7 +4053,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -4061,7 +4061,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -4077,7 +4077,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -4085,7 +4085,7 @@
               "source_urls": [],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -4150,7 +4150,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 2,
@@ -4174,7 +4174,7 @@
               "source_urls": [],
               "status": "evidenced",
               "status_label": "Có minh chứng, chưa xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 2
             },
             "message": "Đã lưu GPA và bảng điểm để đối chiếu."
@@ -4238,7 +4238,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -4246,7 +4246,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -4262,7 +4262,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -4272,7 +4272,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -4308,7 +4308,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -4316,7 +4316,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -4332,7 +4332,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA lecturer 10",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -4342,7 +4342,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ],
@@ -4419,7 +4419,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 2,
@@ -4446,7 +4446,7 @@
                 ],
                 "status": "evidenced",
                 "status_label": "Có minh chứng, chưa xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 2
               },
               {
@@ -4471,7 +4471,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -4479,7 +4479,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "invalidated",
@@ -4487,7 +4487,7 @@
                     "method": null,
                     "reason": "Nội dung hồ sơ đã thay đổi.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -4503,7 +4503,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA lecturer 10",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -4513,7 +4513,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ],
@@ -4574,7 +4574,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 3,
@@ -4601,7 +4601,7 @@
                 ],
                 "status": "evidenced",
                 "status_label": "Có minh chứng, chưa xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 3
               },
               {
@@ -4619,7 +4619,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "invalidated",
@@ -4627,7 +4627,7 @@
                     "method": null,
                     "reason": "Minh chứng được thay thế bằng phiên bản mới.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 2,
@@ -4654,7 +4654,7 @@
                 ],
                 "status": "evidenced",
                 "status_label": "Có minh chứng, chưa xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 2
               },
               {
@@ -4679,7 +4679,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -4687,7 +4687,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "invalidated",
@@ -4695,7 +4695,7 @@
                     "method": null,
                     "reason": "Nội dung hồ sơ đã thay đổi.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -4711,7 +4711,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA lecturer 10",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -4721,7 +4721,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ],
@@ -4927,7 +4927,7 @@
                   "method": null,
                   "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                   "reference": null,
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 },
                 {
                   "action": "verified",
@@ -4935,7 +4935,7 @@
                   "method": "official_lookup",
                   "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                   "reference": "QA university issuer record CERT-2026",
-                  "time": "21/12/2026 22:26"
+                  "time": "24/12/2026 12:10"
                 }
               ],
               "id": 1,
@@ -4951,7 +4951,7 @@
               "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
               "review_reference": "QA university issuer record CERT-2026",
               "review_requested": false,
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -4961,7 +4961,7 @@
               ],
               "status": "verified",
               "status_label": "Đã xác minh",
-              "submitted_at": "21/12/2026 22:26",
+              "submitted_at": "24/12/2026 12:10",
               "version": 1
             },
             "message": "Đã lưu kết quả xác minh và lịch sử đối chiếu."
@@ -4978,7 +4978,7 @@
               "evidence_id": 1,
               "issuer": "QA issuing university",
               "label": "Đã xác minh",
-              "reviewed_at": "21/12/2026 22:26",
+              "reviewed_at": "24/12/2026 12:10",
               "reviewer_name": "QA lecturer 10",
               "rule_reference": null,
               "scoring_eligible": false,
@@ -5022,7 +5022,7 @@
                     "method": null,
                     "reason": "Người dùng cung cấp minh chứng; chưa xác minh nguồn.",
                     "reference": null,
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   },
                   {
                     "action": "verified",
@@ -5030,7 +5030,7 @@
                     "method": "official_lookup",
                     "reason": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                     "reference": "QA university issuer record CERT-2026",
-                    "time": "21/12/2026 22:26"
+                    "time": "24/12/2026 12:10"
                   }
                 ],
                 "id": 1,
@@ -5046,7 +5046,7 @@
                 "review_note": "Đã đối chiếu nội dung với hồ sơ gốc của đơn vị cấp.",
                 "review_reference": "QA university issuer record CERT-2026",
                 "review_requested": false,
-                "reviewed_at": "21/12/2026 22:26",
+                "reviewed_at": "24/12/2026 12:10",
                 "reviewer_name": "QA lecturer 10",
                 "rule_reference": null,
                 "scoring_eligible": false,
@@ -5056,7 +5056,7 @@
                 ],
                 "status": "verified",
                 "status_label": "Đã xác minh",
-                "submitted_at": "21/12/2026 22:26",
+                "submitted_at": "24/12/2026 12:10",
                 "version": 1
               }
             ],
@@ -5088,13 +5088,13 @@
           "response": [
             {
               "description": "<p><strong>Chuẩn bị báo cáo</strong> &amp; tài liệu</p>",
-              "end": "2026-12-31 23:26:29",
+              "end": "2027-01-03 13:10:20",
               "id": 1,
               "mentor_name": null,
               "organizer_id": 1,
               "organizer_name": "QA student 1",
               "organizer_role": "student",
-              "start": "2026-12-31 22:26:29",
+              "start": "2027-01-03 12:10:20",
               "status": "pending",
               "title": "QA meeting",
               "topic_id": null,
@@ -5102,9 +5102,9 @@
             },
             {
               "description": "Cột mốc NCKH: Required progress QA",
-              "end": "2026-12-31 22:26:29",
+              "end": "2027-01-03 12:10:20",
               "id": "ms_1",
-              "start": "2026-12-31 22:26:29",
+              "start": "2027-01-03 12:10:20",
               "status": "milestone",
               "title": "🚩 Deadline: Required progress QA"
             }
@@ -5137,37 +5137,37 @@
         },
         {
           "method": "GET",
-          "path": "/static/uploads/PROFILE-EVIDENCE/c2e6252a49a54a3f88ab82fe7f8488ed.png",
+          "path": "/static/uploads/PROFILE-EVIDENCE/e0bc0e1aecc04c76bf759e76865eb7b9.png",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
         {
           "method": "GET",
-          "path": "/static/uploads/PROFILE-EVIDENCE/c2e6252a49a54a3f88ab82fe7f8488ed.png",
+          "path": "/static/uploads/PROFILE-EVIDENCE/e0bc0e1aecc04c76bf759e76865eb7b9.png",
           "status": 401,
           "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
         },
         {
           "method": "GET",
-          "path": "/static/uploads/avatars/../profile-evidence/c2e6252a49a54a3f88ab82fe7f8488ed.png",
+          "path": "/static/uploads/avatars/../profile-evidence/e0bc0e1aecc04c76bf759e76865eb7b9.png",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
         {
           "method": "GET",
-          "path": "/static/uploads/avatars/../profile-evidence/c2e6252a49a54a3f88ab82fe7f8488ed.png",
+          "path": "/static/uploads/avatars/../profile-evidence/e0bc0e1aecc04c76bf759e76865eb7b9.png",
           "status": 401,
           "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
         },
         {
           "method": "GET",
-          "path": "/static/assets/../uploads/profile-evidence/c2e6252a49a54a3f88ab82fe7f8488ed.png",
+          "path": "/static/assets/../uploads/profile-evidence/e0bc0e1aecc04c76bf759e76865eb7b9.png",
           "status": 403,
           "response": "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is eith"
         },
         {
           "method": "GET",
-          "path": "/static/assets/../uploads/profile-evidence/c2e6252a49a54a3f88ab82fe7f8488ed.png",
+          "path": "/static/assets/../uploads/profile-evidence/e0bc0e1aecc04c76bf759e76865eb7b9.png",
           "status": 401,
           "response": "<!doctype html>\n<html lang=en>\n<title>401 Unauthorized</title>\n<h1>Unauthorized</h1>\n<p>The server could not verify that you are authorized to access the URL re"
         }
@@ -5214,13 +5214,13 @@
           "path": "/api/profile/10",
           "status": 200,
           "response": {
-            "avatar_url": "uploads/avatars/avatar_10_068b4484f804469fab35241bd2d4d61b.png",
+            "avatar_url": "uploads/avatars/avatar_10_67c820948da0445fa260775fedf9a100.png",
             "message": "Đã cập nhật hồ sơ."
           }
         },
         {
           "method": "GET",
-          "path": "/static/uploads/avatars/avatar_10_068b4484f804469fab35241bd2d4d61b.png",
+          "path": "/static/uploads/avatars/avatar_10_67c820948da0445fa260775fedf9a100.png",
           "status": 200,
           "response": {
             "bytes": 102,

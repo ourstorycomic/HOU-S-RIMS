@@ -45,6 +45,7 @@ class CDP {
     }
     async click(selector){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing control: '+${JSON.stringify(selector)});element.click();})()`);}
     async fill(selector,value){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing input');element.value=${JSON.stringify(value)};element.dispatchEvent(new Event('input',{bubbles:true}));element.dispatchEvent(new Event('change',{bubbles:true}));})()`);}
+    async attach(selector,file){const {root}=await this.call('DOM.getDocument');const {nodeId}=await this.call('DOM.querySelector',{nodeId:root.nodeId,selector});assert.ok(nodeId);await this.call('DOM.setFileInputFiles',{nodeId,files:[file]});}
     async screenshot(name){await this.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false}).then(result=>fs.writeFile(path.join(QA,'browser-'+name+'.png'),Buffer.from(result.data,'base64')));}
 }
 
@@ -128,10 +129,12 @@ try{
         await faculty.navigate('/faculty/batches');await faculty.until('window.bootstrap && typeof validateBatchDateFields===\'function\'');
         await faculty.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCreateBatch')).show()");
         await visibleModal(faculty,'modalCreateBatch');
-        await faculty.fill('#createBatchStart','2027-01-01');await faculty.fill('#createBatchEnd','2027-01-01');
-        assert.equal(await faculty.evaluate("document.querySelector('#createBatchEnd').checkValidity()"),false);
-        await faculty.fill('#createBatchEnd','2027-06-30');
-        assert.equal(await faculty.evaluate("document.querySelector('#createBatchEnd').checkValidity()"),true);
+        await faculty.evaluate("(()=>{for(const part of ['Start','End']){const field=document.getElementById('createBatch'+part);field.value='2027-01-01';syncBatchDateDisplay(field,true);}})()");
+        assert.equal(await faculty.evaluate("readBatchDates('create')"),null);
+        assert.ok(await faculty.evaluate("document.querySelector('.swal2-popup').textContent.includes('Ngày kết thúc phải sau')"));
+        await faculty.click('.swal2-confirm');
+        await faculty.fill('#createBatchEndDisplay','30/06/2028');
+        assert.ok(await faculty.evaluate("readBatchDates('create')!==null"));
         await closeModal(faculty,'modalCreateBatch');
     });
     await test('faculty lecturer editor preserves official unit and quota',async()=>{
@@ -162,6 +165,58 @@ try{
         await faculty.click('.swal2-cancel');
         await faculty.until("!document.querySelector('.swal2-popup')");
         assert.equal(await faculty.evaluate("fetch('/api/topics').then(r=>r.text()).then(body=>body===window.__approvalBefore)"),true);
+    });
+    let reportRoundId, reportSubmissionId;
+    await test('report form preview and cancelled issuance preserve input without saving',async()=>{
+        await faculty.navigate('/faculty/report-rounds');await faculty.until("document.querySelector('#round-new') && !document.querySelector('#round-list').textContent.includes('Đang tải')");
+        await faculty.click('#round-new');await faculty.until("!document.querySelector('#round-editor').classList.contains('d-none') && document.querySelector('#round-description-editor.ql-container')");
+        await faculty.fill('#round-name','QA Browser report campaign');await faculty.fill('#round-type','outline');
+        const times=await faculty.evaluate("(()=>{const format=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return [format(new Date(Date.now()-3600000)),format(new Date(Date.now()+86400000*4))];})()");
+        await faculty.fill('#round-opens',times[0]);await faculty.fill('#round-deadline',times[1]);await faculty.fill('#round-contact','QA Khoa CNTT');
+        await faculty.evaluate("(()=>{for(const id of ['round-description-editor','round-content-editor']){const host=document.getElementById(id);if(!host)throw Error('Missing editor '+id);Quill.find(host).setText('QA research report & results');}const target=document.querySelector('#round-topic-options input[value=\"1\"]');if(!target.checked)target.click();})()");
+        await faculty.attach('#round-report-templates',path.join(QA,'browser-report.pdf'));
+        await faculty.click('#round-preview-form');assert.equal(await faculty.evaluate("document.querySelector('#round-form-error').textContent"),'');await visibleModal(faculty,'roundPreviewModal');
+        assert.ok(await faculty.evaluate("document.querySelector('#round-preview-body').textContent.includes('QA research report & results')"));
+        await closeModal(faculty,'roundPreviewModal');
+        await faculty.click('#round-save');await faculty.until("document.querySelector('.swal2-cancel')");await faculty.click('.swal2-cancel');
+        assert.equal(await faculty.evaluate("fetch('/api/submission-rounds').then(r=>r.json()).then(d=>d.rounds.length)"),0);
+        assert.equal(await faculty.evaluate("document.querySelector('#round-report-templates').files.length"),1);
+    });
+    await test('report campaign issues with templates and updates the list immediately',async()=>{
+        await faculty.click('#round-save');await faculty.until("document.querySelector('.swal2-confirm')");await faculty.click('.swal2-confirm');
+        await faculty.until("document.querySelector('#round-list').textContent.includes('QA Browser report campaign') && !document.querySelector('#round-detail').classList.contains('d-none')");
+        reportRoundId=await faculty.evaluate("fetch('/api/submission-rounds').then(r=>r.json()).then(d=>d.rounds.find(r=>r.name==='QA Browser report campaign').id)");
+        assert.ok(reportRoundId);
+        await faculty.click('[data-email-preview="'+reportRoundId+'"]');await visibleModal(faculty,'roundPreviewModal');
+        await faculty.until("document.querySelector('.round-email-preview')?.contentDocument?.readyState==='complete'");
+        assert.ok(await faculty.evaluate("document.querySelector('.round-email-preview').contentDocument.body.textContent.includes('QA research report & results')"));
+        await closeModal(faculty,'roundPreviewModal');
+    });
+    await test('student selects the campaign and uploads a real PDF in Chrome',async()=>{
+        assert.ok(reportRoundId);await student.navigate('/student/submit');
+        await student.until("document.querySelector('#submission-round-select')?.value==='"+reportRoundId+"'");
+        await student.attach('#submission-file-input',path.join(QA,'browser-report.pdf'));
+        await student.click('#btn-submit-report');await student.until("document.querySelector('.swal2-confirm')");await student.click('.swal2-confirm');
+        await student.until("document.querySelector('.swal2-title')?.textContent.includes('Nộp thành công')");await student.click('.swal2-confirm');
+        reportSubmissionId=await student.evaluate("fetch('/api/submissions/topic/1').then(r=>r.json()).then(d=>{const rows=Array.isArray(d)?d:d.submissions;return rows.find(s=>s.round_id==="+reportRoundId+").id;})");
+        assert.ok(reportSubmissionId);
+    });
+    await test('mentor reviews the exact campaign version from the progress page',async()=>{
+        assert.ok(reportSubmissionId);await lecturer.navigate('/lecturer/progress');
+        await lecturer.click('[data-sub-id="'+reportSubmissionId+'"]');await visibleModal(lecturer,'modalFeedback');
+        await lecturer.evaluate("document.querySelector('#feedbackTextEditor').innerHTML='<p>QA professional review</p>'");
+        await lecturer.click('#btn-save-review');await lecturer.until("document.querySelector('.swal2-success')");await lecturer.click('.swal2-confirm');
+        await lecturer.until("!document.querySelector('#modalFeedback.show')");
+    });
+    await test('faculty workbench saves the decision and displays immutable review history',async()=>{
+        await faculty.navigate('/faculty/report-rounds');await faculty.until("window.FacultyReportReviews && document.querySelector('[data-detail]')");
+        await faculty.click('[data-detail="'+reportRoundId+'"]');await faculty.until("document.querySelector('[data-round-review]')");
+        await faculty.click('[data-round-review="'+reportRoundId+'"]');await visibleModal(faculty,'facultyReportReviewModal');
+        await faculty.until("document.querySelector('[data-review-sub=\""+reportSubmissionId+"\"]')");await faculty.click('[data-review-sub="'+reportSubmissionId+'"]');
+        await faculty.fill('#faculty-review-decision','approved');await faculty.click('#faculty-review-form button[type=submit]');
+        await faculty.until("document.querySelector('#faculty-review-message').textContent.includes('Đã lưu quyết định') && document.querySelector('.faculty-review-history').textContent.includes('Đã phê duyệt')");
+        await closeModal(faculty,'facultyReportReviewModal');
+        await student.navigate('/student/submit');await student.until("document.querySelector('#submission-history-list').textContent.includes('Khoa')");
     });
     const admin=await newPage(21);
     await test('admin portal loads and has no forced logout',async()=>{

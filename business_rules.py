@@ -10,6 +10,28 @@ from models import db, User, Group, GroupMember, Topic, Batch, UserSettings, Aud
 def now_local():
     return datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).replace(tzinfo=None)
 
+def academic_year_error(value, existing=None):
+    if not isinstance(value,str) or not re.fullmatch(r'[1-9]\d{3}-[1-9]\d{3}',value) or int(value[5:]) != int(value[:4]) + 1:
+        return 'Năm học có dạng YYYY-YYYY, hai năm liên tiếp.'
+    if value == existing:
+        return None
+    current_year = now_local().year
+    if int(value[:4]) < current_year:
+        return f'Năm bắt đầu của năm học phải lớn hơn hoặc bằng năm hiện tại ({current_year}).'
+    return None
+
+def batch_registration_error(batch, at=None):
+    if not batch:
+        return 'Chưa có đợt NCKH để đăng ký. Vui lòng liên hệ Khoa.'
+    if batch.status != 'active':
+        return f'Đợt {batch.name} hiện không nhận đăng ký. Vui lòng chọn đợt khác hoặc liên hệ Khoa.'
+    at = at or now_local()
+    if batch.start_date and at < batch.start_date:
+        return f'Đợt {batch.name} bắt đầu nhận đăng ký từ ngày {batch.start_date:%d/%m/%Y}.'
+    if batch.end_date and at.date() > batch.end_date.date():
+        return f'Đợt {batch.name} đã kết thúc đăng ký ngày {batch.end_date:%d/%m/%Y}. Vui lòng liên hệ Khoa để gia hạn.'
+    return None
+
 def settings_for(user_id):
     value = db.session.get(UserSettings, user_id)
     return json.loads(value.values_json) if value else {}
@@ -206,8 +228,9 @@ def topic_progress(topic):
     """Workflow completion is distinct from acceptance quality and approval count."""
     from models import Submission,Progress,Milestone
     def approved(kind):
-        row=Submission.query.filter_by(topic_id=topic.id,type=kind).order_by(Submission.version.desc(),Submission.id.desc()).first()
-        return bool(row and row.status=='approved' and row.faculty_status=='approved')
+        from submission_rounds import completed, latest_active_type
+        row=latest_active_type(topic.id,kind)
+        return completed(row)
     score=20 if topic.status=='approved' else 0
     score+=20 if approved('outline') else 0
     milestones=Milestone.query.filter_by(topic_id=topic.id).all()

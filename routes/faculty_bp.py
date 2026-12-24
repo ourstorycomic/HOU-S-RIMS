@@ -90,6 +90,11 @@ def batches():
     all_batches = Batch.query.filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
     return render_template('faculty/batches.html', batches=all_batches)
 
+@faculty_bp.route('/report-rounds')
+def report_rounds():
+    return render_template('faculty/report_rounds.html')
+
+
 @faculty_bp.route('/topics')
 def topics():
     current_year = get_effective_academic_year()
@@ -131,34 +136,18 @@ def topics():
         }
     }
 
+    from security import current_user
+    from submission_rounds import topic_in_scope
+    from faculty_report_reviews import topic_entries
+    all_topics = [topic for topic in all_topics if topic_in_scope(current_user(), topic)]
     for t in all_topics:
-        approved = [s for s in t.submissions if s.status == 'approved']
-        pending = [s for s in t.submissions if s.status == 'submitted']
+        entries = topic_entries(t)
         t.total_submission_count = len(t.submissions)
-        t.pending_submission_count = len(pending)
-        seen = {}
-        for s in sorted(approved, key=lambda x: (x.submitted_at or datetime.min, x.version or 1), reverse=True):
-            if s.type not in seen:
-                cfg = TYPE_CONFIG.get(s.type, {
-                    'label': f'Tài liệu: {s.type}',
-                    'short_label': s.type,
-                    'icon': 'fa-file-lines',
-                    'bg': '#f8fafc',
-                    'color': '#334155',
-                    'border': '#cbd5e1'
-                })
-                seen[s.type] = {
-                    'type': s.type,
-                    'label': cfg['label'],
-                    'short_label': cfg['short_label'],
-                    'icon': cfg['icon'],
-                    'bg': cfg['bg'],
-                    'color': cfg['color'],
-                    'border': cfg['border'],
-                    'faculty_status': s.faculty_status,
-                    'sub_id': s.id
-                }
-        t.approved_submission_types = list(seen.values())
+        t.pending_submission_count = sum(entry['mentor_status'] == 'submitted' for entry in entries)
+        t.report_review_entries = []
+        for entry in entries:
+            cfg = TYPE_CONFIG.get(entry['type'], TYPE_CONFIG['outline'])
+            t.report_review_entries.append(dict(cfg, **entry))
 
     return render_template('faculty/topics.html', topics=all_topics, mentors=mentors)
 
@@ -184,7 +173,9 @@ def council():
         Batch.academic_year == current_year,
         Topic.status == 'approved'
     ).all()
-    return render_template('faculty/council.html', councils=councils, mentors=mentors, active_batch=active_batch, topics=topics)
+    eligibility_by_topic = {topic.id: topic.council_report_readiness() for topic in topics}
+    return render_template('faculty/council.html', councils=councils, mentors=mentors, active_batch=active_batch,
+                           topics=topics, eligibility_by_topic=eligibility_by_topic)
 
 @faculty_bp.route('/rubric')
 def rubric():

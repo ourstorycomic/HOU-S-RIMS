@@ -63,6 +63,26 @@ def qa_pdf_bytes():
     stream=BytesIO();writer.write(stream);return stream.getvalue()
 
 
+def qa_docx_bytes():
+    from io import BytesIO
+    from zipfile import ZipFile
+    stream = BytesIO()
+    with ZipFile(stream, 'w') as archive:
+        archive.writestr('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        archive.writestr('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body/></w:document>')
+    return stream.getvalue()
+
+
+def qa_xlsx_bytes():
+    from io import BytesIO
+    from zipfile import ZipFile
+    stream = BytesIO()
+    with ZipFile(stream, 'w') as archive:
+        archive.writestr('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        archive.writestr('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>')
+    return stream.getvalue()
+
+
 def write_json_result(filename,value):
     """Publish complete QA artifacts despite transient Windows file-reader locks."""
     import json,time

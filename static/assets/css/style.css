@@ -299,6 +299,8 @@ a { text-decoration: none !important; }
 .modal-content { border: none; overflow: hidden; border-radius: 16px; }
 .modal-header { border-bottom: 1px solid #f1f5f9; padding: 20px 24px; }
 .modal-body { padding: 24px; }
+.batch-date-control { position: relative; }
+.batch-date-native { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .modal-footer { border-top: none; padding: 0 24px 24px; }
 
 .form-label {
@@ -316,6 +318,10 @@ a { text-decoration: none !important; }
     border: 1px solid #cbd5e1;
     font-size: 0.9rem;
     background-color: #fff;
+}
+
+.form-select {
+    padding-right: 2.5rem;
 }
 
 .form-control:focus, .form-select:focus {

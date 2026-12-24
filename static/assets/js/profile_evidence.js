@@ -62,6 +62,10 @@
     const editor = document.getElementById('portfolioEditor');
     const basicDialog = document.getElementById('portfolioBasic');
     const detail = document.getElementById('portfolioEvidenceDetail');
+    // Bootstrap backdrops live under body; keep dialogs outside transformed cards.
+    [editor, basicDialog, detail].filter(Boolean).forEach(dialog => {
+        if (dialog.parentElement !== document.body) document.body.append(dialog);
+    });
     const form = editor?.querySelector('[data-portfolio-form]');
     const basic = basicDialog?.querySelector('[data-profile-basic-form]');
     const sourceLinks = form?.querySelector('[data-source-links]');

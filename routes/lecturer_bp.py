@@ -78,14 +78,18 @@ def progress():
             # Đánh dấu bản nộp mới nhất vs bản nộp cũ (cho từng loại bài nộp/cột mốc)
             latest_by_group = {}
             for s in t.submissions:
-                group_key = (s.type, s.milestone_id)
+                group_key = ('round', s.round_link.round_id) if s.round_link else ('legacy', s.type, s.milestone_id)
+                s.display_version = s.round_link.version if s.round_link else s.version or 1
                 if group_key not in latest_by_group:
                     latest_by_group[group_key] = s
                     s.is_latest = True
-                    s.latest_version = s.version or 1
+                    s.latest_version = s.display_version
                 else:
                     s.is_latest = False
-                    s.latest_version = latest_by_group[group_key].version or 1
+                    s.latest_version = latest_by_group[group_key].display_version
+            from submission_rounds import round_dict, visible_to
+            from security import current_user
+            t.submission_rounds = [round_dict(target.round, current_user(), target) for target in t.report_round_targets if visible_to(current_user(), target.round)]
             
             # Phân loại bài nộp theo chu trình tiến độ NCKH
             outline_subs = [s for s in t.submissions if s.type == 'outline']

@@ -1,6 +1,6 @@
 """Sequential workflow checks with isolated data, files and external services."""
 from audit_runtime import *
-from audit_system import council_payload
+from audit_system import council_payload, seed_published_report
 from contextlib import ExitStack
 from copy import deepcopy
 from tempfile import TemporaryDirectory
@@ -48,6 +48,11 @@ def upload(tid=1,kind='final',uid=1,**extra):
 
 
 def council():
+    round = seed_published_report(report_type='final', reviewed=False)
+    db.session.add(RoundSubmission(submission_id=2, round_id=round.id, topic_id=1,
+        version=1, configuration_revision=round.revision,
+        requirements_snapshot_json=round.file_requirements_json))
+    db.session.commit()
     return send(20,'POST','/api/councils',(201,),json=council_payload()).json['id']
 
 
@@ -84,6 +89,10 @@ def full_lifecycle():
     milestone=RoundMilestone.query.filter_by(round_id=r.json['id'],topic_id=tid).one().milestone_id
     for kind in ('outline','progress','final'):
         data=upload(tid,kind,5)
+        round = SubmissionRound.query.filter_by(report_type=kind).join(SubmissionRoundTarget).filter(SubmissionRoundTarget.topic_id==tid).first()
+        if not round:
+            round = seed_published_report(tid, kind, reviewed=False)
+        data['round_id'] = str(round.id)
         if kind=='progress':data['milestone_id']=str(milestone)
         sub=send(5,'POST','/api/submissions/upload',(201,),data=data).json['submission']['id']
         denied(20,'POST',f'/api/submissions/{sub}/faculty-review',json={'faculty_status':'approved'})
@@ -150,6 +159,10 @@ def unconfirmed_reassignment():
 
 
 def feedback_roundtrip():
+    round = seed_published_report(report_type='outline', reviewed=False)
+    db.session.add(RoundSubmission(submission_id=1, round_id=round.id, topic_id=1,
+        version=1, configuration_revision=round.revision, requirements_snapshot_json=round.file_requirements_json))
+    db.session.commit()
     send(10,'POST','/api/submissions/1/feedback',json={'feedback':'QA change methodology','status':'revision_required'})
     row=db.session.get(Submission,1)
     assert row.faculty_status=='pending','Old faculty approval survived a mentor revision request'
@@ -162,7 +175,7 @@ def feedback_roundtrip():
 def report_after_grading(published=False):
     cid=council();grades(cid)
     if published:publish(cid)
-    denied(1,'POST','/api/submissions/upload',data=upload())
+    denied(1,'POST','/api/submissions/upload',data=upload(round_id=str(db.session.get(Submission,2).round_link.round_id)))
 
 
 def published_transition(path,uid,method,payload):

@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 254
+    "PASS": 268
   },
   "cases": [
     {
@@ -49,12 +49,27 @@
       "requests": []
     },
     {
+      "name": "syntax:document_names.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:email_layout.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
       "name": "syntax:email_utils.py",
       "status": "PASS",
       "requests": []
     },
     {
       "name": "syntax:event_mailer.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:faculty_report_reviews.py",
       "status": "PASS",
       "requests": []
     },
@@ -89,6 +104,11 @@
       "requests": []
     },
     {
+      "name": "syntax:report_notices.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
       "name": "syntax:security.py",
       "status": "PASS",
       "requests": []
@@ -105,6 +125,11 @@
     },
     {
       "name": "syntax:storage.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "syntax:submission_rounds.py",
       "status": "PASS",
       "requests": []
     },
@@ -319,6 +344,11 @@
       "requests": []
     },
     {
+      "name": "syntax:API\\routes\\submission_rounds.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
       "name": "syntax:API\\routes\\topics.py",
       "status": "PASS",
       "requests": []
@@ -344,32 +374,17 @@
       "requests": []
     },
     {
+      "name": "syntax:scripts\\run_report_round_worker.py",
+      "status": "PASS",
+      "requests": []
+    },
+    {
       "name": "syntax:scripts\\sync_decision_1440_to_supabase.py",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:flasgger/swagger.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:lecturer/slots.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:lecturer/council.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:faculty/stats.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:layouts/faculty_layout.html",
+      "name": "syntax:scripts\\upgrade_report_round_notices.py",
       "status": "PASS",
       "requests": []
     },
@@ -379,27 +394,7 @@
       "requests": []
     },
     {
-      "name": "template:faculty/batches.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:login.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:components/profile_portfolio.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:lecturer/dashboard.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:index.html",
+      "name": "template:repository.html",
       "status": "PASS",
       "requests": []
     },
@@ -409,32 +404,7 @@
       "requests": []
     },
     {
-      "name": "template:student/register.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:faculty/students.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:flasgger/custom_head.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:components/profile_dialogs.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:layouts/student_layout.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:components/notification_cards.html",
+      "name": "template:lecturer/calendar.html",
       "status": "PASS",
       "requests": []
     },
@@ -444,42 +414,7 @@
       "requests": []
     },
     {
-      "name": "template:student/calendar.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:lecturer/approve.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:student/dashboard.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:student/progress.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:flasgger/index.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:flasgger/body_scripts.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:student/chat.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:lecturer/progress.html",
+      "name": "template:mentors.html",
       "status": "PASS",
       "requests": []
     },
@@ -489,32 +424,12 @@
       "requests": []
     },
     {
-      "name": "template:profile_verification.html",
+      "name": "template:base.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:student/result.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:faculty/topics.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:faculty/assignment.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:components/sidebar.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:analysis.html",
+      "name": "template:flasgger/body_scripts.html",
       "status": "PASS",
       "requests": []
     },
@@ -524,12 +439,47 @@
       "requests": []
     },
     {
-      "name": "template:mentors.html",
+      "name": "template:components/notification_cards.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:lecturer/chat.html",
+      "name": "template:components/notification_menu.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:layouts/student_layout.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/progress.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:admin.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/head.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/submission_round_picker.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:layouts/lecturer_layout.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/sidebar.html",
       "status": "PASS",
       "requests": []
     },
@@ -539,7 +489,152 @@
       "requests": []
     },
     {
-      "name": "template:flasgger/head.html",
+      "name": "template:faculty/assignment.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/topics.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/register.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/profile_portfolio.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/batches.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/council.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:group_registration.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/portfolio.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:analysis.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/dashboard.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/slots.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/dashboard.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/index.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/top.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/report_rounds.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/profile_dialogs.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:flasgger/swagger.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/stats.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/calendar.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/student_submission_workspace.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/students.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:profile.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/chat.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:lecturer/approve.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:components/submission_notes_editor.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:index.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:layouts/faculty_layout.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:faculty/council.html",
+      "status": "PASS",
+      "requests": []
+    },
+    {
+      "name": "template:student/chat.html",
       "status": "PASS",
       "requests": []
     },
@@ -554,32 +649,12 @@
       "requests": []
     },
     {
-      "name": "template:lecturer/calendar.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:student.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
       "name": "template:flasgger/footer.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:admin.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:flasgger/top.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:repository.html",
+      "name": "template:login.html",
       "status": "PASS",
       "requests": []
     },
@@ -589,37 +664,27 @@
       "requests": []
     },
     {
-      "name": "template:faculty/council.html",
+      "name": "template:profile_verification.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:student/portfolio.html",
+      "name": "template:lecturer/progress.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:base.html",
+      "name": "template:components/faculty_report_review_modal.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:components/notification_menu.html",
+      "name": "template:student/result.html",
       "status": "PASS",
       "requests": []
     },
     {
-      "name": "template:group_registration.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:profile.html",
-      "status": "PASS",
-      "requests": []
-    },
-    {
-      "name": "template:layouts/lecturer_layout.html",
+      "name": "template:flasgger/custom_head.html",
       "status": "PASS",
       "requests": []
     },
@@ -1050,6 +1115,18 @@
         {
           "method": "GET",
           "path": "/faculty/batches",
+          "status": 200,
+          "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
+        }
+      ]
+    },
+    {
+      "name": "page:/faculty/report-rounds",
+      "status": "PASS",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/faculty/report-rounds",
           "status": 200,
           "response": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"cu"
         }
@@ -1616,7 +1693,7 @@
           "path": "/api/topics/register",
           "status": 400,
           "response": {
-            "error": "Đợt NCKH chưa mở hoặc đã kết thúc."
+            "error": "Đợt QA NCKH closed hiện không nhận đăng ký. Vui lòng chọn đợt khác hoặc liên hệ Khoa."
           }
         }
       ]
@@ -1806,7 +1883,7 @@
       ]
     },
     {
-      "name": "historical:council blocks missing final",
+      "name": "council:legacy approval cannot replace an announced final report",
       "status": "PASS",
       "requests": [
         {
@@ -1814,7 +1891,7 @@
           "path": "/api/councils",
           "status": 400,
           "response": {
-            "error": "QA approved AI project: Chưa nộp Báo cáo tổng kết."
+            "error": "QA approved AI project: \"QA published final for topic 1\": chưa nộp báo cáo."
           }
         }
       ]
@@ -1825,10 +1902,72 @@
       "requests": [
         {
           "method": "POST",
+          "path": "/api/submissions/upload",
+          "status": 201,
+          "response": {
+            "message": "Đã nhận hồ sơ phiên bản 2.",
+            "submission": {
+              "additional_files": [],
+              "configuration_revision": 1,
+              "external_link": null,
+              "faculty_feedback": null,
+              "faculty_reviewed_at": null,
+              "faculty_reviewer_name": null,
+              "faculty_status": "pending",
+              "feedback": null,
+              "feedback_at": null,
+              "feedback_file_name": null,
+              "feedback_file_url": null,
+              "feedback_list": [],
+              "file_name": "qa_final_v2.pdf",
+              "file_url": "/api/submissions/download/4",
+              "id": 4,
+              "is_late": false,
+              "milestone_id": null,
+              "milestone_name": null,
+              "notes": "",
+              "requirements_snapshot": {
+                "contact": "qa@example.invalid",
+                "content_requirements": "QA research results",
+                "description": "QA report announcement",
+                "documents": [],
+                "files": [
+                  {
+                    "extensions": [
+                      "docx",
+                      "pdf",
+                      "pptx",
+                      "zip"
+                    ],
+                    "key": "main",
+                    "label": "Báo cáo chính",
+                    "max_mb": null,
+                    "required": true
+                  }
+                ]
+              },
+              "review_flow": "mentor_faculty",
+              "reviewer_id": null,
+              "reviewer_name": null,
+              "round_id": 1,
+              "round_name": "QA published final for topic 1",
+              "status": "submitted",
+              "submitted_at": "24/12/2026 05:08",
+              "topic_id": 1,
+              "type": "final",
+              "uploader_id": 1,
+              "uploader_name": "QA student 1",
+              "version": 2
+            },
+            "success": true
+          }
+        },
+        {
+          "method": "POST",
           "path": "/api/councils",
           "status": 400,
           "response": {
-            "error": "QA approved AI project: Báo cáo tổng kết chưa được GVHD phê duyệt đạt."
+            "error": "QA approved AI project: \"QA published final for topic 1\": báo cáo chưa được gvhd phê duyệt."
           }
         }
       ]
@@ -1842,7 +1981,7 @@
           "path": "/api/councils",
           "status": 400,
           "response": {
-            "error": "QA approved AI project: Báo cáo tiến độ bắt buộc \"Required progress QA\" chưa được GVHD và Khoa duyệt."
+            "error": "QA approved AI project: \"QA published progress for topic 1\": chưa nộp báo cáo."
           }
         }
       ]
@@ -2313,6 +2452,8 @@
           "response": {
             "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!",
             "submission": {
+              "additional_files": [],
+              "configuration_revision": null,
               "external_link": null,
               "faculty_feedback": null,
               "faculty_reviewed_at": null,
@@ -2326,13 +2467,18 @@
               "file_name": "qa_report.pdf",
               "file_url": "/api/submissions/download/3",
               "id": 3,
+              "is_late": false,
               "milestone_id": null,
               "milestone_name": null,
               "notes": null,
+              "requirements_snapshot": null,
+              "review_flow": "mentor_faculty",
               "reviewer_id": null,
               "reviewer_name": null,
+              "round_id": null,
+              "round_name": null,
               "status": "submitted",
-              "submitted_at": "21/12/2026 15:24",
+              "submitted_at": "24/12/2026 05:08",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,
@@ -2411,6 +2557,8 @@
           "response": {
             "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 2)!",
             "submission": {
+              "additional_files": [],
+              "configuration_revision": null,
               "external_link": null,
               "faculty_feedback": null,
               "faculty_reviewed_at": null,
@@ -2424,13 +2572,18 @@
               "file_name": "qa_report.pdf",
               "file_url": "/api/submissions/download/3",
               "id": 3,
+              "is_late": false,
               "milestone_id": null,
               "milestone_name": null,
               "notes": null,
+              "requirements_snapshot": null,
+              "review_flow": "mentor_faculty",
               "reviewer_id": null,
               "reviewer_name": null,
+              "round_id": null,
+              "round_name": null,
               "status": "submitted",
-              "submitted_at": "21/12/2026 15:24",
+              "submitted_at": "24/12/2026 05:08",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,
@@ -2447,6 +2600,8 @@
           "response": {
             "message": "Nộp Đề cương nghiên cứu chi tiết thành công (Phiên bản 3)!",
             "submission": {
+              "additional_files": [],
+              "configuration_revision": null,
               "external_link": null,
               "faculty_feedback": null,
               "faculty_reviewed_at": null,
@@ -2460,13 +2615,18 @@
               "file_name": "qa_report.pdf",
               "file_url": "/api/submissions/download/4",
               "id": 4,
+              "is_late": false,
               "milestone_id": null,
               "milestone_name": null,
               "notes": null,
+              "requirements_snapshot": null,
+              "review_flow": "mentor_faculty",
               "reviewer_id": null,
               "reviewer_name": null,
+              "round_id": null,
+              "round_name": null,
               "status": "submitted",
-              "submitted_at": "21/12/2026 15:24",
+              "submitted_at": "24/12/2026 05:08",
               "topic_id": 1,
               "type": "outline",
               "uploader_id": 1,
@@ -2549,7 +2709,7 @@
               "sender_id": 1,
               "sender_name": "QA student 1",
               "sender_role": "student",
-              "timestamp": "22:24 21/12/2026"
+              "timestamp": "12:08 24/12/2026"
             },
             "message": "Sent successfully"
           }
@@ -2583,7 +2743,7 @@
               "y",
               "g"
             ],
-            "dataset_id": "9c1a89d920a24c33acb825e1dd1e5b5c.csv",
+            "dataset_id": "49322480a6474ce7a676c5a932ec5835.csv",
             "message": "Upload thành công",
             "original_filename": "qa.csv",
             "row_count": 5
@@ -3298,6 +3458,13 @@
       "endpoint": "faculty.batches"
     },
     {
+      "path": "/faculty/report-rounds",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "faculty.report_rounds"
+    },
+    {
       "path": "/faculty/topics",
       "methods": [
         "GET"
@@ -3536,6 +3703,148 @@
         "POST"
       ],
       "endpoint": "ai_ideas.chat_ideas"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/issue",
+      "methods": [
+        "PUT"
+      ],
+      "endpoint": "submission_rounds.save_and_issue"
+    },
+    {
+      "path": "/api/submission-rounds/issue",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.save_and_issue"
+    },
+    {
+      "path": "/api/submission-rounds/options",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.options"
+    },
+    {
+      "path": "/api/submission-rounds/review-options",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.faculty_review_options"
+    },
+    {
+      "path": "/api/submission-rounds/review-workbench",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.faculty_review_workbench"
+    },
+    {
+      "path": "/api/submission-rounds",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "endpoint": "submission_rounds.rounds"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "endpoint": "submission_rounds.detail"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/email-preview",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.email_preview"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/announcement",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.announcement"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/publish",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.publish"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/state",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.state"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/deletion-preview",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.deletion_preview"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>",
+      "methods": [
+        "DELETE"
+      ],
+      "endpoint": "submission_rounds.delete_round"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/targets",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.add_targets"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/targets/<int:topic_id>/extension",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.extension"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/documents",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.upload_document"
+    },
+    {
+      "path": "/api/submission-rounds/documents/<int:id>/retire",
+      "methods": [
+        "POST"
+      ],
+      "endpoint": "submission_rounds.retire_document"
+    },
+    {
+      "path": "/api/submission-rounds/documents/<int:id>/download",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.download_document"
+    },
+    {
+      "path": "/api/submission-rounds/files/<int:id>/download",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.download_submission_file"
+    },
+    {
+      "path": "/api/submission-rounds/<int:id>/export",
+      "methods": [
+        "GET"
+      ],
+      "endpoint": "submission_rounds.export"
     },
     {
       "path": "/api/profile/evidence",

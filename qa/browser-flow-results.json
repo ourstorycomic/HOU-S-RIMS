@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 40,
+    "PASS": 45,
     "FAIL": 0
   },
   "cases": [
@@ -38,6 +38,26 @@
     },
     {
       "name": "faculty approval shows the assigned mentor and supports cancellation",
+      "status": "PASS"
+    },
+    {
+      "name": "report form preview and cancelled issuance preserve input without saving",
+      "status": "PASS"
+    },
+    {
+      "name": "report campaign issues with templates and updates the list immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "student selects the campaign and uploads a real PDF in Chrome",
+      "status": "PASS"
+    },
+    {
+      "name": "mentor reviews the exact campaign version from the progress page",
+      "status": "PASS"
+    },
+    {
+      "name": "faculty workbench saves the decision and displays immutable review history",
       "status": "PASS"
     },
     {
