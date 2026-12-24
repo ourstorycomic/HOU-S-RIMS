@@ -26,6 +26,9 @@
     <a href="{{ url_for('faculty.batches') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.batches' else '' }}">
         <i class="fa-regular fa-calendar-check"></i> Đợt NCKH
     </a>
+    <a href="{{ url_for('faculty.report_rounds') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.report_rounds' else '' }}">
+        <i class="fa-solid fa-file-arrow-up"></i> Đợt nộp báo cáo
+    </a>
     <a href="{{ url_for('faculty.topics') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.topics' else '' }}">
         <i class="fa-solid fa-layer-group"></i> Đề tài & Nhóm
         {% set topic_count = global_topic_count if global_topic_count is defined else (topics | length if topics is defined else 0) %}

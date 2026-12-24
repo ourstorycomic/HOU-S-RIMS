@@ -285,10 +285,11 @@ def register_topic():
             group_id = 0
 
         members_list = data.get('members', [])
-        from business_rules import now_local, validate_mentor, validate_members
+        from business_rules import batch_registration_error, validate_mentor, validate_members
         batch = db.session.get(Batch, batch_id)
-        if not batch or batch.status != 'active' or (batch.start_date and now_local() < batch.start_date) or (batch.end_date and now_local().date() > batch.end_date.date()):
-            return jsonify(error='Đợt NCKH chưa mở hoặc đã kết thúc.'), 400
+        registration_error = batch_registration_error(batch)
+        if registration_error:
+            return jsonify(error=registration_error), 400
         if session.get('role') != 'student':
             return jsonify(error='Chỉ sinh viên được đăng ký nhóm.'), 403
         if not isinstance(members_list, list):

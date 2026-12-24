@@ -115,8 +115,7 @@ async function handleGroupInvitation(groupId, action) {
 
 // DATE INPUT CONSTRAINTS
 document.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    
+    const today = batchToday();
     const dateInputPairs = [
         { start: 'createBatchStart', end: 'createBatchEnd' },
         { start: 'batch-start-date', end: 'batch-end-date' },
@@ -131,16 +130,17 @@ document.addEventListener('DOMContentLoaded', () => {
             startEl.min = today;
             startEl.addEventListener('change', function() {
                 if (endEl) {
-                    endEl.min = this.value || today;
-                    if (endEl.value && endEl.value < this.value) {
-                        endEl.value = this.value;
-                    }
+                    endEl.min = this.value > today ? this.value : today;
                 }
             });
         }
         if (endEl) {
-            endEl.min = today;
+            endEl.min = startEl?.value > today ? startEl.value : today;
         }
+    });
+    ['create', 'edit'].forEach(prefix => {
+        bindBatchDateInputs(prefix);
+        bindBatchAcademicYear(prefix);
     });
 });
 
@@ -1096,23 +1096,227 @@ async function submitEditProfile() {
     }
 }
 
+function batchToday() {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function batchDateText(value) {
+    const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : '';
+}
+
+function syncBatchDateDisplay(input, force = false) {
+    if (!input) return;
+    const display = document.getElementById(`${input.id}Display`);
+    if (!display) return;
+    if (!force && (display.dataset.batchDateDirty === '1' || input.dataset.batchDateError)) return;
+    display.value = batchDateText(input.value);
+    display.dataset.batchDateDirty = '0';
+    display.setCustomValidity('');
+    display.classList.toggle('is-invalid', false);
+    input.setCustomValidity('');
+    input.dataset.batchDateError = '';
+}
+
+function focusBatchDate(input) {
+    (document.getElementById(`${input.id}Display`) || input).focus();
+}
+
+function bindBatchDateInputs(prefix) {
+    ['Start', 'End'].forEach(part => {
+        const input = document.getElementById(`${prefix}Batch${part}`);
+        const display = document.getElementById(`${prefix}Batch${part}Display`);
+        if (!input || !display) return;
+        const commit = () => {
+            if (display.dataset.batchDateDirty !== '1' && display.value === batchDateText(input.value)) return;
+            const text = display.value.trim();
+            const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            let iso = '', error = '';
+            if (text) {
+                const [day, month, year] = match ? match.slice(1).map(Number) : [0, 0, 0];
+                const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+                const lastDay = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+                if (year > 0 && day > 0 && day <= lastDay) {
+                    iso = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                } else {
+                    error = 'Vui lòng nhập ngày có thật theo định dạng dd/mm/yyyy.';
+                }
+            }
+            input.value = iso;
+            input.dataset.batchDateError = error;
+            input.setCustomValidity(error);
+            display.setCustomValidity(error);
+            display.classList.toggle('is-invalid', Boolean(error));
+            display.dataset.batchDateDirty = '0';
+            if (iso) input.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        display.commitBatchDate = commit;
+        display.addEventListener('input', () => {
+            // Preserve the user's text and caret until blur or Save commits the date.
+            display.dataset.batchDateDirty = '1';
+            display.setCustomValidity('');
+            display.classList.toggle('is-invalid', false);
+            input.setCustomValidity('');
+            input.dataset.batchDateError = '';
+        });
+        display.addEventListener('blur', commit);
+        input.addEventListener('change', () => syncBatchDateDisplay(input, true));
+        document.getElementById(`${input.id}Picker`)?.addEventListener('click', () => {
+            if (typeof input.showPicker === 'function') input.showPicker();
+            else input.click();
+        });
+        document.getElementById(prefix === 'create' ? 'modalCreateBatch' : 'modalEditBatch')?.addEventListener('show.bs.modal', () => syncBatchDateDisplay(input, true));
+        syncBatchDateDisplay(input);
+    });
+}
+
+function commitBatchDates(prefix) {
+    ['Start', 'End'].forEach(part => {
+        document.getElementById(`${prefix}Batch${part}Display`)?.commitBatchDate?.();
+    });
+}
+
+function batchAcademicYearError(value) {
+    const match = value.trim().match(/^([1-9]\d{3})-([1-9]\d{3})$/);
+    if (!match || Number(match[2]) !== Number(match[1]) + 1) return 'Năm học có dạng YYYY-YYYY, hai năm liên tiếp.';
+    const currentYear = Number(batchToday().slice(0, 4));
+    if (Number(match[1]) < currentYear) return `Năm bắt đầu của năm học phải lớn hơn hoặc bằng năm hiện tại (${currentYear}).`;
+    return '';
+}
+
+function updateBatchYearValidity(input) {
+    const error = batchAcademicYearError(input.value);
+    input.setCustomValidity(error);
+    input.classList.toggle('is-invalid', Boolean(error));
+    return error;
+}
+
+function readBatchAcademicYear(prefix) {
+    const input = document.getElementById(`${prefix}BatchYear`);
+    const error = updateBatchYearValidity(input);
+    if (error) {
+        Swal.fire('Năm học không hợp lệ', error, 'warning');
+        input.focus();
+        return null;
+    }
+    return input.value.trim();
+}
+
+function bindBatchAcademicYear(prefix) {
+    const yearInput = document.getElementById(`${prefix}BatchYear`);
+    const startInput = document.getElementById(`${prefix}BatchStart`);
+    const endInput = document.getElementById(`${prefix}BatchEnd`);
+    if (!yearInput || !startInput || !endInput) return;
+
+    const dateInYear = (input, year, fallback) => {
+        const parts = input.value.match(/^\d{4}-(\d{2})-(\d{2})$/);
+        const [month, day] = parts ? [Number(parts[1]), Number(parts[2])] : fallback;
+        const lastDay = new Date(year, month, 0).getDate();
+        return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+    };
+    const updateMinimum = () => {
+        const today = prefix === 'create' ? batchToday() : '';
+        endInput.min = startInput.value > today ? startInput.value : today;
+    };
+    const applyYears = (firstYear, changedDate) => {
+        const startWasEmpty = !startInput.value;
+        if (changedDate !== 'start') startInput.value = dateInYear(startInput, firstYear, [9, 1]);
+        if (changedDate !== 'end') endInput.value = dateInYear(endInput, firstYear + 1, [8, 31]);
+        const today = batchToday();
+        if (prefix === 'create' && startWasEmpty && firstYear === Number(today.slice(0, 4)) && startInput.value < today) {
+            startInput.value = today;
+        }
+        updateMinimum();
+        syncBatchDateDisplay(startInput);
+        syncBatchDateDisplay(endInput);
+    };
+    const fromAcademicYear = () => {
+        if (updateBatchYearValidity(yearInput)) return;
+        const match = yearInput.value.trim().match(/^([1-9]\d{3})-([1-9]\d{3})$/);
+        yearInput.value = `${match[1]}-${match[2]}`;
+        applyYears(Number(match[1]));
+    };
+    const fromDate = (input, changedDate) => {
+        // Native date inputs expose 0002/0020/0202 while a year is still being typed.
+        const match = input.value.match(/^([1-9]\d{3})-\d{2}-\d{2}$/);
+        if (!match || input.validity.badInput || (prefix === 'create' && input.value < batchToday())) return;
+        const firstYear = Number(match[1]) - (changedDate === 'end' ? 1 : 0);
+        if (firstYear < 1000 || firstYear > 9998) return;
+        const year = `${firstYear}-${firstYear + 1}`;
+        if (batchAcademicYearError(year)) return;
+        yearInput.value = year;
+        updateBatchYearValidity(yearInput);
+        applyYears(firstYear, changedDate);
+    };
+
+    yearInput.addEventListener('input', fromAcademicYear);
+    yearInput.addEventListener('change', () => {
+        fromAcademicYear();
+        if (yearInput.validationMessage) yearInput.reportValidity();
+    });
+    startInput.addEventListener('change', () => fromDate(startInput, 'start'));
+    endInput.addEventListener('change', () => fromDate(endInput, 'end'));
+    if (prefix === 'create') {
+        document.getElementById('modalCreateBatch')?.addEventListener('show.bs.modal', fromAcademicYear);
+        fromAcademicYear();
+    }
+}
+
+function readBatchDates(prefix) {
+    commitBatchDates(prefix);
+    const inputs = [
+        [document.getElementById(`${prefix}BatchStart`), 'Ngày bắt đầu'],
+        [document.getElementById(`${prefix}BatchEnd`), 'Ngày kết thúc']
+    ];
+    for (const [input, label] of inputs) {
+        if (input && (input.validity.badInput || input.dataset?.batchDateError)) {
+            Swal.fire('Ngày không hợp lệ', `${label} không hợp lệ. Vui lòng chọn ngày có thật bằng biểu tượng lịch.`, 'warning');
+            focusBatchDate(input);
+            return null;
+        }
+        if (!input || !input.value) {
+            Swal.fire('Thiếu ngày', `Vui lòng chọn ${label.toLowerCase()} đợt NCKH.`, 'warning');
+            if (input) focusBatchDate(input);
+            return null;
+        }
+    }
+    const startDate = inputs[0][0].value;
+    const endDate = inputs[1][0].value;
+    const today = batchToday();
+    if (prefix === 'create' && startDate < today) {
+        Swal.fire('Ngày bắt đầu đã qua', `Ngày bắt đầu đợt mới phải từ hôm nay (${today.split('-').reverse().join('/')}) trở đi.`, 'warning');
+        focusBatchDate(inputs[0][0]);
+        return null;
+    }
+    if (startDate >= endDate) {
+        Swal.fire('Khoảng thời gian không hợp lệ', 'Ngày kết thúc phải sau ngày bắt đầu đợt NCKH.', 'warning');
+        focusBatchDate(inputs[1][0]);
+        return null;
+    }
+
+    // The deadline is hidden in these forms. Keep it only while it fits the new dates.
+    const deadlineInput = document.getElementById(`${prefix}BatchSubmitDeadline`);
+    let submitDeadline = deadlineInput?.value || endDate;
+    if (submitDeadline < startDate || submitDeadline > endDate) submitDeadline = endDate;
+    return { startDate, endDate, submitDeadline };
+}
+
 // THÊM ĐỢT NCKH MỚI
 async function submitCreateBatch() {
     const name = document.getElementById('createBatchName').value.trim();
-    const year = document.getElementById('createBatchYear').value;
     const type = document.getElementById('createBatchType').value;
-    const startDate = document.getElementById('createBatchStart').value;
-    const endDate = document.getElementById('createBatchEnd').value;
-    const submitDeadlineEl = document.getElementById('createBatchSubmitDeadline');
-    const submitDeadline = (submitDeadlineEl && submitDeadlineEl.value) ? submitDeadlineEl.value : endDate;
     const desc = document.getElementById('createBatchDesc').value.trim();
     const docPath = document.getElementById('createBatchDoc').value;
     const docName = docPath ? docPath.split('\\').pop() : '';
     
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai', 'warning');
-    if (startDate && endDate && startDate > endDate) return Swal.fire('Lỗi', 'Ngày bắt đầu không thể sau ngày kết thúc đợt', 'warning');
-    if (startDate && submitDeadline && startDate > submitDeadline) return Swal.fire('Lỗi', 'Hạn nộp đề tài phải sau ngày bắt đầu', 'warning');
-    if (submitDeadline && endDate && submitDeadline > endDate) return Swal.fire('Lỗi', 'Hạn nộp đề tài không thể sau ngày kết thúc đợt', 'warning');
+    commitBatchDates('create');
+    const year = readBatchAcademicYear('create');
+    if (!year) return;
+    const dates = readBatchDates('create');
+    if (!dates) return;
+    const { startDate, endDate, submitDeadline } = dates;
     
     try {
         const formData = new FormData();
@@ -1232,21 +1436,19 @@ async function submitEditBatch() {
     }
     const id = document.getElementById('editBatchId')?.value;
     const name = document.getElementById('editBatchName')?.value?.trim();
-    const year = document.getElementById('editBatchYear')?.value || '2025-2026';
     const type = document.getElementById('editBatchType')?.value || 'NCKH Standard';
-    const startDate = document.getElementById('editBatchStart')?.value || '';
-    const endDate = document.getElementById('editBatchEnd')?.value || '';
-    const submitDeadlineEl = document.getElementById('editBatchSubmitDeadline');
-    let submitDeadline = (submitDeadlineEl && submitDeadlineEl.value) ? submitDeadlineEl.value : endDate;
-    if (!submitDeadline && endDate) submitDeadline = endDate;
-    if (endDate && submitDeadline > endDate) submitDeadline = endDate;
 
     const status = document.getElementById('editBatchStatus')?.value || 'active';
     const desc = document.getElementById('editBatchDesc')?.value?.trim() || '';
     
     if (!id) return Swal.fire('Lỗi', 'Không tìm thấy ID của đợt cần chỉnh sửa.', 'error');
     if (!name) return Swal.fire('Lỗi', 'Vui lòng nhập tên đợt triển khai.', 'warning');
-    if (startDate && endDate && startDate > endDate) return Swal.fire('Lỗi', 'Ngày bắt đầu không thể sau hạn cuối đợt.', 'warning');
+    commitBatchDates('edit');
+    const year = readBatchAcademicYear('edit');
+    if (!year) return;
+    const dates = readBatchDates('edit');
+    if (!dates) return;
+    const { startDate, endDate, submitDeadline } = dates;
     
     try {
         const formData = new FormData();
@@ -1327,44 +1529,6 @@ async function deleteBatch(id, name) {
     }
 }
 window.deleteBatch = deleteBatch;
-
-document.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    
-    const startInput = document.getElementById('createBatchStart');
-    const submitInput = document.getElementById('createBatchSubmitDeadline');
-    const endInput = document.getElementById('createBatchEnd');
-    
-    if (startInput) {
-        startInput.setAttribute('min', today);
-        startInput.addEventListener('change', () => {
-            if (submitInput) submitInput.setAttribute('min', startInput.value);
-            if (endInput) endInput.setAttribute('min', startInput.value);
-        });
-    }
-    
-    if (submitInput) {
-        submitInput.setAttribute('min', today);
-        submitInput.addEventListener('change', () => {
-            if (endInput) endInput.setAttribute('min', submitInput.value);
-            if (startInput && startInput.value > submitInput.value) {
-                startInput.value = submitInput.value;
-            }
-        });
-    }
-    
-    if (endInput) {
-        endInput.setAttribute('min', today);
-        endInput.addEventListener('change', () => {
-            if (submitInput && submitInput.value > endInput.value) {
-                submitInput.value = endInput.value;
-            }
-            if (startInput && startInput.value > endInput.value) {
-                startInput.value = endInput.value;
-            }
-        });
-    }
-});
 
 // Notification presentation is shared in notifications.js.
 function buildModernNotificationHtml(...args) { return window.Communications.detail(...args); }

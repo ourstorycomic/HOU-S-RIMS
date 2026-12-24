@@ -1,0 +1,105 @@
+<div class="submission-page">
+    <header class="submission-hero">
+        <div class="submission-hero-title">
+            <span class="submission-eyebrow">Cổng nộp báo cáo NCKH</span>
+            <h1>{{ active_topic.name_vn or active_topic.title if active_topic else 'Nộp tài liệu và báo cáo' }}</h1>
+        </div>
+        {% if active_topic %}
+        <div class="submission-project-meta">
+            <span><i class="fa-solid fa-users" aria-hidden="true"></i> {{ active_topic.group.name if active_topic.group else 'Nhóm nghiên cứu' }}</span>
+            <span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> {{ active_topic.mentor.full_name if active_topic.mentor else 'Chưa phân công GVHD' }}</span>
+            <span class="submission-project-status">{{ 'Đề tài đã được duyệt' if active_topic.status == 'approved' else 'Đề tài đang chờ duyệt' }}</span>
+        </div>
+        {% endif %}
+    </header>
+
+    {% if not active_topic %}
+    <section class="submission-surface text-center p-4">
+        <h2>Chưa có đề tài cần nộp báo cáo</h2>
+        <p class="text-muted">Hoàn tất đăng ký đề tài và được GVHD, Khoa phê duyệt để bắt đầu nộp.</p>
+        <a href="/student/register" class="btn btn-primary">Đăng ký đề tài</a>
+    </section>
+    {% else %}
+    <nav class="submission-type-nav" aria-label="Loại báo cáo">
+        <div id="submission-type-tabs" class="nav nav-pills" role="tablist">
+            {% for type, label, icon in [('outline', 'Đề cương chi tiết', 'fa-book-bookmark'), ('progress', 'Báo cáo tiến độ', 'fa-bars-progress'), ('final', 'Báo cáo tổng kết', 'fa-award'), ('slide', 'Slide & phụ lục', 'fa-file-powerpoint')] %}
+            <button class="nav-link submission-type-pill {{ 'active' if loop.first else '' }}" id="tab-btn-{{ type }}" data-type="{{ type }}" type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" onclick="selectSubmissionType('{{ type }}')">
+                <i class="fa-solid {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </nav>
+
+    <input type="hidden" id="submission-topic-id" value="{{ active_topic.id }}">
+    {% include 'components/submission_round_picker.html' %}
+
+    <div class="submission-workspace">
+        <section class="submission-surface submission-compose" aria-labelledby="submission-type-title">
+            <header class="submission-section-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="submission-section-icon"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></span>
+                    <h2 id="submission-type-title">Nộp Đề cương chi tiết</h2>
+                </div>
+                <span class="badge bg-light text-secondary" id="submission-type-badge">Đề cương chi tiết</span>
+            </header>
+
+            <div class="d-none mb-3" id="submission-milestone-wrap">
+                <label for="submission-milestone-select" class="form-label">Cột mốc tiến độ</label>
+                <select class="form-select" id="submission-milestone-select">
+                    {% for milestone in active_topic.milestones %}<option value="{{ milestone.id }}">{{ milestone.name }}</option>{% endfor %}
+                </select>
+            </div>
+
+            <label class="form-label" for="submission-file-input">Tệp báo cáo chính <span class="text-danger">*</span></label>
+            <div id="submission-dropzone" class="submission-dropzone" role="button" tabindex="0" aria-label="Chọn tệp báo cáo chính" onkeydown="if(event.target===this && (event.key==='Enter' || event.key===' ')) { event.preventDefault(); document.getElementById('submission-file-input').click(); }">
+                <input type="file" id="submission-file-input" class="d-none" accept=".pdf,.docx">
+                <div id="submission-dropzone-content" class="submission-dropzone-content">
+                    <span class="submission-upload-icon"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
+                    <div>
+                        <div id="submission-filename-display" class="fw-semibold">Kéo thả tệp hoặc <span class="text-primary text-decoration-underline">nhấn để chọn</span></div>
+                        <div id="submission-file-meta" class="small text-muted">Định dạng và dung lượng theo yêu cầu của đợt.</div>
+                    </div>
+                </div>
+                <div id="submission-file-preview" class="d-none text-start">
+                    <div class="d-flex align-items-center gap-3">
+                        <span id="submission-file-icon" class="flex-shrink-0"><i class="fa-solid fa-file text-primary fs-3" aria-hidden="true"></i></span>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <div id="submission-file-name" class="fw-semibold text-truncate"></div>
+                            <span id="submission-file-size" class="small text-muted"></span>
+                            <span class="small text-success ms-2">Sẵn sàng nộp</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="event.stopPropagation(); clearSubmissionFile();" title="Bỏ tệp đã chọn" aria-label="Bỏ tệp đã chọn"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div id="submission-round-files" class="submission-additional-files"></div>
+
+            <details class="submission-optional" id="submission-notes-panel">
+                <summary><span><i class="fa-regular fa-pen-to-square me-2 text-primary" aria-hidden="true"></i>Ghi chú và liên kết bổ trợ</span><span class="small text-muted">Tùy chọn</span></summary>
+                <div class="submission-optional-body">
+                    <label class="form-label" for="submission-external-link">Liên kết tài liệu bổ trợ</label>
+                    <input type="url" id="submission-external-link" class="form-control mb-3" placeholder="https://drive.google.com/... hoặc GitHub, Overleaf">
+                    <label class="form-label" for="submissionNotesEditor">Ghi chú / tóm tắt điểm mới</label>
+                    {% include 'components/submission_notes_editor.html' %}
+                </div>
+            </details>
+
+            <footer class="submission-action-bar">
+                <p class="small text-muted mb-0">Một thành viên nộp hồ sơ thay mặt nhóm.</p>
+                <button type="button" id="btn-submit-report" onclick="submitCurrentReport()" class="btn btn-primary fw-semibold"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Xác nhận nộp</button>
+            </footer>
+        </section>
+
+        <aside class="submission-surface submission-history" aria-labelledby="submission-history-title">
+            <header class="submission-section-header">
+                <div>
+                    <h2 id="submission-history-title"><i class="fa-solid fa-clock-rotate-left me-2 text-success" aria-hidden="true"></i>Lịch sử nộp & đánh giá</h2>
+                    <p class="small text-muted mb-0">Phiên bản và phản hồi của GVHD, Khoa.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-light" onclick="window.loadSubmissionsData ? window.loadSubmissionsData() : null" title="Làm mới lịch sử" aria-label="Làm mới lịch sử"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+            </header>
+            <div id="submission-history-list" class="submission-history-scroll" aria-live="polite"><div class="text-center text-muted p-4 small">Đang tải lịch sử nộp...</div></div>
+        </aside>
+    </div>
+    {% endif %}
+</div>

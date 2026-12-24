@@ -27,37 +27,35 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
         
     try:
         from email.header import Header
-        # Create the root message (mixed is needed if we have attachments)
-        msg = MIMEMultipart('mixed')
-        msg['From'] = f"HOU S-RIMS <{SENDER_EMAIL}>"
-        msg['To'] = to_email
-        msg['Reply-To'] = SENDER_EMAIL
-        msg['Subject'] = Header(subject, 'utf-8')
-        
-        # Create the alternative part for text/html
+        # Branding is loaded by HTTPS, not represented as a MIME attachment.
         alt_part = MIMEMultipart('alternative')
         alt_part.attach(MIMEText(content, 'plain', 'utf-8'))
         if html_content:
             alt_part.attach(MIMEText(html_content, 'html', 'utf-8'))
             
-        msg.attach(alt_part)
+        paths = [attachment_paths] if isinstance(attachment_paths, (str, os.PathLike)) else attachment_paths or []
+        files = [path for path in paths if os.path.isfile(path)]
+        msg = MIMEMultipart('mixed') if files else alt_part
+        if files:
+            msg.attach(alt_part)
+        msg['From'] = f"HOU S-RIMS <{SENDER_EMAIL}>"
+        msg['To'] = to_email
+        msg['Reply-To'] = SENDER_EMAIL
+        msg['Subject'] = Header(subject, 'utf-8')
             
         # Attach files if provided
-        if attachment_paths:
-            if isinstance(attachment_paths, str):
-                attachment_paths = [attachment_paths]
-            for attachment_path in attachment_paths:
-                if os.path.exists(attachment_path):
-                    with open(attachment_path, "rb") as attachment:
-                        part = MIMEBase("application", "octet-stream")
-                        part.set_payload(attachment.read())
-                    encoders.encode_base64(part)
-                    filename = os.path.basename(attachment_path)
-                    part.add_header(
-                        "Content-Disposition",
-                        f'attachment; filename="{filename}"',
-                    )
-                    msg.attach(part)
+        for attachment_path in files:
+            with open(attachment_path, "rb") as attachment:
+                part = MIMEBase("application", "octet-stream")
+                part.set_payload(attachment.read())
+            encoders.encode_base64(part)
+            from document_names import readable_filename
+            filename = readable_filename(os.path.basename(attachment_path))
+            part.add_header(
+                "Content-Disposition",
+                'attachment', filename=filename,
+            )
+            msg.attach(part)
             
         server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
         server.starttls()
@@ -83,12 +81,15 @@ def send_email_async(to_email, subject, content, html_content=None, attachment_p
         db.session.commit()
     return True
 
-def enqueue_mail(to_email, subject, content, html_content=None, attachment_paths=None):
+def enqueue_mail(to_email, subject, content, html_content=None, attachment_paths=None, *, category=None, reference=None):
     from models import db,OutgoingEmail
     import json
     if to_email:
+        payload = {'content':content,'html_content':html_content,'attachment_paths':attachment_paths}
+        if category:
+            payload.update(category=category, reference=reference or {})
         db.session.add(OutgoingEmail(recipient=to_email,subject=subject[:255],payload_json=json.dumps(
-            {'content':content,'html_content':html_content,'attachment_paths':attachment_paths},ensure_ascii=False)))
+            payload,ensure_ascii=False)))
 
 def install_mail_outbox(app):
     @app.after_request
@@ -102,19 +103,26 @@ def install_mail_outbox(app):
             db.session.commit()
         return response
 
-def drain_outbox(limit=50):
+def drain_outbox(limit=50, *, category=None):
     from models import db,OutgoingEmail
     from datetime import datetime,timedelta
     import json
     now=datetime.utcnow()
-    OutgoingEmail.query.filter(OutgoingEmail.status=='processing',OutgoingEmail.updated_at<now-timedelta(minutes=10)).update({'status':'pending'})
+    def scoped():
+        query=OutgoingEmail.query
+        if category:
+            query=query.filter(OutgoingEmail.payload_json.contains(json.dumps({'category':category})[1:-1]))
+        return query
+    scoped().filter(OutgoingEmail.status=='processing',OutgoingEmail.updated_at<now-timedelta(minutes=10)).update({'status':'pending'},synchronize_session=False)
     db.session.commit()
     delivered=0
     for _ in range(limit):
-        row=OutgoingEmail.query.filter(OutgoingEmail.status=='pending',OutgoingEmail.available_at<=datetime.utcnow()).order_by(OutgoingEmail.id).with_for_update(skip_locked=True).first()
+        row=scoped().filter(OutgoingEmail.status=='pending',OutgoingEmail.available_at<=datetime.utcnow()).order_by(OutgoingEmail.id).with_for_update(skip_locked=True).first()
         if not row:break
         row.status='processing';row.attempts+=1;row.updated_at=datetime.utcnow();db.session.commit()
-        success=send_notification_email(row.recipient,row.subject,**json.loads(row.payload_json))
+        payload=json.loads(row.payload_json)
+        payload.pop('category',None);payload.pop('reference',None)
+        success=send_notification_email(row.recipient,row.subject,**payload)
         row.status='sent' if success else ('failed' if row.attempts>=5 else 'pending')
         row.updated_at=datetime.utcnow();row.available_at=datetime.utcnow()+timedelta(minutes=min(60,2**row.attempts))
         db.session.commit();delivered+=int(success)

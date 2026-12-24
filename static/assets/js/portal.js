@@ -50,14 +50,7 @@ window.createLecturerAccount = async () => {
     } catch(error) { Swal.fire('Lỗi',error.message,'error'); }
 };
 window.createProgressRound = async () => {
-    const batches=await fetch('/api/batches').then(r=>r.json());
-    const rows=Array.isArray(batches)?batches:(batches.batches || []);
-    const current=rows.find(b=>b.status==='active');
-    if(!current)return Swal.fire('Chưa có đợt','Cần đợt NCKH đang hoạt động.','warning');
-    const answer=await Swal.fire({title:'Mở đợt báo cáo tiến độ',html:'<label>Tên đợt<input id="round-name" class="swal2-input"></label><label>Hạn nộp<input id="round-deadline" type="datetime-local" class="swal2-input"></label><p>Áp dụng cho tất cả đề tài đã phê duyệt trong đợt hiện tại. Báo cáo này bắt buộc để đủ điều kiện nghiệm thu.</p>',showCancelButton:true,preConfirm:()=>({name:document.getElementById('round-name').value,deadline:document.getElementById('round-deadline').value,batch_id:current.id,required:true})});
-    if(!answer.isConfirmed)return;
-    try {const result=await portalRequest('/api/progress-rounds',answer.value);await Swal.fire('Thành công',result.message,'success');location.reload();}
-    catch(error){Swal.fire('Lỗi',error.message,'error');}
+    location.href = '/faculty/report-rounds?new=progress';
 };
 window.uploadFacultyTemplate = async () => {
     const answer=await Swal.fire({title:'Tài liệu do Khoa ban hành',html:'<label>Tên tài liệu<input id="template-name" class="swal2-input"></label><input id="template-file" type="file" accept=".pdf,.docx,.xlsx,.pptx" class="swal2-file">',showCancelButton:true,preConfirm:()=>({name:document.getElementById('template-name').value,file:document.getElementById('template-file').files[0]})});
