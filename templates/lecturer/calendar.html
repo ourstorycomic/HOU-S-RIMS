@@ -30,7 +30,7 @@
                                 </div>
                             </div>
 
-                            <div id="calendar" style="min-height: 500px;"></div>
+                            <div id="calendar"></div>
                         </div>
                     </div>
 
@@ -38,17 +38,19 @@
                         
                         <div class="card border-0 shadow-sm rounded-4 p-4">
                             <h6 class="fw-bold mb-4 d-flex justify-content-between align-items-center">
-                                <span><i class="fa-regular fa-bell me-2 text-primary"></i> Thông báo quan trọng</span>
+                                <span><i class="fa-regular fa-bell me-2 text-primary"></i> Thông báo</span>
                                 {% if notifications and notifications|length > 0 %}
                                 <span class="badge bg-danger rounded-circle small" style="width: 24px; height: 24px; line-height: 18px;">{{ notifications|length }}</span>
                                 {% endif %}
                             </h6>
 
+                            <div class="calendar-notifications-list" tabindex="0" role="region" aria-label="Thông báo lịch và sự kiện">
                             {% if notifications %}
                                 {% include 'components/notification_cards.html' %}
                             {% else %}
                                 <div class="text-muted small text-center py-3">Không có thông báo mới</div>
                             {% endif %}
+                            </div>
 
                             <button class="btn btn-outline-secondary rounded-pill w-100 fw-bold btn-sm py-2 mt-2" onclick="showAllNotifications()">Xem tất cả thông báo</button>
                         </div>
@@ -62,6 +64,7 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="{{ url_for('static', filename='assets/js/research_calendar.js') }}?v=20261226.10"></script>
 <script>
 // ---------- Tiện ích ngày giờ (giờ máy người dùng, không dùng toISOString vì lệch UTC) ----------
 function calPad(n) { return String(n).padStart(2, '0'); }
@@ -182,21 +185,18 @@ document.addEventListener('DOMContentLoaded', function() {
     var calendarEl = document.getElementById('calendar');
     if (!calendarEl) return;
     
-    var calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
-        locale: 'vi',
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,timeGridWeek'
-        },
-        buttonText: {
-            today: 'Hôm nay',
-            month: 'Tháng',
-            week: 'Tuần'
-        },
-        themeSystem: 'bootstrap5',
+    var calendar = window.lecturerCalendar = createResearchCalendar(calendarEl, {
         events: '/api/calendar/events',
+        eventDidMount(info) {
+            if (info.event.extendedProps.status !== 'pending') return;
+            const content = info.el.querySelector('.research-calendar-event');
+            if (!content) return;
+            const cancel = document.createElement('button');
+            cancel.type = 'button'; cancel.className = 'research-calendar-cancel';
+            cancel.textContent = '×'; cancel.title = 'Hủy lịch hẹn'; cancel.setAttribute('aria-label', 'Hủy lịch hẹn');
+            cancel.addEventListener('click', event => { event.stopPropagation(); revokeMeeting(info.event.id, event); });
+            content.append(cancel);
+        },
         dateClick: function(info) {
             if (window.clickTimer) {
                 clearTimeout(window.clickTimer);
@@ -216,26 +216,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     window.clickTimer = null;
                 }, 300);
             }
-        },
-        eventContent: function(arg) {
-            var status = arg.event.extendedProps.status;
-            var isMilestone = status === 'milestone';
-            var orgId = arg.event.extendedProps.organizer_id;
-            var isMyMeeting = (window.currentUserId && orgId === window.currentUserId);
-            var bgColor = status === 'pending' ? '#f59e0b' : (isMilestone ? '#dc3545' : '#6366f1'); // warning vs danger vs indigo
-            var iconHtml = isMilestone ? '<i class="fa-solid fa-flag text-white me-1"></i>' : '';
-            var titleHtml = '<span class="text-truncate flex-grow-1 text-white" title="' + uiText(arg.event.title) + '">' + iconHtml + uiText(arg.event.title) + '</span>';
-            var deleteBtn = '';
-            
-            if (status === 'pending') {
-                var pendingLabel = isMyMeeting ? ' (Chờ SV)' : ' (SV hẹn)';
-                titleHtml = '<span class="text-truncate flex-grow-1 text-white" title="' + uiText(arg.event.title) + pendingLabel + '">' + uiText(arg.event.title) + pendingLabel + '</span>';
-                deleteBtn = '<i class="fa-solid fa-xmark ms-1 text-white" style="cursor:pointer;" onclick="revokeMeeting(' + arg.event.id + ', event)"></i>';
-            }
-            
-            return {
-                html: '<div class="p-1 d-flex align-items-center fw-bold rounded w-100" style="font-size: 11px; background-color: ' + bgColor + ';">' + titleHtml + deleteBtn + '</div>'
-            };
         },
         eventClick: function(arg) {
             var status = arg.event.extendedProps.status;
@@ -293,11 +273,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     icon: 'info'
                 });
             }
-        },
-        height: 600
+        }
     });
-    
-    calendar.render();
 });
 
 window.revokeMeeting = async function(id, e) {

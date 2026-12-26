@@ -67,7 +67,16 @@ async function newPage(uid){
     await page.navigate('/login');
     await page.fill('input[name=username]','qa'+uid);await page.fill('input[name=password]','QaOnly-2026!');
     await page.click('form button[type=submit]');
-    await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    try {
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",10000);
+    } catch(error) {
+        // Retry only if the isolated QA login returned to the login form.
+        if(await page.evaluate('location.pathname')!=='/login')throw error;
+        await page.fill('input[name=username]','qa'+uid);
+        await page.fill('input[name=password]','QaOnly-2026!');
+        await page.click('form button[type=submit]');
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    }
     return page;
 }
 async function test(name,operation){try{await operation();RESULTS.push({name,status:'PASS'});}catch(error){RESULTS.push({name,status:'FAIL',error:error.message});}
@@ -290,7 +299,7 @@ try{
     await test('calendar more-events control opens the selected day',async()=>{
         await student.navigate('/student/calendar');
         await student.evaluate(`(()=>{const current=window.studentCalCurrentDate;const day=current.getFullYear()+'-'+String(current.getMonth()+1).padStart(2,'0')+'-15';window.studentCalEvents=[1,2,3,4].map(id=>({id:'qa'+id,title:'QA event '+id,start:day+' 09:00:00',end:day+' 10:00:00',status:'pending'}));renderStudentCalendar();})()`);
-        await student.click('#view-s-calendar [data-day]');
+        await student.click('#view-s-calendar .fc-daygrid-more-link');
         await student.until(`Swal.isVisible() && Swal.getTitle().textContent.includes('Lịch ngày')`);
         assert.equal(await student.evaluate(`Swal.getHtmlContainer().querySelectorAll('[data-event-id]').length`),4);
         await student.evaluate(`Swal.close()`);
@@ -305,7 +314,7 @@ try{
         await student.evaluate(`switchTab('s-submit')`);
         await student.until(`!document.getElementById('view-s-submit').classList.contains('hidden') && getSelectedReportRound()`);
         await student.evaluate(`switchTab('s-calendar')`);
-        await student.until(`!document.getElementById('view-s-calendar').classList.contains('hidden') && document.querySelector('#studentCalGridBody td')`);
+        await student.until(`!document.getElementById('view-s-calendar').classList.contains('hidden') && document.querySelector('#studentCalendar .fc-daygrid-day')`);
     });
     for(const [page,route] of [[student,'/student'],[student,'/student/members'],[student,'/student/calendar'],[student,'/student/submit'],[lecturer,'/lecturer/approve'],[lecturer,'/lecturer/progress'],[faculty,'/faculty/topics']]){
         for(const width of [390,768])await test(`responsive ${width}px ${route}`,async()=>{
@@ -379,7 +388,10 @@ try{
                     assert.ok(Math.abs(pending.width-sent.width)<=1,JSON.stringify({pending,sent}));
                     assert.ok(Math.abs(pending.height-sent.height)<=1,JSON.stringify({pending,sent}));
                     assert.equal(pending.font,sent.font);assert.equal(pending.padding,sent.padding);assert.equal(pending.line,sent.line);
-                }finally{
+                }catch(error){
+    RESULTS.push({name:"browser harness completed",status:"FAIL",error:error.message});
+    console.log(JSON.stringify(RESULTS.at(-1)));
+}finally{
                     await student.evaluate(`window.__qaFinishChatSend?.();window.fetch=window.__qaOriginalChatFetch;delete window.__qaFinishChatSend;stopChatPolling();`);
                 }
             });
@@ -401,9 +413,9 @@ try{
         await student.call('Emulation.setDeviceMetricsOverride',{width:1558,height:667,deviceScaleFactor:1,mobile:false});
         await student.navigate('/student/calendar');
         await student.evaluate(`(()=>{const list=document.getElementById('studentCalNotifsList');for(let i=0;i<82;i++){const item=document.createElement('p');item.textContent='QA thông báo '+i;list.append(item);}fitCalendarPanels();})()`);
-        const result=await student.evaluate(`(()=>{const page=document.getElementById('view-s-calendar');const aside=page.querySelector('.calendar-aside');const board=page.querySelector('.calendar-board');return {page:page.getBoundingClientRect().bottom,aside:aside.getBoundingClientRect().bottom,board:board.getBoundingClientRect().bottom,height:innerHeight,sideOverflow:getComputedStyle(aside).overflowY,gridOverflow:getComputedStyle(page.querySelector('.calendar-grid-scroll')).overflowY};})()`);
+        const result=await student.evaluate(`(()=>{const page=document.getElementById('view-s-calendar');const aside=page.querySelector('.calendar-aside');const board=page.querySelector('.calendar-board');return {page:page.getBoundingClientRect().bottom,aside:aside.getBoundingClientRect().bottom,board:board.getBoundingClientRect().bottom,height:innerHeight,sideOverflow:getComputedStyle(aside).overflowY,noticeOverflow:getComputedStyle(page.querySelector('.calendar-notifications-list')).overflowY};})()`);
         assert.ok(result.page<=result.height+2,JSON.stringify(result));assert.ok(result.aside<=result.height+2,JSON.stringify(result));assert.ok(result.board<=result.height+2,JSON.stringify(result));
-        assert.equal(result.sideOverflow,'auto');assert.equal(result.gridOverflow,'auto');
+        assert.equal(result.sideOverflow,'auto');assert.equal(result.noticeOverflow,'auto');
         await student.click('[data-bs-target="#studentCalNotificationsBody"]');
         await student.until(`!document.getElementById('studentCalNotificationsBody').classList.contains('show') && !document.getElementById('studentCalNotificationsBody').classList.contains('collapsing')`);
         await student.click('[data-bs-target="#studentCalNotificationsBody"]');

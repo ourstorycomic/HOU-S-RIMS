@@ -1,4 +1,16 @@
 /* Consistent sizing for long research content and narrow screens. */
+.reg-mentor-search{position:relative;min-width:0}
+.reg-mentor-suggestions{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1040;max-height:min(280px,45dvh);overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #d9e1eb;border-radius:8px;box-shadow:0 8px 20px #0f172a18}
+.reg-mentor-suggestions[hidden]{display:none}
+.reg-mentor-suggestions [role=option]{display:block;width:100%;padding:.7rem .85rem;border:0;border-bottom:1px solid #eef2f6;background:#fff;color:#172b4d;text-align:left;overflow-wrap:anywhere}
+.reg-mentor-suggestions [role=option]:hover,.reg-mentor-suggestions [aria-selected=true]{background:#eff6ff}
+.reg-mentor-suggestions strong,.reg-mentor-suggestions small{display:block}
+.reg-mentor-suggestions small{margin-top:.2rem;color:#64748b;font-size:.8rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reg-mentor-empty{padding:1rem;color:#64748b;text-align:center}
+.batch-delete-dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9e1eb;border-radius:16px;padding:24px;color:#172b4d;box-shadow:0 16px 60px #0f172a40}
+.batch-delete-dialog::backdrop{background:#0f172a80}
+.batch-delete-dialog h2{font-size:1.25rem;margin-bottom:16px}.batch-delete-dialog p{overflow-wrap:anywhere}
+.batch-delete-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:24px}
 [data-page-hidden=true],[data-chat-unread][hidden]{display:none!important}
 .portal-pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding:.85rem 0;color:#64748b;font-size:.82rem}
 .pagination-controls{display:flex;align-items:center;gap:.25rem}.pagination-summary{white-space:nowrap}
@@ -28,12 +40,19 @@
 .submission-history-scroll .btn,.submission-actions-responsive .btn{min-width:110px;white-space:normal;line-height:1.4;min-height:34px;flex-shrink:0}
 .submission-actions-responsive{width:auto!important;max-width:100%;min-width:160px}
 .submission-history-scroll a.btn:hover,.submission-history-scroll .btn-outline-primary:hover{color:#1d4ed8!important;background:#eff6ff!important}
-#view-s-calendar td{height:92px!important;vertical-align:top;max-width:120px}
-#view-s-calendar table{table-layout:fixed;width:100%}#view-s-calendar .calendar-event-tag{cursor:pointer;max-width:100%;font-size:11px}
+.research-calendar{flex:1;min-height:0;min-width:0}
+.research-calendar .fc-toolbar-title{font-size:1.6rem}.research-calendar .fc-button{font-size:.9rem}
+.research-calendar .fc-daygrid-day:hover{background:#6366f10c;cursor:pointer}
+.research-calendar .fc-event{border:0;background:none;cursor:pointer}.research-calendar-event{padding:3px 5px;border-radius:4px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;width:100%}
+.research-calendar .fc-timegrid-event{background:#6366f1}.research-calendar .fc-timegrid-event .research-calendar-event{height:100%;white-space:normal}
+.research-calendar .fc-daygrid-more-link{font-size:12px}
+.research-calendar-cancel{float:right;background:transparent;color:#fff;border:0;padding:0 2px;margin-left:4px;line-height:1;font-size:16px}
 #view-l-approve .card .rich-content-display{max-width:none!important}
 .calendar-notifications-toggle{display:inline-flex;align-items:center;gap:.35rem;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left}
+.calendar-notifications-toggle,.calendar-aside .btn-link,.calendar-aside a.small{white-space:nowrap}
 .calendar-collapse-chevron{transition:transform .15s}.calendar-notifications-toggle[aria-expanded=false] .calendar-collapse-chevron{transform:rotate(-90deg)}
-.calendar-notifications-list{max-height:240px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.calendar-notifications-list{display:block;max-height:280px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.calendar-notifications-list>.notice-cards{flex:none;overflow:visible}.calendar-notifications-list:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 .calendar-aside>.card{flex-shrink:0}.calendar-help{font-size:.85rem}.calendar-board{min-height:0;min-width:0}
 .calendar-grid-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .calendar-board>div:not(.calendar-grid-scroll){flex-shrink:0}
@@ -43,7 +62,8 @@
     .calendar-columns>div[class*=col-]{height:100%;min-height:0;margin-top:0;padding-top:0}
     .calendar-columns .calendar-board{height:100%!important;overflow:hidden}
     .calendar-aside{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-bottom:4px}
-    .calendar-board #calendar{min-height:0!important;overflow:auto;flex:1}
+    .calendar-board .research-calendar{min-height:0!important;overflow:hidden;flex:1}
 }
-@media(max-width:991px){.submission-actions-responsive{width:100%!important;flex-direction:row!important;flex-wrap:wrap}.submission-actions-responsive .btn{flex:1}#view-s-calendar td{height:80px!important;padding:4px}}
-@media(max-width:575px){.modal-dialog{margin:.5rem!important;max-width:calc(100vw - 1rem)!important}.modal-content{max-height:calc(100dvh - 1rem)}.modal-body{overflow:auto}.submission-actions-responsive{min-width:0}.chat-message{max-width:94%}#view-s-calendar .card{padding:.75rem!important}#view-s-calendar td{height:72px!important}.word-editor-toolbar{flex-wrap:wrap}}
+@media(max-width:1199px){.research-calendar .fc-header-toolbar{flex-wrap:wrap;gap:.75rem}.research-calendar .fc-toolbar-title{font-size:1.25rem}}
+@media(max-width:991px){.calendar-board .research-calendar{height:600px!important;flex:none}.submission-actions-responsive{width:100%!important;flex-direction:row!important;flex-wrap:wrap}.submission-actions-responsive .btn{flex:1}}
+@media(max-width:575px){.modal-dialog{margin:.5rem!important;max-width:calc(100vw - 1rem)!important}.modal-content{max-height:calc(100dvh - 1rem)}.modal-body{overflow:auto}.submission-actions-responsive{min-width:0}.chat-message{max-width:94%}.calendar-page .card{padding:.75rem!important}.research-calendar .fc-header-toolbar{justify-content:space-between}.research-calendar .fc-toolbar-chunk:nth-child(2){order:-1;flex:0 0 100%;text-align:center}.research-calendar .fc-button{font-size:.8rem;padding:.35rem .5rem}.word-editor-toolbar{flex-wrap:wrap}}

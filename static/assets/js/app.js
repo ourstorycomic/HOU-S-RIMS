@@ -1478,17 +1478,33 @@ function reconcileBatchCards(ids) {
 }
 async function deleteBatch(id, name) {
     id=Number(id);if(!Number.isInteger(id)||id<1||pendingBatchDeletes.has(id))return;
+    const dialog=document.getElementById('batchDeleteDialog');
+    if(!dialog || dialog.open)return;
     pendingBatchDeletes.add(id);
     const controls=Array.from(document.querySelectorAll('.btn-delete-batch,.btn-edit-batch')).filter(button=>Number(button.dataset.id)===id);
     const disabled=controls.map(button=>button.disabled);controls.forEach(button=>{button.disabled=true;});
     try {
-        const result=await Swal.fire({
-            title:'Xác nhận xóa đợt?',
-            text:`Xóa vĩnh viễn đợt NCKH "${name}" cùng nhóm, đề tài, lịch họp, đợt nộp báo cáo và hồ sơ liên quan thuộc đợt này? Thao tác không thể hoàn tác.`,
-            icon:'warning',showCancelButton:true,confirmButtonColor:'#d33',cancelButtonColor:'#6c757d',
-            confirmButtonText:'Xóa vĩnh viễn',cancelButtonText:'Hủy bỏ',showLoaderOnConfirm:true,
-            allowOutsideClick:()=>!Swal.isLoading(),allowEscapeKey:()=>!Swal.isLoading(),
-            preConfirm:async()=>{
+        const result=await new Promise(resolve=>{
+            const cancel=dialog.querySelector('[data-batch-delete-cancel]');
+            const confirm=dialog.querySelector('[data-batch-delete-confirm]');
+            const errorMessage=dialog.querySelector('[data-batch-delete-error]');
+            let busy=false,finished=false;
+            dialog.querySelector('[data-batch-delete-name]').textContent=name || 'đã chọn';
+            errorMessage.hidden=true;errorMessage.textContent='';
+            cancel.disabled=false;confirm.disabled=false;confirm.textContent='Xóa vĩnh viễn';
+            function finish(value){
+                if(finished)return;finished=true;
+                cancel.removeEventListener('click',onCancel);confirm.removeEventListener('click',onConfirm);
+                dialog.removeEventListener('cancel',onEscape);dialog.removeEventListener('close',onClose);
+                if(dialog.open)dialog.close();resolve(value);
+            }
+            function onCancel(){if(!busy)finish(null);}
+            function onEscape(event){event.preventDefault();onCancel();}
+            // A close event from an earlier opening can arrive after this dialog reopens.
+            function onClose(){if(!dialog.open && !busy)finish(null);}
+            async function onConfirm(){
+                if(busy || !dialog.open)return;busy=true;cancel.disabled=true;confirm.disabled=true;confirm.textContent='Đang xóa…';
+                errorMessage.hidden=true;
                 try {
                     const response=await fetch(`/api/batches/${id}`,{method:'DELETE'});
                     const data=await response.json().catch(()=>({}));
@@ -1496,18 +1512,24 @@ async function deleteBatch(id, name) {
                         if(response.status===404){
                             const latest=await fetch('/api/batches',{cache:'no-store'});
                             const rows=latest.ok?await latest.json():null;
-                            if(Array.isArray(rows)&&!rows.some(row=>Number(row.id)===id))return {already_deleted:true,message:'Đợt NCKH này đã được xóa. Danh sách đã được cập nhật.'};
+                            if(Array.isArray(rows)&&!rows.some(row=>Number(row.id)===id)){finish({already_deleted:true,message:'Đợt NCKH này đã được xóa. Danh sách đã được cập nhật.'});return;}
                         }
                         throw new Error(data.error || 'Chưa thể xóa đợt. Vui lòng thử lại.');
                     }
-                    return data;
-                }catch(error){Swal.showValidationMessage(error.message || 'Không thể kết nối đến máy chủ.');return false;}
+                    finish(data);
+                }catch(error){
+                    errorMessage.textContent=error.message || 'Không thể kết nối đến máy chủ.';errorMessage.hidden=false;
+                    busy=false;cancel.disabled=false;confirm.disabled=false;confirm.textContent='Thử xóa lại';cancel.focus();
+                }
             }
+            cancel.addEventListener('click',onCancel);confirm.addEventListener('click',onConfirm);
+            dialog.addEventListener('cancel',onEscape);dialog.addEventListener('close',onClose);
+            dialog.showModal();cancel.focus();
         });
-        if(!result.isConfirmed)return;
+        if(!result)return;
         document.querySelectorAll('[data-batch-card]').forEach(card=>{if(Number(card.dataset.batchCard)===id)card.remove();});
         reconcileBatchCards(Array.from(document.querySelectorAll('[data-batch-card]'),card=>Number(card.dataset.batchCard)));
-        await Swal.fire({icon:'success',title:result.value.already_deleted?'Đã cập nhật danh sách':'Đã xóa!',text:result.value.message || 'Đợt NCKH đã được xóa thành công.',timer:1800,showConfirmButton:false});
+        showToast(result.message || 'Đợt NCKH đã được xóa thành công.');
         window.syncNotificationsLive?.(true);
     }finally{pendingBatchDeletes.delete(id);controls.forEach((button,index)=>{button.disabled=disabled[index];});}
 }

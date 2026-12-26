@@ -46,7 +46,7 @@
                                 data-bs-toggle="modal" 
                                 data-bs-target="#modalEditBatch" 
                                 title="Sửa"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline-danger btn-delete-batch border-0 ms-1" data-id="{{ b.id }}" data-name="{{ b.name }}" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-batch border-0 ms-1" data-id="{{ b.id }}" data-name="{{ b.name }}" title="Xóa"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </div>
                     
@@ -104,4 +104,13 @@
         {% endif %}
     </div>
 </div>
+<dialog id="batchDeleteDialog" class="batch-delete-dialog" aria-labelledby="batchDeleteTitle" aria-describedby="batchDeleteDescription">
+    <h2 id="batchDeleteTitle">Xác nhận xóa đợt NCKH?</h2>
+    <p id="batchDeleteDescription">Xóa vĩnh viễn đợt <strong data-batch-delete-name></strong> cùng nhóm, đề tài, lịch họp, đợt nộp báo cáo và hồ sơ liên quan thuộc đợt này. Thao tác không thể hoàn tác.</p>
+    <p data-batch-delete-error class="text-danger" role="alert" hidden></p>
+    <div class="batch-delete-actions">
+        <button type="button" class="btn btn-outline-secondary" data-batch-delete-cancel autofocus>Giữ lại</button>
+        <button type="button" class="btn btn-danger" data-batch-delete-confirm>Xóa vĩnh viễn</button>
+    </div>
+</dialog>
 {% endblock %}

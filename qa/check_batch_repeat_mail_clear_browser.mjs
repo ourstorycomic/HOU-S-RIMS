@@ -67,7 +67,16 @@ async function newPage(uid){
     await page.navigate('/login');
     await page.fill('input[name=username]','qa'+uid);await page.fill('input[name=password]','QaOnly-2026!');
     await page.click('form button[type=submit]');
-    await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    try {
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",10000);
+    } catch(error) {
+        // Retry only if the isolated QA login returned to the login form.
+        if(await page.evaluate('location.pathname')!=='/login')throw error;
+        await page.fill('input[name=username]','qa'+uid);
+        await page.fill('input[name=password]','QaOnly-2026!');
+        await page.click('form button[type=submit]');
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    }
     return page;
 }
 async function test(name,operation){try{await operation();RESULTS.push({name,status:'PASS'});}catch(error){RESULTS.push({name,status:'FAIL',error:error.message});}
@@ -83,24 +92,24 @@ try{
     for(const page of [faculty,staleFaculty,syncFaculty])await page.navigate('/faculty/batches');
     await staleFaculty.evaluate(`clearInterval(window._liveSyncTimer);window.autoSync=window.syncNotificationsLive;window.syncNotificationsLive=async()=>{};`);
     await test('cancel batch deletion restores controls and preserves records',async()=>{
-        await faculty.click('.btn-delete-batch[data-id="1"]');await faculty.until(`Swal.isVisible()`);
+        await faculty.click('.btn-delete-batch[data-id="1"]');await faculty.until(`document.getElementById('batchDeleteDialog').open`);
         assert.ok(await faculty.evaluate(`document.querySelector('.btn-delete-batch[data-id="1"]').disabled`));
-        await faculty.click('.swal2-cancel');await faculty.until(`!Swal.isVisible() && !document.querySelector('.btn-delete-batch[data-id="1"]').disabled`);
+        await faculty.click('[data-batch-delete-cancel]');await faculty.until(`!document.getElementById('batchDeleteDialog').open && !document.querySelector('.btn-delete-batch[data-id="1"]').disabled`);
         assert.ok(await faculty.evaluate(`fetch('/api/batches').then(r=>r.json()).then(rows=>rows.some(row=>row.id===1))`));
     });
     await test('batch failure stays inline without removing an existing card',async()=>{
         await faculty.evaluate(`window.qaFetch=window.fetch;window.fetch=(url,options)=>url==='/api/batches/1'&&options?.method==='DELETE'?Promise.resolve(new Response(JSON.stringify({error:'QA dependent data error'}),{status:409,headers:{'Content-Type':'application/json'}})):qaFetch(url,options);`);
-        await faculty.click('.btn-delete-batch[data-id="1"]');await faculty.until(`Swal.isVisible()`);await faculty.click('.swal2-confirm');
-        await faculty.until(`Swal.getValidationMessage()?.textContent.includes('QA dependent data error')`);
+        await faculty.click('.btn-delete-batch[data-id="1"]');await faculty.until(`document.getElementById('batchDeleteDialog').open`);await faculty.click('[data-batch-delete-confirm]');
+        await faculty.until(`document.querySelector('[data-batch-delete-error]').textContent.includes('QA dependent data error')`);
         assert.ok(await faculty.evaluate(`!!document.querySelector('[data-batch-card="1"]')`));
-        await faculty.evaluate(`window.fetch=qaFetch;Swal.clickCancel()`);await faculty.until(`!Swal.isVisible()`);
+        await faculty.evaluate(`window.fetch=qaFetch;document.querySelector('[data-batch-delete-cancel]').click()`);await faculty.until(`!document.getElementById('batchDeleteDialog').open`);
     });
     await test('delete removes card immediately without reload; repeated clicks send one request',async()=>{
         await faculty.evaluate(`window.deleteCalls=0;window.originalFetch=window.fetch;window.fetch=async(url,options)=>{if(url==='/api/batches/1'&&options?.method==='DELETE')deleteCalls++;return originalFetch(url,options);};window.qaPageIdentity='same-document';void deleteBatch(1,'QA NCKH active');void deleteBatch(1,'QA NCKH active');`);
-        await faculty.until(`Swal.isVisible()`);await faculty.click('.swal2-confirm');
-        await faculty.until(`document.querySelector('.swal2-success')`);
+        await faculty.until(`document.getElementById('batchDeleteDialog').open`);await faculty.click('[data-batch-delete-confirm]');
+        await faculty.until(`document.getElementById('liveToast').classList.contains('show') && !document.getElementById('batchDeleteDialog').open`);
         assert.ok(await faculty.evaluate(`deleteCalls===1 && !document.querySelector('[data-batch-card="1"]') && qaPageIdentity==='same-document'`));
-        await faculty.screenshot('batch-delete-immediate');await faculty.until(`!Swal.isVisible()`);
+        await faculty.screenshot('batch-delete-immediate');await faculty.until(`!document.getElementById('batchDeleteDialog').open`);
     });
     await test('another open faculty window removes deleted card on sync',async()=>{
         await syncFaculty.evaluate(`syncNotificationsLive(true)`);await syncFaculty.until(`!document.querySelector('[data-batch-card="1"]')`);
@@ -108,10 +117,10 @@ try{
     });
     await test('stale card deletion succeeds without a 404 error and shows empty state once',async()=>{
         assert.ok(await staleFaculty.evaluate(`!!document.querySelector('[data-batch-card="1"]')`));
-        await staleFaculty.click('.btn-delete-batch[data-id="1"]');await staleFaculty.until(`Swal.isVisible()`);await staleFaculty.click('.swal2-confirm');
-        await staleFaculty.until(`Swal.getTitle()?.textContent==='Đã cập nhật danh sách'`);
+        await staleFaculty.click('.btn-delete-batch[data-id="1"]');await staleFaculty.until(`document.getElementById('batchDeleteDialog').open`);await staleFaculty.click('[data-batch-delete-confirm]');
+        await staleFaculty.until(`document.getElementById('toastMessage').textContent.includes('đã được xóa') && !document.getElementById('batchDeleteDialog').open`);
         assert.ok(await staleFaculty.evaluate(`!document.querySelector('[data-batch-card="1"]') && !!document.querySelector('[data-batch-empty]')`));
-        await staleFaculty.until(`!Swal.isVisible()`);
+        await staleFaculty.until(`!document.getElementById('batchDeleteDialog').open`);
         await staleFaculty.evaluate(`reconcileBatchCards([]);reconcileBatchCards([]);`);
         assert.equal(await staleFaculty.evaluate(`document.querySelectorAll('[data-batch-empty]').length`),1);
     });
@@ -166,6 +175,9 @@ try{
         await student.screenshot('mailbox-empty-centered');
     });
     await test('all cases have no runtime or unexpected HTTP failures',async()=>{assert.deepEqual(ERRORS,[]);assert.deepEqual(NETWORK_ERRORS,[]);});
+}catch(error){
+    RESULTS.push({name:"browser harness completed",status:"FAIL",error:error.message});
+    console.log(JSON.stringify(RESULTS.at(-1)));
 }finally{
     for(const context of contexts)await browser.call('Target.disposeBrowserContext',{browserContextId:context}).catch(()=>{});
     const summary={PASS:RESULTS.filter(row=>row.status==='PASS').length,FAIL:RESULTS.filter(row=>row.status==='FAIL').length};

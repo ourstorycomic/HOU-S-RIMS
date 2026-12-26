@@ -67,7 +67,16 @@ async function newPage(uid){
     await page.navigate('/login');
     await page.fill('input[name=username]','qa'+uid);await page.fill('input[name=password]','QaOnly-2026!');
     await page.click('form button[type=submit]');
-    await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    try {
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",10000);
+    } catch(error) {
+        // Retry only if the isolated QA login returned to the login form.
+        if(await page.evaluate('location.pathname')!=='/login')throw error;
+        await page.fill('input[name=username]','qa'+uid);
+        await page.fill('input[name=password]','QaOnly-2026!');
+        await page.click('form button[type=submit]');
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    }
     return page;
 }
 async function test(name,operation){try{await operation();RESULTS.push({name,status:'PASS'});}catch(error){RESULTS.push({name,status:'FAIL',error:error.message});}
@@ -85,16 +94,16 @@ try{
     });
     await test('cancel on the batch delete button preserves the batch',async()=>{
         await faculty.navigate('/faculty/batches');await faculty.click('.btn-delete-batch[data-id="1"]');
-        await faculty.until(`Swal.isVisible() && document.querySelector('.swal2-cancel')`);
-        assert.ok(await faculty.evaluate(`Swal.getHtmlContainer().textContent.includes('QA NCKH active') && Swal.getHtmlContainer().textContent.includes('đợt nộp báo cáo')`));
-        await faculty.click('.swal2-cancel');await faculty.until(`!Swal.isVisible()`);
+        await faculty.until(`document.getElementById('batchDeleteDialog').open && document.querySelector('[data-batch-delete-cancel]')`);
+        assert.ok(await faculty.evaluate(`document.getElementById('batchDeleteDialog').textContent.includes('QA NCKH active') && document.getElementById('batchDeleteDialog').textContent.includes('đợt nộp báo cáo')`));
+        await faculty.click('[data-batch-delete-cancel]');await faculty.until(`!document.getElementById('batchDeleteDialog').open`);
         assert.ok(await faculty.evaluate(`fetch('/api/batches').then(r=>r.json()).then(rows=>rows.some(row=>row.id===1))`));
     });
     await test('confirm on the real delete button succeeds with a report campaign',async()=>{
-        await faculty.click('.btn-delete-batch[data-id="1"]');await faculty.until(`Swal.isVisible()`);await faculty.click('.swal2-confirm');
-        await faculty.until(`document.querySelector('.swal2-success') && Swal.getTitle().textContent.includes('Đã xóa')`);
+        await faculty.click('.btn-delete-batch[data-id="1"]');await faculty.until(`document.getElementById('batchDeleteDialog').open`);await faculty.click('[data-batch-delete-confirm]');
+        await faculty.until(`document.getElementById('liveToast').classList.contains('show') && !document.getElementById('batchDeleteDialog').open`);
         await faculty.screenshot('batch-delete-success');
-        await faculty.until(`document.readyState==='complete' && !Swal.isVisible() && !document.querySelector('.btn-delete-batch[data-id="1"]')`);
+        await faculty.until(`document.readyState==='complete' && !document.getElementById('batchDeleteDialog').open && !document.querySelector('.btn-delete-batch[data-id="1"]')`);
         const rows=await faculty.evaluate(`fetch('/api/batches').then(r=>r.json())`);
         assert.equal(rows.some(row=>row.id===1),false);assert.equal(rows.some(row=>row.id===2),true);
         assert.equal(await faculty.evaluate(`!!document.querySelector('.btn-delete-batch[data-id="1"]')`),false);
@@ -105,6 +114,9 @@ try{
         assert.equal(await student.evaluate(`location.pathname`),'/student/register');
     });
     await test('deletion pages recorded no runtime or internal HTTP failures',async()=>{assert.deepEqual(ERRORS,[]);assert.deepEqual(NETWORK_ERRORS,[]);});
+}catch(error){
+    RESULTS.push({name:"browser harness completed",status:"FAIL",error:error.message});
+    console.log(JSON.stringify(RESULTS.at(-1)));
 }finally{
     for(const context of contexts)await browser.call('Target.disposeBrowserContext',{browserContextId:context}).catch(()=>{});
     const summary={PASS:RESULTS.filter(row=>row.status==='PASS').length,FAIL:RESULTS.filter(row=>row.status==='FAIL').length};

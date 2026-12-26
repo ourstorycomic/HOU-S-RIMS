@@ -1485,24 +1485,22 @@
                                 </p>
 
                                 <!-- Ô tìm kiếm / gõ trực tiếp tên GVHD -->
-                                <div class="input-group mb-3">
+                                <div class="reg-mentor-search mb-3" id="regMentorSearch">
+                                  <div class="input-group">
                                     <span class="input-group-text bg-white border-end-0 text-muted"><i
                                             class="fa-solid fa-magnifying-glass"></i></span>
-                                    <input type="text" list="regLecturersList" id="regDirectMentorInput"
+                                    <input type="text" id="regDirectMentorInput"
                                         class="form-control bg-white border-start-0"
                                         placeholder="Gõ trực tiếp tên GV hoặc chọn bên dưới..."
-                                        onchange="handleRegDirectMentorInput(this.value)">
-                                    <datalist id="regLecturersList">
-                                        {% if mentors %}
-                                        {% for m in mentors %}
-                                        <option value="{{ m.full_name }}">{{ m.faculty or 'Khoa CNTT' }}</option>
-                                        {% endfor %}
-                                        {% endif %}
-                                    </datalist>
+                                        autocomplete="off" role="combobox" aria-label="Tìm giảng viên hướng dẫn"
+                                        aria-autocomplete="list" aria-expanded="false" aria-controls="regMentorSuggestions">
                                     <button class="btn btn-outline-primary" type="button"
                                         onclick="openMentorPickerModal()" title="Mở danh sách chi tiết">
                                         <i class="fa-solid fa-list-ul"></i>
                                     </button>
+                                  </div>
+                                  <div id="regMentorSuggestions" class="reg-mentor-suggestions" role="listbox"
+                                      aria-label="Giảng viên hướng dẫn" hidden></div>
                                 </div>
 
                                 <!-- Card hiển thị Mentor đã chọn -->
@@ -2475,79 +2473,25 @@
 
     <div id="view-s-calendar" class="fade-in calendar-page {% if current_active_tab != 's-calendar' %}hidden{% endif %}">
         <div class="row g-4 calendar-columns">
-            <div class="col-xl-8 col-lg-7 col-12">
+            <div class="col-xl-9 col-lg-8 col-12">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column calendar-board">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                        <div>
-                            <h5 class="fw-bold mb-1 text-primary"><i class="fa-regular fa-calendar-check me-2"></i> LỊCH TRÌNH NCKH CỦA TÔI</h5>
-                            <small class="text-muted">Theo dõi thời hạn nộp bài, lịch họp với Giảng viên và sự kiện quan trọng</small>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-bold d-flex align-items-center gap-1" onclick="openStudentScheduleModal()">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Đặt lịch họp với GV</span>
-                            </button>
-                            <div class="d-flex align-items-center gap-1 bg-light rounded-pill px-2 py-1 border">
-                                <button class="btn btn-light btn-sm rounded-circle shadow-none p-1" style="width: 28px; height: 28px;" onclick="changeStudentCalMonth(-1)" title="Tháng trước">
-                                    <i class="fa-solid fa-chevron-left text-muted"></i>
-                                </button>
-                                <span class="fw-bold small text-dark px-2 user-select-none" id="studentCalMonthTitle" style="min-width: 130px; text-align: center;">THÁNG 11, 2026</span>
-                                <button class="btn btn-light btn-sm rounded-circle shadow-none p-1" style="width: 28px; height: 28px;" onclick="changeStudentCalMonth(1)" title="Tháng sau">
-                                    <i class="fa-solid fa-chevron-right text-muted"></i>
-                                </button>
-                            </div>
-                            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold" onclick="goToStudentCalToday()" title="Quay lại tháng hiện tại">
-                                Hôm nay
-                            </button>
-                        </div>
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+                        <h5 class="fw-bold mb-0 text-primary"><i class="fa-regular fa-calendar-check me-2"></i> LỊCH TRÌNH &amp; SỰ KIỆN</h5>
+                        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-bold" onclick="openStudentScheduleModal()">
+                            <i class="fa-solid fa-plus me-1"></i> Đặt lịch họp với GV
+                        </button>
                     </div>
-
-                    <!-- Legend Chú thích màu sắc -->
-                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3 p-2 px-3 bg-light rounded-3 small">
-                        <span class="text-muted fw-bold" style="font-size: 11px;">CHÚ THÍCH:</span>
-                        <span class="d-inline-flex align-items-center gap-1 text-danger fw-semibold" style="font-size: 12px;">
-                            <span class="badge bg-danger rounded-circle p-1" style="width: 8px; height: 8px;"></span> Deadline / Cột mốc NCKH
-                        </span>
-                        <span class="d-inline-flex align-items-center gap-1 text-success fw-semibold" style="font-size: 12px;">
-                            <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span> Lịch họp đã duyệt
-                        </span>
-                        <span class="d-inline-flex align-items-center gap-1 text-warning fw-semibold" style="font-size: 12px;">
-                            <span class="badge bg-warning rounded-circle p-1" style="width: 8px; height: 8px;"></span> Lịch hẹn chờ duyệt
-                        </span>
-                        <span class="ms-auto text-muted fst-italic d-none d-md-inline" style="font-size: 11px;">
-                            <i class="fa-solid fa-hand-pointer me-1"></i> Bấm vào ngày để đặt lịch hẹn
-                        </span>
-                    </div>
-
-                    <!-- Bảng Calendar Grid -->
-                    <div class="table-responsive flex-grow-1 calendar-grid-scroll">
-                        <table class="table table-bordered align-top mb-0" id="studentCalendarTable" style="min-height: 480px; table-layout: fixed;">
-                            <thead class="text-muted small text-uppercase text-center bg-light border-0">
-                                <tr>
-                                    <th class="border-0 fw-bold py-2" style="width: 14.28%;">T2</th>
-                                    <th class="border-0 fw-bold py-2" style="width: 14.28%;">T3</th>
-                                    <th class="border-0 fw-bold py-2" style="width: 14.28%;">T4</th>
-                                    <th class="border-0 fw-bold py-2" style="width: 14.28%;">T5</th>
-                                    <th class="border-0 fw-bold py-2" style="width: 14.28%;">T6</th>
-                                    <th class="border-0 fw-bold py-2" style="width: 14.28%;">T7</th>
-                                    <th class="border-0 fw-bold py-2 text-danger" style="width: 14.28%;">CN</th>
-                                </tr>
-                            </thead>
-                            <tbody id="studentCalGridBody" class="small fw-semibold">
-                                <!-- Được tạo động bởi renderStudentCalendar() -->
-                            </tbody>
-                        </table>
-                    </div>
+                    <div id="studentCalendar"></div>
                 </div>
             </div>
 
-            <div class="col-xl-4 col-lg-5 col-12 d-flex flex-column gap-3 calendar-aside">
+            <div class="col-xl-3 col-lg-4 col-12 d-flex flex-column gap-3 calendar-aside">
                 <!-- Card Thông báo mới (Real) -->
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h6 class="fw-bold mb-0 text-dark">
                             <button type="button" class="calendar-notifications-toggle" data-bs-toggle="collapse" data-bs-target="#studentCalNotificationsBody" aria-expanded="true" aria-controls="studentCalNotificationsBody">
-                                Thông báo mới
+                                Thông báo
                                 {% if notifications %}<span class="badge bg-danger rounded-pill ms-1">{{ notifications|length }}</span>{% endif %}
                                 <span class="calendar-collapse-chevron" aria-hidden="true">⌄</span>
                             </button>
@@ -2556,7 +2500,7 @@
                     </div>
 
                     <div id="studentCalNotificationsBody" class="collapse show">
-                    <div class="d-flex flex-column gap-2 calendar-notifications-list" id="studentCalNotifsList">
+                    <div class="calendar-notifications-list" id="studentCalNotifsList" tabindex="0" role="region" aria-label="Thông báo lịch và sự kiện">
                         {% if notifications %}
                             {% include 'components/notification_cards.html' %}
                         {% else %}
@@ -3065,6 +3009,8 @@
 {% endblock %}
 
 {% block extra_js %}
+<script defer src="{{ url_for('static', filename='assets/js/mentor_search.js') }}?v=20261226.10"></script>
+<script src="{{ url_for('static', filename='assets/js/research_calendar.js') }}?v=20261226.10"></script>
 <script>
     // TOPIC REGISTRATION JAVASCRIPT LOGIC
     window.currentGroupId = {{ current_group.id if current_group else 0 }};
@@ -3551,17 +3497,8 @@
             `;
         }).join('');
 
-        // Cập nhật cả datalist tìm kiếm nhanh giảng viên
-        const datalist = document.getElementById('regLecturersList');
-        if (datalist) {
-            datalist.innerHTML = '';
-            scoredMentors.forEach(item => {
-                const opt = document.createElement('option');
-                opt.value = item.mentor.name;
-                opt.textContent = `${item.tag} - ${item.mentor.faculty || 'Khoa CNTT'}`;
-                datalist.appendChild(opt);
-            });
-        }
+        window.regRankedMentors = scoredMentors;
+        window.RegistrationMentorSearch?.refresh();
     };
 
     window.setRegisterFaculty = function (facultyName) {
@@ -3608,6 +3545,7 @@
     };
 
     window.renderRegSelectedMentor = function () {
+        window.RegistrationMentorSearch?.close();
         const noCard = document.getElementById('regNoMentorCard');
         const selCard = document.getElementById('regSelectedMentorCard');
         const input = document.getElementById('regDirectMentorInput');
@@ -5744,13 +5682,12 @@
     };
 
     window.changeStudentCalMonth = function(offset) {
-        window.studentCalCurrentDate.setMonth(window.studentCalCurrentDate.getMonth() + offset);
-        window.renderStudentCalendar();
+        const calendar = window.studentCalendarWidget;
+        if (calendar) offset > 0 ? calendar.next() : calendar.prev();
     };
 
     window.goToStudentCalToday = function() {
-        window.studentCalCurrentDate = new Date();
-        window.renderStudentCalendar();
+        window.studentCalendarWidget?.today();
     };
 
     function formatCalDateStr(d) {
@@ -5760,139 +5697,36 @@
         return `${y}-${m}-${day}`;
     }
 
-    window.renderStudentCalendar = function() {
-        const tbody = document.getElementById('studentCalGridBody');
-        const titleEl = document.getElementById('studentCalMonthTitle');
-        if (!tbody || !titleEl) return;
-
-        const cur = window.studentCalCurrentDate;
-        const year = cur.getFullYear();
-        const month = cur.getMonth(); // 0..11
-
-        titleEl.textContent = `THÁNG ${String(month + 1).padStart(2, '0')}, ${year}`;
-
-        const todayStr = formatCalDateStr(new Date());
-
-        // Ngày 1 của tháng hiện tại
-        const firstDay = new Date(year, month, 1);
-        // Thứ trong tuần của ngày 1 (T2=0, T3=1, ..., CN=6)
-        let startDayOfWeek = (firstDay.getDay() + 6) % 7;
-
-        // Tổng số ngày của tháng hiện tại
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        // Tổng số ngày của tháng trước
-        const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-        let html = '';
-        let dayCount = 1;
-        let nextMonthDay = 1;
-
-        // 6 tuần tối đa
-        for (let r = 0; r < 6; r++) {
-            let rowHtml = '<tr>';
-            let rowHasCurrentMonthDays = false;
-
-            for (let c = 0; c < 7; c++) {
-                let cellDateStr = '';
-                let dayNum = 0;
-                let isCurrentMonth = false;
-                let isToday = false;
-
-                if (r === 0 && c < startDayOfWeek) {
-                    // Ngày tháng trước
-                    dayNum = daysInPrevMonth - (startDayOfWeek - 1 - c);
-                    const prevM = month === 0 ? 11 : month - 1;
-                    const prevY = month === 0 ? year - 1 : year;
-                    cellDateStr = formatCalDateStr(new Date(prevY, prevM, dayNum));
-                } else if (dayCount > daysInMonth) {
-                    // Ngày tháng sau
-                    dayNum = nextMonthDay++;
-                    const nextM = month === 11 ? 0 : month + 1;
-                    const nextY = month === 11 ? year + 1 : year;
-                    cellDateStr = formatCalDateStr(new Date(nextY, nextM, dayNum));
-                } else {
-                    // Ngày trong tháng hiện tại
-                    dayNum = dayCount++;
-                    isCurrentMonth = true;
-                    rowHasCurrentMonthDays = true;
-                    cellDateStr = formatCalDateStr(new Date(year, month, dayNum));
-                    if (cellDateStr === todayStr) {
-                        isToday = true;
-                    }
-                }
-
-                // Tìm sự kiện trên ngày này
-                const dayEvents = (window.studentCalEvents || []).filter(ev => {
-                    if (!ev.start) return false;
-                    return ev.start.substring(0, 10) === cellDateStr;
-                });
-
-                // Cell background & text style
-                const cellClass = isCurrentMonth ? (isToday ? 'bg-primary-subtle bg-opacity-25' : '') : 'bg-light text-muted opacity-50';
-                const circleClass = isToday ? 'calendar-day-circle active' : 'calendar-day-circle';
-
-                rowHtml += `<td class="${cellClass} align-top p-2 position-relative" style="height: 95px; cursor: pointer; transition: background 0.15s;" onclick="handleStudentCalCellClick(${uiArgument(cellDateStr)}, event)">`;
-                rowHtml += `<div class="d-flex justify-content-between align-items-center mb-1">`;
-                rowHtml += `<span class="${circleClass}" style="font-size: 13px;">${dayNum}</span>`;
-                if (dayEvents.length > 0) {
-                    rowHtml += `<span class="badge rounded-pill bg-light text-dark border" style="font-size: 9px;">${dayEvents.length}</span>`;
-                }
-                rowHtml += `</div>`;
-
-                // Render tags sự kiện (tối đa 2 thẻ, còn lại hiển thị +X)
-                const maxVisible = 2;
-                dayEvents.slice(0, maxVisible).forEach(ev => {
-                    let badgeClass = 'bg-primary-subtle text-primary border border-primary-subtle';
-                    let iconHtml = '<i class="fa-regular fa-clock me-1"></i>';
-                    let statusLabel = '';
-
-                    if (ev.status === 'milestone') {
-                        badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
-                        iconHtml = '<i class="fa-solid fa-flag me-1"></i>';
-                    } else if (ev.status === 'approved') {
-                        badgeClass = 'bg-success-subtle text-success border border-success-subtle';
-                        iconHtml = '<i class="fa-solid fa-check-circle me-1"></i>';
-                    } else if (ev.status === 'pending') {
-                        const isLecturerMeeting = (ev.organizer_id && window.currentUserId && ev.organizer_id !== window.currentUserId);
-                        if (isLecturerMeeting) {
-                            badgeClass = 'bg-primary-subtle text-primary border border-primary fw-bold';
-                            iconHtml = '<i class="fa-solid fa-envelope-open-text me-1"></i>';
-                            statusLabel = ' (GV hẹn)';
-                        } else {
-                            badgeClass = 'bg-warning-subtle text-dark border border-warning-subtle';
-                            iconHtml = '<i class="fa-regular fa-hourglass-half me-1"></i>';
-                            statusLabel = ' (Chờ GV duyệt)';
-                        }
-                    } else if (ev.status === 'rejected') {
-                        badgeClass = 'bg-secondary-subtle text-muted text-decoration-line-through';
-                        iconHtml = '<i class="fa-solid fa-ban me-1"></i>';
-                        statusLabel = ' (Từ chối)';
-                    }
-
-                    const evTitle = (ev.title || 'Sự kiện') + statusLabel;
-                    const safeTitle = evTitle.replace(/"/g, '&quot;');
-                    const evId = String(ev.id);
-
-                    rowHtml += `<div class="calendar-event-tag ${badgeClass} text-truncate" title="${safeTitle}" onclick="openStudentEventDetail(${uiArgument(evId)}, event)">`;
-                    rowHtml += `${iconHtml}<span>${uiText(evTitle)}</span>`;
-                    rowHtml += `</div>`;
-                });
-
-                if (dayEvents.length > maxVisible) {
-                    const moreCount = dayEvents.length - maxVisible;
-                    rowHtml += `<button type="button" class="btn btn-link btn-sm p-0 w-100" data-day="${cellDateStr}" onclick="showStudentDayEvents(this.dataset.day,event)">+${moreCount} sự kiện khác</button>`;
-                }
-
-                rowHtml += `</td>`;
-            }
-
-            rowHtml += '</tr>';
-            if (rowHasCurrentMonthDays || r < 4) {
-                html += rowHtml;
-            }
+    window.renderStudentCalendar = async function() {
+        const element = document.getElementById('studentCalendar');
+        if (!element || typeof window.createResearchCalendar !== 'function') return;
+        try {
+            await window.loadResearchCalendar();
+        } catch(error) {
+            element.replaceChildren();
+            const retry = document.createElement('button');
+            retry.type = 'button'; retry.className = 'btn btn-outline-primary my-3';
+            retry.textContent = error.message + ' Tải lại'; retry.onclick = window.renderStudentCalendar;
+            element.append(retry); return;
         }
-
-        tbody.innerHTML = html;
+        if (!window.studentCalendarWidget) {
+            element.replaceChildren();
+            window.studentCalendarWidget = createResearchCalendar(element, {
+                datesSet(info) { window.studentCalCurrentDate = info.view.calendar.getDate(); },
+                dateClick(info) { window.openStudentScheduleModal(info.dateStr.slice(0,10)); },
+                eventClick(info) { window.openStudentEventDetail(info.event.id, info.jsEvent); },
+                moreLinkClick(info) {
+                    setTimeout(() => window.showStudentDayEvents(formatCalDateStr(info.date)), 0);
+                    return 'dayGridMonth';
+                }
+            });
+        }
+        const calendar = window.studentCalendarWidget;
+        calendar.batchRendering(() => {
+            calendar.removeAllEventSources();
+            calendar.addEventSource(window.studentCalEvents || []);
+        });
+        calendar.updateSize();
     };
 
     window.showStudentDayEvents = function(day,event) {
