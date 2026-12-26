@@ -138,6 +138,11 @@ try{
         await leader.until(`document.querySelector('#topicInvitationHistory [data-invitation-student-id="100"]')?.textContent.includes('Đang chờ')`);
         assert.ok(await leader.evaluate(`document.getElementById('topicMembersCountBadge').textContent.includes('2/5')`));
     });
+
+    await test('long invitation history is paginated without hiding its total',async()=>{
+        const result=await leader.evaluate(`(()=>{const box=document.createElement('details');box.innerHTML='<summary>Lịch sử (<span data-invitation-count></span>)</summary><div data-invitation-items></div>';document.body.append(box);const rows=Array.from({length:13},(_,i)=>({id:1000+i,full_name:'QA recipient '+i,student_id:'QA'+i,status:'rejected'}));GroupRoster.renderHistory(box,rows,()=>{});const first=box.querySelectorAll('[data-invitation-student-id]').length,total=box.querySelector('[data-invitation-count]').textContent;box.querySelector('[data-invitation-pages] .pagination-controls button:last-child').click();const next=box.querySelectorAll('[data-invitation-student-id]').length;box.remove();return {first,total,next};})()`);
+        assert.deepEqual(result,{first:10,total:'13',next:3});
+    });
     await test('no runtime or unexpected HTTP failures in invitation flows',async()=>{assert.deepEqual(ERRORS,[]);assert.deepEqual(NETWORK_ERRORS,[]);});
 }finally{
     for(const context of contexts)await browser.call('Target.disposeBrowserContext',{browserContextId:context}).catch(()=>{});
