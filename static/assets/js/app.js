@@ -1467,40 +1467,53 @@ async function submitEditBatch() {
     }
 }
 
-async function deleteBatch(id, name) {
-    const result = await Swal.fire({
-        title: 'Xác nhận xóa đợt?',
-        text: `Xóa vĩnh viễn đợt NCKH "${name}" cùng nhóm, đề tài, lịch họp, đợt nộp báo cáo và hồ sơ liên quan thuộc đợt này? Thao tác không thể hoàn tác.`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> Xóa vĩnh viễn',
-        cancelButtonText: 'Hủy bỏ'
+const pendingBatchDeletes=new Set();
+function reconcileBatchCards(ids) {
+    if(!Array.isArray(ids))return;
+    const visible=new Set(ids.map(Number));
+    document.querySelectorAll('[data-batch-card]').forEach(card=>{
+        if(!visible.has(Number(card.dataset.batchCard)))card.remove();
     });
-
-    if (result.isConfirmed) {
-        try {
-            const res = await fetch(`/api/batches/${id}`, { method: 'DELETE' });
-            const data = await res.json();
-            if (res.ok) {
-                sessionStorage.setItem('active_admin_tab', 'batches');
-                window.location.hash = '#batches';
-                await Swal.fire({
-                    icon: 'success',
-                    title: 'Đã xóa!',
-                    text: data.message || 'Đợt NCKH đã được xóa thành công.',
-                    timer: 1800,
-                    showConfirmButton: false
-                });
-                location.reload();
-            } else {
-                Swal.fire('Lỗi', data.error || 'Có lỗi xảy ra', 'error');
+    document.querySelectorAll('[data-batch-list]').forEach(list=>{
+        const empty=list.querySelector('[data-batch-empty]');
+        if(list.querySelector('[data-batch-card]')){empty?.remove();return;}
+        if(!empty){const message=document.createElement('div');message.className='col-12 text-center text-muted py-5';message.dataset.batchEmpty='';message.textContent='Chưa có đợt NCKH nào được khởi tạo';list.append(message);}
+    });
+}
+async function deleteBatch(id, name) {
+    id=Number(id);if(!Number.isInteger(id)||id<1||pendingBatchDeletes.has(id))return;
+    pendingBatchDeletes.add(id);
+    const controls=Array.from(document.querySelectorAll('.btn-delete-batch,.btn-edit-batch')).filter(button=>Number(button.dataset.id)===id);
+    const disabled=controls.map(button=>button.disabled);controls.forEach(button=>{button.disabled=true;});
+    try {
+        const result=await Swal.fire({
+            title:'Xác nhận xóa đợt?',
+            text:`Xóa vĩnh viễn đợt NCKH "${name}" cùng nhóm, đề tài, lịch họp, đợt nộp báo cáo và hồ sơ liên quan thuộc đợt này? Thao tác không thể hoàn tác.`,
+            icon:'warning',showCancelButton:true,confirmButtonColor:'#d33',cancelButtonColor:'#6c757d',
+            confirmButtonText:'Xóa vĩnh viễn',cancelButtonText:'Hủy bỏ',showLoaderOnConfirm:true,
+            allowOutsideClick:()=>!Swal.isLoading(),allowEscapeKey:()=>!Swal.isLoading(),
+            preConfirm:async()=>{
+                try {
+                    const response=await fetch(`/api/batches/${id}`,{method:'DELETE'});
+                    const data=await response.json().catch(()=>({}));
+                    if(!response.ok){
+                        if(response.status===404){
+                            const latest=await fetch('/api/batches',{cache:'no-store'});
+                            const rows=latest.ok?await latest.json():null;
+                            if(Array.isArray(rows)&&!rows.some(row=>Number(row.id)===id))return {already_deleted:true,message:'Đợt NCKH này đã được xóa. Danh sách đã được cập nhật.'};
+                        }
+                        throw new Error(data.error || 'Chưa thể xóa đợt. Vui lòng thử lại.');
+                    }
+                    return data;
+                }catch(error){Swal.showValidationMessage(error.message || 'Không thể kết nối đến máy chủ.');return false;}
             }
-        } catch(e) {
-            Swal.fire('Lỗi', 'Không thể kết nối đến máy chủ', 'error');
-        }
-    }
+        });
+        if(!result.isConfirmed)return;
+        document.querySelectorAll('[data-batch-card]').forEach(card=>{if(Number(card.dataset.batchCard)===id)card.remove();});
+        reconcileBatchCards(Array.from(document.querySelectorAll('[data-batch-card]'),card=>Number(card.dataset.batchCard)));
+        await Swal.fire({icon:'success',title:result.value.already_deleted?'Đã cập nhật danh sách':'Đã xóa!',text:result.value.message || 'Đợt NCKH đã được xóa thành công.',timer:1800,showConfirmButton:false});
+        window.syncNotificationsLive?.(true);
+    }finally{pendingBatchDeletes.delete(id);controls.forEach((button,index)=>{button.disabled=disabled[index];});}
 }
 window.deleteBatch = deleteBatch;
 
@@ -1516,11 +1529,14 @@ let notificationSyncPending=false;
 async function syncNotificationsLive(immediate = false) {
     if(notificationSyncPending || (document.hidden && !immediate))return;
     notificationSyncPending=true;
+    const notificationRevision=window._notificationRevision || 0;
     try {
         const res = await fetch('/api/notifications/sync');
         if (!res.ok) return;
         const data = await res.json();
         window.applyRegistrationContext?.(data.registration_context);
+        reconcileBatchCards(data.batch_ids);
+        const useNotifications=notificationRevision===(window._notificationRevision || 0) && !window.Communications?.isClearing?.();
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
         const chatList=document.querySelector('.chat-workspace:not(.is-conversation-open)');
         if(chatList && !chatList.closest('.hidden'))window.fetchPrivateConversations?.();
@@ -1531,13 +1547,13 @@ async function syncNotificationsLive(immediate = false) {
         
         // 1. Update bell badge counter
         const totalBadge = data.total_badge_count || 0;
-        document.querySelectorAll('#notifBellBadge, .notif-badge, [data-notif-count]').forEach(el => {
+        if(useNotifications)document.querySelectorAll('#notifBellBadge, .notif-badge, [data-notif-count]').forEach(el => {
             el.textContent = totalBadge;
             el.style.display = totalBadge > 0 ? '' : 'none';
         });
 
         // 2. Cập nhật cache thông báo toàn cục (không tự ý bắn toast đè mất modal của người dùng)
-        if (data.notifications && data.notifications.length > 0) {
+        if (useNotifications && data.notifications && data.notifications.length > 0) {
             window._allNotifications = window._allNotifications || {};
             data.notifications.forEach(n => {
                 window._allNotifications[n.id] = n.content;
@@ -1549,7 +1565,7 @@ async function syncNotificationsLive(immediate = false) {
         window._notifInitDone = true;
 
         // One renderer keeps dropdown, inbox and read state consistent.
-        if(window.Communications) window.Communications.update(data);
+        if(useNotifications && window.Communications) window.Communications.update(data);
 
         // 4. Live update group member statuses on the leader's screen
         if (data.group_data && data.group_data.members) {
@@ -1612,6 +1628,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+window.addEventListener('pageshow',event=>{if(event.persisted)syncNotificationsLive(true);});
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         syncNotificationsLive(true);

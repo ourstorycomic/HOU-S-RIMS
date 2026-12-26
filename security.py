@@ -205,6 +205,6 @@ def install_security(app):
     def response_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'same-origin'
-        if request.path.startswith('/api/') or request.path.startswith('/static/uploads/'):
+        if request.path.startswith('/api/') or request.path.startswith('/static/uploads/') or (session.get('user_id') and response.mimetype=='text/html'):
             response.headers['Cache-Control'] = 'no-store'
         return response

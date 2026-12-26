@@ -100,6 +100,15 @@ def delete_read_notifications():
     db.session.commit()
     return jsonify({'message': 'Deleted read notifications'}), 200
 
+
+@notifications_bp.delete('')
+def delete_all_notifications():
+    user_id=session.get('user_id')
+    if not user_id:return jsonify(error='Unauthorized'),401
+    deleted=Notification.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.session.commit()
+    return jsonify(message='Đã xóa tất cả thư thông báo của bạn.',deleted_count=deleted),200
+
 @notifications_bp.route('/sync', methods=['GET'])
 def sync_notifications():
     """
@@ -113,6 +122,7 @@ def sync_notifications():
     
     current_u = User.query.get(user_id)
     user_role = (current_u.role if current_u else '').lower()
+    batch_ids=[row[0] for row in db.session.query(Batch.id).all()] if user_role in ('faculty','admin') else None
     
     # 1. Notifications
     notifs = Notification.query.filter_by(user_id=user_id).order_by(
@@ -258,7 +268,7 @@ def sync_notifications():
         
         sub_count = Submission.query.count()
         topic_count = Topic.query.count()
-        batch_count = Batch.query.count()
+        batch_count = len(batch_ids) if batch_ids is not None else Batch.query.count()
         approved_sub_count = Submission.query.filter_by(status='approved').count()
         
         import json
@@ -285,6 +295,7 @@ def sync_notifications():
     private_unread=Message.query.filter(Message.group_id.is_(None),Message.receiver_id==user_id,Message.is_read.is_(False)).count()
     return jsonify({
         'total_badge_count': total_badge_count,
+        'batch_ids':batch_ids,
         'registration_context':{**__import__('business_rules').registration_context(active_batch),'group_id':led_group.id if led_group else None},
         'unread_notifs_count': unread_notifs_count,
         'pending_invitations_count': pending_inv_count,

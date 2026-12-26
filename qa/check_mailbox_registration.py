@@ -115,6 +115,35 @@ def current_group_remains_authoritative():
     assert sync.json['registration_context']['group_id']==1
 
 
+def delete_all_mail_is_private_and_complete():
+    from models import SubmissionRoundNotice
+    for uid in (1,2,10,20):
+        for index in range(35):db.session.add(Notification(user_id=uid,content=f'QA mailbox {uid} {index}',is_read=index%2==0))
+    private=Message(sender_id=1,receiver_id=2,content='QA private chat retained')
+    db.session.add(private);db.session.commit()
+    groups=GroupMember.query.count();messages=Message.query.count()
+    expect(req(client(),'DELETE','/api/notifications'),[401])
+    for uid in (1,2,10,20):
+        c=client(uid);before=Notification.query.count();owned=Notification.query.filter_by(user_id=uid).count()
+        result=req(c,'DELETE','/api/notifications');expect(result,[200])
+        assert result.json['deleted_count']==owned
+        assert Notification.query.count()==before-owned and Notification.query.filter_by(user_id=uid).count()==0
+        assert not req(c,'GET','/api/notifications/view').json['entries']
+        sync=req(c,'GET','/api/notifications/sync');expect(sync,[200])
+        assert sync.json['unread_notifs_count']==0 and not sync.json['notifications']
+        result=req(c,'DELETE','/api/notifications');expect(result,[200]);assert result.json['deleted_count']==0
+    assert GroupMember.query.count()==groups and Message.query.count()==messages
+
+
+def delete_all_leaves_invitation_actions():
+    c=client(4);before=req(c,'GET','/api/notifications/sync').json
+    assert before['pending_invitations_count']==1
+    db.session.add(Notification(user_id=4,content='QA group invitation notice'));db.session.commit()
+    expect(req(c,'DELETE','/api/notifications'),[200])
+    after=req(c,'GET','/api/notifications/sync').json
+    assert after['invitations']==before['invitations'] and after['total_badge_count']==1
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
@@ -126,7 +155,9 @@ if __name__=='__main__':
             ('new batch starts without old roster',new_batch_does_not_reuse_roster),
             ('future and expired batches hide registration',future_and_expired_batches),
             ('deleted batch cannot accept stale registration',deleted_batch_blocks_registration),
-            ('current group remains authoritative',current_group_remains_authoritative)]:case(name,fn)
+            ('current group remains authoritative',current_group_remains_authoritative),
+            ('clear all mail respects owner and preserves chat and groups',delete_all_mail_is_private_and_complete),
+            ('clear all mail preserves pending invitation actions',delete_all_leaves_invitation_actions)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str))
     raise SystemExit(bool(failures))

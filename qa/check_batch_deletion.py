@@ -70,7 +70,7 @@ def delete_all_linked_data():
     assert slot.status=='open' and all(getattr(slot,key) is None for key in ('group_id','booked_by_id','booked_at','meeting_id'))
     assert User.query.count()==users_before and Rubric.query.count()==rubrics_before
     assert AuditEvent.query.filter_by(action='delete_batch',entity_id='1').count()==1
-    expect(remove(),[404])
+    repeated=remove();expect(repeated,[200]);assert repeated.json['already_deleted']
 
 
 def preserve_other_batch_and_mail():
@@ -143,6 +143,22 @@ def direct_topic_cleanup_with_report_links():
     assert SubmissionFile.query.count()==0
 
 
+def repeated_delete_and_stale_pages():
+    page=client(20).get('/faculty/batches')
+    assert page.status_code==200 and 'no-store' in page.headers['Cache-Control']
+    assert 'data-batch-card="1"' in page.text
+    full_dependencies()
+    expect(remove(),[200]);audits=AuditEvent.query.filter_by(action='delete_batch').count()
+    for uid in (20,21):
+        response=remove(1,uid);expect(response,[200])
+        assert response.json['already_deleted'] and response.json['deleted_id']==1
+    assert AuditEvent.query.filter_by(action='delete_batch').count()==audits
+    assert db.session.get(Batch,2) is not None
+    sync=req(client(20),'GET','/api/notifications/sync');expect(sync,[200])
+    assert sync.json['batch_ids']==[2]
+    for uid in (None,1,10):expect(remove(1,uid),[401 if uid is None else 403])
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
@@ -151,7 +167,8 @@ if __name__=='__main__':
             ('all report and legacy dependencies',delete_all_linked_data),
             ('other batch and private data preserved',preserve_other_batch_and_mail),
             ('atomic rollback and retry',rollback_every_related_change),
-            ('shared topic cleanup with report links',direct_topic_cleanup_with_report_links)]:case(name,fn)
+            ('shared topic cleanup with report links',direct_topic_cleanup_with_report_links),
+            ('repeated deletion and stale-page synchronization',repeated_delete_and_stale_pages)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps({'checks':len(RESULTS),'requests':len(REQUESTS),'failures':failures},ensure_ascii=False,default=str))
     raise SystemExit(bool(failures))

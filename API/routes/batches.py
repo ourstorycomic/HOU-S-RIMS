@@ -362,7 +362,10 @@ def cascade_delete_batch_data(batch_id):
 
 @batches_bp.route('/<int:batch_id>', methods=['DELETE'])
 def delete_batch(batch_id):
-    batch = Batch.query.filter_by(id=batch_id).with_for_update().first_or_404()
+    batch = Batch.query.filter_by(id=batch_id).with_for_update().first()
+    if batch is None:
+        return jsonify(message='Đợt NCKH này đã được xóa. Danh sách đã được cập nhật.',
+                       deleted_id=batch_id,already_deleted=True),200
     try:
         batch_name = batch.name
         with db.session.no_autoflush:
