@@ -1079,7 +1079,6 @@
                                     <tr class="text-secondary small fw-bold">
                                         <th>THÀNH VIÊN</th>
                                         <th>MSSV</th>
-                                        <th>KHOA</th>
                                         <th>VAI TRÒ</th>
                                         <th>TRẠNG THÁI</th>
                                     </tr>
@@ -1108,7 +1107,6 @@
                                                 </div>
                                             </td>
                                             <td class="small font-monospace fw-semibold">{{ m.student.student_id or m.student.username if m.student else '-' }}</td>
-                                            <td class="small text-muted">{{ m.student.faculty if m.student else 'Khoa CNTT' }}</td>
                                             <td>
                                                 {% if is_lead %}
                                                 <span class="badge bg-primary text-white rounded-pill px-2.5 py-1 small">Trưởng nhóm</span>
@@ -1453,18 +1451,17 @@
 
                                 <!-- Bảng danh sách thành viên -->
                                 <div class="table-responsive flex-grow-1 bg-white rounded-3 border p-2">
-                                    <table class="table table-hover align-middle mb-0">
+                                    <table class="table table-hover align-middle mb-0 registration-members-table">
                                         <thead class="table-light text-muted small">
                                             <tr>
                                                 <th>THÀNH VIÊN</th>
                                                 <th>MSSV</th>
-                                                <th>KHOA</th>
                                                 <th>TRẠNG THÁI</th>
                                                 <th class="text-end">THAO TÁC</th>
                                             </tr>
                                         </thead>
                                         <tbody id="regMembersTableBody">
-                                            <tr id="reg-leader-row">
+                                            <tr id="reg-leader-row" data-member-student-id="{{ current_user.id if current_user else 0 }}">
                                                 <td>
                                                     <div class="d-flex align-items-center gap-2">
                                                         <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold small"
@@ -1489,9 +1486,7 @@
                                                     if current_user and current_user.student_id else
                                                     (current_user.username if current_user else (session.get('username')
                                                     or '-')) }}</td>
-                                                <td class="small text-muted">{{ current_user.faculty if current_user and
-                                                    current_user.faculty else 'Khoa CNTT' }}</td>
-                                                <td>
+                                                <td data-member-status>
                                                     <span
                                                         class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 small">Trưởng
                                                         nhóm</span>
@@ -1503,7 +1498,7 @@
                                             {% if current_group and current_group.members %}
                                                 {% for m in current_group.members %}
                                                     {% if m.student_id != current_group.leader_id and m.student %}
-                                                    <tr id="reg-member-row-{{ m.student.id }}">
+                                                    <tr id="reg-member-row-{{ m.student.id }}" data-member-student-id="{{ m.student.id }}">
                                                         <td>
                                                             <div class="d-flex align-items-center gap-2">
                                                                 <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center small"
@@ -1517,8 +1512,7 @@
                                                             </div>
                                                         </td>
                                                         <td class="small font-monospace fw-semibold">{{ m.student.student_id or m.student.username or '-' }}</td>
-                                                        <td class="small text-muted">{{ m.student.faculty or 'Khoa CNTT' }}</td>
-                                                        <td>
+                                                        <td data-member-status>
                                                             {% if m.status in ['joined', 'accepted'] %}
                                                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small">
                                                                 <i class="fa-solid fa-circle-check me-1"></i> Đã tham gia
@@ -4062,7 +4056,7 @@
         if (!tbody) return;
 
         const leaderHtml = `
-                <tr id="reg-leader-row">
+                <tr id="reg-leader-row" data-member-student-id="{{ current_user.id if current_user else 0 }}">
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold small"
@@ -4077,8 +4071,7 @@
                         </div>
                     </td>
                     <td class="small font-monospace fw-semibold">{{ current_user.student_id if current_user and current_user.student_id else (current_user.username if current_user else (session.get('username') or '-')) }}</td>
-                    <td class="small text-muted">{{ current_user.faculty if current_user and current_user.faculty else 'Khoa CNTT' }}</td>
-                    <td>
+                    <td data-member-status>
                         <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 small">Trưởng nhóm</span>
                     </td>
                     <td class="text-end">
@@ -4094,7 +4087,7 @@
                 : `<span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-clock me-1"></i> Chờ xác nhận</span>`;
 
             return `
-                <tr id="reg-member-row-${m.id}">
+                <tr id="reg-member-row-${m.id}" data-member-student-id="${Number(m.id)}">
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center small"
@@ -4108,8 +4101,7 @@
                         </div>
                     </td>
                     <td class="small font-monospace fw-semibold">${uiText(m.student_id || '-')}</td>
-                    <td class="small text-muted">${uiText(m.faculty || 'Khoa CNTT')}</td>
-                    <td>${statusBadge}</td>
+                    <td data-member-status>${statusBadge}</td>
                     <td class="text-end">
                         <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle"
                             data-member-id="${m.id}"

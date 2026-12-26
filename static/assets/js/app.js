@@ -83,18 +83,7 @@ async function handleGroupInvitation(groupId, action) {
         const data = await resp.json().catch(() => ({}));
         if (resp.ok) {
             const msg = isAcc ? 'Đã tham gia nhóm nghiên cứu thành công.' : 'Đã từ chối lời mời tham gia nhóm.';
-            if (typeof Swal !== 'undefined') {
-                Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true
-                }).fire({
-                    icon: isAcc ? 'success' : 'info',
-                    title: msg
-                });
-            }
+            window.showToast?.(msg,isAcc?'success':'info');
             // Trigger immediate sync across all badge counters and lists
             if (typeof syncNotificationsLive === 'function') {
                 syncNotificationsLive(true);
@@ -1582,12 +1571,9 @@ async function syncNotificationsLive(immediate = false) {
                 if(directory && !directory.classList.contains('hidden'))window.filterStudentMembers?.();
             }
             data.group_data.members.forEach(member => {
-                const row = document.getElementById(`reg-member-row-${uiText(member.student_id)}`) ||
-                            Array.from(document.querySelectorAll('#regMembersTableBody tr')).find(r => 
-                                r.textContent.includes(member.code) || r.textContent.includes(member.name)
-                            );
+                const row=document.querySelector(`#regMembersTableBody [data-member-student-id="${Number(member.student_id)}"]`);
                 if (row) {
-                    const statusTd = row.children[3] || row.querySelector('td:nth-child(4)');
+                    const statusTd=row.querySelector('[data-member-status]');
                     if (statusTd) {
                         const isAccepted = member.status === 'accepted' || member.status === 'joined';
                         if(Number(member.student_id)===Number(data.group_data.leader_id)) {
@@ -1705,7 +1691,7 @@ window.showGroupMembersModal = async function(groupId) {
         
         let membersRows = '';
         if (members.length === 0) {
-            membersRows = `<tr><td colspan="5" class="text-center text-muted py-3">Chưa có thành viên nào khác.</td></tr>`;
+            membersRows = `<tr><td colspan="4" class="text-center text-muted py-3">Chưa có thành viên nào khác.</td></tr>`;
         } else {
             members.forEach((m) => {
                 const isLeader = (m.user_id === group.leader_id);
@@ -1741,7 +1727,6 @@ window.showGroupMembersModal = async function(groupId) {
                             </div>
                         </td>
                         <td class="font-monospace small fw-semibold text-secondary">${uiText(m.student_id || '-')}</td>
-                        <td class="small text-muted">${uiText(m.faculty || '-')}</td>
                         <td class="text-center">${roleBadge}</td>
                         <td class="text-end">${statusBadge}</td>
                     </tr>
@@ -1776,7 +1761,6 @@ window.showGroupMembersModal = async function(groupId) {
                         <tr>
                             <th>HỌ & TÊN</th>
                             <th>MSSV</th>
-                            <th>KHOA</th>
                             <th class="text-center">VAI TRÒ</th>
                             <th class="text-end">TRẠNG THÁI</th>
                         </tr>

@@ -206,8 +206,9 @@ try{
         assert.ok(reportSubmissionId);await lecturer.navigate('/lecturer/progress');
         await lecturer.click('[data-sub-id="'+reportSubmissionId+'"]');await visibleModal(lecturer,'modalFeedback');
         await lecturer.evaluate("document.querySelector('#feedbackTextEditor').innerHTML='<p>QA professional review</p>'");
-        await lecturer.click('#btn-save-review');await lecturer.until("document.querySelector('.swal2-success')");await lecturer.click('.swal2-confirm');
-        await lecturer.until("!document.querySelector('#modalFeedback.show')");
+        await lecturer.click('#btn-save-review');
+        await lecturer.until("!document.querySelector('#modalFeedback.show') && document.querySelector('#toastMessage').textContent.includes('Đã lưu đánh giá')");
+        assert.ok(await lecturer.evaluate(`fetch('/api/submissions/topic/1').then(r=>r.json()).then(data=>{const rows=Array.isArray(data)?data:data.submissions;const row=rows.find(item=>item.id===${reportSubmissionId});return row?.status==='approved' && JSON.stringify(row).includes('QA professional review');})`));
     });
     await test('faculty workbench saves the decision and displays immutable review history',async()=>{
         await faculty.navigate('/faculty/report-rounds');await faculty.until("window.FacultyReportReviews && document.querySelector('[data-detail]')");
@@ -387,9 +388,9 @@ try{
     await student.call('Emulation.clearDeviceMetricsOverride');
     await test('calendar day list closes before opening event details',async()=>{
         await student.navigate('/student/calendar');
-        await student.evaluate(`(()=>{window.studentCalEvents=[{id:'qa-detail',title:'QA calendar detail',start:'2026-12-26 09:00:00',end:'2026-12-26 10:00:00',status:'pending',description:'QA meeting'}];showStudentDayEvents('2026-12-26');})()`);
-        await student.until(`Swal.isVisible() && document.querySelector('[data-event-id="qa-detail"]')`);
-        await student.click('[data-event-id="qa-detail"]');
+        const appointment=await student.evaluate(`(async()=>{const at=new Date(Date.now()+7*3600000+23*86400000);while([0,6].includes(at.getUTCDay()))at.setUTCDate(at.getUTCDate()+1);at.setUTCHours(14,0,0,0);const response=await fetch('/api/calendar/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'QA calendar detail',description:'QA meeting',topic_id:1,start_time:at.toISOString().slice(0,16),end_time:new Date(at.getTime()+30*60000).toISOString().slice(0,16)})});const data=await response.json();if(!response.ok)throw Error(JSON.stringify(data));await loadStudentCalendarEvents();const event=studentCalEvents.find(item=>item.title==='QA calendar detail');if(!event)throw Error('QA appointment missing');showStudentDayEvents(at.toISOString().slice(0,10));return event.id;})()`);
+        await student.until(`Swal.isVisible() && document.querySelector('[data-event-id="${appointment}"]')`);
+        await student.click('[data-event-id="'+appointment+'"]');
         await visibleModal(student,'modalStudentEventDetail');
         assert.equal(await student.evaluate(`!!document.querySelector('.swal2-container')`),false);
         assert.equal(await student.evaluate(`document.querySelectorAll('.modal-backdrop').length`),1);

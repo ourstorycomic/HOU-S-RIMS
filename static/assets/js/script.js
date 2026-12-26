@@ -410,21 +410,24 @@ window.addEventListener('popstate', function(event) {
  * 2. HÀM HIỂN THỊ THÔNG BÁO (TOAST)
  */
 function showToast(message, type = 'success') {
-    if (typeof Swal !== 'undefined') {
-        Swal.fire({
-            title: message,
-            icon: type,
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3500,
-            timerProgressBar: true,
-            customClass: {
-                popup: 'notif-toast-custom'
-            }
-        });
-    } else {
-        alert(message);
+    const toast=document.getElementById('liveToast');
+    const text=document.getElementById('toastMessage');
+    if(!toast || !text)return;
+    const variants={success:['bg-success','fa-circle-check'],error:['bg-danger','fa-circle-exclamation'],
+        warning:['bg-warning','fa-triangle-exclamation'],info:['bg-primary','fa-circle-info']};
+    const [background,icon]=variants[type] || variants.info;
+    toast.classList.remove('bg-success','bg-danger','bg-warning','bg-primary','text-white','text-dark');
+    toast.classList.add(background,type==='warning'?'text-dark':'text-white');
+    toast.setAttribute('role',type==='error'?'alert':'status');
+    toast.setAttribute('aria-live',type==='error'?'assertive':'polite');
+    text.textContent=String(message ?? '');
+    const symbol=toast.querySelector('[data-toast-icon]');if(symbol)symbol.className='fa-solid '+icon+' me-2';
+    toast.querySelector('[data-bs-dismiss="toast"]')?.classList.toggle('btn-close-white',type!=='warning');
+    if(window.bootstrap?.Toast){
+        window.bootstrap.Toast.getOrCreateInstance(toast,{delay:3500}).show();
+    }else{
+        clearTimeout(window._toastHideTimer);toast.classList.add('show');
+        window._toastHideTimer=setTimeout(()=>toast.classList.remove('show'),3500);
     }
 }
 

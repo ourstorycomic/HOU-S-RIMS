@@ -118,15 +118,15 @@ try{
     const student=await newPage(1);
     await student.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
     await student.navigate('/student');await student.until(`window._notifInitDone`);
-    await test('clear-all confirmation is inline and Cancel leaves every page untouched',async()=>{
+    await test('clear-all confirmation floats above mailbox and Cancel leaves every page untouched',async()=>{
         await student.evaluate(`Communications.showAll()`);await student.until(`document.querySelectorAll('#noticeInboxRows [data-notif-id]').length===10 && !document.querySelector('[data-notice-clear]').disabled`);
         await student.evaluate(`(async()=>{window.beforeIds=Array.from(document.querySelectorAll('#noticeInboxRows [data-notif-id]'),n=>n.dataset.notifId);window.beforeMailCount=await fetch('/api/notifications/view').then(r=>r.json()).then(d=>d.entries.length);})()`);
         await student.click('[data-notice-clear]');
-        assert.ok(await student.evaluate(`!document.querySelector('[data-notice-clear-panel]').hidden && document.querySelectorAll('.swal2-popup').length===1`));
+        assert.ok(await student.evaluate(`document.querySelector('[data-notice-clear-panel]').open && document.querySelectorAll('.swal2-popup').length===1`));
         await student.click('[data-notice-clear-panel] button:first-child');
         assert.ok(await student.evaluate(`(async()=>document.querySelector('[data-notice-clear-panel]').hidden && JSON.stringify(beforeIds)===JSON.stringify(Array.from(document.querySelectorAll('#noticeInboxRows [data-notif-id]'),n=>n.dataset.notifId)) && await fetch('/api/notifications/view').then(r=>r.json()).then(d=>d.entries.length===beforeMailCount))()`));
     });
-    await test('clear-all button and confirmation fit the phone viewport',async()=>{
+    await test('clear-all popup and button fit the phone viewport',async()=>{
         await student.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
         await student.click('[data-notice-clear]');
         const box=await student.evaluate(`(()=>{const button=document.querySelector('[data-notice-clear-confirm]').getBoundingClientRect(),header=document.querySelector('[data-notice-clear]').getBoundingClientRect();return {right:button.right,top:button.top,bottom:button.bottom,headerRight:header.right,width:innerWidth,height:innerHeight};})()`);
@@ -134,7 +134,7 @@ try{
         await student.screenshot('mailbox-clear-confirm-mobile');await student.click('[data-notice-clear-panel] button:first-child');
         await student.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
     });
-    await test('failed clear-all keeps messages and shows a readable inline error',async()=>{
+    await test('failed clear-all keeps messages and shows a readable popup error',async()=>{
         await student.evaluate(`window.realFetch=window.fetch;window.fetch=(url,options)=>url==='/api/notifications'&&options?.method==='DELETE'?Promise.resolve(new Response(JSON.stringify({error:'QA temporary failure'}),{status:500,headers:{'Content-Type':'application/json'}})):realFetch(url,options);`);
         await student.click('[data-notice-clear]');await student.click('[data-notice-clear-confirm]');
         await student.until(`document.querySelector('[data-notice-clear-error]').textContent.includes('QA temporary failure')`);
@@ -158,6 +158,12 @@ try{
         await student.evaluate(`Swal.close()`);await student.until(`!document.querySelector('.notice-popup')`);
         await student.evaluate(`Communications.showAll()`);await student.until(`!document.querySelector('#noticeInboxRows[aria-busy]') && document.querySelector('.notice-popup')`);
         assert.ok(await student.evaluate(`!document.querySelector('#noticeInboxRows [data-notif-id]') && document.querySelector('[data-notice-clear]').disabled && document.querySelector('[data-notice-filter="all"]').classList.contains('is-active')`));
+    });
+
+    await test('empty mailbox status text is centered in both panels',async()=>{
+        await student.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+        assert.ok(await student.evaluate(`(()=>{const left=document.querySelector('#noticeInboxRows .notice-empty'),right=document.querySelector('#noticeInboxDetail .notice-empty');return [left,right].every(node=>node && getComputedStyle(node).textAlign==='center' && getComputedStyle(node).display==='grid' && getComputedStyle(node).justifyItems==='center');})()`));
+        await student.screenshot('mailbox-empty-centered');
     });
     await test('all cases have no runtime or unexpected HTTP failures',async()=>{assert.deepEqual(ERRORS,[]);assert.deepEqual(NETWORK_ERRORS,[]);});
 }finally{
