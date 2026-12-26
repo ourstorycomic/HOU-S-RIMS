@@ -142,13 +142,13 @@ try{
         await leader.navigate('/student/register');await leader.until(`typeof renderRegMembersTable==='function'`);
         assert.ok(await leader.evaluate(`(()=>{const table=document.getElementById('regMembersTableBody').closest('table');return table.tHead.rows[0].cells.length===4 && !Array.from(table.tHead.rows[0].cells).some(cell=>cell.textContent.includes('KHOA')) && Array.from(table.tBodies[0].rows).every(row=>row.cells.length===4);})()`));
         await leader.evaluate(`renderRegMembersTable()`);
-        assert.ok(await leader.evaluate(`document.querySelector('#reg-leader-row [data-member-status]').textContent.includes('Trưởng nhóm') && document.querySelector('#reg-member-row-4').cells.length===4 && document.querySelector('#reg-member-row-4 button[data-member-id="4"]')`));
+        assert.ok(await leader.evaluate(`document.querySelector('#reg-leader-row [data-member-status]').textContent.includes('Trưởng nhóm') && !document.querySelector('#reg-member-row-4') && document.querySelector('[data-invitation-student-id="4"]')`));
     });
-    await test('live rejected member status updates only its status cell and retains remove action',async()=>{
+    await test('live declined invitation stays in history with reinvite action',async()=>{
         const result=await member.evaluate(`fetch('/api/topics/invitation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group_id:2,action:'rejected',reason:'QA unavailable for this research group'})}).then(r=>r.status)`);assert.equal(result,200);
         await leader.evaluate(`syncNotificationsLive(true)`);
-        await leader.until(`document.querySelector('#reg-member-row-4 [data-member-status]').textContent.includes('Đã từ chối')`);
-        assert.ok(await leader.evaluate(`document.querySelector('#reg-member-row-4 button[data-member-id="4"]') && document.querySelector('#reg-member-row-4').cells[1].textContent.includes('SV0004') && document.querySelector('#reg-leader-row [data-member-status]').textContent.includes('Trưởng nhóm')`));
+        await leader.until(`document.querySelector('[data-invitation-student-id="4"]').textContent.includes('Đã từ chối')`);
+        assert.ok(await leader.evaluate(`document.querySelector('[data-reinvite-id="4"]') && document.querySelector('[data-invitation-student-id="4"]').textContent.includes('SV0004') && !document.querySelector('#reg-member-row-4') && document.querySelector('#reg-leader-row [data-member-status]').textContent.includes('Trưởng nhóm')`));
         await leader.evaluate(`renderTopicFormView(false)`);await leader.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await leader.evaluate(`document.getElementById('regMembersTableBody').scrollIntoView({block:'center'})`);await leader.screenshot('registration-roster-no-faculty');
     });
     await test('member view and standalone group popup also omit the faculty column',async()=>{

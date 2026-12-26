@@ -137,6 +137,8 @@ def get_my_topic():
                     'leader_code': getattr(act_group.leader, 'student_id', '') or getattr(act_group.leader, 'username', '') if act_group.leader else '',
                     'leader_id': act_group.leader_id,
                     'mentor_id': act_group.mentor_id,
+                    'member_count':act_group.member_count,
+                    'invitation_history':__import__('group_invitations').invitation_history(act_group),
                     'mentor_name': act_group.mentor.full_name if act_group.mentor else 'Chưa chọn GVHD',
                     'members': members_data
                 },
@@ -188,6 +190,7 @@ def get_my_topic():
     return jsonify({
         'registration_context':registration_state,
         'has_topic': True,
+        'invitation_history':__import__('group_invitations').invitation_history(topic.group),
         'topic': {
             'id': topic.id,
             'title': topic.title,
@@ -382,9 +385,9 @@ def register_topic():
         # Nếu thành viên cũ (đặc biệt là thành viên đã từ chối hoặc pending) không còn trong members_list gửi lên:
         # Tự động xóa khỏi GroupMember để tránh lỗi và không ép buộc thành viên cũ vào lại nhóm
         for gm in existing_other_gms:
-            if gm.student_id not in other_member_ids:
+            if gm.student_id not in other_member_ids and gm.status not in ('rejected','declined'):
                 db.session.delete(gm)
-            else:
+            elif gm.student_id in other_member_ids:
                 other_member_ids.add(gm.student_id)
 
         has_pending_invitations = False
@@ -392,6 +395,7 @@ def register_topic():
         for mid in other_member_ids:
             gm = GroupMember.query.filter_by(group_id=group_id, student_id=mid).first()
             is_already_accepted = (gm and gm.status in ['joined', 'accepted'])
+            send_new_invitation=not gm or gm.status in ('rejected','declined')
             
             if not gm:
                 gm = GroupMember(group_id=group_id, student_id=mid, status='pending')
@@ -402,7 +406,9 @@ def register_topic():
                 has_pending_invitations = True
 
             # Chỉ gửi lời mời qua chat/email nếu thành viên chưa xác nhận tham gia
-            if not is_already_accepted:
+            if not is_already_accepted and send_new_invitation:
+                from group_invitations import record_invitation
+                record_invitation(target_group,mid,'invited')
                 from models import Message as Msg
                 import json
                 inviter = User.query.get(user_id)
@@ -624,6 +630,8 @@ def handle_invitation():
         if action == 'accepted':
             from business_rules import validate_members
             validate_members({user_id}, member.group.batch_id, group_id)
+        from group_invitations import record_invitation
+        record_invitation(member.group,user_id,action,(data.get('reason') or '').strip())
         if action == 'rejected':
             member.status = 'rejected'
         else:
@@ -636,7 +644,7 @@ def handle_invitation():
             for im in invite_msgs:
                 if im.meta_data:
                     m_meta = json.loads(im.meta_data)
-                    if m_meta.get('invite_group_id') == group_id:
+                    if m_meta.get('invite_group_id') == group_id and m_meta.get('invite_status') in (None,'pending','invited'):
                         m_meta['invite_status'] = action
                         im.meta_data = json.dumps(m_meta)
         except Exception:
@@ -763,7 +771,7 @@ def handle_invitation():
         
         if topic and topic.status == 'waiting_for_members':
             if rejected_count > 0:
-                pass # TH2: Có thành viên từ chối, tạm ngưng không gửi lên GVHD, chờ quyết định trưởng nhóm
+                pass
             elif pending_count == 0:
                 # TH1: TẤT CẢ THÀNH VIÊN ĐỀU ĐỒNG Ý -> TỰ ĐỘNG GỬI LÊN GIẢNG VIÊN HƯỚNG DẪN
                 topic.status = 'pending' # Now waiting for lecturer
@@ -867,8 +875,6 @@ def proceed_without_declined(topic_id):
         ).all()
         
         declined_count = len(declined_members)
-        for m in declined_members:
-            db.session.delete(m)
         db.session.flush()
 
         # Kiểm tra xem còn ai đang pending không

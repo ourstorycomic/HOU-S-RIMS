@@ -84,7 +84,9 @@
                                 <button type="button" class="btn btn-light btn-sm rounded-3 fw-bold px-3 text-muted border shadow-2xs"
                                     id="btn-invite-student-{{ st.user.id }}"
                                     data-student-id="{{ st.user.id }}"
-                                    disabled>
+                                    data-student-name="{{ st.user.full_name | e }}"
+                                    data-student-code="{{ (st.user.student_id or st.user.username or '') | e }}"
+                                    onclick="handleInviteBtnClick(this)" disabled>
                                     <i class="fa-solid fa-clock me-1 text-primary"></i> Đã gửi lời mời
                                 </button>
                                 {% else %}

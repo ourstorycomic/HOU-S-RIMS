@@ -133,7 +133,7 @@ def validate_members(ids, batch_id, group_id=None):
 
 def group_confirmed(group):
     if group is None:return False
-    members=list(group.members)
+    members=[member for member in group.members if member.status not in ('rejected','declined','cancelled')]
     return (1<=len(members)<=5 and any(m.student_id==group.leader_id for m in members)
             and all(m.status in ('accepted','joined') and m.student and m.student.role=='student' for m in members))
 
@@ -175,7 +175,7 @@ def synchronize_pending_group(group, *, notify=False):
     if not topic or topic.status not in ('pending','waiting_for_members'):
         return topic
     previous = topic.status
-    rows = GroupMember.query.filter_by(group_id=group.id).all()
+    rows = GroupMember.query.filter(GroupMember.group_id==group.id,GroupMember.status.notin_(['rejected','declined','cancelled'])).all()
     topic.status = 'pending' if rows and all(row.status in ('accepted','joined') for row in rows) else 'waiting_for_members'
     for registration in TopicRegistration.query.filter_by(topic_id=topic.id).all():
         registration.mentor_id=topic.mentor_id
@@ -197,7 +197,7 @@ def select_pending_mentor(group,mentor_id):
     group.status='pending_mentor'
     if topic:
         topic.mentor_id=mentor.id
-        topic.status='pending' if group_confirmed(group) else 'waiting_for_members'
+        topic.status='pending' if group_confirmed(group) and not any(row.status in ('rejected','declined') for row in group.members) else 'waiting_for_members'
         for registration in TopicRegistration.query.filter_by(topic_id=topic.id).all():
             registration.mentor_id=mentor.id
             registration.status='pending'

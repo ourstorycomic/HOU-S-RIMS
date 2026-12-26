@@ -1519,11 +1519,13 @@ async function syncNotificationsLive(immediate = false) {
     if(notificationSyncPending || (document.hidden && !immediate))return;
     notificationSyncPending=true;
     const notificationRevision=window._notificationRevision || 0;
+    const registrationRevision=window._registrationRevision || 0;
     try {
         const res = await fetch('/api/notifications/sync');
         if (!res.ok) return;
         const data = await res.json();
-        window.applyRegistrationContext?.(data.registration_context);
+        const useRegistration=registrationRevision===(window._registrationRevision || 0);
+        if(useRegistration)window.applyRegistrationContext?.(data.registration_context);
         reconcileBatchCards(data.batch_ids);
         const useNotifications=notificationRevision===(window._notificationRevision || 0) && !window.Communications?.isClearing?.();
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
@@ -1557,15 +1559,15 @@ async function syncNotificationsLive(immediate = false) {
         if(useNotifications && window.Communications) window.Communications.update(data);
 
         // 4. Live update group member statuses on the leader's screen
-        if (data.group_data && data.group_data.members) {
-            const memberSignature=JSON.stringify(data.group_data.members.map(member=>[member.student_id,member.status]));
+        if (useRegistration && data.group_data && data.group_data.members) {
+            const memberSignature=JSON.stringify([data.group_data.group_id,data.group_data.members.map(member=>[member.student_id,member.status])]);
             if(window._liveMemberSignature!==memberSignature){
                 window._liveMemberSignature=memberSignature;
                 if(Array.isArray(window.regInvitedMembers)){
-                    for(const member of data.group_data.members){
-                        const local=window.regInvitedMembers.find(item=>Number(item.id)===Number(member.student_id));
-                        if(local)local.status=member.status;
-                    }
+                    const history=new Map((data.group_data.invitation_history||[]).map(row=>[Number(row.user_id),row]));
+                    window.regInvitedMembers=data.group_data.members.filter(row=>Number(row.student_id)!==Number(data.group_data.leader_id)).map(row=>({id:Number(row.student_id),full_name:row.name,student_id:row.code,email:row.email || '',status:row.status,reason:history.get(Number(row.student_id))?.reason || ''}));
+                    window.renderRegMembersTable?.();
+                    if(window.currentMyTopic && data.group_data.topic)window.renderTopicStatusView?.({...window.currentMyTopic,...data.group_data.topic,is_leader:data.group_data.is_leader,invitation_history:data.group_data.invitation_history});
                 }
                 const directory=document.getElementById('view-s-members');
                 if(directory && !directory.classList.contains('hidden'))window.filterStudentMembers?.();
@@ -1599,6 +1601,7 @@ async function syncNotificationsLive(immediate = false) {
         // Silently catch background sync errors
     } finally {
         notificationSyncPending=false;
+        if(window._rosterSyncRequested){window._rosterSyncRequested=false;setTimeout(()=>syncNotificationsLive(true),0);}
     }
 }
 
@@ -1687,7 +1690,7 @@ window.showGroupMembersModal = async function(groupId) {
         }
 
         const group = data.group;
-        const members = group.members || [];
+        const members = (group.members || []).filter(member=>Number(member.user_id)===Number(group.leader_id)||['accepted','joined'].includes(member.status));
         
         let membersRows = '';
         if (members.length === 0) {

@@ -213,14 +213,11 @@ def invite_member(group_id):
         from business_rules import validate_members
         validate_members({target_student.id},group.batch_id,group.id)
         # Kiểm tra số lượng thành viên tối đa (tối đa 5 người/nhóm)
-        current_members_cnt = GroupMember.query.filter(
-            GroupMember.group_id == group.id,
-            GroupMember.status.in_(['joined', 'accepted', 'invited', 'pending'])
-        ).count()
+        current_members_cnt=len({group.leader_id}|{row.student_id for row in group.members if row.status in ('joined','accepted','invited','pending')})
         if current_members_cnt >= 5:
             return jsonify({
                 'success': False,
-                'error': 'Nhóm nghiên cứu đã đạt số lượng tối đa (tối đa 5 thành viên/nhóm)!'
+                'error': 'Nhóm đã đủ thành viên hoặc đã gửi đủ lời mời đang chờ (tối đa 5 chỗ).'
             }), 400
 
         # Kiểm tra xem sinh viên được mời đã là thành viên chính thức của nhóm khác trong đợt này chưa
@@ -241,21 +238,16 @@ def invite_member(group_id):
             
         # Kiểm tra xem sinh viên này đã có trong nhóm chưa
         existing_member = GroupMember.query.filter_by(group_id=group.id, student_id=target_student.id).first()
+        if existing_member and existing_member.status in ('joined','accepted','pending','invited'):
+            return jsonify(success=False,error='Sinh viên đã tham gia nhóm hoặc có lời mời đang chờ phản hồi.'),400
         if existing_member:
-            status_text = 'đã tham gia nhóm' if existing_member.status == 'joined' else 'đang trong trạng thái được mời'
-            return jsonify({
-                'success': False,
-                'error': f'Sinh viên {target_student.full_name} ({target_student.student_id or target_student.username}) {status_text}!'
-            }), 400
-            
-        # Thêm vào bảng group_members với status 'invited'
-        new_member = GroupMember(
-            group_id=group.id,
-            student_id=target_student.id,
-            status='invited'
-        )
-        db.session.add(new_member)
-        
+            existing_member.status='invited';new_member=existing_member
+        else:
+            new_member=GroupMember(group_id=group.id,student_id=target_student.id,status='invited')
+            db.session.add(new_member)
+        from group_invitations import record_invitation
+        record_invitation(group,target_student.id,'invited')
+
         # Tạo thông báo gửi đến sinh viên được mời & thông báo cho người mời (Trưởng nhóm)
         try:
             notif = Notification(
@@ -383,8 +375,8 @@ def invite_member_direct():
             )
             db.session.add(leader_gm)
 
-        if len([m for m in my_group.members if m.status in ('joined','accepted','pending','invited')])>=5:
-            return jsonify(error='Nhóm tối đa 5 thành viên.'),400
+        if len({my_group.leader_id}|{m.student_id for m in my_group.members if m.status in ('joined','accepted','pending','invited')})>=5:
+            return jsonify(error='Nhóm đã đủ thành viên hoặc đã gửi đủ lời mời đang chờ (tối đa 5 chỗ).'),400
         # Kiểm tra sinh viên được mời đã là thành viên chính thức nhóm khác chưa
         target_in_other = None
         if batch_id:
@@ -408,7 +400,7 @@ def invite_member_direct():
         if current_count >= 5:
             return jsonify({
                 'success': False,
-                'error': 'Nhóm của bạn đã đủ 5 thành viên tối đa (bao gồm Trưởng nhóm)!'
+                'error': 'Nhóm đã đủ thành viên hoặc đã gửi đủ lời mời đang chờ (tối đa 5 chỗ).'
             }), 400
 
         # Kiểm tra trạng thái trong nhóm hiện tại
@@ -434,6 +426,9 @@ def invite_member_direct():
                 status='invited'
             )
             db.session.add(new_member)
+
+        from group_invitations import record_invitation
+        record_invitation(my_group,target_student.id,'invited')
 
         # Gửi thông báo cho sinh viên được mời
         try:

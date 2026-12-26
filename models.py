@@ -262,12 +262,17 @@ class Group(db.Model):
     members = db.relationship('GroupMember', backref='group', cascade='all, delete-orphan', lazy=True)
     topics = db.relationship('Topic', backref='group', lazy=True)
 
+    @property
+    def member_count(self):
+        return len({self.leader_id} | {member.student_id for member in self.members if member.status in ('accepted','joined')})
+
     def to_dict(self):
         return {
             'id': self.id,
             'name': self.name,
             'batch_id': self.batch_id,
             'leader_id': self.leader_id,
+            'member_count':self.member_count,
             'leader_name': self.leader.full_name if self.leader else None,
             'leader_student_id': self.leader.student_id if self.leader else (self.leader.username if self.leader else None),
             'mentor_id': self.mentor_id,

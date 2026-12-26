@@ -201,6 +201,8 @@ def sync_notifications():
 
         group_data = {
             'group_id': led_group.id,
+            'member_count':led_group.member_count,
+            'invitation_history':__import__('group_invitations').invitation_history(led_group),
             'leader_id': led_group.leader_id,
             'group_name': led_group.name,
             'is_leader': bool(led_group.leader_id == user_id),
@@ -234,6 +236,7 @@ def sync_notifications():
                 {
                     'student_id': gm.student_id,
                     'name': gm.student.full_name if gm.student else '',
+                    'email':gm.student.email if gm.student else '',
                     'code': gm.student.student_id or (gm.student.username if gm.student else ''),
                     'faculty': gm.student.faculty if gm.student else '',
                     'status': gm.status

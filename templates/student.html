@@ -1070,7 +1070,7 @@
                                 <i class="fa-solid fa-users text-primary me-1.5"></i> Danh sách thành viên nhóm
                             </h6>
                             <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1" id="memberGroupCountBadge">
-                                {{ current_group.members|length if (current_group and current_group.members) else 1 }} thành viên
+                                {{ current_group.member_count if current_group else 1 }} thành viên
                             </span>
                         </div>
                         <div class="table-responsive rounded-3 border">
@@ -1085,7 +1085,7 @@
                                 </thead>
                                 <tbody id="memberGroupTableBody">
                                     {% if current_group and current_group.members %}
-                                        {% for m in current_group.members %}
+                                        {% for m in current_group.members if m.student_id==current_group.leader_id or m.status in ['accepted','joined'] %}
                                         {% set is_lead = (m.student_id == current_group.leader_id) %}
                                         {% set is_self = (current_user and m.student_id == current_user.id) %}
                                         <tr>
@@ -1412,7 +1412,7 @@
                                         </h5>
                                         <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 fw-bold small"
                                             id="regMembersCountBadge">
-                                            {{ current_group.members|length if (current_group and current_group.members) else 1 }} thành viên
+                                            {{ current_group.member_count if current_group else 1 }} thành viên
                                         </span>
                                     </div>
                                     <button class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1.5 fw-bold shadow-xs d-inline-flex align-items-center gap-1.5" type="button"
@@ -1450,7 +1450,7 @@
                                 </div>
 
                                 <!-- Bảng danh sách thành viên -->
-                                <div class="table-responsive flex-grow-1 bg-white rounded-3 border p-2">
+                                <div class="table-responsive bg-white rounded-3 border p-2">
                                     <table class="table table-hover align-middle mb-0 registration-members-table">
                                         <thead class="table-light text-muted small">
                                             <tr>
@@ -1497,7 +1497,7 @@
                                             </tr>
                                             {% if current_group and current_group.members %}
                                                 {% for m in current_group.members %}
-                                                    {% if m.student_id != current_group.leader_id and m.student %}
+                                                    {% if m.student_id != current_group.leader_id and m.student and m.status in ['accepted','joined'] %}
                                                     <tr id="reg-member-row-{{ m.student.id }}" data-member-student-id="{{ m.student.id }}">
                                                         <td>
                                                             <div class="d-flex align-items-center gap-2">
@@ -1540,6 +1540,10 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                <details id="regInvitationHistory" class="invitation-history" open>
+                                    <summary>Lịch sử lời mời (<span data-invitation-count>0</span>)</summary>
+                                    <div data-invitation-items></div>
+                                </details>
                             </div>
                         </div>
 
@@ -1856,12 +1860,12 @@
                                     <i class="fa-solid fa-users me-1 text-primary"></i>Thành viên nhóm & Trạng thái xác nhận
                                 </div>
                                 <span class="badge bg-light text-dark border rounded-pill px-2.5 py-1 small" id="topicMembersCountBadge">
-                                    {{ t.group.members|length if t and t.group and t.group.members else 1 }} thành viên
+                                    {{ t.group.member_count if t and t.group else 1 }} thành viên
                                 </span>
                             </div>
                             <div class="row g-2" id="topicMembersList">
                                 {% if t and t.group and t.group.members %}
-                                    {% for m in t.group.members %}
+                                    {% for m in t.group.members if m.student_id==t.group.leader_id or m.status in ['accepted','joined'] %}
                                     <div class="col-sm-6 col-md-4">
                                         <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
                                             <div class="d-flex align-items-center gap-2 overflow-hidden">
@@ -1892,6 +1896,7 @@
                         </div>
 
                         <!-- Khung cảnh báo khi có thành viên từ chối tham gia nhóm (TH2) -->
+                        <div class="col-12"><details id="topicInvitationHistory" class="invitation-history" open><summary>Lịch sử lời mời (<span data-invitation-count>0</span>)</summary><div data-invitation-items></div></details></div>
                         {% set has_rejected = false %}
                         {% if t and t.group and t.group.members %}
                             {% for m in t.group.members %}
@@ -2182,11 +2187,11 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h6 class="fw-bold mb-0"><i class="fa-solid fa-users me-2 text-primary"></i> {{ current_group.name if current_group else 'Nhóm của tôi' }}</h6>
-                        <span class="badge bg-primary-subtle text-primary rounded-pill small">{{ current_group.members|length if current_group and current_group.members else 0 }} thành viên</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill small">{{ current_group.member_count if current_group else 0 }} thành viên</span>
                     </div>
                     <div class="d-flex flex-column gap-2" id="groupTabMembersList">
                         {% if current_group and current_group.members %}
-                            {% for m in current_group.members %}
+                            {% for m in current_group.members if m.student_id==current_group.leader_id or m.status in ['accepted','joined'] %}
                             <div class="d-flex align-items-center justify-content-between p-2 bg-light rounded-3">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="{% if m.student_id == current_group.leader_id %}bg-primary-subtle text-primary{% else %}bg-white border text-secondary{% endif %} rounded-circle d-flex align-items-center justify-content-center fw-bold small"
@@ -3920,7 +3925,7 @@
                                 showConfirmButton: false
                             });
                             if (data.topic && typeof window.renderTopicStatusView === 'function') {
-                                window.renderTopicStatusView(data.topic);
+                                window.renderTopicStatusView({...data.topic,invitation_history:data.invitation_history || []});
                             }
                             if (typeof syncNotificationsLive === 'function') {
                                 syncNotificationsLive(true);
@@ -3949,64 +3954,27 @@
         }
     };
 
-    window.handleRegInviteMember = async function () {
-        const btn = document.getElementById('btnRegInviteMember');
-        if (btn && btn.disabled) return;
-
-        const input = document.getElementById('regInputStudentCode');
-        const code = input ? input.value.trim() : '';
-        if (!code) {
-            if (typeof Swal !== 'undefined') Swal.fire('Lưu ý', 'Vui lòng nhập Mã Sinh Viên (MSSV) cần mời!', 'warning');
-            else alert('Vui lòng nhập Mã Sinh Viên (MSSV) cần mời!');
-            if (input) input.focus();
-            return;
-        }
-
-        const currentStudentId = "{{ current_user.student_id if current_user and current_user.student_id else (current_user.username if current_user else '') }}";
-        if (currentStudentId && code.toLowerCase() === currentStudentId.toLowerCase()) {
-            if (typeof Swal !== 'undefined') Swal.fire('Lưu ý', 'Bạn là Trưởng nhóm rồi, không thể tự mời chính mình!', 'info');
-            return;
-        }
-
-        if (window.regInvitedMembers.some(m => (m.student_id && m.student_id.toLowerCase() === code.toLowerCase()) || (m.username && m.username.toLowerCase() === code.toLowerCase()))) {
-            if (typeof Swal !== 'undefined') Swal.fire('Lưu ý', 'Sinh viên này đã có trong danh sách mời của nhóm!', 'warning');
-            return;
-        }
-
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tìm...';
-        }
-
-        try {
-            const resp = await fetch('/api/students/lookup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ student_id: code })
-            });
-            const data = await resp.json();
-            if (resp.ok && data.success) {
-                const st = data.student;
-                window.regInvitedMembers.push(st);
-                renderRegMembersTable();
-                if (typeof saveRegistrationDraft === 'function') {
-                    saveRegistrationDraft();
-                }
-                if (input) input.value = '';
-                if (typeof showToast === 'function') showToast(`Đã thêm ${st.full_name} (${st.student_id}) vào nhóm!`);
-            } else {
-                if (typeof Swal !== 'undefined') Swal.fire('Không tìm thấy', data.error || 'Không tìm thấy sinh viên với mã này!', 'error');
-                else alert(data.error || 'Không tìm thấy sinh viên!');
-            }
-        } catch (err) {
-            console.error(err);
-            if (typeof Swal !== 'undefined') Swal.fire('Lỗi', 'Không thể kết nối máy chủ.', 'error');
-        } finally {
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1"></i> Mời tham gia';
-            }
-        }
+    const pendingRegistrationInvites=new Set();
+    window.sendRegistrationInvitation=async function(reference,button){
+        const key=String(reference);if(pendingRegistrationInvites.has(key))return false;
+        pendingRegistrationInvites.add(key);window._registrationRevision=(window._registrationRevision || 0)+1;if(button)button.disabled=true;
+        try{
+            const response=await fetch('/api/groups/invite_direct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id:reference})});
+            const result=await response.json();if(!response.ok || !result.success)throw Error(result.error || 'Chưa thể gửi lời mời.');
+            window.currentGroupId=result.group_id;window._liveMemberSignature=null;
+            const row=result.member,member={id:Number(row.user_id),full_name:row.full_name,student_id:row.student_id,email:row.email,status:row.status};
+            const index=window.regInvitedMembers.findIndex(item=>Number(item.id)===member.id);
+            if(index<0)window.regInvitedMembers.push(member);else window.regInvitedMembers[index]=member;
+            window.renderRegMembersTable();window.saveRegistrationDraft?.();window.showToast?.('Đã gửi lời mời tham gia nhóm.','success');
+            window.syncNotificationsLive?.(true);return true;
+        }catch(error){await Swal.fire({title:'Không thể gửi lời mời',text:error.message,icon:'warning'});return false;}
+        finally{window._registrationRevision=(window._registrationRevision || 0)+1;window._rosterSyncRequested=true;pendingRegistrationInvites.delete(key);if(button)button.disabled=false;window.syncNotificationsLive?.(true);}
+    };
+    window.handleRegInviteMember=async function(){
+        const input=document.getElementById('regInputStudentCode'),button=document.getElementById('btnRegInviteMember');
+        if(button?.disabled)return;
+        const code=input?.value.trim();if(!code){input?.focus();return;}
+        if(await window.sendRegistrationInvitation(code,button))input.value='';
     };
 
     // Hỗ trợ phím Enter để mời thành viên nhanh
@@ -4080,7 +4048,7 @@
                 </tr>
             `;
 
-        const membersHtml = window.regInvitedMembers.map(m => {
+        const membersHtml = window.regInvitedMembers.filter(GroupRoster.confirmed).map(m => {
             const isJoined = (m.status === 'joined' || m.status === 'accepted');
             const statusBadge = ['rejected','declined'].includes(m.status) ? '<span class="badge bg-danger-subtle text-danger">Đã từ chối</span>' : isJoined
                 ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-circle-check me-1"></i> Đã tham gia</span>`
@@ -4115,10 +4083,11 @@
         }).join('');
 
         tbody.innerHTML = leaderHtml + membersHtml;
+        GroupRoster.renderHistory(document.getElementById('regInvitationHistory'),window.regInvitedMembers,(member,button)=>window.sendRegistrationInvitation(member.id,button));
 
         const countBadge = document.getElementById('regMembersCountBadge');
         if (countBadge) {
-            countBadge.textContent = `${window.regInvitedMembers.length + 1} thành viên`;
+            countBadge.textContent = `${GroupRoster.count(window.regInvitedMembers)}/5 thành viên`;
         }
 
         if (typeof window.syncMemberCardButtons === 'function') {
@@ -4265,7 +4234,7 @@
         if (typeof Swal !== 'undefined') {
             const res = await Swal.fire({
                 title: 'Xác nhận gửi hồ sơ đăng ký?',
-                html: `Đề tài: <strong>${titleVi}</strong><br>Giảng viên hướng dẫn: <strong>${window.regSelectedMentor.name}</strong><br>Số lượng thành viên: <strong>${window.regInvitedMembers.length + 1}</strong> sinh viên.${descPreviewHtml}<br><small class="text-muted mt-2 d-block">Hệ thống sẽ gửi yêu cầu trực tiếp kèm mô tả đến Thầy/Cô. Khi Thầy/Cô đồng ý, hồ sơ sẽ tiếp tục được chuyển lên Khoa phê duyệt.</small>`,
+                html: `Đề tài: <strong>${titleVi}</strong><br>Giảng viên hướng dẫn: <strong>${window.regSelectedMentor.name}</strong><br>Số lượng thành viên: <strong>${GroupRoster.count(window.regInvitedMembers)}</strong> sinh viên.${descPreviewHtml}<br><small class="text-muted mt-2 d-block">Hệ thống sẽ gửi yêu cầu trực tiếp kèm mô tả đến Thầy/Cô. Khi Thầy/Cô đồng ý, hồ sơ sẽ tiếp tục được chuyển lên Khoa phê duyệt.</small>`,
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonText: 'Gửi hồ sơ ngay',
@@ -4284,7 +4253,7 @@
             const faculty = 'Khoa Công nghệ Thông tin';
             const domain = document.querySelector('input[name="domain"]:checked')?.value || 'Kỹ thuật & Công nghệ';
             const batchId = document.getElementById('registerBatchSelect')?.value || null;
-            const membersList = window.regInvitedMembers.map(m => m.id);
+            const membersList = window.regInvitedMembers.filter(m=>!['rejected','declined'].includes(m.status)).map(m => m.id);
             const resp = await fetch('/api/topics/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -5234,11 +5203,12 @@
         if (descEl) descEl.innerHTML = topic.description || 'Không có mô tả.';
 
         // 5. Render danh sách thành viên nhóm
+        GroupRoster.renderHistory(document.getElementById('topicInvitationHistory'),(topic.members || []).filter(m=>!m.is_leader).map(m=>({...m,id:m.student_id,student_id:m.student_code,reason:(topic.invitation_history || []).find(row=>Number(row.user_id)===Number(m.student_id))?.reason || ''})),topic.is_leader && !['faculty_pending','approved'].includes(topic.status)?(member,button)=>window.sendRegistrationInvitation(member.id,button):null);
         const membersListEl = document.getElementById('topicMembersList');
         const countBadgeEl = document.getElementById('topicMembersCountBadge');
         if (membersListEl && topic.members && topic.members.length > 0) {
-            if (countBadgeEl) countBadgeEl.textContent = `${topic.members.length} thành viên`;
-            membersListEl.innerHTML = topic.members.map(m => {
+            if (countBadgeEl) countBadgeEl.textContent = `${topic.members.filter(GroupRoster.confirmed).length}/5 thành viên`;
+            membersListEl.innerHTML = topic.members.filter(GroupRoster.confirmed).map(m => {
                 const initial = (m.full_name || 'S').trim().charAt(0).toUpperCase();
                 let statusBadge = '';
                 if (m.is_leader) {
@@ -5520,7 +5490,7 @@
 
             if (data.has_topic && data.topic) {
                 if (memberGroupContainer) memberGroupContainer.classList.add('d-none');
-                window.renderTopicStatusView(data.topic);
+                window.renderTopicStatusView({...data.topic,invitation_history:data.invitation_history || []});
             } else if (data.has_group && !data.group.is_leader) {
                 // Thành viên thường của nhóm NCKH chưa đăng ký đề tài
                 if (formContainer) formContainer.classList.add('d-none');
@@ -5552,7 +5522,7 @@
                     if (Array.isArray(data.group.members)) {
                         window.regInvitedMembers = data.group.members.filter(gm => !gm.is_leader).map(gm => ({
                             id:gm.student_id,full_name:gm.full_name,name:gm.full_name,student_id:gm.student_code,
-                            email:gm.email || '',faculty:gm.faculty || '',status:gm.status
+                            email:gm.email || '',faculty:gm.faculty || '',status:gm.status,reason:(data.group.invitation_history || []).find(row=>Number(row.user_id)===Number(gm.student_id))?.reason || ''
                         }));
                     }
                     if (data.group.mentor_id && !window.regSelectedMentor) {
@@ -5700,22 +5670,12 @@
         }, 200);
     };
 
-    window.syncMemberCardButtons = function () {
-        if (!window.regInvitedMembers) window.regInvitedMembers = [];
-        const invitedIds = new Set(window.regInvitedMembers.map(m => Number(m.id)));
-        document.querySelectorAll('[id^="btn-invite-student-"]').forEach(btn => {
-            const sid = Number(btn.getAttribute('data-student-id'));
-            if (invitedIds.has(sid)) {
-                btn.className = 'btn btn-success btn-sm rounded-3 fw-bold px-3';
-                btn.style.backgroundColor = '#10b981';
-                btn.style.borderColor = '#10b981';
-                btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Đã chọn';
-            } else {
-                btn.className = 'btn btn-primary btn-sm rounded-3 fw-bold px-3 shadow-2xs';
-                btn.style.backgroundColor = '#0284c7';
-                btn.style.borderColor = '#0284c7';
-                btn.innerHTML = '<i class="fa-solid fa-user-plus me-1"></i> Mời vào nhóm';
-            }
+    window.syncMemberCardButtons=function(){
+        document.querySelectorAll('[id^="btn-invite-student-"]').forEach(button=>{
+            const member=window.regInvitedMembers.find(row=>Number(row.id)===Number(button.dataset.studentId));
+            const confirmed=member && GroupRoster.confirmed(member),pending=member && ['pending','invited'].includes(member.status);
+            button.disabled=!!(confirmed||pending);button.className='btn btn-outline-primary btn-sm rounded-3';
+            button.textContent=confirmed?'Đã tham gia':pending?'Đang chờ phản hồi':member?'Mời lại':'Mời vào nhóm';
         });
     };
 
@@ -5729,153 +5689,11 @@
         return handleInviteMemberToMyGroup(id, name, code, email, faculty);
     };
 
-    async function handleInviteMemberToMyGroup(studentId, studentName, studentCode, studentEmail, studentFaculty) {
-        if (!window.regInvitedMembers) window.regInvitedMembers = [];
-
-        // 1. Kiểm tra xem có phải chính mình không
-        const currentStudentId = "{{ current_user.student_id if current_user and current_user.student_id else (current_user.username if current_user else '') }}";
-        if (currentStudentId && studentCode && studentCode.toLowerCase() === currentStudentId.toLowerCase()) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Lưu ý', 'Bạn là Trưởng nhóm rồi, không thể tự mời chính mình!', 'info');
-            } else {
-                alert('Bạn là Trưởng nhóm rồi, không thể tự mời chính mình!');
-            }
-            return;
-        }
-
-        // 2. Nếu đã có trong danh sách -> hỏi người dùng có muốn bỏ chọn không
-        const isAlreadyInvited = window.regInvitedMembers.some(m => m.id === studentId || (studentCode && m.student_id === studentCode));
-        if (isAlreadyInvited) {
-            if (typeof Swal !== 'undefined') {
-                const removeConfirm = await Swal.fire({
-                    title: 'Thành viên đã được chọn',
-                    html: `Bạn <strong>${studentName}</strong> (Mã SV: <strong>${studentCode}</strong>) đã có trong danh sách nhóm đăng ký đề tài.<br><br>Bạn có muốn <strong>bỏ chọn</strong> thành viên này không?`,
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#ef4444',
-                    cancelButtonColor: '#64748b',
-                    confirmButtonText: '<i class="fa-solid fa-user-minus me-1"></i> Bỏ chọn',
-                    cancelButtonText: 'Giữ lại'
-                });
-                if (removeConfirm.isConfirmed) {
-                    handleRegRemoveMember(studentId, studentName);
-                }
-            } else {
-                alert('Sinh viên này đã có trong danh sách thành viên đề tài!');
-            }
-            return;
-        }
-
-        // 3. Giới hạn số lượng thành viên tối đa (5 thành viên bao gồm trưởng nhóm)
-        if (window.regInvitedMembers.length >= 4) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Nhóm đã đủ người', 'Nhóm nghiên cứu khoa học tối đa 5 thành viên (bao gồm Trưởng nhóm)!', 'warning');
-            } else {
-                alert('Nhóm tối đa 5 thành viên!');
-            }
-            return;
-        }
-
-        // 4. Xác nhận thêm thành viên vào danh sách đăng ký đề tài
-        if (typeof Swal !== 'undefined') {
-            const result = await Swal.fire({
-                title: 'Mời thành viên vào nhóm NCKH',
-                html: `Bạn có muốn gửi lời mời bạn <strong>${studentName}</strong> (Mã SV: <strong>${studentCode}</strong>) tham gia nhóm NCKH của bạn không?<br><br><small class="text-muted">Hệ thống sẽ gửi thông báo và tin nhắn trực tiếp đến tài khoản của bạn ấy.</small>`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#0284c7',
-                cancelButtonColor: '#64748b',
-                confirmButtonText: '<i class="fa-solid fa-paper-plane me-1"></i> Gửi lời mời ngay',
-                cancelButtonText: 'Hủy'
-            });
-            if (!result.isConfirmed) return;
-        }
-
-        // 5. Gọi API gửi lời mời và tạo nhóm (nếu chưa có nhóm)
-        try {
-            const inviteResp = await fetch('/api/groups/invite_direct', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ student_id: studentId, student_code: studentCode })
-            });
-            const inviteData = await inviteResp.json();
-
-            if (!inviteResp.ok || !inviteData.success) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Không thể gửi lời mời', inviteData.error || 'Có lỗi xảy ra khi gửi lời mời.', 'warning');
-                } else {
-                    alert(inviteData.error || 'Có lỗi xảy ra');
-                }
-                return;
-            }
-
-            // Thêm vào danh sách thành viên đăng ký
-            window.regInvitedMembers.push({
-                id: studentId,
-                full_name: studentName,
-                student_id: studentCode,
-                email: studentEmail || '',
-                faculty: studentFaculty || 'Khoa CNTT',
-                name: studentName
-            });
-
-            // Cập nhật lại bảng thành viên trong tab Đăng ký đề tài
-            if (typeof window.renderRegMembersTable === 'function') {
-                window.renderRegMembersTable();
-            }
-
-            if (typeof window.saveRegistrationDraft === 'function') {
-                window.saveRegistrationDraft();
-            }
-
-            // Đồng bộ trạng thái các nút ở tab Tìm kiếm thành viên
-            if (typeof window.syncMemberCardButtons === 'function') {
-                window.syncMemberCardButtons();
-            }
-
-            // Đồng bộ thông báo mới ngay lập tức để người gửi thấy thông báo của mình trên chuông
-            if (typeof syncNotificationsLive === 'function') {
-                syncNotificationsLive(true);
-            }
-
-            // Cho người dùng lựa chọn: Tiếp tục tìm thêm thành viên hay Chuyển sang Đăng ký đề tài
-            if (typeof Swal !== 'undefined') {
-                const choice = await Swal.fire({
-                    title: 'Đã gửi lời mời thành công.',
-                    html: `Hệ thống đã gửi lời mời tham gia nhóm tới bạn <strong>${studentName}</strong> (Mã SV: <strong>${studentCode}</strong>).<br><br>Thông báo xác nhận đã được gửi vào <strong>Hộp thư thông báo</strong> của bạn. Khi bạn ${studentName} đồng ý, hệ thống sẽ tự động cập nhật nhóm.`,
-                    icon: 'success',
-                    showDenyButton: true,
-                    confirmButtonColor: '#0284c7',
-                    denyButtonColor: '#10b981',
-                    confirmButtonText: '<i class="fa-solid fa-users me-1"></i> Tiếp tục tìm thêm thành viên',
-                    denyButtonText: '<i class="fa-solid fa-file-signature me-1"></i> Đến Đăng ký Đề tài'
-                });
-
-                if (choice.isDenied) {
-                    const regNav = document.querySelector('a[href*="s-register"]');
-                    if (typeof switchTab === 'function') {
-                        switchTab('s-register', regNav);
-                    } else {
-                        window.location.hash = '#s-register';
-                    }
-                    setTimeout(() => {
-                        const tableElem = document.getElementById('regMembersTableBody');
-                        if (tableElem) {
-                            tableElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    }, 300);
-                }
-            } else {
-                if (typeof showToast === 'function') {
-                    showToast(`Đã gửi lời mời tới ${studentName}!`);
-                }
-            }
-        } catch (err) {
-            console.error('Lỗi mời thành viên:', err);
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Lỗi kết nối', 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau!', 'error');
-            }
-        }
+    async function handleInviteMemberToMyGroup(studentId,studentName,studentCode){
+        const existing=window.regInvitedMembers.find(member=>Number(member.id)===Number(studentId));
+        if(existing && (GroupRoster.confirmed(existing)||['pending','invited'].includes(existing.status)))return;
+        const decision=await Swal.fire({title:existing?'Mời lại tham gia nhóm?':'Mời tham gia nhóm?',text:`Gửi lời mời tới ${studentName || studentCode || 'sinh viên này'}?`,showCancelButton:true,confirmButtonText:'Gửi lời mời',cancelButtonText:'Hủy'});
+        if(decision.isConfirmed)await window.sendRegistrationInvitation(studentId,document.getElementById('btn-invite-student-'+studentId));
     }
     window.handleInviteMemberToMyGroup = handleInviteMemberToMyGroup;
 
