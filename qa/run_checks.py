@@ -11,6 +11,7 @@ SUITES.append(('check_workflow_polish.py',None))
 SUITES.append(('check_batch_deletion.py',None))
 SUITES.append(('check_mailbox_registration.py',None))
 SUITES.append(('check_invitation_history.py',None))
+SUITES += [(script,None) for script in ('check_invitation_banners_approval.py','check_live_chat_mentor_mail.py')]
 
 def main():
     import argparse
@@ -55,6 +56,13 @@ def main():
         row=dict(suite=script,exit_code=process.returncode,summary=summary,render_or_route_issues=len(issues),result=result)
         rows.append(row);print(json.dumps(row),flush=True)
         if process.returncode or summary.get('FAIL') or issues:
+            # Surface the failed assertion in Actions without printing request payloads.
+            failures=[item for item in data.get('cases',[]) if item.get('status')=='FAIL']
+            for failure in failures[:10]:
+                detail=failure.get('error') or failure.get('trace') or 'Assertion failed'
+                print(json.dumps({'suite':script,'failed_check':failure.get('name'),'detail':str(detail)[-2000:]},ensure_ascii=False),flush=True)
+            if process.returncode or not failures:
+                print(log.read_text(encoding='utf-8')[-8000:],flush=True)
             (ROOT/'qa'/'fix-summary.json').write_text(json.dumps(dict(total_checks=sum(sum(r['summary'].values()) for r in rows),passed=sum(r['summary'].get('PASS',0) for r in rows),failed=max(1,sum(r['summary'].get('FAIL',0) for r in rows)),suites=rows),indent=2),encoding='utf-8')
             print('Failed; see '+str(log),flush=True)
             return 1

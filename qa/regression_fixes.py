@@ -426,7 +426,13 @@ def chat_sending():
     for uid,path in [(1,'/student/chat'),(10,'/lecturer/chat')]:
         page=req(client(uid),'GET',path)
         expect(page,[200])
-        assert 'assets/js/chat.js?v=20261226.2' in page.get_data(as_text=True)
+        from urllib.parse import urlsplit, parse_qs
+        parser=PageParser();parser.feed(page.get_data(as_text=True))
+        scripts=[source for source in parser.assets if urlsplit(source).path=='/static/assets/js/chat.js']
+        assert len(scripts)==1,f'{path} must load the chat script exactly once: {scripts}'
+        assert parse_qs(urlsplit(scripts[0]).query).get('v'),f'{path} must version the chat asset for cache updates'
+        script=req(client(uid),'GET',scripts[0]);expect(script,[200])
+        assert script.data==(ROOT/'static/assets/js/chat.js').read_bytes(),f'{path} loaded unexpected chat code'
 
 
 def generated_chat():
