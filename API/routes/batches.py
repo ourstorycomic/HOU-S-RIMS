@@ -315,10 +315,31 @@ def update_batch(batch_id):
     return jsonify({'message': 'Batch updated successfully'}), 200
 
 def cascade_delete_batch_data(batch_id):
-    from models import Council, CouncilMember, Evaluation, Topic, Group, GroupMember, Message, ProgressRound, RoundMilestone, AvailabilitySlot
+    from models import (Council, CouncilMember, Evaluation, Topic, Group, GroupMember,
+                        Message, ProgressRound, RoundMilestone, AvailabilitySlot,
+                        SubmissionRound, SubmissionRoundTarget, SubmissionRoundDocument,
+                        SubmissionRoundNotice, RoundSubmission, OutgoingEmail)
     from business_rules import delete_topic_data,audit
     import json
-    audit('delete_batch','batch',batch_id)
+    report_round_ids=[row.id for row in SubmissionRound.query.filter_by(batch_id=batch_id).with_for_update().all()]
+    suppressed=0
+    if report_round_ids:
+        # Cancel only this batch's queued report mail before removing its campaign records.
+        for mail in OutgoingEmail.query.filter(OutgoingEmail.status.in_(('pending','failed')),
+                OutgoingEmail.payload_json.contains('"report_round"')).with_for_update().all():
+            try:payload=json.loads(mail.payload_json)
+            except (TypeError,ValueError):continue
+            if not isinstance(payload,dict):continue
+            reference=payload.get('reference')
+            if payload.get('category')=='report_round' and isinstance(reference,dict) and reference.get('round_id') in report_round_ids:
+                mail.status='cancelled';mail.updated_at=datetime.utcnow();suppressed+=1
+        RoundSubmission.query.filter(RoundSubmission.round_id.in_(report_round_ids)).delete(synchronize_session=False)
+        SubmissionRoundTarget.query.filter(SubmissionRoundTarget.round_id.in_(report_round_ids)).delete(synchronize_session=False)
+        SubmissionRoundDocument.query.filter(SubmissionRoundDocument.round_id.in_(report_round_ids)).delete(synchronize_session=False)
+        SubmissionRoundNotice.query.filter(SubmissionRoundNotice.round_id.in_(report_round_ids)).delete(synchronize_session=False)
+        # Bulk removal avoids ORM relationship updates against the rows removed above.
+        SubmissionRound.query.filter(SubmissionRound.id.in_(report_round_ids)).delete(synchronize_session=False)
+    audit('delete_batch','batch',batch_id,dict(report_rounds=len(report_round_ids),suppressed_emails=suppressed))
     for topic in Topic.query.filter_by(batch_id=batch_id).all():
         delete_topic_data(topic)
     for group in Group.query.filter_by(batch_id=batch_id).all():
@@ -327,28 +348,29 @@ def cascade_delete_batch_data(batch_id):
         for inv in Message.query.filter_by(message_type='invitation').all():
             try:meta=json.loads(inv.meta_data or '{}')
             except ValueError:continue
-            if meta.get('invite_group_id',meta.get('group_id'))==group.id:db.session.delete(inv)
+            if isinstance(meta,dict) and str(meta.get('invite_group_id',meta.get('group_id')))==str(group.id):db.session.delete(inv)
         GroupMember.query.filter_by(group_id=group.id).delete(synchronize_session=False)
         db.session.expire(group);db.session.delete(group);db.session.flush()
     for council in Council.query.filter_by(batch_id=batch_id).all():
         Evaluation.query.filter_by(council_id=council.id).delete(synchronize_session=False)
         CouncilMember.query.filter_by(council_id=council.id).delete(synchronize_session=False)
         db.session.expire(council);db.session.delete(council);db.session.flush()
+    legacy_round_ids=db.select(ProgressRound.id).where(ProgressRound.batch_id==batch_id)
+    RoundMilestone.query.filter(RoundMilestone.round_id.in_(legacy_round_ids)).delete(synchronize_session=False)
     ProgressRound.query.filter_by(batch_id=batch_id).delete(synchronize_session=False)
 
 
 @batches_bp.route('/<int:batch_id>', methods=['DELETE'])
 def delete_batch(batch_id):
-    batch = Batch.query.get_or_404(batch_id)
+    batch = Batch.query.filter_by(id=batch_id).with_for_update().first_or_404()
     try:
         batch_name = batch.name
         with db.session.no_autoflush:
             cascade_delete_batch_data(batch.id)
+            db.session.expire(batch)
             db.session.delete(batch)
         db.session.commit()
         return jsonify({'message': f'Đã xóa vĩnh viễn đợt NCKH "{batch_name}" thành công!', 'deleted_id': batch_id}), 200
     except Exception as e:
         from api_errors import classify_error
         classify_error(e)
-        db.session.rollback()
-        return jsonify({'error': f'Không thể xóa đợt NCKH này do có lỗi: {str(e)}'}), 500

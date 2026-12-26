@@ -494,32 +494,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // SỬA / XÓA ĐỢT NCKH
     document.querySelectorAll('.btn-delete-batch').forEach(btn => {
-        btn.addEventListener('click', async function(e) {
-            e.preventDefault();
-            const id = this.getAttribute('data-id');
-            const result = await Swal.fire({
-                title: 'Xóa đợt này?',
-                text: "Bạn không thể hoàn tác!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Đồng ý xóa',
-                cancelButtonText: 'Hủy'
-            });
-            if (result.isConfirmed) {
-                try {
-                    const res = await fetch(`/api/batches/${id}`, { method: 'DELETE' });
-                    if (res.ok) {
-                        sessionStorage.setItem('active_admin_tab', 'batches');
-                        window.location.hash = '#batches';
-                        Swal.fire('Đã xóa!', 'Đợt NCKH đã bị xóa.', 'success').then(() => location.reload());
-                    } else {
-                        const data = await res.json();
-                        Swal.fire('Lỗi', data.error || 'Xóa thất bại', 'error');
-                    }
-                } catch(e) { Swal.fire('Lỗi', e.message, 'error'); }
-            }
+        btn.addEventListener('click', function(event) {
+            event.preventDefault();
+            deleteBatch(Number(this.dataset.id),this.dataset.name || 'đã chọn');
         });
     });
 
@@ -1493,7 +1470,7 @@ async function submitEditBatch() {
 async function deleteBatch(id, name) {
     const result = await Swal.fire({
         title: 'Xác nhận xóa đợt?',
-        text: `Bạn có chắc chắn muốn xóa đợt NCKH "${name}" không? Thao tác này sẽ xóa đợt khỏi hệ thống.`,
+        text: `Xóa vĩnh viễn đợt NCKH "${name}" cùng nhóm, đề tài, lịch họp, đợt nộp báo cáo và hồ sơ liên quan thuộc đợt này? Thao tác không thể hoàn tác.`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',

@@ -205,8 +205,13 @@ def delete_topic_data(topic):
         slot.status = 'open'
     db.session.flush()
     milestones = [m.id for m in Milestone.query.filter_by(topic_id=topic.id).all()]
-    from models import RoundMilestone, MilestonePolicy
+    from models import RoundMilestone, MilestonePolicy, RoundSubmission, SubmissionFile, SubmissionRoundTarget
     RoundMilestone.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
+    SubmissionRoundTarget.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
+    submission_ids=db.select(Submission.id).where(Submission.topic_id==topic.id)
+    SubmissionFile.query.filter(SubmissionFile.submission_id.in_(submission_ids)).delete(synchronize_session=False)
+    RoundSubmission.query.filter(RoundSubmission.submission_id.in_(submission_ids)).delete(synchronize_session=False)
+    RoundSubmission.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
     MilestonePolicy.query.filter(MilestonePolicy.milestone_id.in_(milestones)).delete(synchronize_session=False)
     Progress.query.filter(Progress.milestone_id.in_(milestones)).delete(synchronize_session=False)
     Submission.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
