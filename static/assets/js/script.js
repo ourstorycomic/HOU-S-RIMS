@@ -277,6 +277,7 @@ function switchTab(tabName, element, pushHistory = true) {
     
     if (selectedView) {
         selectedView.classList.remove('hidden');
+        window.syncNotificationsLive?.(true);
         
         // Reset animation để chạy lại mỗi lần click
         selectedView.classList.remove('fade-in');

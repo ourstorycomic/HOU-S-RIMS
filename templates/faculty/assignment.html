@@ -57,7 +57,10 @@
             <label class="form-check-label" for="asgShowAll">Hiện tất cả giảng viên</label>
           </div>
         </div>
+        <label class="form-label small fw-bold" for="asgMentorSearch">Tìm giảng viên</label>
+        <input type="search" id="asgMentorSearch" class="form-control mb-3" placeholder="Tên, bộ môn hoặc hướng nghiên cứu..." autocomplete="off">
         <div id="asgSuggestList"></div>
+        <nav id="asgSuggestPages" aria-label="Trang giảng viên"></nav>
         <div class="mt-3">
           <label class="form-label small fw-bold">Lý do chuyển (không bắt buộc)</label>
           <input type="text" id="asgReason" class="form-control" maxlength="300" placeholder="Ví dụ: GV cũ quá tải, đổi hướng nghiên cứu...">
@@ -97,7 +100,8 @@
     });
   }
   let topics = new Map();
-  let selectedTopic = null, selectedMentor = null, suggestions = [];
+  let selectedTopic = null, selectedMentor = null, suggestions = [], suggestionPage = 1, suggestionRequest = 0;
+  const normalize = value => String(value || '').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const modal = () => bootstrap.Modal.getOrCreateInstance($('modalReassign'));
 
   async function api(url, opts) {
@@ -157,41 +161,54 @@
   async function loadSuggestions() {
     const box = $('asgSuggestList');
     selectedMentor = null; $('asgConfirm').disabled = true;
+    const request=++suggestionRequest,topicId=selectedTopic.topic_id;
+    $('asgSuggestPages').replaceChildren();
     box.innerHTML = '<div class="text-muted small py-3 text-center">Đang tìm giảng viên phù hợp...</div>';
     try {
       const all = $('asgShowAll').checked ? 1 : 0;
       const data = await api(`/api/assignment/suggest?topic_id=${selectedTopic.topic_id}&all=${all}`);
+      if(request!==suggestionRequest || topicId!==selectedTopic?.topic_id)return;
       suggestions = data.suggestions;
       $('asgSuggestTitle').textContent = all ? 'Tất cả giảng viên' : 'Giảng viên cùng chuyên môn';
-      if (!suggestions.length) {
-        box.innerHTML = '<div class="text-muted text-center py-4">Không có giảng viên nào cùng chuyên môn. Bật "Hiện tất cả giảng viên" để chọn người khác.</div>';
+      suggestionPage=1;renderSuggestions();
+    } catch (e) { box.innerHTML = `<div class="text-danger">${esc(e.message)}</div>`; }
+  }
+
+  function renderSuggestions(){
+      const box=$('asgSuggestList'),query=normalize($('asgMentorSearch').value).trim();
+      const matches=suggestions.filter(item=>!query || normalize([item.full_name,item.department,...(item.research_interests || []),...(item.matched_keywords || [])].join(' ')).includes(query));
+      const pages=Math.max(1,Math.ceil(matches.length/10));suggestionPage=Math.min(suggestionPage,pages);
+      const page=matches.slice((suggestionPage-1)*10,suggestionPage*10);
+      $('asgSuggestPages').replaceChildren();
+      if (!matches.length) {
+        box.innerHTML = '<div class="text-muted text-center py-4">'+(query?'Không tìm thấy giảng viên phù hợp với từ khóa.':'Không có giảng viên cùng chuyên môn. Bật “Hiện tất cả giảng viên” để mở rộng danh sách.')+'</div>';
         return;
       }
-      box.innerHTML = suggestions.map((s, i) => `
-        <label class="d-flex gap-3 align-items-start border rounded-3 p-3 mb-2" style="cursor:pointer;${s.available ? '' : 'opacity:.75'}">
-          <input type="radio" name="asgMentor" class="form-check-input mt-1" value="${i}">
+      box.innerHTML = page.map(s => `
+        <label class="d-flex gap-3 align-items-start border rounded-3 p-3 mb-2" data-suggested-mentor="${s.id}" data-same-specialty="${s.same_specialty}" style="cursor:pointer;${s.available ? '' : 'opacity:.75'}">
+          <input type="radio" name="asgMentor" class="form-check-input mt-1" value="${s.id}" ${selectedMentor?.id===s.id?'checked':''}>
           <div class="flex-grow-1">
             <div class="d-flex justify-content-between flex-wrap gap-1">
               <span class="fw-bold">${esc(s.full_name)}</span>
               <span>${s.available ? '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Còn chỗ</span>'
                                    : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">Đã đủ</span>'}</span>
             </div>
-            <div class="small text-muted">${esc(s.faculty || 'Khoa CNTT')} · ${s.same_department ? '<span class="text-primary fw-bold"><i class="fa-solid fa-users-rectangle me-1"></i>Cùng ' + esc(s.department || 'Bộ môn') + '</span>' : '<span class="text-muted"><i class="fa-solid fa-building me-1"></i>' + esc(s.department || 'Bộ môn') + '</span>'}</div>
+            <div class="small text-muted">${s.same_department ? '<span class="text-primary fw-bold"><i class="fa-solid fa-users-rectangle me-1"></i>Cùng ' + esc(s.department || 'Bộ môn') + '</span>' : '<span class="text-muted"><i class="fa-solid fa-building me-1"></i>' + esc(s.department || 'Bộ môn') + '</span>'}</div>
             ${s.matched_keywords.length ? '<div class="mt-1">' + s.matched_keywords.map(k => `<span class="badge bg-primary-subtle text-primary me-1">${esc(k)}</span>`).join('') + '</div>' : ''}
             <div class="mt-2">${loadBar(s.current_topics, s.quota)}
               <div class="small text-muted">Đang giữ ${s.current_topics}/${s.quota} đề tài (${s.approved} đã duyệt, ${s.pending} đang chờ)</div></div>
           </div>
         </label>`).join('');
       box.querySelectorAll('input[name=asgMentor]').forEach(r => r.addEventListener('change', () => {
-        selectedMentor = suggestions[+r.value]; $('asgConfirm').disabled = false;
+        selectedMentor = suggestions.find(item=>item.id===Number(r.value)); $('asgConfirm').disabled = false;
       }));
-    } catch (e) { box.innerHTML = `<div class="text-danger">${esc(e.message)}</div>`; }
+      PortalPagination.render($('asgSuggestPages'),{page:suggestionPage,pages,total:matches.length,perPage:10,onPage:next=>{suggestionPage=next;renderSuggestions();}});
   }
 
   function openReassign(topicId) {
     selectedTopic = topics.get(topicId);
     if (!selectedTopic) return;
-    $('asgReason').value = '';
+    $('asgReason').value = '';$('asgMentorSearch').value='';suggestionPage=1;
     $('asgShowAll').checked = false;
     const curMentorDept = selectedTopic.mentor && selectedTopic.mentor.department ? ` (${esc(selectedTopic.mentor.department)})` : '';
     $('asgTopicInfo').innerHTML = `Đề tài <b>${esc(selectedTopic.title)}</b> — GV hiện tại: <b>${esc(selectedTopic.mentor && selectedTopic.mentor.full_name ? selectedTopic.mentor.full_name : 'Chưa phân công')}</b>${curMentorDept}`;
@@ -237,6 +254,7 @@
     const b = e.target.closest('button[data-reassign]'); if (b) openReassign(+b.dataset.reassign);
   });
   $('asgShowAll').addEventListener('change', loadSuggestions);
+  $('asgMentorSearch').addEventListener('input',()=>{suggestionPage=1;renderSuggestions();});
   $('asgConfirm').addEventListener('click', confirmReassign);
   loadRequests(); loadStats();
 })();

@@ -159,5 +159,5 @@ def suggest_mentors(topic, academic_year, include_all=False):
             'current_topics': l['total'], 'approved': l['approved'], 'pending': l['pending'],
             'quota': mentor_quota(u), 'available': l['total'] < mentor_quota(u),
         })
-    result.sort(key=lambda m: (not m['available'], -m['score'], m['current_topics'], m['full_name'] or ''))
+    result.sort(key=lambda m: (not m['same_specialty'], not m['same_department'], not m['available'], -m['score'], m['current_topics'], m['full_name'] or ''))
     return result

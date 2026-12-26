@@ -1707,7 +1707,7 @@
                 <!-- Approval stages -->
                 <div class="approval-stepper mb-4" data-approval-stepper>
                     <div class="progress approval-stepper-track">
-                        <div id="topicProgressBar"
+                        <div id="topicProgressBar" data-approval-status="{{ t.status if t else 'waiting_for_members' }}"
                             class="progress-bar {% if t and t.status == 'rejected' %}bg-danger{% else %}bg-primary{% endif %}"
                             role="progressbar" aria-label="Mốc xét duyệt hiện tại" aria-valuemin="1" aria-valuemax="3" aria-valuenow="{{ 3 if step >= 2 else 2 if step == 1 else 1 }}" style="width: {{ 100 if step >= 2 else 50 if step == 1 else 0 }}%"></div>
                     </div>
@@ -5083,6 +5083,7 @@
             progBar.className = 'progress-bar ' + (topic.status === 'rejected' ? 'bg-danger' : 'bg-primary');
         }
 
+        window.alignApprovalProgress?.(topic.status);
         // 3. Stepper circles
         const step1Circle = document.getElementById('step1Circle');
         if(step1Circle)step1Circle.className=(step>=1?'bg-primary text-white':'bg-white text-muted border border-2')+' rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm';
@@ -5409,11 +5410,19 @@
         }
     };
 
+    window.renderMemberGroupRoster = function(group){
+        const body=document.getElementById('memberGroupTableBody');if(!body)return;
+        body.innerHTML=(group.members || []).filter(GroupRoster.confirmed).map(member=>`<tr><td><div class="fw-bold small">${uiText(member.full_name)}</div><a class="btn btn-sm btn-outline-secondary mt-1" href="/profile/${Number(member.student_id)}">Xem hồ sơ</a></td><td class="small">${uiText(member.student_code)}</td><td><span class="badge ${member.is_leader?'bg-primary':'bg-secondary-subtle text-secondary'}">${member.is_leader?'Trưởng nhóm':'Thành viên'}</span></td><td><span class="text-success small">Đã tham gia</span></td></tr>`).join('');
+        document.querySelectorAll('[data-member-group-count]').forEach(node=>node.textContent=(group.member_count || (group.members || []).filter(GroupRoster.confirmed).length)+'/5 thành viên');
+    };
+
     window.checkAndLoadMyTopic = async function () {
+        const revision=window._registrationRevision || 0;
         try {
             const res = await fetch('/api/topics/my-topic');
             if (!res.ok) return;
             const data = await res.json();
+            if(revision!==(window._registrationRevision || 0))return;
             window.applyRegistrationContext(data.registration_context);
             const memberGroupContainer = document.getElementById('memberGroupInfoContainer');
             const formContainer = document.getElementById('registerTopicFormContainer');
@@ -5423,6 +5432,8 @@
                 if (memberGroupContainer) memberGroupContainer.classList.add('d-none');
                 window.renderTopicStatusView({...data.topic,invitation_history:data.invitation_history || []});
             } else if (data.has_group && !data.group.is_leader) {
+                window.currentGroupId=data.group.id;window.currentMyTopic=null;
+                window.renderMemberGroupRoster?.(data.group);
                 // Thành viên thường của nhóm NCKH chưa đăng ký đề tài
                 if (formContainer) formContainer.classList.add('d-none');
                 if (statusContainer) statusContainer.classList.add('d-none');

@@ -427,17 +427,23 @@ try{
         await student.until(`location.pathname==='/student/chat' && window.activeChatId===2 && document.querySelector('.chat-workspace.is-conversation-open')`);
         assert.equal(await student.evaluate(`document.getElementById('chat-header-name').textContent`),'QA student 2');
     });
-    for(const width of [1558,390])await test(`chat list and conversation use separate full views at ${width}px`,async()=>{
+    for(const width of [1558,390])await test(`chat uses ${width>=992?'desktop columns':'phone screens'} at ${width}px`,async()=>{
         await student.call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false});
         await student.navigate('/student/chat');await student.until(`document.querySelector('.chat-workspace')`);
-        assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('main-chat-area')).display`),'none');
+        assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('main-chat-area')).display==='none'`),width<992);
         await student.click('.chat-group-item');await student.until(`document.querySelector('.chat-workspace.is-conversation-open')`);
         const result=await student.evaluate(`(()=>{const root=document.querySelector('.chat-workspace'),main=document.getElementById('main-chat-area');return {list:getComputedStyle(root.querySelector('.chat-conversations')).display,width:main.getBoundingClientRect().width,root:root.clientWidth,bottom:root.getBoundingClientRect().bottom,height:innerHeight};})()`);
         await student.screenshot('chat-full-'+width);
-        assert.equal(result.list,'none');assert.ok(Math.abs(result.width-result.root)<3,JSON.stringify(result));assert.ok(result.bottom<=result.height+2,JSON.stringify(result));
-        await student.click('#chat-back-button');
-        assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('main-chat-area')).display`),'none');
-        assert.equal(await student.evaluate(`window.activeChatId`),null);
+        if(width>=992){
+            assert.notEqual(result.list,'none');assert.ok(result.root-result.width>=250,JSON.stringify(result));
+            assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('chat-back-button')).display`),'none');
+        }else{
+            assert.equal(result.list,'none');assert.ok(Math.abs(result.width-result.root)<3,JSON.stringify(result));
+            await student.click('#chat-back-button');
+            assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('main-chat-area')).display`),'none');
+            assert.equal(await student.evaluate(`window.activeChatId`),null);
+        }
+        assert.ok(result.bottom<=result.height+2,JSON.stringify(result));
     });
     await student.call('Emulation.clearDeviceMetricsOverride');
     await test('mailbox switches details without replacing the popup and paginates',async()=>{

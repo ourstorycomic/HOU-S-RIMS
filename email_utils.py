@@ -7,6 +7,27 @@ import os
 from email.mime.base import MIMEBase
 from email import encoders
 
+def smtp_configured():
+    return bool((os.getenv('MAIL_USERNAME') or '').strip() and (os.getenv('MAIL_PASSWORD') or '').replace(' ', '').strip())
+
+
+def outbox_status():
+    from models import db,OutgoingEmail
+    from sqlalchemy import func
+    counts={status:0 for status in ('pending','processing','sent','failed','cancelled')}
+    counts.update(dict(db.session.query(OutgoingEmail.status,func.count(OutgoingEmail.id)).group_by(OutgoingEmail.status).all()))
+    last_attempt=db.session.query(func.max(OutgoingEmail.updated_at)).filter(OutgoingEmail.attempts>0).scalar()
+    return dict(counts=counts,smtp_configured=smtp_configured(),last_attempt=last_attempt.isoformat()+'Z' if last_attempt else None)
+
+
+def deliver_pending_mail(limit=10):
+    """Worker entry point: missing configuration never consumes retry attempts."""
+    if not smtp_configured():
+        return dict(status='configuration_missing',delivered=0,**outbox_status())
+    delivered=drain_outbox(limit=limit)
+    return dict(status='ready',delivered=delivered,**outbox_status())
+
+
 def send_notification_email(to_email, subject, content, html_content=None, attachment_paths=None):
     from communications import email_document
     html_content=email_document(subject,content,html_content,attachment_paths)

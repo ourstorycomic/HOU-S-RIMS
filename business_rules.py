@@ -109,7 +109,7 @@ def validate_mentor(mentor_id, batch_id, exclude_topic=None, topic=None):
     User.query.filter_by(id=mentor.id).with_for_update().first()
     if mentor_count(mentor.id, batch_id, exclude_topic) >= mentor_quota(mentor):
         raise ValueError('Giảng viên đã đủ chỉ tiêu hướng dẫn. Vui lòng chọn giảng viên khác.')
-    if topic:
+    if topic and mentor.id != topic.mentor_id:
         from mentor_suggest import suggest_mentors
         choices = suggest_mentors(topic, topic.batch.academic_year, include_all=False)
         if not any(c['id'] == mentor.id for c in choices):

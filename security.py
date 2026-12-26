@@ -115,11 +115,13 @@ def install_security(app):
         if endpoint in {'auth.api_login', 'auth_api.register', 'auth_api.login'}:
             validate_request()
             return
-        if endpoint == 'notifications_api.trigger_deadline_reminders':
+        if endpoint in ('notifications_api.trigger_deadline_reminders','notifications_api.deliver_mail'):
             expected = os.getenv('CRON_SECRET', '')
             provided = request.headers.get('Authorization', '').removeprefix('Bearer ')
             if expected and hmac.compare_digest(expected, provided):
                 return
+            if endpoint=='notifications_api.deliver_mail':
+                return jsonify(error='Unauthorized'),401
         if not g.user:
             # JWT is an alternative API credential, never a client-supplied user id.
             if request.headers.get('Authorization', '').startswith('Bearer '):

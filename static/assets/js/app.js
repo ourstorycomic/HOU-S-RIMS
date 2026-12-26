@@ -6,6 +6,27 @@ window._seenNotifIds = new Set();
 window._notifInitDone = false;
 window._liveSyncTimer = null;
 
+// Align the rail to circle centers, independently of completed-stage percentages.
+function alignApprovalProgress(status) {
+    const bar=document.getElementById('topicProgressBar');if(!bar)return;
+    if(status)bar.dataset.approvalStatus=status;
+    const stage=({waiting_for_members:1,pending:2,faculty_pending:3,approved:3,rejected:1})[bar.dataset.approvalStatus] || 1;
+    const circles=[1,2,3].map(id=>document.getElementById('step'+id+'Circle'));
+    const track=bar.parentElement,parent=track?.parentElement;
+    if(!parent || circles.some(circle=>!circle))return;
+    const boxes=circles.map(circle=>circle.getBoundingClientRect()),origin=parent.getBoundingClientRect();
+    if(!origin.width || boxes.some(box=>!box.width))return;
+    const center=box=>box.x+box.width/2,span=center(boxes[2])-center(boxes[0]);
+    track.style.left=(center(boxes[0])-origin.x)+'px';track.style.right='auto';track.style.width=span+'px';track.style.top=(boxes[0].y+boxes[0].height/2-origin.y-2)+'px';
+    bar.style.width=((center(boxes[stage-1])-center(boxes[0]))/span*100)+'%';
+    bar.setAttribute('aria-valuenow',String(stage));
+}
+window.alignApprovalProgress=alignApprovalProgress;
+document.addEventListener('DOMContentLoaded',()=>{
+    const parent=document.getElementById('topicProgressBar')?.parentElement?.parentElement;
+    if(parent){alignApprovalProgress();new ResizeObserver(()=>alignApprovalProgress()).observe(parent);}
+});
+
 // Only outstanding server invitations belong in the banners.
 function refreshInvitationBanners(invitations, sentInvitations) {
     const banner=document.getElementById('globalPendingInvitationBanner');
@@ -76,6 +97,16 @@ async function handleGroupInvitation(groupId, action, msgId) {
         window._rosterSyncRequested=true;
         window.syncNotificationsLive?.(true);
     }
+}
+
+async function showEmailDeliveryStatus(){
+    try{
+        const response=await fetch('/api/notifications/delivery-status',{cache:'no-store'}),data=await response.json();
+        if(!response.ok)throw new Error(data.error || 'Không đọc được trạng thái gửi email.');
+        const counts=data.counts || {},last=data.last_attempt?new Date(data.last_attempt).toLocaleString('vi-VN'):'Chưa có lần thử gửi';
+        const configuration=data.smtp_configured?'Đã có cấu hình tài khoản gửi.':'Chưa cấu hình tài khoản gửi email trên máy chủ.';
+        await Swal.fire({title:'Trạng thái gửi email',html:`<p>${uiText(configuration)}</p><dl class="text-start"><dt>Đang chờ gửi</dt><dd>${Number(counts.pending || 0)}</dd><dt>Đã gửi</dt><dd>${Number(counts.sent || 0)}</dd><dt>Gửi thất bại</dt><dd>${Number(counts.failed || 0)}</dd><dt>Lần thử gửi gần nhất</dt><dd>${uiText(last)}</dd></dl><p class="small text-muted">Thông báo trong hệ thống và email có trạng thái riêng. Email chỉ được gửi khi bộ gửi thư hoạt động.</p>`,confirmButtonText:'Đóng'});
+    }catch(error){window.showToast?.(error.message,'warning');}
 }
 
 function validateBatchDateFields(prefix, report = false) {
@@ -1492,23 +1523,26 @@ window.goBackToAllNotifications = () => window.Communications.showAll();
 // Real-time Live Synchronization for Notifications & Invitee Actions
 let notificationSyncPending=false;
 async function syncNotificationsLive(immediate = false) {
-    if(notificationSyncPending || (document.hidden && !immediate))return;
+    if(notificationSyncPending){if(immediate===true)window._rosterSyncRequested=true;return;}
+    if(document.hidden && !immediate)return;
     notificationSyncPending=true;
     const notificationRevision=window._notificationRevision || 0;
     const registrationRevision=window._registrationRevision || 0;
     try {
-        const res = await fetch('/api/notifications/sync');
+        const res = await fetch('/api/notifications/sync',{cache:'no-store'});
         if (!res.ok) return;
         const data = await res.json();
         const useRegistration=registrationRevision===(window._registrationRevision || 0);
         if(useRegistration){
-            window.applyRegistrationContext?.(data.registration_context);
             refreshInvitationBanners(data.invitations,data.sent_pending_invitations);
+            const registrationSignature=JSON.stringify(data.registration_context);
+            if(window._registrationContextSignature!==registrationSignature){window._registrationContextSignature=registrationSignature;window.applyRegistrationContext?.(data.registration_context);}
         }
+        if(useRegistration && data.group_data?.topic)alignApprovalProgress(data.group_data.topic.status);
         reconcileBatchCards(data.batch_ids);
         const useNotifications=notificationRevision===(window._notificationRevision || 0) && !window.Communications?.isClearing?.();
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
-        const chatList=document.querySelector('.chat-workspace:not(.is-conversation-open)');
+        const chatList=document.querySelector('.chat-workspace');
         if(chatList && !chatList.closest('.hidden'))window.fetchPrivateConversations?.();
         const unread=Math.max(0,Number(data.chat_unread_count)||0);
         document.querySelectorAll('[data-chat-unread]').forEach(node=>{node.textContent=String(unread);node.hidden=!unread;});
@@ -1537,11 +1571,26 @@ async function syncNotificationsLive(immediate = false) {
         // One renderer keeps dropdown, inbox and read state consistent.
         if(useNotifications && window.Communications) window.Communications.update(data);
 
+        const groupId=Number(data.group_data?.group_id || 0);
+        if(useRegistration && Array.isArray(window.regInvitedMembers)){
+            const roleSignature=JSON.stringify([groupId,data.group_data?.is_leader,Boolean(data.group_data?.topic)]);
+            if(window._registrationRoleSignature!==undefined && window._registrationRoleSignature!==roleSignature)window.checkAndLoadMyTopic?.();
+            window._registrationRoleSignature=roleSignature;
+            if(groupId)window.currentGroupId=groupId;
+        }
         // 4. Live update group member statuses on the leader's screen
         if (useRegistration && data.group_data && data.group_data.members) {
             const memberSignature=JSON.stringify([data.group_data.group_id,data.group_data.topic?.status,data.group_data.topic?.title,data.group_data.topic?.mentor_id,data.group_data.members.map(member=>[member.student_id,member.status])]);
             if(window._liveMemberSignature!==memberSignature){
                 window._liveMemberSignature=memberSignature;
+                const groupSummary=data.group_data,confirmed=groupSummary.members.filter(member=>Number(member.student_id)===Number(groupSummary.leader_id) || ['accepted','joined'].includes(member.status));
+                const groupRoster=document.getElementById('groupTabMembersList');
+                if(groupRoster){
+                    groupRoster.innerHTML=confirmed.map(member=>`<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 bg-light rounded-3"><div><strong class="small">${uiText(member.name)}</strong><div class="text-muted small">${uiText(member.code)}</div></div><div class="d-flex gap-2 align-items-center"><span class="badge bg-primary-subtle text-primary">${Number(member.student_id)===Number(groupSummary.leader_id)?'Trưởng nhóm':'Đã tham gia'}</span><a class="btn btn-sm btn-outline-secondary" href="/profile/${Number(member.student_id)}">Xem hồ sơ</a></div></div>`).join('');
+                    const header=groupRoster.previousElementSibling;const name=header?.querySelector('h6'),count=header?.querySelector('.badge');
+                    if(name)name.textContent=groupSummary.group_name;if(count)count.textContent=confirmed.length+'/5 thành viên';
+                }
+                if(groupSummary.is_leader===false)window.renderMemberGroupRoster?.({...groupSummary,id:groupSummary.group_id,members:groupSummary.members.map(member=>({...member,full_name:member.name,student_code:member.code,is_leader:Number(member.student_id)===Number(groupSummary.leader_id)}))});
                 if(Array.isArray(window.regInvitedMembers)){
                     const history=new Map((data.group_data.invitation_history||[]).map(row=>[Number(row.user_id),row]));
                     window.regInvitedMembers=data.group_data.members.filter(row=>Number(row.student_id)!==Number(data.group_data.leader_id)).map(row=>({id:Number(row.student_id),full_name:row.name,student_id:row.code,email:row.email || '',status:row.status,reason:history.get(Number(row.student_id))?.reason || ''}));
@@ -1592,11 +1641,13 @@ function _refreshNotifBadge() {
 document.addEventListener('DOMContentLoaded', () => {
     if (!window._liveSyncTimer) {
         syncNotificationsLive();
-        window._liveSyncTimer = setInterval(syncNotificationsLive, 12000);
+        window._liveSyncTimer = setInterval(()=>syncNotificationsLive(), 3000);
     }
 });
 
 window.addEventListener('pageshow',event=>{if(event.persisted)syncNotificationsLive(true);});
+window.addEventListener('online',()=>syncNotificationsLive(true));
+window.addEventListener('focus',()=>syncNotificationsLive(true));
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         syncNotificationsLive(true);

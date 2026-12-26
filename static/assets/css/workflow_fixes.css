@@ -8,11 +8,12 @@
 .submission-round-compact .submission-round-choice[hidden]{display:none}.submission-round-compact .submission-round-meta{flex:1;min-width:0}
 .submission-round-compact .submission-round-choice{max-width:320px}.submission-round-compact .submission-round-detail{grid-row:auto}
 .chat-workspace{height:var(--chat-available-height,calc(100dvh - 120px))!important;min-height:280px!important;position:relative;padding:0!important}
-.chat-layout{flex-wrap:nowrap;min-height:0}.chat-conversations{width:100%!important;flex:1;min-width:0;min-height:0;overflow:hidden}
+.chat-layout{flex-wrap:nowrap;min-height:0}.chat-conversations{width:320px!important;flex:0 0 320px;max-width:36%;min-width:0;min-height:0;overflow:hidden}
 .chat-conversations>.tab-content{min-height:0;overflow-y:auto;flex:1}.chat-conversations>.tab-content>.tab-pane{height:100%}
-.chat-workspace:not(.is-conversation-open) #main-chat-area{display:none!important}
-.chat-workspace.is-conversation-open .chat-conversations{display:none!important}
-.chat-workspace #main-chat-area{width:100%!important;flex:1;min-width:0;min-height:0}
+.chat-workspace #main-chat-area{width:auto!important;flex:1;min-width:0;min-height:0}
+.chat-workspace:not(.is-conversation-open) #main-chat-area>div:last-child{visibility:hidden;pointer-events:none}
+.chat-back-button{display:none}
+@media(max-width:991.98px){.chat-conversations{width:100%!important;max-width:none;flex:1}.chat-workspace:not(.is-conversation-open) #main-chat-area{display:none!important}.chat-workspace.is-conversation-open .chat-conversations{display:none!important}.chat-back-button{display:inline-block}}
 .chat-workspace #main-chat-area>div:not(#chat-messages-container){flex-shrink:0}.chat-workspace #chat-messages-container{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .chat-back-button{white-space:nowrap;margin-right:.5rem;flex-shrink:0}.chat-workspace #chat-header-avatar{flex-shrink:0}
 .chat-workspace #chat-sidebar.active{position:absolute;right:0;top:0;bottom:0;z-index:5;width:min(340px,100%);box-shadow:-8px 0 24px #0f172a14}

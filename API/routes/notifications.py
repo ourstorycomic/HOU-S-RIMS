@@ -5,6 +5,26 @@ from communications import notification_record
 notifications_bp = Blueprint('notifications_api', __name__, url_prefix='/api/notifications')
 
 
+@notifications_bp.get('/delivery-status')
+def delivery_status():
+    if session.get('role') not in ('faculty','admin'):
+        return jsonify(error='Bạn không có quyền xem trạng thái gửi email.'),403
+    from email_utils import outbox_status
+    return jsonify(outbox_status())
+
+
+@notifications_bp.route('/cron/deliver-mail',methods=['GET','POST'])
+def deliver_mail():
+    import os,hmac
+    expected=os.getenv('CRON_SECRET','')
+    provided=request.headers.get('Authorization','').removeprefix('Bearer ')
+    if not expected or not hmac.compare_digest(expected,provided):
+        return jsonify(error='Unauthorized'),401
+    from email_utils import deliver_pending_mail
+    result=deliver_pending_mail(limit=10)
+    return jsonify(result),200 if result['status']=='ready' else 503
+
+
 @notifications_bp.route('/view',methods=['GET','POST'])
 def mailbox_view():
     user_id=session.get('user_id')
