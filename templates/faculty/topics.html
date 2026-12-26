@@ -23,7 +23,8 @@
                         </div>
                     </div>
                     <div class="card-body p-0 table-responsive">
-                        <table class="table table-hover mb-0 align-middle">
+                        <table class="table table-hover mb-0 align-middle faculty-topics-table">
+                            <colgroup><col style="width:9%"><col style="width:30%"><col style="width:13%"><col style="width:19%"><col style="width:13%"><col style="width:16%"></colgroup>
                             <thead class="bg-light text-muted small text-uppercase fw-bold">
                                 <tr>
                                     <th class="ps-4 py-3">Mã đề tài</th>
@@ -37,12 +38,12 @@
                             <tbody>
                                 {% if topics %}
                                     {% for t in topics %}
-                                    <tr class="status-{{ t.status | lower }}">
+                                    <tr class="status-{{ t.status | lower }}" data-faculty-topic-row="{{ t.id }}">
                                         <td class="ps-4 fw-bold text-primary">DT-00{{ t.id }}</td>
                                         <td>
                                             <div class="fw-bold text-dark">{{ t.title }}</div>
                                             {% if t.description %}
-                                            <div class="small text-secondary bg-light p-2 rounded-2 border mt-1 mb-1 rich-content-display" style="max-width: 500px; word-break: break-word; max-height: 120px; overflow-y: auto;">
+                                            <div class="text-secondary bg-light rich-content-display faculty-topic-description">
                                                 <i class="fa-solid fa-align-left text-primary me-1"></i><strong>Mô tả:</strong> {{ t.description | rich_text }}
                                             </div>
                                             {% endif %}
@@ -56,12 +57,12 @@
                                             {% if t.report_review_entries %}
                                             <div class="d-flex flex-column align-items-start gap-1 py-1">
                                                 {% for item in t.report_review_entries %}
-                                                <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-bold shadow-2xs d-inline-flex align-items-center text-nowrap"
+                                                <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-bold shadow-2xs d-inline-flex align-items-center faculty-report-button"
                                                     style="background: {{ item.bg }}; color: {{ item.color }}; border: 1px solid {{ item.border }}; font-size: 12px;"
                                                     title="{{ item.name }}{% if item.round_id %} · #{{ item.round_id }}{% endif %} · Xem chi tiết và phê duyệt"
                                                     data-faculty-review-key="{{ item.review_key }}" data-faculty-topic="{{ t.id }}"
                                                     onclick="openFacultySubmissionsModal({{ t.id }}, {{ t.title|tojson|forceescape }}, {{ t.status|tojson|forceescape }}, 'auto', {{ item.type|tojson|forceescape }}, {{ item.review_key|tojson|forceescape }})">
-                                                    <i class="fa-solid {{ item.icon }} me-2" aria-hidden="true"></i><span>{{ item.label }}{% if item.round_id and t.report_review_entries|selectattr('type', 'equalto', item.type)|list|length > 1 %} · #{{ item.round_id }}{% endif %}</span>
+                                                    <i class="fa-solid {{ item.icon }} me-2" aria-hidden="true"></i><span>{{ item.short_label }}{% if item.round_id and t.report_review_entries|selectattr('type', 'equalto', item.type)|list|length > 1 %} · #{{ item.round_id }}{% endif %}</span>
                                                     <span class="badge ms-2 rounded-pill {% if item.read_only or item.mentor_status != 'approved' %}bg-secondary{% elif item.faculty_status == 'approved' %}bg-primary{% elif item.faculty_status == 'revision_required' %}bg-warning text-dark{% else %}bg-primary{% endif %}" style="font-size: 9px; padding: 2px 6px;" data-faculty-review-badge>
                                                         {{ 'Chỉ tra cứu' if item.read_only else 'Chờ GVHD' if item.mentor_status != 'approved' else 'Khoa duyệt' if item.faculty_status == 'approved' else 'Cần sửa' if item.faculty_status == 'revision_required' else 'Chờ Khoa' }}
                                                     </span>
@@ -73,7 +74,7 @@
                                         <td>
                                             <span class="badge {% if t.status == 'approved' %}bg-success-subtle text-success border-success-subtle{% elif t.status == 'pending' %}bg-secondary-subtle text-secondary border-secondary-subtle{% elif t.status == 'faculty_pending' %}bg-warning-subtle text-warning border-warning-subtle{% elif t.status == 'rejected' %}bg-danger-subtle text-danger border-danger-subtle{% else %}bg-primary-subtle text-primary border-primary-subtle{% endif %} border rounded-pill px-3 py-1 small">{{ {'approved':'Đã phê duyệt','pending':'Chờ GVHD','faculty_pending':'Chờ Khoa','waiting_for_members':'Chờ thành viên','rejected':'Đã từ chối'}.get(t.status,t.status) }}</span>
                                         </td>
-                                        <td class="text-end pe-4 text-nowrap">
+                                        <td class="text-end"><div class="faculty-topic-actions">
                                             <button type="button" class="btn btn-sm btn-outline-primary fw-bold me-1 shadow-2xs" 
                                                     title="Xem toàn bộ hồ sơ & tài liệu bài nộp của nhóm đề tài"
                                                     onclick="openFacultySubmissionsModal({{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.status)|tojson|forceescape }})">
@@ -86,7 +87,7 @@
                                             <a class="btn btn-sm btn-outline-secondary fw-bold me-1" href="{{ url_for('faculty.assignment') }}?status=approved&topic_id={{ t.id }}"><i class="fa-solid fa-shuffle me-1"></i> Chuyển GV</a>
                                             {% endif %}
                                             <button class="btn btn-sm text-primary" onclick="openEditTopicModal({{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.description)|tojson|forceescape }}, {{ (t.mentor_id or '')|tojson|forceescape }}, {{ (t.batch_id or '')|tojson|forceescape }}, {{ (t.status)|tojson|forceescape }})"><i class="fa-solid fa-pen-to-square"></i></button>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                     {% endfor %}
                                 {% else %}

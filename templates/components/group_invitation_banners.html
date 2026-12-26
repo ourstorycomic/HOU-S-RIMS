@@ -1,0 +1,21 @@
+<section id="globalPendingInvitationBanner" class="card p-3 p-md-4 mb-4 border-primary-subtle" aria-label="Lời mời tham gia nhóm" {% if not pending_invitations %}hidden{% endif %}>
+    <h6 class="fw-bold mb-2" data-invitation-heading>Bạn có {{ pending_invitations|length }} lời mời tham gia nhóm NCKH</h6>
+    <p class="text-muted small mb-3">Xem thông tin và phản hồi lời mời tham gia nhóm.</p>
+    <div class="d-flex flex-column gap-2" data-pending-invitation-items>
+        {% for inv in pending_invitations %}
+        <div class="pending-invitation-row" data-pending-invitation-group="{{ inv.group_id }}">
+            <div><strong>{{ inv.group.name }}</strong><div class="text-muted small">Trưởng nhóm: {{ inv.group.leader.full_name if inv.group.leader else '' }}</div></div>
+            <div class="invitation-history-actions">
+                <button type="button" class="btn btn-sm btn-primary" onclick="handleGroupInvitation({{ inv.group_id }}, 'accepted')">Đồng ý tham gia</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="handleGroupInvitation({{ inv.group_id }}, 'rejected')">Từ chối</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+<section id="sentPendingInvitationBanner" class="card p-3 p-md-4 mb-4" aria-label="Lời mời đã gửi" {% if not sent_pending_invitations %}hidden{% endif %}>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div><h6 class="fw-bold mb-2">Lời mời thành viên đang chờ xác nhận</h6><p class="text-muted small mb-0" data-sent-invitation-summary>{% for member in sent_pending_invitations %}{{ member.student.full_name if member.student else member.student_id }}{% if not loop.last %}, {% endif %}{% endfor %}</p></div>
+        <a class="btn btn-sm btn-outline-secondary" href="/student/register">Quản lý nhóm</a>
+    </div>
+</section>

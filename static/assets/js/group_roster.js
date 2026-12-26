@@ -20,7 +20,10 @@
             status.textContent=declined?'Đã từ chối':'Đang chờ phản hồi';text.append(status);
             if(declined && member.reason){const reason=document.createElement('p');reason.textContent=member.reason;text.append(reason);}
             card.append(text);
-            if(declined && onRetry){const retry=document.createElement('button');retry.type='button';retry.className='btn btn-outline-primary btn-sm';retry.dataset.reinviteId=Number(member.id);retry.textContent='Mời lại';retry.onclick=()=>onRetry(member,retry);card.append(retry);}
+            const actions=document.createElement('div');actions.className='invitation-history-actions';
+            if(Number(member.id)>0){const profile=document.createElement('a');profile.className='btn btn-outline-secondary btn-sm';profile.href='/profile/'+Number(member.id);profile.textContent='Xem hồ sơ';actions.append(profile);}
+            if(declined && onRetry){const retry=document.createElement('button');retry.type='button';retry.className='btn btn-outline-primary btn-sm';retry.dataset.reinviteId=Number(member.id);retry.textContent='Mời lại';retry.onclick=()=>onRetry(member,retry);actions.append(retry);}
+            card.append(actions);
             body.append(card);
         }
         if(pages>1){const nav=document.createElement('nav');nav.dataset.invitationPages='';body.append(nav);PortalPagination.render(nav,{page,pages,total:rows.length,perPage:10,onPage:next=>{container.dataset.invitationPage=String(next);renderHistory(container,members,onRetry);}});}

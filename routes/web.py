@@ -165,16 +165,17 @@ def student_page(tab_name='explore'):
 
         pending_invitations = GroupMember.query.join(Group).filter(
             GroupMember.student_id == current_user.id,
+            Group.leader_id != current_user.id,
             Group.batch_id == active_batch_id,
             GroupMember.status.in_(['pending', 'invited'])
-        ).all()
+        ).all() if active_batch_id else []
 
         sent_pending_invitations = GroupMember.query.join(Group).filter(
             Group.leader_id == current_user.id,
             Group.batch_id == active_batch_id,
             GroupMember.student_id != current_user.id,
             GroupMember.status.in_(['pending', 'invited'])
-        ).all()
+        ).all() if active_batch_id else []
 
     from sqlalchemy import func
     from sqlalchemy.orm import selectinload

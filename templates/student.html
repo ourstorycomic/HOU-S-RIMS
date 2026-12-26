@@ -20,14 +20,7 @@
                 data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="fa-regular fa-bell" style="font-size: 1.1rem;"></i>
                 {% set unread_count = notifications|selectattr('is_read', 'equalto', false)|list|length if notifications else 0 %}
-                {% set received_invitations = [] %}
-                {% if current_user and current_user.group_memberships %}
-                    {% for m in current_user.group_memberships %}
-                        {% if m.group and m.group.leader_id != current_user.id %}
-                            {% set _ = received_invitations.append(m) %}
-                        {% endif %}
-                    {% endfor %}
-                {% endif %}
+                {% set received_invitations = pending_invitations or [] %}
                 {% set pending_inv_count = received_invitations | selectattr('status', 'in', ['pending', 'invited']) | list | length %}
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBellBadge" style="font-size: 9px; min-width: 18px; {% if unread_count + pending_inv_count == 0 %}display:none;{% endif %}">
                     {{ unread_count + pending_inv_count }}
@@ -68,77 +61,7 @@
 <div class="content-area">
 
     <div id="view-s-explore" class="fade-in {% if current_active_tab != 's-explore' %}hidden{% endif %}">
-        <!-- BANNER THÔNG BÁO LỜI MỜI THAM GIA NHÓM NCKH -->
-        {% if pending_invitations %}
-        <div id="globalPendingInvitationBanner" class="p-3.5 p-md-4 rounded-4 mb-4 bg-white border border-primary-subtle shadow-xs fade-in" style="border-left: 5px solid #0284c7 !important;">
-            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                        <i class="fa-solid fa-users me-1"></i> LỜI MỜI THAM GIA NHÓM
-                    </span>
-                    <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Bạn có {{ pending_invitations|length }} lời mời tham gia nhóm NCKH</h6>
-                </div>
-                <span class="badge bg-danger rounded-pill px-2.5 py-1" style="font-size: 11px;">Chờ phản hồi</span>
-            </div>
-            <p class="mb-3 text-muted small" style="line-height: 1.5;">
-                Vui lòng xem thông tin đề tài và xác nhận tham gia nhóm để Trưởng nhóm tiếp tục quy trình gửi đề tài:
-            </p>
-            <div class="d-flex flex-column gap-2.5">
-                {% for inv in pending_invitations %}
-                {% set topic = inv.group.topics[0] if inv.group and inv.group.topics else None %}
-                <div class="d-flex flex-wrap align-items-center justify-content-between p-3 rounded-3 bg-light border gap-3">
-                    <div>
-                        <div class="fw-bold text-dark" style="font-size: 14px;">
-                            <i class="fa-solid fa-layer-group text-primary me-1.5"></i> Nhóm: {{ inv.group.name }}
-                            <span class="badge bg-white text-muted border ms-2 fw-semibold" style="font-size: 11px;">Trưởng nhóm: {{ inv.group.leader.full_name if inv.group and inv.group.leader else 'ID ' ~ inv.group.leader_id }}</span>
-                        </div>
-                        {% if topic %}
-                        <div class="small text-muted mt-1">
-                            <i class="fa-solid fa-book-bookmark text-primary me-1"></i> Đề tài: <strong>{{ topic.title }}</strong>
-                            {% if topic.mentor %} | GVHD: <em>{{ topic.mentor.full_name }}</em>{% endif %}
-                        </div>
-                        {% endif %}
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-primary fw-bold rounded-pill px-3.5 py-1.5 shadow-xs" onclick="handleGroupInvitation({{ inv.group_id }}, 'accepted')">
-                            <i class="fa-solid fa-check me-1"></i> Đồng ý tham gia
-                        </button>
-                        <button class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3 py-1.5" onclick="handleGroupInvitation({{ inv.group_id }}, 'rejected')">
-                            <i class="fa-solid fa-xmark me-1"></i> Từ chối
-                        </button>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- BANNER DÀNH CHO TRƯỞNG NHÓM: LỜI MỜI ĐANG CHỜ PHẢN HỒI -->
-        {% if sent_pending_invitations %}
-        <div id="sentPendingInvitationBanner" class="p-3.5 p-md-4 rounded-4 mb-4 bg-white border border-slate-200 shadow-xs fade-in" style="border-left: 5px solid #f59e0b !important;">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                <div>
-                    <div class="d-flex align-items-center gap-2 mb-1.5">
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                            <i class="fa-solid fa-paper-plane me-1"></i> ĐANG CHỜ PHẢN HỒI
-                        </span>
-                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 14.5px;">Lời mời thành viên đang chờ xác nhận</h6>
-                    </div>
-                    <p class="mb-0 text-muted small" style="line-height: 1.5;">
-                        Nhóm của bạn có <strong>{{ sent_pending_invitations|length }}</strong> lời mời đã gửi và đang chờ phản hồi từ:
-                        {% for m in sent_pending_invitations %}
-                        <span class="badge bg-light text-dark border ms-1 fw-semibold">{{ m.student.full_name if m.student else m.student_id }}</span>
-                        {% endfor %}
-                    </p>
-                </div>
-                <div>
-                    <button class="btn btn-outline-secondary btn-sm rounded-pill px-3.5 py-1.5 fw-bold" onclick="switchTab('s-group', document.querySelector('a[href*=\'s-group\']'))">
-                        <i class="fa-solid fa-users me-1"></i> Quản lý nhóm
-                    </button>
-                </div>
-            </div>
-        </div>
-        {% endif %}
+        {% include 'components/group_invitation_banners.html' %}
 
         <!-- Research overview and topic exploration. -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white position-relative overflow-hidden"
@@ -1102,7 +1025,7 @@
                                                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size: 9.5px;">Bạn</span>
                                                             {% endif %}
                                                         </div>
-                                                        <div class="text-muted" style="font-size: 10px;">{{ m.student.email if m.student else '' }}</div>
+                                                        <div class="text-muted" style="font-size: 10px;">{{ m.student.email if m.student else '' }}</div><a class="btn btn-sm btn-outline-secondary mt-1" href="/profile/{{ m.student_id }}">Xem hồ sơ</a>
                                                     </div>
                                                 </div>
                                             </td>
@@ -1492,7 +1415,7 @@
                                                         nhóm</span>
                                                 </td>
                                                 <td class="text-end">
-                                                    <span class="text-muted small fst-italic">Mặc định</span>
+                                                    <a class="btn btn-sm btn-outline-secondary text-nowrap" href="/profile/{{ current_user.id }}">Xem hồ sơ</a>
                                                 </td>
                                             </tr>
                                             {% if current_group and current_group.members %}
@@ -1526,6 +1449,7 @@
                                                             {% endif %}
                                                         </td>
                                                         <td class="text-end">
+                                                            <a class="btn btn-sm btn-outline-secondary text-nowrap" href="/profile/{{ m.student.id }}">Xem hồ sơ</a>
                                                             <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle"
                                                                 data-member-id="{{ m.student.id }}"
                                                                 data-member-name="{{ (m.student.full_name or '') | e }}"
@@ -1780,17 +1704,16 @@
                     </div>
                 </div>
 
-                <!-- 3-Step Stepper Timeline -->
-                <div class="position-relative mb-4 px-3 py-2">
-                    <div class="progress position-absolute"
-                        style="height: 4px; top: 22px; left: 45px; width: calc(100% - 90px); z-index: 1;">
+                <!-- Approval stages -->
+                <div class="approval-stepper mb-4" data-approval-stepper>
+                    <div class="progress approval-stepper-track">
                         <div id="topicProgressBar"
                             class="progress-bar {% if t and t.status == 'rejected' %}bg-danger{% else %}bg-primary{% endif %}"
-                            role="progressbar" style="width: {{ pct }}%"></div>
+                            role="progressbar" aria-label="Mốc xét duyệt hiện tại" aria-valuemin="1" aria-valuemax="3" aria-valuenow="{{ 3 if step >= 2 else 2 if step == 1 else 1 }}" style="width: {{ 100 if step >= 2 else 50 if step == 1 else 0 }}%"></div>
                     </div>
-                    <div class="d-flex justify-content-between position-relative" style="z-index: 2;">
+                    <div class="approval-stepper-stages">
                         <!-- Bước 1 -->
-                        <div class="text-center" style="min-width: 90px;">
+                        <div class="text-center approval-step">
                             <div id="step1Circle"
                                 class="{% if step >= 1 or (t and t.status == 'approved') %}bg-primary text-white{% else %}bg-white text-muted border border-2{% endif %} rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm"
                                 style="width: 32px; height: 32px; font-size: 13px;">
@@ -1801,7 +1724,7 @@
                         </div>
 
                         <!-- Bước 2 -->
-                        <div class="text-center" style="min-width: 90px;">
+                        <div class="text-center approval-step">
                             <div id="step2Circle"
                                 class="{% if step >= 2 or (t and t.status == 'approved') %}bg-primary text-white{% elif step == 1 %}bg-warning text-dark border border-2 border-warning{% else %}bg-white text-muted border border-2{% endif %} rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm"
                                 style="width: 32px; height: 32px; font-size: 13px;">
@@ -1814,9 +1737,9 @@
                         </div>
 
                         <!-- Bước 3 -->
-                        <div class="text-center" style="min-width: 90px;">
+                        <div class="text-center approval-step">
                             <div id="step3Circle"
-                                class="{% if step >= 3 or (t and t.status == 'approved') %}bg-primary text-white{% else %}bg-white text-muted border border-2{% endif %} rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm"
+                                class="{% if step >= 3 %}bg-primary text-white{% elif step == 2 %}bg-warning text-dark border border-2 border-warning{% else %}bg-white text-muted border border-2{% endif %} rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm"
                                 style="width: 32px; height: 32px; font-size: 13px;">
                                 {% if step >= 3 or (t and t.status == 'approved') %}<i
                                     class="fa-solid fa-check"></i>{% else %}3{% endif %}
@@ -1877,7 +1800,8 @@
                                                     <div class="text-muted" style="font-size: 11px;">{{ (m.student.student_id if m.student.student_id else '') if m.student else '' }}</div>
                                                 </div>
                                             </div>
-                                            <div>
+                                            <div class="roster-card-actions">
+                                                <a class="btn btn-sm btn-outline-secondary text-nowrap" href="/profile/{{ m.student_id }}">Xem hồ sơ</a>
                                                 {% if m.student_id == t.group.leader_id %}
                                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1" style="font-size: 10px;">Trưởng nhóm</span>
                                                 {% elif m.status in ['accepted', 'joined'] %}
@@ -4043,7 +3967,7 @@
                         <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 small">Trưởng nhóm</span>
                     </td>
                     <td class="text-end">
-                        <span class="text-muted small fst-italic">Mặc định</span>
+                        <a class="btn btn-sm btn-outline-secondary text-nowrap" href="/profile/{{ current_user.id }}">Xem hồ sơ</a>
                     </td>
                 </tr>
             `;
@@ -4071,6 +3995,7 @@
                     <td class="small font-monospace fw-semibold">${uiText(m.student_id || '-')}</td>
                     <td data-member-status>${statusBadge}</td>
                     <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary text-nowrap" href="/profile/${Number(m.id)}">Xem hồ sơ</a>
                         <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-circle"
                             data-member-id="${m.id}"
                             data-member-name="${(m.full_name || '').replace(/"/g, '&quot;')}"
@@ -5146,18 +5071,21 @@
         const createdEl = document.getElementById('topicCreatedAtDisplay');
         if (createdEl) createdEl.textContent = topic.created_at || '';
 
+        const step = ({waiting_for_members:0,pending:1,faculty_pending:2,approved:3,rejected:0})[topic.status] ?? 0;
         const pct = topic.pct !== undefined ? topic.pct : (topic.status === 'approved' ? 100 : (topic.status === 'faculty_pending' ? 66 : topic.status === 'pending' ? 33 : 0));
         const pctEl = document.getElementById('topicPctDisplay');
         if (pctEl) pctEl.textContent = pct + '%';
 
         const progBar = document.getElementById('topicProgressBar');
         if (progBar) {
-            progBar.style.width = pct + '%';
+            progBar.style.width = (step >= 2 ? 100 : step === 1 ? 50 : 0) + '%';
+            progBar.setAttribute('aria-valuenow',String(step >= 2 ? 3 : step === 1 ? 2 : 1));
             progBar.className = 'progress-bar ' + (topic.status === 'rejected' ? 'bg-danger' : 'bg-primary');
         }
 
         // 3. Stepper circles
-        const step = topic.step || 1;
+        const step1Circle = document.getElementById('step1Circle');
+        if(step1Circle)step1Circle.className=(step>=1?'bg-primary text-white':'bg-white text-muted border border-2')+' rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm';
         const step2Circle = document.getElementById('step2Circle');
         const step2Subtext = document.getElementById('step2Subtext');
         const step3Circle = document.getElementById('step3Circle');
@@ -5183,6 +5111,9 @@
             if (step >= 3 || topic.status === 'approved') {
                 step3Circle.className = 'bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm';
                 step3Circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else if(step===2){
+                step3Circle.className='bg-warning text-dark border border-2 border-warning rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm';
+                step3Circle.textContent='3';
             } else {
                 step3Circle.className = 'bg-white text-muted border border-2 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm';
                 step3Circle.innerHTML = '3';
@@ -5233,7 +5164,7 @@
                                 <div class="text-muted" style="font-size: 11px;">${m.student_code || ''}</div>
                             </div>
                         </div>
-                        <div>${statusBadge}</div>
+                        <div class="roster-card-actions">${statusBadge}<a class="btn btn-sm btn-outline-secondary text-nowrap" href="/profile/${Number(m.student_id)}">Xem hồ sơ</a></div>
                     </div>
                 </div>`;
             }).join('');

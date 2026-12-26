@@ -583,7 +583,6 @@ def handle_invitation():
     data = request.get_json() or {}
     raw_group_id = data.get('group_id')
     action = data.get('action') # 'accepted' or 'rejected'
-    msg_id = data.get('msg_id')
     
     if action not in ('accepted', 'rejected') or (action == 'rejected' and not str(data.get('reason') or '').strip()):
         return jsonify(error='Chọn đồng ý/từ chối hợp lệ và nhập lý do khi từ chối.'), 400
@@ -592,20 +591,9 @@ def handle_invitation():
         
     try:
         group_id = int(raw_group_id)
-        from models import GroupMember, Topic, Message, User, Notification
+        from models import GroupMember, Topic, User, Notification
         import json
         
-        # Update message metadata if msg_id provided
-        if msg_id:
-            msg = Message.query.get(msg_id)
-            if msg and msg.receiver_id == user_id:
-                try:
-                    meta = json.loads(msg.meta_data or '{}')
-                    meta['invite_status'] = action
-                    msg.meta_data = json.dumps(meta)
-                except:
-                    pass
-                    
         member = GroupMember.query.filter(
             GroupMember.group_id == group_id,
             GroupMember.student_id == user_id,

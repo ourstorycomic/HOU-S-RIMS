@@ -6,99 +6,75 @@ window._seenNotifIds = new Set();
 window._notifInitDone = false;
 window._liveSyncTimer = null;
 
-// Apply invitation responses and synchronize group state.
-async function handleGroupInvitation(groupId, action) {
-    const isAcc = action === 'accepted';
-    
-    // Popup nhập lý do từ chối (SweetAlert2)
-    let rejectReason = '';
-    if (action === 'rejected') {
-        if (typeof Swal !== 'undefined') {
-            const { value: reasonText, isConfirmed } = await Swal.fire({
-                title: 'Từ chối lời mời vào nhóm',
-                html: '<p class="small text-muted mb-2">Vui lòng cung cấp lý do từ chối để gửi thông báo tới Trưởng nhóm:</p>',
-                input: 'textarea',
-                inputPlaceholder: 'Nhập lý do từ chối (Ví dụ: Em đã đăng ký nhóm khác, hướng nghiên cứu chưa phù hợp...)',
-                inputAttributes: {
-                    'rows': 3,
-                    'maxlength': 400
-                },
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: '#64748b',
-                confirmButtonText: '<i class="fa-solid fa-xmark me-1"></i> Xác nhận từ chối',
-                cancelButtonText: 'Đóng',
-                inputValidator: (value) => {
-                    if (!value || !value.trim()) {
-                        return 'Vui lòng nhập lý do từ chối trước khi xác nhận!';
-                    }
+// Only outstanding server invitations belong in the banners.
+function refreshInvitationBanners(invitations, sentInvitations) {
+    const banner=document.getElementById('globalPendingInvitationBanner');
+    if(banner && Array.isArray(invitations)){
+        const pending=invitations.filter(row=>['pending','invited'].includes(row.status));
+        const body=banner.querySelector('[data-pending-invitation-items]');
+        const signature=JSON.stringify(pending);
+        if(body && banner.dataset.invitationSignature!==signature){
+            banner.dataset.invitationSignature=signature;body.replaceChildren();
+            for(const invitation of pending){
+                const row=document.createElement('div');row.className='pending-invitation-row';row.dataset.pendingInvitationGroup=Number(invitation.group_id);
+                const info=document.createElement('div'),name=document.createElement('strong'),leader=document.createElement('div');
+                name.textContent=invitation.group_name;leader.className='text-muted small';leader.textContent='Trưởng nhóm: '+(invitation.leader_name || '');info.append(name,leader);
+                const actions=document.createElement('div');actions.className='invitation-history-actions';
+                for(const [action,label,style] of [['accepted','Đồng ý tham gia','btn-primary'],['rejected','Từ chối','btn-outline-danger']]){
+                    const button=document.createElement('button');button.type='button';button.className='btn btn-sm '+style;button.textContent=label;button.onclick=()=>handleGroupInvitation(Number(invitation.group_id),action);actions.append(button);
                 }
-            });
-            if (!isConfirmed) return;
-            rejectReason = reasonText.trim();
+                row.append(info,actions);body.append(row);
+            }
         }
+        banner.hidden=pending.length===0;
+        const heading=banner.querySelector('[data-invitation-heading]');if(heading)heading.textContent=`Bạn có ${pending.length} lời mời tham gia nhóm NCKH`;
     }
-    
-    // 1. Optimistic UI update: immediately change button to status badge in dropdown
-    const itemEl = document.querySelector(`[data-inv-group-id="${groupId}"]`) || 
-                   document.querySelector(`button[onclick*="handleGroupInvitation(${groupId}"]`)?.closest('li, .dropdown-item');
-    if (itemEl) {
-        const actionsDiv = itemEl.querySelector('.d-flex.gap-2:has(button)') || itemEl.querySelector('.d-flex.gap-2');
-        if (actionsDiv) {
-            actionsDiv.outerHTML = isAcc ? 
-                `<div class="text-success small fw-semibold mt-1" style="font-size: 11px;"><i class="fa-solid fa-circle-check me-1"></i> Đã chấp nhận lời mời tham gia nhóm.</div>` :
-                `<div class="text-muted small fst-italic mt-1" style="font-size: 11px;"><i class="fa-solid fa-ban me-1"></i> Đã từ chối lời mời này.</div>`;
-        }
-        const badgeEl = itemEl.querySelector('.badge');
-        if (badgeEl) {
-            badgeEl.className = isAcc ? 'badge bg-success-subtle text-success border border-success-subtle rounded-pill' : 'badge bg-secondary-subtle text-secondary rounded-pill';
-            badgeEl.innerHTML = isAcc ? '<i class="fa-solid fa-check me-1"></i>Đã chấp nhận' : 'Đã từ chối';
-        }
-        itemEl.classList.remove('bg-warning-subtle');
-        itemEl.classList.add('bg-white');
+    const sent=document.getElementById('sentPendingInvitationBanner');
+    if(sent && Array.isArray(sentInvitations)){
+        sent.hidden=sentInvitations.length===0;
+        const summary=sent.querySelector('[data-sent-invitation-summary]');if(summary)summary.textContent=sentInvitations.map(row=>row.full_name || row.student_code).join(', ');
     }
-
-    // Xử lý ẩn mượt mà thẻ lời mời trong banner màu vàng
-    const bannerItem = document.querySelector(`button[onclick*="handleGroupInvitation(${groupId}"]`)?.closest('.d-flex.flex-wrap');
-    if (bannerItem) {
-        bannerItem.style.transition = 'all 0.35s ease';
-        bannerItem.style.opacity = '0';
-        setTimeout(() => {
-            bannerItem.remove();
-            const banner = document.getElementById('globalPendingInvitationBanner');
-            if (banner && !banner.querySelector('.btn-dark')) {
-                banner.style.transition = 'all 0.35s ease';
-                banner.style.opacity = '0';
-                setTimeout(() => banner.remove(), 350);
-            }
-        }, 350);
-    }
-
-    try {
-        const resp = await fetch('/api/topics/invitation', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({group_id: groupId, action: action, reason: rejectReason})
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (resp.ok) {
-            const msg = isAcc ? 'Đã tham gia nhóm nghiên cứu thành công.' : 'Đã từ chối lời mời tham gia nhóm.';
-            window.showToast?.(msg,isAcc?'success':'info');
-            // Trigger immediate sync across all badge counters and lists
-            if (typeof syncNotificationsLive === 'function') {
-                syncNotificationsLive(true);
-            }
-            // Cập nhật lại ngay lập tức màn hình Đăng ký Đề tài
-            if (typeof window.checkAndLoadMyTopic === 'function') {
-                window.checkAndLoadMyTopic();
-            }
-        } else {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Thông báo', data.error || 'Có lỗi xảy ra', 'warning');
-            }
+}
+window.refreshInvitationBanners=refreshInvitationBanners;
+const pendingInvitationResponses=new Set();
+async function handleGroupInvitation(groupId, action, msgId) {
+    groupId=Number(groupId);
+    if(!groupId || !['accepted','rejected'].includes(action) || pendingInvitationResponses.has(groupId))return false;
+    pendingInvitationResponses.add(groupId);
+    let controls=[];
+    try{
+        let reason='';
+        if(action==='rejected'){
+            const result=await Swal.fire({title:'Từ chối lời mời vào nhóm',input:'textarea',inputLabel:'Lý do từ chối *',inputAttributes:{maxlength:400,rows:3},showCancelButton:true,confirmButtonText:'Xác nhận từ chối',cancelButtonText:'Đóng',confirmButtonColor:'#dc2626',inputValidator:value=>!value?.trim()?'Vui lòng nhập lý do từ chối.':undefined});
+            if(!result.isConfirmed)return false;
+            reason=result.value.trim();
         }
-    } catch(e) {
-        console.error("handleGroupInvitation error:", e);
+        controls=Array.from(document.querySelectorAll(`[data-pending-invitation-group="${groupId}"] button,button[onclick*="handleGroupInvitation(${groupId},"],button[onclick*="respondInvitation(${groupId},"]`)).map(node=>[node,node.disabled]);
+        controls.forEach(([node])=>node.disabled=true);
+        window._registrationRevision=(window._registrationRevision || 0)+1;
+        window._notificationRevision=(window._notificationRevision || 0)+1;
+        const response=await fetch('/api/topics/invitation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group_id:groupId,action,reason,msg_id:msgId})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.error || 'Chưa thể phản hồi lời mời. Vui lòng thử lại.');
+        const banner=document.getElementById('globalPendingInvitationBanner');
+        if(banner){
+            banner.querySelectorAll(`[data-pending-invitation-group="${groupId}"]`).forEach(node=>node.remove());
+            const count=banner.querySelectorAll('[data-pending-invitation-group]').length;
+            banner.hidden=count===0;delete banner.dataset.invitationSignature;
+            const heading=banner.querySelector('[data-invitation-heading]');if(heading)heading.textContent=`Bạn có ${count} lời mời tham gia nhóm NCKH`;
+        }
+        window.showToast?.(action==='accepted'?'Đã tham gia nhóm nghiên cứu.':'Đã từ chối lời mời tham gia nhóm.',action==='accepted'?'success':'info');
+        window.checkAndLoadMyTopic?.();
+        if(window.activeChatId)window.fetchChatMessages?.(true);
+        return true;
+    }catch(error){window.showToast?.(error.message || 'Không thể kết nối đến máy chủ.','warning');return false;}
+    finally{
+        pendingInvitationResponses.delete(groupId);
+        controls.forEach(([node,disabled])=>{if(node.isConnected)node.disabled=disabled;});
+        window._registrationRevision=(window._registrationRevision || 0)+1;
+        window._notificationRevision=(window._notificationRevision || 0)+1;
+        window._rosterSyncRequested=true;
+        window.syncNotificationsLive?.(true);
     }
 }
 
@@ -1525,7 +1501,10 @@ async function syncNotificationsLive(immediate = false) {
         if (!res.ok) return;
         const data = await res.json();
         const useRegistration=registrationRevision===(window._registrationRevision || 0);
-        if(useRegistration)window.applyRegistrationContext?.(data.registration_context);
+        if(useRegistration){
+            window.applyRegistrationContext?.(data.registration_context);
+            refreshInvitationBanners(data.invitations,data.sent_pending_invitations);
+        }
         reconcileBatchCards(data.batch_ids);
         const useNotifications=notificationRevision===(window._notificationRevision || 0) && !window.Communications?.isClearing?.();
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
@@ -1560,7 +1539,7 @@ async function syncNotificationsLive(immediate = false) {
 
         // 4. Live update group member statuses on the leader's screen
         if (useRegistration && data.group_data && data.group_data.members) {
-            const memberSignature=JSON.stringify([data.group_data.group_id,data.group_data.members.map(member=>[member.student_id,member.status])]);
+            const memberSignature=JSON.stringify([data.group_data.group_id,data.group_data.topic?.status,data.group_data.topic?.title,data.group_data.topic?.mentor_id,data.group_data.members.map(member=>[member.student_id,member.status])]);
             if(window._liveMemberSignature!==memberSignature){
                 window._liveMemberSignature=memberSignature;
                 if(Array.isArray(window.regInvitedMembers)){

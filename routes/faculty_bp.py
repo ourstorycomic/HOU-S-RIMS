@@ -38,7 +38,7 @@ def inject_common_data():
     user_id = session.get('user_id')
     current_user = User.query.get(user_id) if user_id else None
     current_year = get_effective_academic_year()
-    global_topic_count = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').count()
+    global_topic_count = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden', Topic.status.in_(['faculty_pending','approved','rejected'])).count()
     notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
     
     # Query distinct academic years from non-hidden batches
@@ -98,7 +98,7 @@ def report_rounds():
 @faculty_bp.route('/topics')
 def topics():
     current_year = get_effective_academic_year()
-    all_topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
+    all_topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden', Topic.status.in_(['faculty_pending','approved','rejected'])).all()
     mentors = User.query.filter(func.lower(User.role) == 'lecturer').all()
 
     TYPE_CONFIG = {

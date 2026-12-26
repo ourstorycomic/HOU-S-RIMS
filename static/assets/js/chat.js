@@ -198,26 +198,7 @@ function showProfilePopup(userId, userName) {
 
 // Accept/Reject invitation from chat bubble
 async function respondInvitation(groupId, action, msgId) {
-    try {
-        const resp = await fetch('/api/topics/invitation', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({group_id: groupId, action: action, msg_id: msgId})
-        });
-        if (resp.ok) {
-            const actionDiv = document.getElementById(`inv-action-${msgId}`);
-            if (actionDiv) {
-                actionDiv.innerHTML = action === 'accepted' 
-                    ? '<div class="text-success small fw-bold"><i class="fa-solid fa-check me-1"></i>Đã đồng ý</div>'
-                    : '<div class="text-danger small fw-bold"><i class="fa-solid fa-xmark me-1"></i>Đã từ chối</div>';
-            }
-            showToast(action === 'accepted' ? 'Đã tham gia nhóm NCKH!' : 'Đã từ chối lời mời.');
-        } else {
-            Swal.fire('Lỗi', 'Có lỗi xảy ra', 'error');
-        }
-    } catch(e) {
-        Swal.fire('Lỗi', e.message, 'error');
-    }
+    return window.handleGroupInvitation(groupId,action,msgId);
 }
 
 function cancelChatUpload() {
