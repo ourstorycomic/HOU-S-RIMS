@@ -131,6 +131,30 @@ def chat_senders_are_loaded_in_bulk():
     finally:event.remove(db.engine,'before_cursor_execute',count)
 
 
+def mentor_directory_queries_and_quota_freshness():
+    from business_rules import mentor_quotas, mentor_quota
+    c=client(1);calls=[]
+    def count(*args):calls.append(1)
+    event.listen(db.engine,'before_cursor_execute',count)
+    try:
+        db.session.expire_all()
+        response=c.get('/student');assert response.status_code==200
+        small=len(calls)
+        db.session.add_all([User(username=f'mentorbulk{i}',full_name=f'QA bulk mentor {i}',role='lecturer',
+            password_hash=PASSWORD_HASH,email=f'mentorbulk{i}@example.invalid') for i in range(60)])
+        db.session.commit();db.session.expire_all();calls.clear()
+        response=c.get('/student');assert response.status_code==200
+        assert 'QA bulk mentor 59' in response.text
+        assert len(calls)<=small+2,(small,len(calls))
+    finally:event.remove(db.engine,'before_cursor_execute',count)
+    lecturers=User.query.filter_by(role='lecturer').all()
+    db.session.add(UserSettings(user_id=10,values_json='{"quota":3}'));db.session.commit()
+    assert mentor_quotas(lecturers)[10]==mentor_quota(db.session.get(User,10))==3
+    db.session.get(UserSettings,10).values_json='{"quota":7}';db.session.commit()
+    assert mentor_quotas(lecturers)[10]==mentor_quota(db.session.get(User,10))==7
+    assert mentor_quotas([])=={}
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
@@ -140,7 +164,8 @@ if __name__=='__main__':
             ('public assets and private uploads',public_assets_do_not_query_database),
             ('all four report types and repeated rounds',all_report_types_and_independent_campaigns),
             ('registration progress stays consistent',topic_progress_consistent_after_live_sync),
-            ('chat loads senders in bulk',chat_senders_are_loaded_in_bulk)]:
+            ('chat loads senders in bulk',chat_senders_are_loaded_in_bulk),
+            ('mentor directory queries and live quotas',mentor_directory_queries_and_quota_freshness)]:
             case(name,fn)
     output=dict(checks=len(RESULTS),failures=[row for row in RESULTS if row['status']=='FAIL'])
     print(json.dumps(output,ensure_ascii=False,default=str))

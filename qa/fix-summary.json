@@ -1,6 +1,6 @@
 {
-  "total_checks": 3192,
-  "passed": 3192,
+  "total_checks": 3193,
+  "passed": 3193,
   "failed": 0,
   "suites": [
     {
@@ -139,7 +139,7 @@
       "suite": "check_workflow_polish.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 9,
+        "PASS": 10,
         "FAIL": 0
       },
       "render_or_route_issues": 0,

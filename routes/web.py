@@ -169,13 +169,16 @@ def student_page(tab_name='explore'):
         ).all()
 
     from sqlalchemy import func
-    mentors = User.query.filter(func.lower(User.role) == 'lecturer').all()
-    from business_rules import mentor_quota
+    from sqlalchemy.orm import selectinload
+    mentors = User.query.options(selectinload(User.topics_mentored).joinedload(Topic.batch)).filter(
+        func.lower(User.role) == 'lecturer').all()
+    from business_rules import mentor_quotas
     from student_directory import mentor_loads
     loads = mentor_loads(active_batch)
+    quotas = mentor_quotas(mentors)
     for mentor in mentors:
         mentor.current_load = loads.get(mentor.id, 0)
-        mentor.current_quota = mentor_quota(mentor)
+        mentor.current_quota = quotas[mentor.id]
     faculties = {}
     for m in mentors:
         fac = m.faculty or 'Khoa Công nghệ thông tin'

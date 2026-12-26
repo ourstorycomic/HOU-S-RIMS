@@ -72,8 +72,18 @@ def lecturer_research_interests(user):
     return [item.strip()[:120] for item in re.split(r'[,;\n]+', plain(user.bio or '')) if item.strip()][:20]
 
 
-def mentor_quota(user):
-    return int(settings_for(user.id).get('quota', os.getenv('MENTOR_MAX_TOPICS', '5')))
+def mentor_quota(user, settings=None):
+    settings = settings_for(user.id) if settings is None else settings
+    return int(settings.get('quota', os.getenv('MENTOR_MAX_TOPICS', '5')))
+
+
+def mentor_quotas(users):
+    """Read directory quotas together; allocation checks still fetch fresh settings."""
+    if not users:
+        return {}
+    rows = UserSettings.query.filter(UserSettings.user_id.in_([user.id for user in users])).all()
+    settings = {row.user_id: json.loads(row.values_json) for row in rows}
+    return {user.id: mentor_quota(user, settings.get(user.id, {})) for user in users}
 
 def mentor_count(mentor_id, batch_id, exclude_topic=None):
     batch = db.session.get(Batch, batch_id)

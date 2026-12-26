@@ -1,6 +1,6 @@
 # Sửa luồng thao tác và hiệu năng
 
-Phạm vi: các ảnh lỗi sinh viên, giảng viên, Khoa và yêu cầu giảm độ trễ đăng nhập/thao tác. Bản sửa nằm trong workspace; chưa triển khai bản sửa này lên Vercel.
+Phạm vi: các ảnh lỗi sinh viên, giảng viên, Khoa và yêu cầu giảm độ trễ đăng nhập/thao tác. Bản sửa giao diện/luồng đã được đẩy lên main ở commit 88c56c1 và triển khai thành công lên Vercel. Phần dưới ghi thêm kết quả đo production và tối ưu truy vấn bổ sung.
 
 ## Các thay đổi
 
@@ -64,3 +64,17 @@ Không tự xóa các cuộc hẹn hoặc hồ sơ cũ trên database thật. Nh
 - Chrome: 71 kiểm tra đạt, 0 thất bại; không ghi nhận exception JavaScript chưa xử lý hoặc HTTP 404/5xx nội bộ trên các trang đã kiểm tra.
 - Kiểm tra cú pháp Python/JavaScript và `git diff --check`: đạt.
 - Dữ liệu cũ trên production và độ trễ Vercel thực tế chưa được thay đổi/đo lại trong đợt sửa này.
+
+## Kiểm tra production và tối ưu bổ sung
+
+Commit 88c56c1 triển khai thành công; kiểm tra đăng nhập tài khoản sinh viên, các trang đăng ký, thành viên, lịch, nộp báo cáo và đăng xuất đều trả HTTP 200. Các tệp JS/CSS trên tên miền production khớp bản nguồn.
+
+Số đo production đầu tiên vẫn chậm: đăng nhập khoảng 15.36 giây; các trang sinh viên khoảng 11.16–11.80 giây. Vì vậy đã bổ sung:
+
+- Đọc chỉ tiêu giảng viên bằng một truy vấn thay vì truy vấn từng người. Kiểm tra cấp phát thực tế vẫn đọc thiết lập hiện hành.
+- Nạp cùng lúc quan hệ đề tài/batch của giảng viên để tránh truy vấn lặp khi dựng dữ liệu trang.
+- Chỉ định region `hnd1` trong `vercel.json`, khớp vùng Supabase `ap-northeast-1` (Tokyo).
+
+Phép đo local với cùng database Supabase, mọi giao dịch chỉ đọc: 60 xuống 28 truy vấn; thời gian dựng trang 6.811 xuống 3.652 giây. Không sửa bản ghi production. Cần phân biệt số đo này với thời gian HTTP trên Vercel sau deployment mới.
+
+Kiểm thử bổ sung: thêm 60 giảng viên không làm số truy vấn trang tăng theo từng giảng viên; thay chỉ tiêu được phản ánh ngay ở lần đọc tiếp theo. Kiểm tra cấu hình `vercel.json` với schema chính thức đạt.
