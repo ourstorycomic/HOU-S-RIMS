@@ -983,6 +983,9 @@
 
     <div id="view-s-register" class="fade-in {% if current_active_tab != 's-register' %}hidden{% endif %}">
         {% set is_regular_member = (current_group and current_user and current_group.leader_id != current_user.id) %}
+        <section id="registrationUnavailable" class="card border-0 p-4 {{ 'd-none' if my_topics or is_regular_member or (registration_state.batch_id and not registration_state.error) else '' }}" role="status">
+            <h5>{{ 'Đợt hiện chưa nhận đăng ký' if registration_state.batch_id else 'Chưa có đợt đăng ký' }}</h5><p id="registrationUnavailableMessage" class="text-muted mb-0">{{ registration_state.error }}</p>
+        </section>
 
         <!-- TRƯỜNG HỢP 0: BẠN LÀ THÀNH VIÊN CỦA NHÓM NCKH (Không phải Trưởng nhóm) -->
         <div id="memberGroupInfoContainer" class="{% if not is_regular_member %}d-none{% endif %}">
@@ -1155,7 +1158,7 @@
         </div>
 
         <!-- TRƯỜNG HỢP 1: FORM ĐĂNG KÝ ĐỀ TÀI (Khi chưa có đề tài đang xét duyệt và là Trưởng nhóm hoặc chưa có nhóm) -->
-        <div id="registerTopicFormContainer" class="{% if my_topics or is_regular_member %}d-none{% endif %}">
+        <div id="registerTopicFormContainer" class="{% if my_topics or is_regular_member or not registration_state.batch_id or registration_state.error %}d-none{% endif %}">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                 <div class="text-white p-4 position-relative overflow-hidden"
                     style="background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 50%, #38bdf8 100%);">
@@ -1169,7 +1172,7 @@
                         </div>
                         <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">ĐĂNG KÝ ĐỀ TÀI NCKH TRỰC TUYẾN</h4>
                         <div class="d-flex flex-wrap justify-content-between align-items-center">
-                            <p class="mb-0 text-white-50 small font-medium">{{ active_batch.name if active_batch else 'Chưa có đợt NCKH đang mở' }}</p>
+                            <p id="registrationBatchName" class="mb-0 text-white-50 small font-medium">{{ active_batch.name if active_batch else 'Chưa có đợt NCKH đang mở' }}</p>
                             <div id="draftAutoSaveIndicator" class="small text-white-50 font-medium"></div>
                         </div>
                     </div>
@@ -3143,6 +3146,7 @@
     // TOPIC REGISTRATION JAVASCRIPT LOGIC
     window.currentGroupId = {{ current_group.id if current_group else 0 }};
     window.currentUserId = {{ current_user.id if current_user else 0 }};
+    window.currentRegistrationContext = {{ registration_state | tojson }};
 
     window.serverGroupMembers = [
         {% if current_group and current_group.members %}
@@ -3176,13 +3180,15 @@
     window.regSelectedMentor = window.serverGroupMentor || null;
 
     // REAL-TIME AUTO-SAVE & RESTORE DRAFT LOGIC
-    const DRAFT_STORAGE_KEY = 'hou_s_rims_topic_draft_' + (window.currentUserId || 0);
+    const LEGACY_DRAFT_KEY = 'hou_s_rims_topic_draft_' + (window.currentUserId || 0);
+    const registrationDraftKey=()=>window.currentRegistrationContext?.batch_id?LEGACY_DRAFT_KEY+'_batch_'+window.currentRegistrationContext.batch_id:null;
     let _draftDebounceTimer = null;
 
     window.saveRegistrationDraft = function () {
         clearTimeout(_draftDebounceTimer);
         _draftDebounceTimer = setTimeout(() => {
             try {
+                if(!window.currentRegistrationContext?.batch_id || window.currentRegistrationContext.error)return;
                 const formContainer = document.getElementById('registerTopicFormContainer');
                 if (formContainer && formContainer.classList.contains('d-none')) return;
 
@@ -3193,6 +3199,7 @@
                 const desc = document.getElementById('registerTopicDesc')?.value || '';
 
                 const draftData = {
+                    batchId: window.currentRegistrationContext.batch_id,groupId:window.currentGroupId || 0,
                     nameVi: vi,
                     nameEn: en,
                     major: major,
@@ -3203,7 +3210,7 @@
                     savedAt: Date.now()
                 };
 
-                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftData));
+                localStorage.setItem(registrationDraftKey(), JSON.stringify(draftData));
 
                 const indicator = document.getElementById('draftAutoSaveIndicator');
                 if (indicator) {
@@ -3219,10 +3226,12 @@
 
     window.restoreRegistrationDraft = function () {
         try {
-            const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+            localStorage.removeItem(LEGACY_DRAFT_KEY);
+            const key=registrationDraftKey();if(!key || window.currentRegistrationContext.error)return;
+            const raw = localStorage.getItem(key);
             if (!raw) return;
             const draft = JSON.parse(raw);
-            if (!draft) return;
+            if (!draft || Number(draft.batchId)!==Number(window.currentRegistrationContext.batch_id)){localStorage.removeItem(key);return;}
 
             // 1. Phục hồi Tên đề tài tiếng Việt
             const vi = document.getElementById('registerTopicNameVi');
@@ -3261,21 +3270,14 @@
             }
 
             // 5. Phục hồi Mentor đã chọn nếu chưa có từ server
-            if (!window.regSelectedMentor && draft.mentor) {
+            if (!window.regSelectedMentor && draft.mentor && Number(draft.groupId || 0)===Number(window.currentGroupId || 0)) {
                 window.regSelectedMentor = draft.mentor;
                 if (typeof renderRegSelectedMentor === 'function') {
                     renderRegSelectedMentor();
                 }
             }
 
-            // 6. Phục hồi Thành viên đã mời
-            if (Array.isArray(draft.invitedMembers)) {
-                draft.invitedMembers.forEach(dm => {
-                    if (!window.regInvitedMembers.some(m => m.id === dm.id)) {
-                        window.regInvitedMembers.push(dm);
-                    }
-                });
-            }
+            // Membership and acceptance always come from the current server group.
 
             if (typeof renderRegMembersTable === 'function') {
                 renderRegMembersTable();
@@ -3291,11 +3293,56 @@
     };
 
     window.clearRegistrationDraft = function () {
+        clearTimeout(_draftDebounceTimer);
         try {
-            localStorage.removeItem(DRAFT_STORAGE_KEY);
+            const key=registrationDraftKey();if(key)localStorage.removeItem(key);localStorage.removeItem(LEGACY_DRAFT_KEY);
             const indicator = document.getElementById('draftAutoSaveIndicator');
             if (indicator) indicator.innerHTML = '';
         } catch (e) {}
+    };
+
+    window.applyRegistrationContext = function (context) {
+        if (!context || !Object.hasOwn(context,'batch_id')) return;
+        const previous=window.currentRegistrationContext || {};
+        const changed=Number(previous.batch_id || 0)!==Number(context.batch_id || 0);
+        const groupRemoved=Object.hasOwn(context,'group_id') && !context.group_id && !!window.currentGroupId;
+        if (changed || groupRemoved) {
+            window.clearRegistrationDraft();
+            window.currentGroupId=0;window.currentMyTopic=null;
+            window.regInvitedMembers=[];window.regSelectedMentor=null;
+            window.serverGroupMembers=[];window.serverGroupMentor=null;
+            for (const id of ['registerTopicNameVi','registerTopicNameEn','registerTopicDesc']) {
+                const field=document.getElementById(id);if(field)field.value='';
+            }
+            const editor=document.getElementById('registerTopicDescEditor');if(editor)editor.replaceChildren();
+            document.getElementById('memberGroupInfoContainer')?.classList.add('d-none');
+            const status=document.getElementById('registerTopicStatusContainer');
+            status?.classList.add('d-none');status?.removeAttribute('data-topic-id');
+            window.setTopicRegisteredState?.(false);
+        }
+        window.currentRegistrationContext=context;
+        const select=document.getElementById('registerBatchSelect');
+        if(select && (changed || !context.batch_id)) {
+            const option=new Option(context.name || 'Chưa có đợt đăng ký',context.batch_id || '');
+            option.dataset.start=context.start_date || '';option.dataset.deadline=context.end_date || '';
+            option.dataset.guidance=context.guidance_doc || '';option.dataset.registrationError=context.error || '';
+            select.replaceChildren(option);
+        } else if(select) {
+            const option=Array.from(select.options).find(item=>Number(item.value)===Number(context.batch_id));
+            if(option)option.dataset.registrationError=context.error || '';
+        }
+        const name=document.getElementById('registrationBatchName');if(name)name.textContent=context.name || '';
+        const unavailable=document.getElementById('registrationUnavailable');
+        const message=document.getElementById('registrationUnavailableMessage');if(message)message.textContent=context.error || '';
+        const heading=unavailable?.querySelector('h5');if(heading)heading.textContent=context.batch_id?'Đợt hiện chưa nhận đăng ký':'Chưa có đợt đăng ký';
+        const closed=!context.batch_id || !!context.error;
+        if(closed)document.getElementById('registerTopicFormContainer')?.classList.add('d-none');
+        unavailable?.classList.toggle('d-none',!closed || !!context.group_id);
+        if(changed || groupRemoved) {
+            window.renderRegMembersTable?.();window.renderRegSelectedMentor?.();
+            if(!closed)window.renderTopicFormView?.(false);
+        }
+        window.onRegisterBatchSelectChange?.();
     };
 
     window.allMentorsList = [
@@ -5375,6 +5422,14 @@
     };
 
     window.renderTopicFormView = function (forceReset = false) {
+        const context=window.currentRegistrationContext;
+        if(!context?.batch_id || context.error) {
+            document.getElementById('registerTopicFormContainer')?.classList.add('d-none');
+            document.getElementById('registerTopicStatusContainer')?.classList.add('d-none');
+            document.getElementById('registrationUnavailable')?.classList.remove('d-none');
+            return;
+        }
+        document.getElementById('registrationUnavailable')?.classList.add('d-none');
         const formContainer = document.getElementById('registerTopicFormContainer');
         const statusContainer = document.getElementById('registerTopicStatusContainer');
         const memberGroupContainer = document.getElementById('memberGroupInfoContainer');
@@ -5466,6 +5521,7 @@
             const res = await fetch('/api/topics/my-topic');
             if (!res.ok) return;
             const data = await res.json();
+            window.applyRegistrationContext(data.registration_context);
             const memberGroupContainer = document.getElementById('memberGroupInfoContainer');
             const formContainer = document.getElementById('registerTopicFormContainer');
             const statusContainer = document.getElementById('registerTopicStatusContainer');

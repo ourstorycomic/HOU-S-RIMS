@@ -32,6 +32,14 @@ def batch_registration_error(batch, at=None):
         return f'Đợt {batch.name} đã kết thúc đăng ký ngày {batch.end_date:%d/%m/%Y}. Vui lòng liên hệ Khoa để gia hạn.'
     return None
 
+def registration_context(batch):
+    error=batch_registration_error(batch) if batch else 'Khoa chưa mở đợt đăng ký NCKH. Vui lòng quay lại khi có thông báo triển khai.'
+    return dict(batch_id=batch.id if batch else None,name=batch.name if batch else '',error=error or '',
+        start_date=batch.start_date.strftime('%d/%m/%Y') if batch and batch.start_date else '',
+        end_date=batch.end_date.strftime('%d/%m/%Y') if batch and batch.end_date else '',
+        guidance_doc=batch.guidance_doc or '' if batch else '')
+
+
 def settings_for(user_id):
     value = db.session.get(UserSettings, user_id)
     return json.loads(value.values_json) if value else {}

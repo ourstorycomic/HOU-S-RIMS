@@ -1520,6 +1520,7 @@ async function syncNotificationsLive(immediate = false) {
         const res = await fetch('/api/notifications/sync');
         if (!res.ok) return;
         const data = await res.json();
+        window.applyRegistrationContext?.(data.registration_context);
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
         const chatList=document.querySelector('.chat-workspace:not(.is-conversation-open)');
         if(chatList && !chatList.closest('.hidden'))window.fetchPrivateConversations?.();
@@ -1620,8 +1621,7 @@ document.addEventListener('visibilitychange', () => {
 function _openNotifDetail(id) {
     const content = window._allNotifications[id];
     if (content === undefined) return;
-    Swal.close();
-    setTimeout(() => readNotification(id, content, true), 200);
+    readNotification(id,content,true);
 }
 
 function deleteAllReadNotifications() { return window.Communications.deleteRead(); }
@@ -1648,6 +1648,7 @@ window.handleNotifItemClick = function(el, e) {
 
 // HIỂN THỊ DANH SÁCH THÀNH VIÊN NHÓM (MODAL)
 window.showGroupMembersModal = async function(groupId) {
+    if(window.Communications?.isOpen())return window.Communications.openGroup(groupId);
     if (typeof Swal === 'undefined') return;
     if (window._loadingGroupMembers) return; // Tránh bấm nhiều lần liên tiếp
 
@@ -1808,24 +1809,3 @@ window.showGroupMembersModal = async function(groupId) {
         }
     }
 };
-
-// Global click interceptor bắt sự kiện click nút "Xem thành viên nhóm"
-document.addEventListener('click', function (e) {
-    const el = e.target.closest('a, button');
-    if (!el) return;
-    const text = (el.textContent || '').trim();
-    if (text.includes('Xem thành viên nhóm') || text.includes('Quản lý nhóm')) {
-        const onclickAttr = el.getAttribute('onclick') || '';
-        if (onclickAttr.includes('showGroupMembersModal')) {
-            // Đã có inline onclick xử lý, không gọi trùng lặp
-            return;
-        }
-        e.preventDefault();
-        e.stopPropagation();
-        let m = onclickAttr.match(/showGroupMembersModal\((\d+)\)/);
-        let gid = m ? parseInt(m[1]) : null;
-        window.showGroupMembersModal(gid);
-    }
-});
-
-

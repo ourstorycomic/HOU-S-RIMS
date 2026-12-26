@@ -73,8 +73,11 @@ def get_my_topic():
     
     # Lấy đợt NCKH đang active hiện tại
     active_batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
+    from business_rules import registration_context
+    registration_state=registration_context(active_batch)
+    registration_state['group_id']=None
     if not active_batch:
-        return jsonify({'has_topic': False, 'topic': None}), 200
+        return jsonify({'has_topic': False,'has_group':False,'topic': None,'registration_context':registration_state}), 200
 
     active_batch_id = active_batch.id
     
@@ -90,6 +93,7 @@ def get_my_topic():
         Group.batch_id == active_batch_id,
         (Group.leader_id == user_id) | (Group.id.in_(member_group_ids))
     ).all() if (member_group_ids or my_led_groups) else []
+    registration_state['group_id']=groups[0].id if groups else None
     
     topic = None
     if groups:
@@ -122,6 +126,7 @@ def get_my_topic():
                         'is_leader': bool(st.id == act_group.leader_id)
                     })
             return jsonify({
+                'registration_context':registration_state,
                 'has_topic': False,
                 'has_group': True,
                 'group': {
@@ -131,12 +136,13 @@ def get_my_topic():
                     'leader_name': act_group.leader.full_name if act_group.leader else '',
                     'leader_code': getattr(act_group.leader, 'student_id', '') or getattr(act_group.leader, 'username', '') if act_group.leader else '',
                     'leader_id': act_group.leader_id,
+                    'mentor_id': act_group.mentor_id,
                     'mentor_name': act_group.mentor.full_name if act_group.mentor else 'Chưa chọn GVHD',
                     'members': members_data
                 },
                 'topic': None
             }), 200
-        return jsonify({'has_topic': False, 'has_group': False, 'topic': None}), 200
+        return jsonify({'has_topic': False,'has_group':False,'topic':None,'registration_context':registration_state}), 200
         
     status_map = {'waiting_for_members': 0, 'pending': 1, 'faculty_pending': 2, 'approved': 3, 'rejected': 0}
     step = status_map.get(topic.status, 1)
@@ -180,6 +186,7 @@ def get_my_topic():
                     has_pending_members = True
     
     return jsonify({
+        'registration_context':registration_state,
         'has_topic': True,
         'topic': {
             'id': topic.id,

@@ -106,7 +106,7 @@ def student_page(tab_name='explore'):
     current_user = User.query.get(user_id) if user_id else None
     
     batches = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).all()
-    from business_rules import batch_registration_error
+    from business_rules import batch_registration_error,registration_context
     registration_errors = {batch.id: batch_registration_error(batch) for batch in batches}
     active_batch = batches[0] if (batches and batches[0].status == 'active') else None
     active_batch_id = active_batch.id if active_batch else None
@@ -162,18 +162,6 @@ def student_page(tab_name='explore'):
                     Group.batch_id == active_batch_id,
                     Topic.batch_id == active_batch_id
                 ).order_by(Topic.id.desc()).all()
-
-        # Fallback an toàn nếu chưa gắn batch_id
-        if not my_topics and current_user:
-            if my_groups:
-                g_ids = [g.id for g in my_groups]
-                my_topics = Topic.query.filter(Topic.group_id.in_(g_ids)).order_by(Topic.id.desc()).all()
-            if not my_topics:
-                my_topics = Topic.query.join(Group).filter(Group.leader_id == current_user.id).order_by(Topic.id.desc()).all()
-            if not my_topics:
-                user_g_ids = [m.group_id for m in GroupMember.query.filter_by(student_id=current_user.id, status='accepted').all()]
-                if user_g_ids:
-                    my_topics = Topic.query.filter(Topic.group_id.in_(user_g_ids)).order_by(Topic.id.desc()).all()
 
         pending_invitations = GroupMember.query.join(Group).filter(
             GroupMember.student_id == current_user.id,
@@ -231,6 +219,7 @@ def student_page(tab_name='explore'):
                            my_topics=my_topics,
                            batches=batches,
                            registration_errors=registration_errors,
+                           registration_state={**registration_context(active_batch),'group_id':active_group.id if active_group else None},
                            mentors=mentors,
                            faculties=faculties,
                            notifications=notifications,

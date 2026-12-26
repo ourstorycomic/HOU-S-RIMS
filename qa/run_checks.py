@@ -9,6 +9,7 @@ SUITES += [(script,None) for script in ('check_submission_rounds.py','check_coun
     'check_faculty_report_reviews.py','check_report_deletion.py','check_report_issuance.py','check_report_mail.py')]
 SUITES.append(('check_workflow_polish.py',None))
 SUITES.append(('check_batch_deletion.py',None))
+SUITES.append(('check_mailbox_registration.py',None))
 
 def main():
     import argparse

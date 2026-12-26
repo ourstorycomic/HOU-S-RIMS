@@ -67,6 +67,15 @@ def presentation(content,created_at=None,subject=None):
     text=plain(source)
     kind,category,title,sender,tone=classify((subject or '')+' '+text)
     metadata=[];actions=[];attachments=[]
+    # Translate legacy member-list buttons to a data-only action; never execute their HTML handlers.
+    try:legacy=html.fragment_fromstring(pieces[0],create_parent='div')
+    except (etree.ParserError,ValueError):legacy=None
+    if legacy is not None:
+        seen_groups=set()
+        for node in legacy.xpath('.//button[@onclick]|.//a[@onclick]'):
+            match=re.search(r'\bshowGroupMembersModal\(\s*(\d+)\s*\)',node.get('onclick',''))
+            if match and match[1] not in seen_groups:
+                seen_groups.add(match[1]);actions.append(dict(label='Xem thành viên nhóm',url='/student/group?group_id='+match[1]))
     for node in list(root.iterdescendants()):
         if node.tag=='i' or 'reminder-tag' in node.get('class','').split():node.drop_tree();continue
         for key in list(node.attrib):

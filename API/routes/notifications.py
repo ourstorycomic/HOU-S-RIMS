@@ -4,6 +4,38 @@ from communications import notification_record
 
 notifications_bp = Blueprint('notifications_api', __name__, url_prefix='/api/notifications')
 
+
+@notifications_bp.route('/view',methods=['GET','POST'])
+def mailbox_view():
+    user_id=session.get('user_id')
+    if not user_id:return jsonify(error='Unauthorized'),401
+    owned=Notification.query.filter_by(user_id=user_id)
+    unread=owned.filter_by(is_read=False).count();total=owned.count()
+    if request.method=='GET':
+        entries=db.session.query(Notification.id,Notification.is_read).filter_by(user_id=user_id).order_by(
+            Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all()
+        return jsonify(entries=[dict(id=row.id,is_read=bool(row.is_read)) for row in entries],unread=unread,read=total-unread)
+    data=request.get_json(silent=True)
+    if not isinstance(data,dict):return jsonify(error='Yêu cầu hộp thư không hợp lệ.'),400
+    ids=data.get('ids')
+    if not isinstance(ids,list) or len(ids)>100000 or any(type(value) is not int or not 1<=value<=2147483647 for value in ids):
+        return jsonify(error='Danh sách thông báo không hợp lệ.'),400
+    if len(set(ids))!=len(ids):return jsonify(error='Danh sách thông báo bị trùng.'),400
+    page=data.get('page',1);per_page=data.get('per_page',10);search=data.get('q','')
+    if type(page) is not int or page<1 or type(per_page) is not int or not 1<=per_page<=30 or not isinstance(search,str) or len(search)>200:
+        return jsonify(error='Thông tin phân trang không hợp lệ.'),400
+    matches=owned
+    if search.strip():
+        term=search.strip().replace('\\','\\\\').replace('%','\\%').replace('_','\\_')
+        matches=matches.filter(Notification.content.ilike('%'+term+'%',escape='\\'))
+    allowed={row[0] for row in matches.with_entities(Notification.id).all()}
+    ordered_ids=[value for value in ids if value in allowed]
+    count=len(ordered_ids);pages=max(1,(count+per_page-1)//per_page);page=min(page,pages)
+    selected=ordered_ids[(page-1)*per_page:page*per_page]
+    rows={row.id:row for row in owned.filter(Notification.id.in_(selected)).all()}
+    return jsonify(items=[notification_record(rows[key]) for key in selected],page=page,pages=pages,total=count,
+        per_page=per_page,unread=unread,read=total-unread)
+
 @notifications_bp.route('', methods=['GET'])
 def get_notifications():
     """
@@ -97,7 +129,7 @@ def sync_notifications():
     memberships_q = GroupMember.query.filter_by(student_id=user_id)
     if active_batch_id:
         memberships_q = memberships_q.join(Group).filter(Group.batch_id == active_batch_id)
-    memberships = memberships_q.all()
+    memberships = memberships_q.all() if active_batch_id else []
     for m in memberships:
         if m.group and m.group.leader_id != user_id and m.status in ['pending', 'invited']:
             topic = m.group.topics[0] if (m.group.topics and len(m.group.topics) > 0) else None
@@ -253,6 +285,7 @@ def sync_notifications():
     private_unread=Message.query.filter(Message.group_id.is_(None),Message.receiver_id==user_id,Message.is_read.is_(False)).count()
     return jsonify({
         'total_badge_count': total_badge_count,
+        'registration_context':{**__import__('business_rules').registration_context(active_batch),'group_id':led_group.id if led_group else None},
         'unread_notifs_count': unread_notifs_count,
         'pending_invitations_count': pending_inv_count,
         'invitations': received_invitations,
