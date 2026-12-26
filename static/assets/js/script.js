@@ -310,12 +310,15 @@ function switchTab(tabName, element, pushHistory = true) {
         void selectedView.offsetWidth; // Force reflow
         selectedView.classList.add('fade-in');
 
+        if(tabName==='s-members' && typeof window.filterStudentMembers==='function')window.filterStudentMembers();
+
         if (tabName === 's-register' && typeof checkAndLoadMyTopic === 'function') {
             checkAndLoadMyTopic();
         }
         if (tabName === 's-calendar' && typeof window.loadStudentCalendarEvents === 'function') {
             window.loadStudentCalendarEvents();
         }
+        if(tabName==='s-templates' && typeof refreshTemplateList==='function')refreshTemplateList();
         if (tabName === 's-mentors' && typeof hideStudentMentorDetail === 'function') {
             hideStudentMentorDetail();
         }
@@ -874,6 +877,23 @@ window.updateWordToolbarActiveStates = function (editor) {
 };
 
 // Lắng nghe sự kiện di chuyển con trỏ hoặc bôi đen văn bản để đổi trạng thái nút active
+function syncWordEditor(editor) {
+    if(!editor)return;
+    const container=editor.closest('.word-editor-container') || editor.parentElement;
+    const text=(editor.innerText || editor.textContent || '').trim();
+    const source=container.querySelector('textarea');
+    if(source){source.value=text?editor.innerHTML:'';source.dispatchEvent(new Event('input',{bubbles:true}));}
+    const count=container.querySelector('[id$="WordCount"], [id$="wordCount"], [data-word-count]');
+    if(count)count.textContent=`${text?text.split(/\s+/).length:0} từ · ${text.length} ký tự`;
+}
+window.syncApproveNoteFromEditor=()=>syncWordEditor(document.getElementById('approveNoteEditor'));
+window.syncRejectNoteFromEditor=()=>syncWordEditor(document.getElementById('rejectNoteEditor'));
+window.formatApproveNoteDoc=(command,value=null)=>{window.formatWordDoc(command,value,'approveNoteEditor');window.syncApproveNoteFromEditor();};
+window.formatRejectNoteDoc=(command,value=null)=>{window.formatWordDoc(command,value,'rejectNoteEditor');window.syncRejectNoteFromEditor();};
+document.addEventListener('input',event=>{
+    const editor=event.target.closest?.('.word-editor-content');
+    if(editor)syncWordEditor(editor);
+});
 document.addEventListener('selectionchange', function () {
     window.updateWordToolbarActiveStates();
 });

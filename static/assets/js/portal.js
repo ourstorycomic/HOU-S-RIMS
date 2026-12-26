@@ -77,10 +77,18 @@ window.syncChatGroupList = groups => {
     const signature=JSON.stringify(groups.map(group=>[group.id,group.name,group.unread_count,group.last_message_id]));
     if(pane.dataset.chatSignature===signature)return;pane.dataset.chatSignature=signature;
     pane.querySelectorAll('.chat-group-item').forEach(element=>element.remove());
+    // A server-rendered empty placeholder must disappear when live groups arrive.
+    if(groups.length) {
+        for(const child of [...pane.children]) {
+            if(!child.classList.contains('chat-group-item'))child.remove();
+        }
+    }
     for(const group of groups){
         const item=document.createElement('a');item.href='#';item.className='chat-conversation chat-group-item'+(group.unread_count?' is-unread':'');item.dataset.groupId=group.id;item.dataset.isApproved='true';
         item.innerHTML=`<span class="chat-conversation-main"><span class="chat-conversation-name">${portalEscape(group.name)}</span><span class="chat-conversation-preview">${portalEscape(group.last_message || 'Chưa có tin nhắn')}</span></span>${group.unread_count?`<span class="chat-unread-count" aria-label="${group.unread_count} tin nhắn chưa đọc">${group.unread_count}</span>`:''}`;
         item.onclick=event=>{event.preventDefault();updateChatHeader(group.name,group.id,'group',true);};pane.append(item);
     }
 };
-document.addEventListener('DOMContentLoaded',refreshTemplateList);
+document.addEventListener('DOMContentLoaded',()=>{
+    if(!document.getElementById('view-s-templates')?.classList.contains('hidden'))refreshTemplateList();
+});

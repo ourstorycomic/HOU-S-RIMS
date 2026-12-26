@@ -2,7 +2,6 @@
 from flask import Blueprint, request, jsonify
 from data_store import DATASETS
 from datasets import get_dataset
-from API.statistics import calculate_reliability, calculate_correlation, calculate_regression, calculate_chi2, calculate_anova, calculate_descriptive_detailed
 import pandas as pd
 
 analysis_bp = Blueprint('analysis_bp', __name__)
@@ -20,6 +19,7 @@ def api_reliability():
     selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
     if any(c not in df.columns for c in selected):
         return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
+    from API.statistics import calculate_reliability
     result = calculate_reliability(df, cols)
     
     from serialization import json_safe
@@ -38,6 +38,7 @@ def api_correlation():
     selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
     if any(c not in df.columns for c in selected):
         return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
+    from API.statistics import calculate_correlation
     result = calculate_correlation(df, cols)
     
     from serialization import json_safe
@@ -57,6 +58,7 @@ def api_regression():
     selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
     if any(c not in df.columns for c in selected):
         return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
+    from API.statistics import calculate_regression
     result = calculate_regression(df, target, predictors)
     
     from serialization import json_safe
@@ -76,6 +78,7 @@ def api_chi2():
     selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
     if any(c not in df.columns for c in selected):
         return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
+    from API.statistics import calculate_chi2
     result = calculate_chi2(df, cols[0], cols[1])
     from serialization import json_safe
     return jsonify(json_safe(result)), (400 if 'error' in result else 200)
@@ -94,6 +97,7 @@ def api_anova():
     selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
     if any(c not in df.columns for c in selected):
         return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
+    from API.statistics import calculate_anova
     result = calculate_anova(df, cols[0], cols[1])
     from serialization import json_safe
     return jsonify(json_safe(result)), (400 if 'error' in result else 200)
@@ -110,6 +114,7 @@ def api_descriptive():
     selected = data.get('cols') or ([data.get('target')] + data.get('predictors', []) if data.get('target') else [])
     if any(c not in df.columns for c in selected):
         return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'), 400
+    from API.statistics import calculate_descriptive_detailed
     result = calculate_descriptive_detailed(df, cols)
     from serialization import json_safe
     return jsonify(json_safe(result)), (400 if 'error' in result else 200)

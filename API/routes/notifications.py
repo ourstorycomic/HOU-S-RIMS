@@ -113,7 +113,7 @@ def sync_notifications():
         
         status_map = {'waiting_for_members': 0, 'pending': 1, 'faculty_pending': 2, 'approved': 3, 'rejected': 0}
         step = status_map.get(g_topic.status if g_topic else '', 1)
-        pct = 100 if (g_topic and g_topic.status == 'approved') else (50 if (g_topic and g_topic.status == 'faculty_pending') else 0)
+        pct = {'approved':100,'faculty_pending':66,'pending':33}.get(g_topic.status if g_topic else '',0)
         
         status_labels = {
             'approved': 'ĐÃ PHÊ DUYỆT CHÍNH THỨC',
@@ -140,6 +140,7 @@ def sync_notifications():
 
         group_data = {
             'group_id': led_group.id,
+            'leader_id': led_group.leader_id,
             'group_name': led_group.name,
             'is_leader': bool(led_group.leader_id == user_id),
             'topic': {

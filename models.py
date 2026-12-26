@@ -500,6 +500,7 @@ class Submission(db.Model):
             'feedback_file_url': self.feedback_file_url,
             'feedback_file_name': self.feedback_file_name,
             'submitted_at': self.submitted_at.strftime('%d/%m/%Y %H:%M') if self.submitted_at else None,
+            'submitted_at_iso': self.submitted_at.isoformat(timespec='minutes') if self.submitted_at else None,
             'faculty_status': self.faculty_status or 'pending',
             'faculty_feedback': self.faculty_feedback,
             'faculty_reviewed_at': self.faculty_reviewed_at.strftime('%d/%m/%Y %H:%M') if self.faculty_reviewed_at else None,

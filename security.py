@@ -51,6 +51,13 @@ def require_council(council_id):
 def install_security(app):
     @app.before_request
     def authorize():
+        # Public assets do not need a session/database round trip. Keep upload
+        # namespaces behind the exact same authentication checks as before.
+        if request.endpoint == 'static' and request.method in ('GET','HEAD'):
+            asset = posixpath.normpath(str((request.view_args or {}).get('filename','')).replace('\\','/')).casefold()
+            if asset != 'uploads' and not asset.startswith('uploads/'):
+                g.user = None
+                return
         from input_validation import validate_request
         for value in (request.view_args or {}).values():
             if isinstance(value, int) and not 0 <= value <= 2_147_483_647:

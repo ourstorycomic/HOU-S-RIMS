@@ -4,6 +4,26 @@ from models import db, User, Topic, Group, GroupMember, Batch, Notification, Ski
 
 web_bp = Blueprint('web', __name__)
 
+@web_bp.route('/api/students/directory')
+def student_directory():
+    from flask import jsonify, abort
+    from student_directory import directory_rows
+    import unicodedata
+    if session.get('role') != 'student':
+        abort(403)
+    batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
+    rows = directory_rows(batch.id if batch else None)
+    normalize = lambda text: ''.join(c for c in unicodedata.normalize('NFD', str(text).lower().replace('đ','d')) if not unicodedata.combining(c))
+    query = normalize(request.args.get('q', '')[:200]).strip()
+    major, status = request.args.get('major', 'all'), request.args.get('status', 'all')
+    rows = [row for row in rows if (not query or query in normalize(' '.join([
+        row['user'].full_name or '', row['user'].student_id or '', *row['skills']])))
+        and (major == 'all' or row['major'] == major) and (status == 'all' or row['group_status'] == status)]
+    invitations = GroupMember.query.join(Group).filter(Group.leader_id == session['user_id'],
+        Group.batch_id == (batch.id if batch else None), GroupMember.status.in_(['pending','invited'])).all()
+    return jsonify(html=render_template('components/student_member_cards.html', students_list=rows,
+        current_user=db.session.get(User, session['user_id']), sent_pending_invitations=invitations), count=len(rows))
+
 @web_bp.before_request
 def check_login():
     if 'user_id' not in session and request.endpoint != 'auth.login':
@@ -66,8 +86,6 @@ def student_page(tab_name='explore'):
     current_user = User.query.get(user_id) if user_id else None
     
     batches = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).all()
-    if not batches:
-        batches = Batch.query.filter(Batch.status != 'hidden').order_by(Batch.id.desc()).all()
     from business_rules import batch_registration_error
     registration_errors = {batch.id: batch_registration_error(batch) for batch in batches}
     active_batch = batches[0] if (batches and batches[0].status == 'active') else None
@@ -104,6 +122,7 @@ def student_page(tab_name='explore'):
         if active_batch_id:
             member_group_ids = [m.group_id for m in GroupMember.query.join(Group).filter(
                 GroupMember.student_id == current_user.id,
+                GroupMember.status.in_(['accepted', 'joined']),
                 Group.batch_id == active_batch_id
             ).all()]
             my_groups = Group.query.filter(
@@ -136,24 +155,26 @@ def student_page(tab_name='explore'):
                 if user_g_ids:
                     my_topics = Topic.query.filter(Topic.group_id.in_(user_g_ids)).order_by(Topic.id.desc()).all()
 
-            pending_invitations = GroupMember.query.join(Group).filter(
-                GroupMember.student_id == current_user.id,
-                Group.batch_id == active_batch_id,
-                GroupMember.status.in_(['pending', 'invited'])
-            ).all()
+        pending_invitations = GroupMember.query.join(Group).filter(
+            GroupMember.student_id == current_user.id,
+            Group.batch_id == active_batch_id,
+            GroupMember.status.in_(['pending', 'invited'])
+        ).all()
 
-            sent_pending_invitations = GroupMember.query.join(Group).filter(
-                Group.leader_id == current_user.id,
-                Group.batch_id == active_batch_id,
-                GroupMember.student_id != current_user.id,
-                GroupMember.status.in_(['pending', 'invited'])
-            ).all()
+        sent_pending_invitations = GroupMember.query.join(Group).filter(
+            Group.leader_id == current_user.id,
+            Group.batch_id == active_batch_id,
+            GroupMember.student_id != current_user.id,
+            GroupMember.status.in_(['pending', 'invited'])
+        ).all()
 
     from sqlalchemy import func
     mentors = User.query.filter(func.lower(User.role) == 'lecturer').all()
-    from business_rules import mentor_count,mentor_quota
+    from business_rules import mentor_quota
+    from student_directory import mentor_loads
+    loads = mentor_loads(active_batch)
     for mentor in mentors:
-        mentor.current_load = mentor_count(mentor.id,active_batch_id) if active_batch_id else 0
+        mentor.current_load = loads.get(mentor.id, 0)
         mentor.current_quota = mentor_quota(mentor)
     faculties = {}
     for m in mentors:
@@ -165,52 +186,8 @@ def student_page(tab_name='explore'):
     notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
 
     # Danh sách sinh viên cho tính năng Tìm kiếm thành viên (ghép nhóm NCKH)
-    all_students = User.query.filter(func.lower(User.role) == 'student').order_by(User.id.asc()).all()
-    students_list = []
-    for s in all_students:
-        s_skills = [sk.name for sk in Skill.query.filter_by(student_id=s.id).all()]
-        major = s.major or 'Chưa cập nhật'
-        
-        # Check active group membership in this batch
-        lead_groups = []
-        accepted_memberships = []
-        if active_batch_id:
-            lead_groups = Group.query.filter_by(leader_id=s.id, batch_id=active_batch_id).all()
-            accepted_memberships = GroupMember.query.join(Group).filter(
-                GroupMember.student_id == s.id,
-                Group.batch_id == active_batch_id,
-                GroupMember.status.in_(['accepted', 'joined'])
-            ).all()
-        else:
-            lead_groups = Group.query.filter_by(leader_id=s.id).all()
-            accepted_memberships = GroupMember.query.filter_by(student_id=s.id, status='accepted').all()
-        
-        has_group = bool(accepted_memberships or lead_groups)
-        group_member_count = 0
-        if lead_groups:
-            group_member_count = GroupMember.query.filter(GroupMember.group_id == lead_groups[0].id, GroupMember.status.in_(['accepted', 'joined'])).count() + 1
-        elif accepted_memberships:
-            group_member_count = GroupMember.query.filter(GroupMember.group_id == accepted_memberships[0].group_id, GroupMember.status.in_(['accepted', 'joined'])).count() + 1
-            
-        group_status = 'seeking'
-        group_status_label = 'Đang tìm nhóm'
-        if has_group:
-            if group_member_count >= 5:
-                group_status = 'full'
-                group_status_label = 'Đã đủ nhóm'
-            else:
-                group_status = 'open'
-                group_status_label = f'Nhóm còn chỗ ({group_member_count}/5)'
-                
-        students_list.append({
-            'user': s,
-            'major': major,
-            'skills': s_skills,
-            'has_group': has_group,
-            'group_status': group_status,
-            'group_status_label': group_status_label,
-            'group_member_count': group_member_count
-        })
+    from student_directory import directory_rows
+    students_list = directory_rows(active_batch_id) if active_tab == 's-members' else []
 
     # Dữ liệu động cho tab Khám phá ý tưởng từ DB
     explore_topics = Topic.query.filter_by(status='approved').order_by(Topic.id.asc()).limit(9).all()

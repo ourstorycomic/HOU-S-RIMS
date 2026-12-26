@@ -1,7 +1,11 @@
 # routes/assistant.py
 from flask import Blueprint, request, jsonify
 import os, pandas as pd, re
-from API.InsightEngine import generate_insights
+
+def generate_insights(*args, **kwargs):
+    """Load the provider when needed while keeping the route's test seam stable."""
+    from API.InsightEngine import generate_insights as generate
+    return generate(*args, **kwargs)
 
 assistant_bp = Blueprint('assistant', __name__)
 

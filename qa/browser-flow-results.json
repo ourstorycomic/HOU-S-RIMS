@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 45,
+    "PASS": 71,
     "FAIL": 0
   },
   "cases": [
@@ -174,6 +174,110 @@
     },
     {
       "name": "runtime page /faculty/verification",
+      "status": "PASS"
+    },
+    {
+      "name": "assistant markdown renders tables without accepting HTML",
+      "status": "PASS"
+    },
+    {
+      "name": "AJAX member search handles Vietnamese names and latest results",
+      "status": "PASS"
+    },
+    {
+      "name": "rich text counters update and revision deadlines have native pickers",
+      "status": "PASS"
+    },
+    {
+      "name": "report campaigns use visible choices and search controls",
+      "status": "PASS"
+    },
+    {
+      "name": "removing a member requires explicit confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "chat images open inside a dismissible preview",
+      "status": "PASS"
+    },
+    {
+      "name": "calendar more-events control opens the selected day",
+      "status": "PASS"
+    },
+    {
+      "name": "student landing avoids requests for unopened tabs",
+      "status": "PASS"
+    },
+    {
+      "name": "opening report and calendar tabs initializes them on demand",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /student",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /student",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /student/members",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /student/members",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /student/calendar",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /student/calendar",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /student/submit",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /student/submit",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /lecturer/approve",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /lecturer/approve",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /lecturer/progress",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /lecturer/progress",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 390px /faculty/topics",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive 768px /faculty/topics",
+      "status": "PASS"
+    },
+    {
+      "name": "chat formatting preserves escaped text without double encoding",
+      "status": "PASS"
+    },
+    {
+      "name": "lecturer calendar contains no invented research award",
+      "status": "PASS"
+    },
+    {
+      "name": "history hover keeps text readable on a light background",
       "status": "PASS"
     },
     {

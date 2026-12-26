@@ -351,7 +351,7 @@
                         <input type="text" id="calendarMilestoneName" class="form-control" placeholder="Ví dụ: Nộp báo cáo..." required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Hạn chót (Deadline)</label>
+                        <label for="milestoneDeadline" class="form-label small fw-bold text-muted">Hạn hoàn thành <span class="text-danger">*</span></label>
                         <input type="date" id="calendarMilestoneDeadline" class="form-control" required>
                     </div>
                 </div>
@@ -372,12 +372,12 @@
                 <div class="modal-body p-4">
                     <input type="hidden" id="milestoneTopicId">
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Tên Cột mốc</label>
+                        <label for="milestoneName" class="form-label small fw-bold text-muted">Tên cột mốc <span class="text-danger">*</span></label>
                         <input type="text" id="milestoneName" class="form-control" placeholder="Ví dụ: Lập trình API..." required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Hạn chót (Deadline)</label>
-                        <input type="date" id="milestoneDeadline" class="form-control" required>
+                        <label for="milestoneDeadline" class="form-label small fw-bold text-muted">Hạn hoàn thành <span class="text-danger">*</span></label>
+                        <input type="datetime-local" id="milestoneDeadline" class="form-control" required>
                     </div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">

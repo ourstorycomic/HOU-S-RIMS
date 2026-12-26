@@ -1,0 +1,66 @@
+# Sửa luồng thao tác và hiệu năng
+
+Phạm vi: các ảnh lỗi sinh viên, giảng viên, Khoa và yêu cầu giảm độ trễ đăng nhập/thao tác. Bản sửa nằm trong workspace; chưa triển khai bản sửa này lên Vercel.
+
+## Các thay đổi
+
+| Nhóm phản ánh | Xử lý và kiểm chứng |
+|---|---|
+| Đăng nhập/tải trang chậm | Loại bỏ context processor sinh viên chạy lặp; gom truy vấn danh sách sinh viên và tải hướng dẫn; thư viện thống kê/vẽ biểu đồ chỉ nạp khi sử dụng. Tệp tĩnh công khai không truy vấn tài khoản/database. |
+| Tab chưa mở vẫn gọi API | Chỉ tải lịch, hồ sơ đăng ký, tài liệu mẫu và đợt báo cáo khi mở tab tương ứng. Danh sách sinh viên không được truy vấn/dựng sẵn trên trang khám phá; chuyển tab mới tải qua AJAX. Kiểm thử Chrome kiểm tra danh sách request trên trang đầu và chuyển tab sau đó. |
+| Tìm sinh viên theo AJAX | Debounce, hủy request cũ, tìm không dấu, cập nhật HTML qua endpoint có xác thực. Không tải lại cả trang. |
+| Số thành viên sai sau khi rời/xóa | Đếm tập ID duy nhất gồm trưởng nhóm và người đã đồng ý; tránh cộng trưởng nhóm hai lần. Tìm kiếm lại lấy trạng thái mới. |
+| Thiếu lời mời ở đầu trang | Truy vấn lời mời không phụ thuộc việc người dùng có đề tài hay không; người từ chối không được coi là thành viên đã tham gia. |
+| Xóa thành viên và hủy đề tài | Hộp xác nhận SweetAlert; xóa thất bại không tự xóa hàng trên màn hình và không tự gán nhóm về 0. |
+| Trưởng nhóm/thành viên từ chối | Đồng bộ trạng thái khi dựng HTML, gọi API và polling; không biến trưởng nhóm thành thành viên thường. Bộ nhớ phía trình duyệt được cập nhật theo trạng thái server. |
+| Thanh tiến trình đăng ký | Chờ GVHD: 33%, chờ Khoa: 66%, duyệt xong: 100%; payload trang và cập nhật trực tiếp nhất quán. |
+| Bảng/định dạng trả lời trợ lý | Bộ dựng Markdown hỗ trợ bảng, tiêu đề, danh sách, đoạn mã và chữ đậm; nội dung HTML đầu vào được escape. |
+| Tin nhắn có dấu `**`, bong bóng không đồng nhất | Chữ đậm được dựng sau bước lọc HTML; bong bóng tạm dùng cùng lớp hiển thị với tin đã gửi. |
+| Có nhóm nhưng còn thông báo chưa có nhóm | Khi cập nhật nhóm trực tiếp, xóa thông báo trống cũ. |
+| Ảnh chat mở sang trang khác | Popup xem ảnh có nút đóng, ảnh giới hạn theo chiều cao màn hình. |
+| Mô tả/yêu cầu hướng dẫn co quá nhỏ | Cho nội dung giãn trong cột, giữ khu vực nút ổn định; hỗ trợ nội dung dài và màn hình hẹp. |
+| Soạn thảo hiện 0 từ/0 ký tự | Đồng bộ bộ đếm và textarea từ sự kiện input; bổ sung hàm đồng bộ cho ghi chú đồng ý/từ chối hướng dẫn. |
+| Đợt đăng ký chưa mở | Không dùng các đợt đã hoàn thành làm lựa chọn thay thế cho đăng ký mới. Máy chủ vẫn kiểm tra trạng thái và thời gian nhận đăng ký. |
+| Đợt báo cáo dạng dropdown khó hiểu | Hiện các nút lựa chọn đợt và trạng thái, tách mục lịch sử; từng loại báo cáo có các đợt độc lập và nhiều lần tiến độ. |
+| Tiến độ/tổng kết/slide không tải được | Đã kiểm thử tạo đợt, công bố, nộp PDF thật, GVHD duyệt và Khoa duyệt cho cả bốn loại. Nếu Khoa chưa công bố đợt tương ứng, hệ thống giải thích và chặn nộp. |
+| Đề tài chưa có tên chính thức | Bổ sung nhắc cập nhật tên ở cổng nộp báo cáo. |
+| Khoa thấy hồ sơ trước GVHD | Giữ khả năng tra cứu nhưng ghi rõ “Chờ GVHD”; API từ chối quyết định cấp Khoa trước khi GVHD duyệt. Đã kiểm thử cả bốn loại báo cáo. |
+| Quyết định Khoa và hạn nộp lại | Lựa chọn trực tiếp bằng radio thay cho dropdown; hạn nộp lại của GVHD và Khoa dùng `datetime-local`. |
+| Lịch tràn trang/khung trắng lớn | Bỏ giãn toàn bộ chiều cao cột lịch, cố định hợp lý chiều cao ô ngày; kiểm tra không tràn ngang ở 390/768 px. |
+| Đặt lịch trùng/giờ quá khứ | Chặn lịch chồng của nhóm và GVHD, khóa theo người tham gia khi tạo; vẫn cho phép lịch nối tiếp. Kiểm tra thời gian quá khứ ở server. |
+| Nhiều sự kiện trong một ngày | Nút “sự kiện khác” mở danh sách ngày, có thể mở chi tiết từng sự kiện. |
+| Thành tích Scopus viết cố định | Xóa thẻ quảng bá không dựa trên dữ liệu ở lịch giảng viên. |
+| Form cột mốc | Nhãn tiếng Việt, dấu bắt buộc và chọn ngày giờ trực tiếp. |
+| Nút xác nhận nổi sai vị trí, nút tải bị bóp, hover chữ trắng | Thanh xác nhận nằm trong luồng nội dung; chuẩn hóa chiều rộng tối thiểu, xuống dòng, màu hover và bố cục nút trên màn hình hẹp. |
+| Tìm lịch sử theo tệp/ngày | Thêm ô tìm nội dung/tên tệp và khoảng ngày; lọc trên dữ liệu đã tải, không gọi lại API mỗi ký tự. |
+
+## Số đo local
+
+- Khởi tạo ứng dụng trước tối ưu import: 8.055, 8.053, 7.880 giây.
+- Sau tối ưu import: 4.316, 4.407, 4.379 giây; trung vị giảm khoảng 46%.
+- Danh sách 156 sinh viên: 4 truy vấn, khoảng 6–7 ms trong SQLite kiểm thử.
+- Đăng nhập và dựng trang với tài khoản giả, ứng dụng đã chạy: khoảng 0.28–0.33 giây.
+
+Đây là số đo trên máy local và dữ liệu kiểm thử. Độ trễ Vercel/Supabase thực tế còn phụ thuộc cold start, vùng triển khai, mạng và cấu hình database; chưa đo lại production trong đợt này.
+
+## Kiểm thử tái lập
+
+```powershell
+python -X utf8 qa/run_checks.py
+python -X utf8 qa/check_workflow_polish.py
+node qa/check_chat_send.js
+node --experimental-websocket qa/check_browser_flows.mjs
+```
+
+Lệnh Chrome cần máy chủ `qa/serve_browser_review.py` ở cổng 5056 và Chrome headless riêng ở cổng 9227. Các bộ kiểm thử dùng database/tài khoản giả và vô hiệu hóa SMTP. Không dùng dữ liệu production để chạy các ca tạo/xóa.
+
+Kết quả được lưu tại `qa/fix-summary.json`, `qa/browser-flow-results.json`; các log `qa/final-*.log` chứa chi tiết từng bộ kiểm thử. Kiểm tra Chrome bao gồm màn hình các vai trò, nộp tệp, duyệt, AJAX, bộ đếm, popup, chuyển tab và responsive.
+
+Không tự xóa các cuộc hẹn hoặc hồ sơ cũ trên database thật. Những bản ghi trùng đã được tạo trước bản sửa cần được đối chiếu trước khi hợp nhất/xóa.
+
+## Kết quả xác nhận cuối
+
+- Backend: 3,192 kiểm tra đạt, 0 thất bại, trong 15 bộ kiểm thử.
+- Chrome: 71 kiểm tra đạt, 0 thất bại; không ghi nhận exception JavaScript chưa xử lý hoặc HTTP 404/5xx nội bộ trên các trang đã kiểm tra.
+- Kiểm tra cú pháp Python/JavaScript và `git diff --check`: đạt.
+- Dữ liệu cũ trên production và độ trễ Vercel thực tế chưa được thay đổi/đo lại trong đợt sửa này.

@@ -20,6 +20,9 @@
         <a href="/student/register" class="btn btn-primary">Đăng ký đề tài</a>
     </section>
     {% else %}
+    {% if not active_topic.name_vn and active_topic.title == 'Đề tài NCKH (Chưa đặt tên)' %}
+    <p class="alert alert-info mb-0">Nhóm chưa cập nhật tên đề tài chính thức. Vui lòng thống nhất với giảng viên hướng dẫn và cập nhật tên trong mục Đăng ký đề tài để các hồ sơ báo cáo có thông tin đầy đủ.</p>
+    {% endif %}
     <nav class="submission-type-nav" aria-label="Loại báo cáo">
         <div id="submission-type-tabs" class="nav nav-pills" role="tablist">
             {% for type, label, icon in [('outline', 'Đề cương chi tiết', 'fa-book-bookmark'), ('progress', 'Báo cáo tiến độ', 'fa-bars-progress'), ('final', 'Báo cáo tổng kết', 'fa-award'), ('slide', 'Slide & phụ lục', 'fa-file-powerpoint')] %}
@@ -98,6 +101,11 @@
                 </div>
                 <button type="button" class="btn btn-sm btn-light" onclick="window.loadSubmissionsData ? window.loadSubmissionsData() : null" title="Làm mới lịch sử" aria-label="Làm mới lịch sử"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
             </header>
+            <div class="row g-2 mb-3">
+                <div class="col-12"><label class="form-label small" for="submission-history-search">Tìm theo tên tệp, nội dung</label><input id="submission-history-search" type="search" class="form-control form-control-sm" oninput="filterSubmissionHistory()"></div>
+                <div class="col-6"><label class="form-label small" for="submission-history-from">Từ ngày</label><input id="submission-history-from" type="date" class="form-control form-control-sm" onchange="filterSubmissionHistory()"></div>
+                <div class="col-6"><label class="form-label small" for="submission-history-to">Đến ngày</label><input id="submission-history-to" type="date" class="form-control form-control-sm" onchange="filterSubmissionHistory()"></div>
+            </div>
             <div id="submission-history-list" class="submission-history-scroll" aria-live="polite"><div class="text-center text-muted p-4 small">Đang tải lịch sử nộp...</div></div>
         </aside>
     </div>

@@ -18,6 +18,13 @@ function getCurrentUserId() {
 
 const CHAT_POLL_ACTIVE_MS = 1500;
 const CHAT_POLL_HIDDEN_MS = 15000;
+document.addEventListener('click', event=>{
+    const media=event.target.closest?.('.chat-message-media');
+    if(!media || media.tagName!=='IMG')return;
+    event.preventDefault();
+    Swal.fire({imageUrl:media.src,imageAlt:media.alt || 'Ảnh đính kèm',showConfirmButton:false,
+        showCloseButton:true,width:'min(1100px,95vw)',customClass:{image:'chat-lightbox-image'}});
+});
 
 function restartChatPolling(intervalMs) {
     if (chatPollInterval) clearInterval(chatPollInterval);
@@ -106,7 +113,10 @@ function renderChatMessages(messages) {
         if(date!==lastDate){const divider=document.createElement('div');divider.className='chat-day-label';divider.textContent=date;container.appendChild(divider);lastDate=date;}
         const own=Number(message.sender_id)===Number(myId);const element=document.createElement('div');element.className='chat-message'+(own?' is-mine':'');
         let content=message.content || '';
-        if(content.startsWith('📢'))content=content.replace(/^📢\s*/,'');
+        content=content.replace(/^(?:📢|📩)\s*/,'');
+        // Stored messages already contain escaped entities. Parse them once in
+        // an inert container before copying only the allowed formatting nodes.
+        content=uiRichText(content.includes('&')?'<div>'+content+'</div>':content).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
         let extra='';
         if(message.message_type==='invitation' && !own){
             let meta={};try{meta=JSON.parse(message.meta_data || '{}');}catch{}
@@ -239,14 +249,14 @@ async function sendChatMessage(groupId) {
     let tempBubble = null;
     if (container) {
         tempBubble = document.createElement('div');
-        tempBubble.className = 'd-flex gap-3 mb-4 flex-row-reverse';
+        tempBubble.className = 'chat-message is-mine';
         tempBubble.innerHTML = `
-            <div style="max-width: 70%;">
-                <div class="text-end"><small class="text-muted fw-bold me-1">Bạn - ${timeStr}</small></div>
-                <div class="mt-1 text-start p-3 rounded-3 chat-bubble-content bg-primary text-white shadow-sm" style="background-color:#6366f1!important; word-break: break-word;">
+            <div>
+                <div class="chat-message-meta">Bạn · ${timeStr}</div>
+                <div class="chat-message-body">
                     ${optimisticContent}
                 </div>
-                <div class="text-end mt-1"><small class="text-muted" style="font-size:10px;"><i class="fa-regular fa-clock me-1"></i>Đang gửi...</small></div>
+                <div class="chat-message-status text-end mt-1">Đang gửi...</div>
             </div>
         `;
         container.appendChild(tempBubble);

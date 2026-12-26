@@ -1,13 +1,13 @@
 {
-  "total_checks": 3179,
-  "passed": 3179,
+  "total_checks": 3192,
+  "passed": 3192,
   "failed": 0,
   "suites": [
     {
       "suite": "audit_system.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 268
+        "PASS": 271
       },
       "render_or_route_issues": 0,
       "result": "audit-results.json"
@@ -16,7 +16,7 @@
       "suite": "audit_extended.py",
       "exit_code": 0,
       "summary": {
-        "PASS": 204
+        "PASS": 205
       },
       "render_or_route_issues": 0,
       "result": "audit-extended-results.json"
@@ -127,6 +127,16 @@
     },
     {
       "suite": "check_report_mail.py",
+      "exit_code": 0,
+      "summary": {
+        "PASS": 9,
+        "FAIL": 0
+      },
+      "render_or_route_issues": 0,
+      "result": null
+    },
+    {
+      "suite": "check_workflow_polish.py",
       "exit_code": 0,
       "summary": {
         "PASS": 9,

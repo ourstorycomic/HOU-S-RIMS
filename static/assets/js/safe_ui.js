@@ -4,6 +4,41 @@ function uiText(value) {
 }
 function uiArgument(value) { return uiText(JSON.stringify(value ?? '')); }
 
+// Render common assistant Markdown from escaped text; raw HTML is never accepted.
+function uiMarkdown(value) {
+    const inline = text => uiText(text).replace(/`([^`]+)`/g,'<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>');
+    const lines = String(value ?? '').replace(/\r\n?/g,'\n').split('\n');
+    let html='', list='', code=null;
+    const closeList=()=>{if(list){html+=`</${list}>`;list='';}};
+    const cells=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(cell=>cell.trim());
+    for(let i=0;i<lines.length;i++){
+        const line=lines[i];
+        if(/^\s*```/.test(line)){
+            closeList();if(code!==null){html+='<pre><code>'+uiText(code.join('\n'))+'</code></pre>';code=null;}else code=[];
+            continue;
+        }
+        if(code!==null){code.push(line);continue;}
+        if(line.includes('|') && i+1<lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i+1])){
+            closeList();const headings=cells(line);i++;
+            html+='<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr>'+headings.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>';
+            while(i+1<lines.length && lines[i+1].includes('|') && lines[i+1].trim()){
+                html+='<tr>'+cells(lines[++i]).map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>';
+            }
+            html+='</tbody></table></div>';continue;
+        }
+        const item=line.match(/^\s*(?:([-*+])|\d+[.)])\s+(.+)/);
+        if(item){const kind=item[1]?'ul':'ol';if(list!==kind){closeList();list=kind;html+=`<${kind}>`;}html+='<li>'+inline(item[2])+'</li>';continue;}
+        closeList();
+        const heading=line.match(/^(#{1,6})\s+(.+)/);
+        if(heading){const n=Math.min(6,heading[1].length+2);html+=`<h${n}>${inline(heading[2])}</h${n}>`;}
+        else if(/^\s*---+\s*$/.test(line))html+='<hr>';
+        else if(line.trim())html+='<p>'+inline(line)+'</p>';
+    }
+    closeList();if(code!==null)html+='<pre><code>'+uiText(code.join('\n'))+'</code></pre>';
+    return html;
+}
+
 function uiReportColors(color, background) {
     function luminance(value) {
         if (!value) return null;

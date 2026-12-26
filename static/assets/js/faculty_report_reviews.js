@@ -87,9 +87,9 @@
             <details><summary>Ghi chú sinh viên và nhận xét GVHD</summary><div class="faculty-review-feedback ql-editor mt-2">${rich(row.notes)||'<p>Không có ghi chú.</p>'}<hr>${rich(row.feedback)||'<p>GVHD không ghi nhận xét riêng.</p>'}${row.feedback_file_url?`<p><a href="/api/submissions/${row.id}/feedback-file">${esc(row.feedback_file_name||'Tải tệp góp ý của GVHD')}</a></p>`:''}</div></details>
             <form id="faculty-review-form">
                 <label class="form-label" for="faculty-review-decision">Quyết định của Khoa <span class="text-danger">*</span></label>
-                <select class="form-select mb-3" id="faculty-review-decision" required><option value="">Chọn quyết định...</option><option value="approved">Phê duyệt đạt yêu cầu</option>${data.selection.state==='archived'?'':'<option value="revision_required">Yêu cầu chỉnh sửa và nộp lại</option>'}</select>
+                <select class="form-select mb-3" id="faculty-review-decision" hidden><option value="">Chọn quyết định...</option><option value="approved">Phê duyệt đạt yêu cầu</option>${data.selection.state==='archived'?'':'<option value="revision_required">Yêu cầu chỉnh sửa và nộp lại</option>'}</select>
                 <label class="form-label" id="faculty-review-feedback-label">Nhận xét / nội dung cần chỉnh sửa</label><div id="faculty-review-editor" class="faculty-review-editor"></div>
-                <div id="faculty-review-deadline-wrap" class="mt-3" hidden><label class="form-label" for="faculty-review-deadline">Hạn nộp lại (tùy chọn)</label><input class="form-control" id="faculty-review-deadline" placeholder="dd/mm/yyyy HH:mm" value="${esc(draft.deadline||'')}"><small class="text-muted">Để trống: cho nhóm 7 ngày chỉnh sửa.</small></div>
+                <div id="faculty-review-deadline-wrap" class="mt-3" hidden><label class="form-label" for="faculty-review-deadline">Hạn nộp lại (tùy chọn)</label><input type="datetime-local" class="form-control" id="faculty-review-deadline" placeholder="dd/mm/yyyy HH:mm" value="${esc(draft.deadline||'')}"><small class="text-muted">Để trống: cho nhóm 7 ngày chỉnh sửa.</small></div>
                 <div class="faculty-review-submit"><small class="text-muted">Quyết định được lưu vào lịch sử của đợt.</small><button class="btn btn-primary fw-semibold" type="submit">Lưu quyết định</button></div>
             </form></div>`;
         const host=$('faculty-review-editor');
@@ -105,9 +105,23 @@
             editor=host.firstElementChild;editor.innerHTML=rich(draft.html||'');editor.addEventListener('input',saveDraft);
         }
         editor.setAttribute('role','textbox');editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-labelledby','faculty-review-feedback-label');
+        const decisionSelect=$('faculty-review-decision');
+        const decisionChoices=document.createElement('div');decisionChoices.className='d-flex gap-3 flex-wrap mb-3';
+        for(const option of decisionSelect.options){
+            if(!option.value)continue;
+            const label=document.createElement('label');label.className='form-check d-flex gap-2 align-items-center';
+            const radio=document.createElement('input');radio.type='radio';radio.className='form-check-input';radio.name='faculty-decision';radio.value=option.value;radio.required=true;
+            radio.checked=draft.decision===option.value;
+            radio.onchange=()=>{decisionSelect.value=radio.value;decisionSelect.dispatchEvent(new Event('change'));};
+            label.append(radio,document.createTextNode(option.text));decisionChoices.append(label);
+        }
+        decisionSelect.after(decisionChoices);
         $('faculty-review-decision').value=draft.decision||'';
         toggleDeadline();
-        $('faculty-review-decision').onchange=()=>{toggleDeadline();saveDraft();};
+        $('faculty-review-decision').onchange=()=>{
+            for(const radio of decisionChoices.querySelectorAll('input'))radio.checked=radio.value===decisionSelect.value;
+            toggleDeadline();saveDraft();
+        };
         $('faculty-review-deadline').oninput=saveDraft;
     }
     function toggleDeadline() {$('faculty-review-deadline-wrap').hidden=$('faculty-review-decision').value!=='revision_required';}

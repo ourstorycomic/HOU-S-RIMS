@@ -6,6 +6,22 @@
     const labels = {draft:'Nháp', scheduled:'Đã lên lịch', upcoming:'Chưa mở nhận', open:'Đang nhận', closed:'Hết hạn', archived:'Đã lưu trữ', cancelled:'Đã hủy', deleted:'Đã xóa · lưu hồ sơ'};
     const format = iso => { if (!iso) return ''; const [date,time=''] = iso.split('T'), [year,month,day] = date.split('-'); return `${day}/${month}/${year} ${time.slice(0,5)}`.trim(); };
     let rounds = [], active = null, requestNumber = 0, loadError = '', timer;
+    const choices=document.createElement('div');choices.className='submission-round-options';
+    choices.setAttribute('role','group');choices.setAttribute('aria-label','Các đợt nộp báo cáo');select.after(choices);
+    function renderChoices(){
+        select.hidden=true;
+        choices.replaceChildren();
+        for(const option of select.options){
+            if(option.value==='legacy')continue;
+            if(!option.value){const empty=document.createElement('p');empty.className='text-muted small mb-0';empty.textContent=option.text;choices.append(empty);continue;}
+            const button=document.createElement('button');button.type='button';button.textContent=option.text;
+            button.setAttribute('aria-pressed',String(option.value===select.value));
+            button.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change'));};choices.append(button);
+        }
+        const history=document.createElement('button');history.type='button';history.textContent='Lịch sử các đợt trước';
+        history.setAttribute('aria-pressed',String(select.value==='legacy'));
+        history.onclick=()=>{select.value='legacy';select.dispatchEvent(new Event('change'));};choices.append(history);
+    }
     window.selectedReportRoundId = 'legacy';
     window.getSelectedReportRound = () => active;
     window.reportRoundSubmissionError = () => loadError || (!active ? 'Khoa chưa triển khai đợt nộp phù hợp. Bạn có thể xem lịch sử bên cạnh.' : active.submission_error || '');
@@ -19,6 +35,7 @@
         if(message){message.textContent=window.reportRoundSubmissionError();message.classList.toggle('d-none',!window.reportRoundSubmissionError());}
     }
     function render() {
+        renderChoices();
         active = rounds.find(round=>String(round.id)===select.value) || null;
         window.selectedReportRoundId = active ? active.id : 'legacy';
         const guidance = document.getElementById('submission-round-guidance');
@@ -93,6 +110,6 @@
     function nowVietnam(){return new Date(Date.now()+7*3600000).toISOString().slice(0,16);}
     window.addEventListener('beforeunload',()=>clearInterval(timer));
     document.addEventListener('DOMContentLoaded',()=>{
-        loadStudentReportRounds(currentSubmissionType);
+        if(!document.getElementById('view-s-submit')?.classList.contains('hidden'))loadStudentReportRounds(currentSubmissionType);
     });
 })();

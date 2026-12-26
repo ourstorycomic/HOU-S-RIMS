@@ -169,6 +169,20 @@ def create_event():
     if existing_dup:
         return jsonify({'message': 'Yêu cầu lịch hẹn này đã được gửi trước đó.', 'meeting_id': existing_dup.id}), 200
 
+    # Serialize reservations for the same supervisor and student before testing overlap.
+    topic = db.session.get(Topic, topic_id) if topic_id else None
+    participants = sorted({user_id, topic.mentor_id if topic else None} - {None})
+    User.query.filter(User.id.in_(participants)).order_by(User.id).with_for_update().all()
+    from sqlalchemy import or_
+    supervisor_topics = db.session.query(Topic.id).filter(Topic.mentor_id == topic.mentor_id) if topic and topic.mentor_id else []
+    conflict = Meeting.query.filter(Meeting.status.in_(['pending','approved']),
+        Meeting.start_time < end, Meeting.end_time > start,
+        or_(Meeting.organizer_id.in_(participants), Meeting.topic_id == topic_id if topic_id else False,
+            Meeting.topic_id.in_(supervisor_topics))).first()
+    if conflict:
+        db.session.rollback()
+        return jsonify(error='Khung giờ này trùng lịch của nhóm hoặc giảng viên. Vui lòng chọn giờ khác.'), 409
+
     try:
         new_meeting = Meeting(
             title=data['title'].strip(),

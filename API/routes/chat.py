@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify, session
 from models import db, Message, User
+from sqlalchemy.orm import joinedload
 
 chat_bp = Blueprint('chat_api', __name__, url_prefix='/api/chat')
 
@@ -20,14 +21,14 @@ def get_messages(group_id):
     """
     search_query = request.args.get('search', '').strip()
     
-    query = Message.query.filter_by(group_id=group_id)
+    query = Message.query.options(joinedload(Message.sender)).filter_by(group_id=group_id)
     if search_query:
         query = query.filter(Message.content.ilike(f'%{search_query}%'))
         
     messages = query.order_by(Message.timestamp.asc()).all()
     result = []
     for msg in messages:
-        sender = User.query.get(msg.sender_id)
+        sender = msg.sender
         result.append({
             'id': msg.id,
             'sender_id': msg.sender_id,
@@ -294,7 +295,7 @@ def get_private_messages(user_id):
     if not my_id:
         return jsonify({'error': 'Unauthorized'}), 401
         
-    messages = Message.query.filter(
+    messages = Message.query.options(joinedload(Message.sender)).filter(
         and_(Message.group_id == None, or_(
             and_(Message.sender_id == my_id, Message.receiver_id == user_id),
             and_(Message.sender_id == user_id, Message.receiver_id == my_id)
@@ -311,7 +312,7 @@ def get_private_messages(user_id):
     
     result = []
     for msg in messages:
-        sender = User.query.get(msg.sender_id)
+        sender = msg.sender
         result.append({
             'id': msg.id,
             'sender_id': msg.sender_id,

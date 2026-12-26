@@ -169,6 +169,7 @@ try{
     let reportRoundId, reportSubmissionId;
     await test('report form preview and cancelled issuance preserve input without saving',async()=>{
         await faculty.navigate('/faculty/report-rounds');await faculty.until("document.querySelector('#round-new') && !document.querySelector('#round-list').textContent.includes('Đang tải')");
+        const countBeforeCancel=await faculty.evaluate("fetch('/api/submission-rounds').then(r=>r.json()).then(d=>d.rounds.length)");
         await faculty.click('#round-new');await faculty.until("!document.querySelector('#round-editor').classList.contains('d-none') && document.querySelector('#round-description-editor.ql-container')");
         await faculty.fill('#round-name','QA Browser report campaign');await faculty.fill('#round-type','outline');
         const times=await faculty.evaluate("(()=>{const format=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return [format(new Date(Date.now()-3600000)),format(new Date(Date.now()+86400000*4))];})()");
@@ -179,7 +180,7 @@ try{
         assert.ok(await faculty.evaluate("document.querySelector('#round-preview-body').textContent.includes('QA research report & results')"));
         await closeModal(faculty,'roundPreviewModal');
         await faculty.click('#round-save');await faculty.until("document.querySelector('.swal2-cancel')");await faculty.click('.swal2-cancel');
-        assert.equal(await faculty.evaluate("fetch('/api/submission-rounds').then(r=>r.json()).then(d=>d.rounds.length)"),0);
+        assert.equal(await faculty.evaluate("fetch('/api/submission-rounds').then(r=>r.json()).then(d=>d.rounds.length)"),countBeforeCancel);
         assert.equal(await faculty.evaluate("document.querySelector('#round-report-templates').files.length"),1);
     });
     await test('report campaign issues with templates and updates the list immediately',async()=>{
@@ -188,7 +189,7 @@ try{
         reportRoundId=await faculty.evaluate("fetch('/api/submission-rounds').then(r=>r.json()).then(d=>d.rounds.find(r=>r.name==='QA Browser report campaign').id)");
         assert.ok(reportRoundId);
         await faculty.click('[data-email-preview="'+reportRoundId+'"]');await visibleModal(faculty,'roundPreviewModal');
-        await faculty.until("document.querySelector('.round-email-preview')?.contentDocument?.readyState==='complete'");
+        await faculty.until("document.querySelector('.round-email-preview')?.contentDocument?.body?.textContent.includes('QA research report & results')");
         assert.ok(await faculty.evaluate("document.querySelector('.round-email-preview').contentDocument.body.textContent.includes('QA research report & results')"));
         await closeModal(faculty,'roundPreviewModal');
     });
@@ -235,6 +236,99 @@ try{
         assert.equal(await page.evaluate("location.pathname!='/login'"),true);
         assert.equal(ERRORS.length,previousErrors,JSON.stringify(ERRORS.slice(previousErrors)));
         assert.equal(NETWORK_ERRORS.length,previousNetwork,JSON.stringify(NETWORK_ERRORS.slice(previousNetwork)));
+    });
+    await test('assistant markdown renders tables without accepting HTML',async()=>{
+        const result=await student.evaluate(`(()=>{const root=document.createElement('div');root.innerHTML=uiMarkdown('| Tên | Mô tả |\\n| --- | --- |\\n| **AI** | Ứng dụng |\\n<img src=x onerror=alert(1)>');return {table:!!root.querySelector('table'),bold:!!root.querySelector('strong'),image:!!root.querySelector('img')};})()`);
+        assert.equal(result.table,true);assert.equal(result.bold,true);assert.equal(result.image,false);
+    });
+    await test('AJAX member search handles Vietnamese names and latest results',async()=>{
+        await student.navigate('/student/members');
+        await student.fill('#studentMemberSearch','SV0002');
+        await student.until(`document.querySelectorAll('#studentMembersContainer .member-card-item').length===1`);
+        assert.ok(await student.evaluate(`document.querySelector('#studentMembersContainer').textContent.includes('SV0002')`));
+        await student.fill('#studentMemberSearch','not-a-member');
+        await student.until(`document.querySelector('#studentMembersContainer').textContent.includes('Chưa có dữ liệu')`);
+    });
+    await test('rich text counters update and revision deadlines have native pickers',async()=>{
+        await lecturer.navigate('/lecturer/approve');
+        const result=await lecturer.evaluate(`(()=>{const editor=document.getElementById('rejectNoteEditor');editor.innerHTML='Đề tài chưa phù hợp';editor.dispatchEvent(new Event('input',{bubbles:true}));return document.getElementById('rejectNoteWordCount').textContent;})()`);
+        assert.ok(!result.startsWith('0 từ'),result);
+        await lecturer.navigate('/lecturer/progress');
+        assert.equal(await lecturer.evaluate(`document.getElementById('feedbackRevisionDeadline').type`),'datetime-local');
+    });
+    await test('report campaigns use visible choices and search controls',async()=>{
+        await student.navigate('/student/submit');
+        await student.until(`document.querySelector('.submission-round-options button')`);
+        assert.equal(await student.evaluate(`document.getElementById('submission-round-select').hidden`),true);
+        assert.equal(await student.evaluate(`getComputedStyle(document.querySelector('.submission-action-bar')).position`),'static');
+        assert.ok(await student.evaluate(`document.getElementById('submission-history-from').type==='date'`));
+    });
+    await test('removing a member requires explicit confirmation',async()=>{
+        await student.navigate('/student/register');
+        await student.evaluate(`void handleRegRemoveMember(2,'QA member');`);
+        await student.until(`Swal.isVisible() && Swal.getTitle().textContent.includes('Xóa thành viên')`);
+        await student.evaluate(`Swal.clickCancel()`);
+        await student.until(`!Swal.isVisible()`);
+    });
+    await test('chat images open inside a dismissible preview',async()=>{
+        await student.navigate('/student/chat');
+        await student.evaluate(`(()=>{const image=document.createElement('img');image.className='chat-message-media';image.src='/static/assets/images/logo.png';document.body.append(image);image.click();image.remove();})()`);
+        await student.until(`Swal.isVisible() && Swal.getImage()`);
+        assert.ok(await student.evaluate(`Swal.getImage().src.endsWith('/static/assets/images/logo.png')`));
+        await student.evaluate(`Swal.close()`);
+    });
+    await test('calendar more-events control opens the selected day',async()=>{
+        await student.navigate('/student/calendar');
+        await student.evaluate(`(()=>{const current=window.studentCalCurrentDate;const day=current.getFullYear()+'-'+String(current.getMonth()+1).padStart(2,'0')+'-15';window.studentCalEvents=[1,2,3,4].map(id=>({id:'qa'+id,title:'QA event '+id,start:day+' 09:00:00',end:day+' 10:00:00',status:'pending'}));renderStudentCalendar();})()`);
+        await student.click('#view-s-calendar [data-day]');
+        await student.until(`Swal.isVisible() && Swal.getTitle().textContent.includes('Lịch ngày')`);
+        assert.equal(await student.evaluate(`Swal.getHtmlContainer().querySelectorAll('[data-event-id]').length`),4);
+        await student.evaluate(`Swal.close()`);
+    });
+    await test('student landing avoids requests for unopened tabs',async()=>{
+        await student.navigate('/student');
+        await student.until(`window._notifInitDone`);
+        const unnecessary=await student.evaluate(`performance.getEntriesByType('resource').map(item=>new URL(item.name).pathname).filter(name=>['/api/calendar/events','/api/documents/templates','/api/topics/my-topic','/api/submission-rounds'].includes(name))`);
+        assert.deepEqual(unnecessary,[]);
+    });
+    await test('opening report and calendar tabs initializes them on demand',async()=>{
+        await student.evaluate(`switchTab('s-submit')`);
+        await student.until(`!document.getElementById('view-s-submit').classList.contains('hidden') && document.querySelector('.submission-round-options button')`);
+        await student.evaluate(`switchTab('s-calendar')`);
+        await student.until(`!document.getElementById('view-s-calendar').classList.contains('hidden') && document.querySelector('#studentCalGridBody td')`);
+    });
+    for(const [page,route] of [[student,'/student'],[student,'/student/members'],[student,'/student/calendar'],[student,'/student/submit'],[lecturer,'/lecturer/approve'],[lecturer,'/lecturer/progress'],[faculty,'/faculty/topics']]){
+        for(const width of [390,768])await test(`responsive ${width}px ${route}`,async()=>{
+            await page.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+            await page.navigate(route);
+            const metrics=await page.evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth})`);
+            assert.ok(metrics.scroll<=metrics.width+2,JSON.stringify(metrics));
+        });
+        await page.call('Emulation.clearDeviceMetricsOverride');
+    }
+    await test('chat formatting preserves escaped text without double encoding',async()=>{
+        await student.navigate('/student/chat');
+        const result=await student.evaluate(`(()=>{renderChatMessages([{id:1,sender_id:1,sender_name:'QA',timestamp:'10:00 26/12/2026',message_type:'text',content:'Web &amp; Mobile **đã cập nhật** &lt;b&gt;văn bản&lt;/b&gt;'}]);const body=document.querySelector('.chat-message-body');return {text:body.textContent,bold:body.querySelector('strong')?.textContent,unsafe:!!body.querySelector('b')};})()`);
+        assert.ok(result.text.includes('Web & Mobile'),result.text);
+        assert.ok(result.text.includes('<b>văn bản</b>'),result.text);
+        assert.equal(result.bold,'đã cập nhật');assert.equal(result.unsafe,false);
+    });
+    await test('lecturer calendar contains no invented research award',async()=>{
+        await lecturer.navigate('/lecturer/calendar');
+        assert.equal(await lecturer.evaluate(`document.body.textContent.includes('giải Nhất toàn Trường') || document.body.textContent.includes('Xem Bảng Vàng')`),false);
+    });
+    await test('history hover keeps text readable on a light background',async()=>{
+        await student.navigate('/student/submit');
+        await student.until(`!document.getElementById('submission-history-list').textContent.includes('Đang tải')`);
+        await student.evaluate(`(()=>{const button=document.createElement('button');button.id='qa-history-hover';button.className='btn btn-outline-primary';button.style.backgroundColor='#f8faff';button.textContent='Xem thêm lịch sử';document.getElementById('submission-history-list').append(button);})()`);
+        await student.call('DOM.enable');await student.call('CSS.enable');
+        const root=await student.call('DOM.getDocument');
+        const found=await student.call('DOM.querySelector',{nodeId:root.root.nodeId,selector:'#qa-history-hover'});
+        assert.ok(found.nodeId);
+        await student.call('CSS.forcePseudoState',{nodeId:found.nodeId,forcedPseudoClasses:['hover']});
+        const color=await student.evaluate(`getComputedStyle(document.getElementById('qa-history-hover')).color`);
+        assert.equal(color,'rgb(29, 78, 216)');
+        await student.evaluate(`document.getElementById('qa-history-hover').remove()`);
     });
     await test('browser recorded no uncaught application exceptions',async()=>{assert.deepEqual(ERRORS,[]);});
     await test('browser pages loaded without internal HTTP failures',async()=>{assert.deepEqual(NETWORK_ERRORS,[]);});

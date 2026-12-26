@@ -351,27 +351,7 @@
 
             // Hàm chuyển đổi Markdown cơ bản sang HTML an toàn
             function formatMarkdown(text) {
-                if (!text) return '';
-                let escaped = text
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;');
-
-                // Headings
-                escaped = escaped.replace(/^### (.*$)/gim, '<h6 class="fw-bold text-primary mt-2 mb-1">$1</h6>');
-                escaped = escaped.replace(/^## (.*$)/gim, '<h5 class="fw-bold text-dark mt-2.5 mb-1.5">$1</h5>');
-
-                // Bold & Italic
-                escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
-
-                // Bullet points
-                escaped = escaped.replace(/^\s*[•\-\*]\s+(.*$)/gim, '<li class="ms-3 mb-1">$1</li>');
-                escaped = escaped.replace(/(<li.*<\/li>)/s, '<ul class="mb-2 ps-2">$1</ul>');
-
-                // Line breaks
-                escaped = escaped.replace(/\n/g, '<br>');
-                return escaped;
+                return uiMarkdown(text);
             }
 
             // Gửi tin nhắn đến AI
@@ -389,7 +369,7 @@
                 const userBubbleHtml = `
                     <div class="d-flex align-items-start justify-content-end gap-2.5 mb-3 fade-in">
                         <div class="text-white p-3 rounded-4 shadow-xs" style="max-width: 82%; font-size: 13.5px; line-height: 1.5; border-bottom-right-radius: 4px; background: #2563eb;">
-                            ${message.replace(/\n/g, '<br>')}
+                            ${uiText(message).replace(/\n/g, '<br>')}
                         </div>
                         <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 fw-bold shadow-xs" style="width: 32px; height: 32px; background: #f1f5f9; color: #475569; font-size: 11px; border: 1px solid #e2e8f0;">
                             SV
@@ -989,123 +969,7 @@
 
         <!-- 4. Member Cards Grid -->
         <div class="row g-4" id="studentMembersContainer">
-            {% if students_list %}
-                {% for st in students_list %}
-                {% set user_id = st.user.id %}
-                {% set is_me = (current_user and current_user.id == user_id) %}
-                {% set skills_str = st.skills | join(' ') %}
-                <div class="col-lg-6 col-12 member-card-item"
-                    data-name="{{ st.user.full_name | lower }}"
-                    data-code="{{ (st.user.student_id or st.user.username) | lower }}"
-                    data-major="{{ st.major }}"
-                    data-status="{{ st.group_status }}"
-                    data-skills="{{ skills_str | lower }} {{ ((st.user.bio | striptags) or '') | lower }}">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-xs text-white flex-shrink-0"
-                                        style="width: 50px; height: 50px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); font-size: 16px;">
-                                        {{ (st.user.full_name[:2] | upper) if st.user.full_name else 'SV' }}
-                                    </div>
-                                    <div>
-                                        <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-                                            {{ st.user.full_name }}
-                                            {% if is_me %}<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small" style="font-size: 10px;">Bạn</span>{% endif %}
-                                        </h5>
-                                        <small class="text-muted">
-                                            <i class="fa-solid fa-id-card me-1 text-secondary"></i>Mã SV: <strong class="text-dark">{{ st.user.student_id or st.user.username }}</strong>
-                                        </small>
-                                    </div>
-                                </div>
-                                <div>
-                                    {% if st.group_status == 'seeking' %}
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
-                                        <i class="fa-solid fa-circle-check me-1"></i> Đang tìm nhóm
-                                    </span>
-                                    {% elif st.group_status == 'open' %}
-                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1">
-                                        <i class="fa-solid fa-user-plus me-1"></i> Nhóm còn chỗ ({{ st.group_member_count }}/5)
-                                    </span>
-                                    {% else %}
-                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
-                                        <i class="fa-solid fa-users me-1"></i> Đã đủ nhóm
-                                    </span>
-                                    {% endif %}
-                                </div>
-                            </div>
-
-                            <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 small fw-semibold">
-                                    <i class="fa-solid fa-laptop-code me-1"></i> {{ st.major }}
-                                </span>
-                                <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 small fw-normal">
-                                    <i class="fa-solid fa-building-columns me-1"></i> Khoa CNTT
-                                </span>
-                            </div>
-
-                            <div class="d-flex flex-wrap gap-1 mb-3">
-                                {% for sk in st.skills %}
-                                <span class="badge bg-light text-dark border rounded-pill px-2 py-1" style="font-size: 11px; font-weight: 500;">
-                                    {{ sk }}
-                                </span>
-                                {% endfor %}
-                            </div>
-
-                            <p class="text-muted small mb-4" style="line-height: 1.6; min-height: 44px;">
-                                "{{ (st.user.bio | striptags) or 'Sinh viên tích cực, mong muốn tìm kiếm đồng đội để cùng đăng ký đề tài NCKH và hoàn thiện báo cáo đạt kết quả tốt nhất.' }}"
-                            </p>
-                        </div>
-
-                        <div class="d-flex justify-content-between align-items-center pt-3 border-top gap-2">
-                            <div class="d-flex gap-2">
-                                <a href="/profile/{{ st.user.student_id or st.user.id }}" class="btn btn-outline-secondary btn-sm rounded-3 fw-bold px-3">
-                                    Chi tiết <i class="fa-solid fa-arrow-right ms-1"></i>
-                                </a>
-                                {% if not is_me %}
-                                <button type="button" class="btn btn-outline-primary btn-sm rounded-3 fw-bold px-3"
-                                    data-student-id="{{ st.user.id }}"
-                                    data-student-name="{{ st.user.full_name | e }}"
-                                    onclick="openChatWithMember(this.dataset.studentId, this.dataset.studentName)">
-                                    <i class="fa-regular fa-comment-dots me-1"></i> Nhắn tin
-                                </button>
-                                {% endif %}
-                            </div>
-                            <div>
-                                {% if not is_me %}
-                                {% set sent_ids = sent_pending_invitations | map(attribute='student_id') | list if sent_pending_invitations else [] %}
-                                {% if st.user.id in sent_ids %}
-                                <button type="button" class="btn btn-light btn-sm rounded-3 fw-bold px-3 text-muted border shadow-2xs"
-                                    id="btn-invite-student-{{ st.user.id }}"
-                                    data-student-id="{{ st.user.id }}"
-                                    disabled>
-                                    <i class="fa-solid fa-clock me-1 text-primary"></i> Đã gửi lời mời
-                                </button>
-                                {% else %}
-                                <button type="button" class="btn btn-primary btn-sm rounded-3 fw-bold px-3 shadow-2xs"
-                                    id="btn-invite-student-{{ st.user.id }}"
-                                    data-student-id="{{ st.user.id }}"
-                                    data-student-name="{{ st.user.full_name | e }}"
-                                    data-student-code="{{ (st.user.student_id or st.user.username or '') | e }}"
-                                    data-student-email="{{ (st.user.email or '') | e }}"
-                                    data-student-faculty="{{ (st.user.faculty or '') | e }}"
-                                    style="background-color: #0284c7; border-color: #0284c7;"
-                                    onclick="handleInviteBtnClick(this)">
-                                    <i class="fa-solid fa-user-plus me-1"></i> Mời vào nhóm
-                                </button>
-                                {% endif %}
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <div class="col-12 text-center py-5 text-muted">
-                    <i class="fa-solid fa-users-slash fs-1 d-block mb-3 opacity-25"></i>
-                    Chưa có dữ liệu sinh viên.
-                </div>
-            {% endif %}
+            {% include 'components/student_member_cards.html' %}
         </div>
 
         <!-- Empty state for search filter -->
@@ -1659,6 +1523,8 @@
                                                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small">
                                                                 <i class="fa-solid fa-circle-check me-1"></i> Đã tham gia
                                                             </span>
+                                                            {% elif m.status in ['rejected','declined'] %}
+                                                            <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1 small">Đã từ chối</span>
                                                             {% else %}
                                                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1 small">
                                                                 <i class="fa-solid fa-clock me-1"></i> Chờ xác nhận
@@ -1853,7 +1719,7 @@
             {% set status_map = {'waiting_for_members': 0, 'pending': 1, 'faculty_pending': 2, 'approved': 3,
             'rejected': 0} %}
             {% set step = status_map.get(t.status, 1) if t else 1 %}
-            {% set pct = (100 if t.status == 'approved' else (50 if t.status == 'faculty_pending' else 0)) if t else 0 %}
+            {% set pct = (100 if t.status == 'approved' else (66 if t.status == 'faculty_pending' else 33 if t.status == 'pending' else 0)) if t else 0 %}
 
             <div class="card border-0 shadow-sm rounded-4 p-4">
                 <!-- Header của đề tài -->
@@ -1904,8 +1770,7 @@
                         </div>
                         <div class="small text-muted">
                             <span><i class="fa-regular fa-calendar me-1"></i> Đợt NCKH: <strong class="text-dark"
-                                    id="topicBatchDisplay">{{ t.batch.name if t and t.batch else 'Đợt 1 NCKH Sinh viên
-                                    2025 - 2026' }}</strong></span>
+                                    id="topicBatchDisplay">{{ t.batch.name if t and t.batch else 'Chưa có thông tin đợt NCKH' }}</strong></span>
                             <span class="mx-2">•</span>
                             <span>Ngày đăng ký: <span id="topicCreatedAtDisplay">{{ t.created_at.strftime('%d/%m/%Y
                                     %H:%M') if t and t.created_at else '' }}</span></span>
@@ -4123,6 +3988,9 @@
 
     window.handleRegRemoveMember = async function (studentId, name) {
         if (!studentId) return;
+        const decision = await Swal.fire({title:'Xóa thành viên?',text:`Xóa ${name || 'thành viên này'} khỏi nhóm?`,
+            icon:'warning',showCancelButton:true,confirmButtonText:'Xóa thành viên',cancelButtonText:'Hủy'});
+        if (!decision.isConfirmed) return;
 
         // Nếu nhóm đã tồn tại trên server và thành viên có trong nhóm
         if (window.currentGroupId && window.currentGroupId > 0) {
@@ -4130,17 +3998,13 @@
                 const res = await fetch(`/api/groups/${window.currentGroupId}/members/by-student/${studentId}`, {
                     method: 'DELETE'
                 });
-                if (res.status === 404) {
-                    // Nhóm không còn tồn tại trên server (đã bị xóa do hủy đề tài), reset group_id về 0
-                    window.currentGroupId = 0;
-                } else {
-                    const d = await res.json();
-                    if (!res.ok || !d.success) {
-                        console.warn('Xóa thành viên từ server:', d);
-                    }
+                const d = await res.json();
+                if (!res.ok || !d.success) {
+                    throw new Error(d.error || d.message || 'Không thể xóa thành viên. Vui lòng làm mới thông tin nhóm.');
                 }
             } catch (err) {
-                console.warn('Lỗi gọi API xóa thành viên:', err);
+                await Swal.fire('Không thể xóa', err.message || 'Vui lòng thử lại.', 'error');
+                return;
             }
         }
 
@@ -4186,7 +4050,7 @@
 
         const membersHtml = window.regInvitedMembers.map(m => {
             const isJoined = (m.status === 'joined' || m.status === 'accepted');
-            const statusBadge = isJoined
+            const statusBadge = ['rejected','declined'].includes(m.status) ? '<span class="badge bg-danger-subtle text-danger">Đã từ chối</span>' : isJoined
                 ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-circle-check me-1"></i> Đã tham gia</span>`
                 : `<span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-clock me-1"></i> Chờ xác nhận</span>`;
 
@@ -5230,7 +5094,7 @@
         }
 
         // Tự động kiểm tra trạng thái đề tài của sinh viên khi trang sẵn sàng
-        if (typeof checkAndLoadMyTopic === 'function') {
+        if (typeof checkAndLoadMyTopic === 'function' && !document.getElementById('view-s-register')?.classList.contains('hidden')) {
             checkAndLoadMyTopic();
         }
     });
@@ -5282,7 +5146,7 @@
         const createdEl = document.getElementById('topicCreatedAtDisplay');
         if (createdEl) createdEl.textContent = topic.created_at || '';
 
-        const pct = topic.pct !== undefined ? topic.pct : (topic.status === 'approved' ? 100 : (topic.status === 'faculty_pending' ? 50 : 0));
+        const pct = topic.pct !== undefined ? topic.pct : (topic.status === 'approved' ? 100 : (topic.status === 'faculty_pending' ? 66 : topic.status === 'pending' ? 33 : 0));
         const pctEl = document.getElementById('topicPctDisplay');
         if (pctEl) pctEl.textContent = pct + '%';
 
@@ -5646,19 +5510,10 @@
                 if (data.has_group && data.group && data.group.is_leader) {
                     window.currentGroupId = data.group.id;
                     if (Array.isArray(data.group.members)) {
-                        data.group.members.forEach(gm => {
-                            if (!gm.is_leader && !window.regInvitedMembers.some(m => m.id === gm.student_id)) {
-                                window.regInvitedMembers.push({
-                                    id: gm.student_id,
-                                    full_name: gm.full_name,
-                                    name: gm.full_name,
-                                    student_id: gm.student_code,
-                                    email: gm.email || '',
-                                    faculty: gm.faculty || 'Khoa CNTT',
-                                    status: gm.status
-                                });
-                            }
-                        });
+                        window.regInvitedMembers = data.group.members.filter(gm => !gm.is_leader).map(gm => ({
+                            id:gm.student_id,full_name:gm.full_name,name:gm.full_name,student_id:gm.student_code,
+                            email:gm.email || '',faculty:gm.faculty || '',status:gm.status
+                        }));
                     }
                     if (data.group.mentor_id && !window.regSelectedMentor) {
                         window.regSelectedMentor = {
@@ -5763,41 +5618,26 @@
     };
 
     // TÌM KIẾM & GHÉP THÀNH VIÊN NHÓM NCKH
+    let memberSearchTimer, memberSearchController;
     window.filterStudentMembers = function() {
-        const searchVal = (document.getElementById('studentMemberSearch')?.value || '').toLowerCase().trim();
-        const majorVal = document.getElementById('studentMemberMajor')?.value || 'all';
-        const statusVal = document.getElementById('studentMemberStatus')?.value || 'all';
-
-        const items = document.querySelectorAll('.member-card-item');
-        let visibleCount = 0;
-
-        items.forEach(item => {
-            const name = item.getAttribute('data-name') || '';
-            const code = item.getAttribute('data-code') || '';
-            const major = item.getAttribute('data-major') || '';
-            const status = item.getAttribute('data-status') || '';
-            const skills = item.getAttribute('data-skills') || '';
-
-            const matchSearch = !searchVal || name.includes(searchVal) || code.includes(searchVal) || skills.includes(searchVal);
-            const matchMajor = (majorVal === 'all') || (major === majorVal);
-            const matchStatus = (statusVal === 'all') || (status === statusVal);
-
-            if (matchSearch && matchMajor && matchStatus) {
-                item.classList.remove('d-none');
-                visibleCount++;
-            } else {
-                item.classList.add('d-none');
-            }
-        });
-
-        const emptyState = document.getElementById('noStudentMembersFound');
-        if (emptyState) {
-            if (visibleCount === 0) {
-                emptyState.classList.remove('d-none');
-            } else {
-                emptyState.classList.add('d-none');
-            }
-        }
+        clearTimeout(memberSearchTimer);
+        memberSearchController?.abort();
+        memberSearchTimer=setTimeout(async()=>{
+            memberSearchController=new AbortController();
+            const params=new URLSearchParams({q:document.getElementById('studentMemberSearch')?.value || '',
+                major:document.getElementById('studentMemberMajor')?.value || 'all',
+                status:document.getElementById('studentMemberStatus')?.value || 'all'});
+            const target=document.getElementById('studentMembersContainer');
+            target?.setAttribute('aria-busy','true');
+            try{
+                const response=await fetch('/api/students/directory?'+params,{signal:memberSearchController.signal});
+                if(!response.ok)throw new Error('Không thể tải danh sách thành viên.');
+                const data=await response.json();
+                if(target)target.innerHTML=data.html;
+                document.getElementById('noStudentMembersFound')?.classList.add('d-none');
+            }catch(error){if(error.name!=='AbortError')window.showToast?.(error.message,'error');}
+            finally{target?.removeAttribute('aria-busy');}
+        },250);
     };
 
     window.openChatWithMember = function(userId, userName) {
@@ -6055,7 +5895,7 @@
         }
 
         // Khởi tạo Lịch trình & Sự kiện NCKH
-        if (typeof window.initStudentCalendar === 'function') {
+        if (typeof window.initStudentCalendar === 'function' && !document.getElementById('view-s-calendar')?.classList.contains('hidden')) {
             window.initStudentCalendar();
         }
 
@@ -6229,13 +6069,13 @@
                     const evId = String(ev.id);
 
                     rowHtml += `<div class="calendar-event-tag ${badgeClass} text-truncate" title="${safeTitle}" onclick="openStudentEventDetail(${uiArgument(evId)}, event)">`;
-                    rowHtml += `${iconHtml}<span>${evTitle}</span>`;
+                    rowHtml += `${iconHtml}<span>${uiText(evTitle)}</span>`;
                     rowHtml += `</div>`;
                 });
 
                 if (dayEvents.length > maxVisible) {
                     const moreCount = dayEvents.length - maxVisible;
-                    rowHtml += `<div class="text-muted text-center fw-bold mt-1" style="font-size: 9px;">+${moreCount} sự kiện khác</div>`;
+                    rowHtml += `<button type="button" class="btn btn-link btn-sm p-0 w-100" data-day="${cellDateStr}" onclick="showStudentDayEvents(this.dataset.day,event)">+${moreCount} sự kiện khác</button>`;
                 }
 
                 rowHtml += `</td>`;
@@ -6250,6 +6090,14 @@
         tbody.innerHTML = html;
     };
 
+    window.showStudentDayEvents = function(day,event) {
+        event?.stopPropagation();
+        const rows=(window.studentCalEvents || []).filter(item=>item.start?.slice(0,10)===day);
+        Swal.fire({title:'Lịch ngày '+day.split('-').reverse().join('/'),
+            html:rows.map(item=>`<button type="button" class="btn btn-light border text-start w-100 mb-2" data-event-id="${uiText(item.id)}">${uiText(item.start.slice(11,16))} · ${uiText(item.title)}</button>`).join(''),
+            didOpen:popup=>popup.querySelectorAll('[data-event-id]').forEach(button=>button.onclick=()=>openStudentEventDetail(button.dataset.eventId)),
+            showCloseButton:true,showConfirmButton:false});
+    };
     window.handleStudentCalCellClick = function(dateStr, e) {
         if (e.target.closest('.calendar-event-tag')) return;
         window.openStudentScheduleModal(dateStr);

@@ -71,7 +71,7 @@
                                             {% else %}<span class="text-muted small">Chưa nộp báo cáo</span>{% endif %}
                                         </td>
                                         <td>
-                                            <span class="badge {% if t.status == 'approved' %}bg-success-subtle text-success border-success-subtle{% elif t.status == 'pending' %}bg-secondary-subtle text-secondary border-secondary-subtle{% elif t.status == 'faculty_pending' %}bg-warning-subtle text-warning border-warning-subtle{% elif t.status == 'rejected' %}bg-danger-subtle text-danger border-danger-subtle{% else %}bg-primary-subtle text-primary border-primary-subtle{% endif %} border rounded-pill px-3 py-1 small">{{ t.status | upper }}</span>
+                                            <span class="badge {% if t.status == 'approved' %}bg-success-subtle text-success border-success-subtle{% elif t.status == 'pending' %}bg-secondary-subtle text-secondary border-secondary-subtle{% elif t.status == 'faculty_pending' %}bg-warning-subtle text-warning border-warning-subtle{% elif t.status == 'rejected' %}bg-danger-subtle text-danger border-danger-subtle{% else %}bg-primary-subtle text-primary border-primary-subtle{% endif %} border rounded-pill px-3 py-1 small">{{ {'approved':'Đã phê duyệt','pending':'Chờ GVHD','faculty_pending':'Chờ Khoa','waiting_for_members':'Chờ thành viên','rejected':'Đã từ chối'}.get(t.status,t.status) }}</span>
                                         </td>
                                         <td class="text-end pe-4 text-nowrap">
                                             <button type="button" class="btn btn-sm btn-outline-primary fw-bold me-1 shadow-2xs" 

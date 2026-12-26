@@ -140,7 +140,7 @@ def get_my_topic():
         
     status_map = {'waiting_for_members': 0, 'pending': 1, 'faculty_pending': 2, 'approved': 3, 'rejected': 0}
     step = status_map.get(topic.status, 1)
-    pct = 100 if topic.status == 'approved' else (50 if topic.status == 'faculty_pending' else 0)
+    pct = 100 if topic.status == 'approved' else (66 if topic.status == 'faculty_pending' else 33 if topic.status == 'pending' else 0)
     
     status_labels = {
         'approved': 'ĐÃ PHÊ DUYỆT CHÍNH THỨC',

@@ -1,6 +1,5 @@
 # routes/plot.py
 from flask import Blueprint, request, jsonify
-from API.main import plot_multiple
 import pandas as pd
 import os
 
@@ -24,6 +23,7 @@ def api_plot():
                 return jsonify(error='Cột được chọn không tồn tại trong dữ liệu.'),400
 
         # Gọi hàm vẽ
+        from API.main import plot_multiple
         images = plot_multiple(df, plots_req)
         return jsonify({"images": images})
 

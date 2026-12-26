@@ -266,6 +266,19 @@ async function submitCurrentReport() {
 }
 
 let cachedSubmissions = [];
+window.filterSubmissionHistory = function(){
+    const query=(document.getElementById('submission-history-search')?.value || '').trim().toLocaleLowerCase('vi');
+    const from=document.getElementById('submission-history-from')?.value || '';
+    const to=document.getElementById('submission-history-to')?.value || '';
+    const searching=!!(query || from || to);
+    const old=document.getElementById('older-submissions-container');
+    if(searching)old?.classList.remove('d-none');
+    document.querySelectorAll('[data-submission-history-card]').forEach(card=>{
+        const text=card.textContent.toLocaleLowerCase('vi');
+        const day=card.dataset.submissionDay;
+        card.hidden=!!((query && !text.includes(query)) || (from && day<from) || (to && day>to));
+    });
+};
 
 async function renderSubmissionHistory(topicId, filterType = null) {
     const listEl = document.getElementById('submission-history-list');
@@ -358,7 +371,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
             const cleanFeedback = formatFacultyFeedback(sub.faculty_feedback);
 
             return `
-                <div class="card border ${borderClass} shadow-xs rounded-3 p-3 position-relative ${isLatest ? 'bg-white shadow-sm' : 'bg-light bg-opacity-75'}">
+                <div data-submission-history-card data-submission-day="${uiText((sub.submitted_at_iso || '').slice(0,10))}" class="card border ${borderClass} shadow-xs rounded-3 p-3 position-relative ${isLatest ? 'bg-white shadow-sm' : 'bg-light bg-opacity-75'}">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div class="d-flex align-items-center gap-1.5 flex-wrap">
                             <span class="badge ${isLatest ? 'bg-primary' : 'bg-secondary'} rounded-pill fw-bold" style="font-size: 11px;">v${sub.version}</span>
@@ -520,6 +533,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
 
         html += '</div>';
         listEl.innerHTML = html;
+        filterSubmissionHistory();
 
     } catch (err) {
         console.error('Error fetching submissions history:', err);
@@ -616,7 +630,8 @@ window.loadSubmissionsData = function() {
     initSubmissionsUI();
     const topicIdInput = document.getElementById('submission-topic-id');
     if (topicIdInput && topicIdInput.value) {
-        renderSubmissionHistory(parseInt(topicIdInput.value), currentSubmissionType);
+        if(window.loadStudentReportRounds)window.loadStudentReportRounds(currentSubmissionType);
+        else renderSubmissionHistory(parseInt(topicIdInput.value), currentSubmissionType);
     }
 };
 

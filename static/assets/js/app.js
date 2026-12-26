@@ -379,7 +379,8 @@ document.addEventListener('DOMContentLoaded', function () {
     
     // Cancel topic registration if waiting for members
     window.cancelTopicRegistration = async function(topicId) {
-        if (!confirm('Bạn có chắc chắn muốn hủy đăng ký đề tài này? Toàn bộ lời mời tham gia nhóm sẽ bị hủy.')) return;
+        const decision=await Swal.fire({title:'Hủy đăng ký đề tài?',text:'Các lời mời tham gia nhóm của đề tài này sẽ bị hủy.',icon:'warning',showCancelButton:true,confirmButtonText:'Hủy đăng ký',cancelButtonText:'Giữ đề tài'});
+        if (!decision.isConfirmed) return;
         
         try {
             const resp = await fetch(`/api/topics/${topicId}`, {
@@ -1534,7 +1535,10 @@ window.handleNotifActionClick = href => window.Communications.navigate(href);
 window.goBackToAllNotifications = () => window.Communications.showAll();
 
 // Real-time Live Synchronization for Notifications & Invitee Actions
+let notificationSyncPending=false;
 async function syncNotificationsLive(immediate = false) {
+    if(notificationSyncPending || (document.hidden && !immediate))return;
+    notificationSyncPending=true;
     try {
         const res = await fetch('/api/notifications/sync');
         if (!res.ok) return;
@@ -1565,6 +1569,18 @@ async function syncNotificationsLive(immediate = false) {
 
         // 4. Live update group member statuses on the leader's screen
         if (data.group_data && data.group_data.members) {
+            const memberSignature=JSON.stringify(data.group_data.members.map(member=>[member.student_id,member.status]));
+            if(window._liveMemberSignature!==memberSignature){
+                window._liveMemberSignature=memberSignature;
+                if(Array.isArray(window.regInvitedMembers)){
+                    for(const member of data.group_data.members){
+                        const local=window.regInvitedMembers.find(item=>Number(item.id)===Number(member.student_id));
+                        if(local)local.status=member.status;
+                    }
+                }
+                const directory=document.getElementById('view-s-members');
+                if(directory && !directory.classList.contains('hidden'))window.filterStudentMembers?.();
+            }
             data.group_data.members.forEach(member => {
                 const row = document.getElementById(`reg-member-row-${uiText(member.student_id)}`) ||
                             Array.from(document.querySelectorAll('#regMembersTableBody tr')).find(r => 
@@ -1574,7 +1590,11 @@ async function syncNotificationsLive(immediate = false) {
                     const statusTd = row.children[3] || row.querySelector('td:nth-child(4)');
                     if (statusTd) {
                         const isAccepted = member.status === 'accepted' || member.status === 'joined';
-                        if (isAccepted && !statusTd.innerHTML.includes('Đã tham gia')) {
+                        if(Number(member.student_id)===Number(data.group_data.leader_id)) {
+                            statusTd.innerHTML='<span class="badge bg-primary">Trưởng nhóm</span>';
+                        } else if(['rejected','declined'].includes(member.status)) {
+                            statusTd.innerHTML='<span class="badge bg-danger-subtle text-danger">Đã từ chối</span>';
+                        } else if (isAccepted && !statusTd.innerHTML.includes('Đã tham gia')) {
                             statusTd.innerHTML = '<span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 small"><i class="fa-solid fa-check me-1"></i>Đã tham gia</span>';
                         }
                     }
@@ -1591,6 +1611,8 @@ async function syncNotificationsLive(immediate = false) {
         }
     } catch(err) {
         // Silently catch background sync errors
+    } finally {
+        notificationSyncPending=false;
     }
 }
 
@@ -1602,7 +1624,7 @@ function _refreshNotifBadge() {
 document.addEventListener('DOMContentLoaded', () => {
     if (!window._liveSyncTimer) {
         syncNotificationsLive();
-        window._liveSyncTimer = setInterval(syncNotificationsLive, 4000);
+        window._liveSyncTimer = setInterval(syncNotificationsLive, 12000);
     }
 });
 
