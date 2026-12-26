@@ -155,6 +155,61 @@ def mentor_directory_queries_and_quota_freshness():
     assert mentor_quotas([])=={}
 
 
+def paginated_directories_and_history():
+    c=client(1)
+    db.session.add_all([User(username=f'page{i}',full_name=f'Page Student {i:03}',role='student',password_hash=PASSWORD_HASH,email=f'page{i}@example.invalid',major='Kỹ thuật phần mềm') for i in range(29)])
+    from models import Submission
+    before=Submission.query.filter_by(topic_id=1).count()
+    db.session.add_all([Submission(topic_id=1,uploader_id=1,type='outline',file_url='qa.pdf',file_name=f'Pagination report {i:02}.pdf',version=i+1) for i in range(15)])
+    db.session.commit()
+    first=c.get('/api/students/directory?page=1').json;second=c.get('/api/students/directory?page=2').json
+    assert first['count']==35 and first['pages']==3 and first['html'].count('member-card-item')==12
+    assert second['page']==2 and second['html'].count('member-card-item')==12
+    match=c.get('/api/students/directory?page=99&q=Student%20028').json
+    assert match['page']==1 and match['count']==1 and 'Page Student 028' in match['html']
+    filtered=c.get('/api/students/directory?major=Kỹ%20thuật%20phần%20mềm&page=3').json
+    assert filtered['count']==29 and filtered['html'].count('member-card-item')==5
+    page=c.get('/api/submissions/topic/1?page=1').json
+    assert page['total']==15+before and len(page['submissions'])==6 and page['pages']==3
+    tail=c.get('/api/submissions/topic/1?page=3').json
+    assert len(tail['submissions'])==3+before and set(x['id'] for x in tail['submissions']).isdisjoint(x['id'] for x in page['submissions'])
+    assert c.get('/api/submissions/topic/1?page=1&q=report%2000').json['total']==1
+    assert c.get('/api/submissions/topic/1?page=1&from=invalid').status_code==400
+
+
+def paginated_mailbox_respects_ownership_and_filters():
+    c=client(1)
+    db.session.add_all([Notification(user_id=1,content=f'Pagination notice {i:02}',is_read=i%2==0) for i in range(25)])
+    foreign=Notification(user_id=2,content='Private other account');db.session.add(foreign);db.session.commit()
+    first=c.get('/api/notifications?page=1').json;second=c.get('/api/notifications?page=2').json
+    assert len(first['items'])==10 and first['pages']==3
+    assert set(x['id'] for x in first['items']).isdisjoint(x['id'] for x in second['items'])
+    filtered=c.get('/api/notifications?page=1&filter=unread').json
+    assert all(not row['is_read'] for row in filtered['items'])
+    assert c.get('/api/notifications?page=1&q=notice%2000').json['total']==1
+    assert c.get('/api/notifications?page=1&q=%25').json['total']==0
+    assert c.get(f'/api/notifications/{foreign.id}').status_code==404
+    selected=first['items'][0]['id'];assert c.patch(f'/api/notifications/{selected}/read').status_code==200
+    assert c.get(f'/api/notifications/{selected}').json['is_read'] is True
+    assert isinstance(c.get('/api/notifications').json,list)
+
+
+def unread_badge_counts_messages_and_direct_profile_links():
+    c=client(1);peer=client(2)
+    c.get('/api/chat/1/messages');c.get('/api/chat/private/2/messages')
+    assert c.get('/api/notifications/sync').json['chat_unread_count']==0
+    assert peer.post('/api/chat/1/messages',json={'content':'New group message'}).status_code==201
+    summary=c.get('/api/notifications/sync').json
+    assert summary['chat_unread_count']==1 and summary['chat_groups'][0]['unread_count']==1
+    c.get('/api/chat/1/messages');assert c.get('/api/notifications/sync').json['chat_unread_count']==0
+    assert peer.post('/api/chat/private/1/messages',json={'content':'New private message'}).status_code==201
+    assert c.get('/api/notifications/sync').json['chat_unread_count']==1
+    c.get('/api/chat/private/2/messages');assert c.get('/api/notifications/sync').json['chat_unread_count']==0
+    response=c.get('/chat?target_id=2');assert response.status_code==302 and response.location.endswith('/student/chat?target_id=2')
+    assert c.get('/chat?target_id=99999').status_code==404
+    assert 'data-chat-unread hidden' in c.get('/student').text
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
@@ -165,7 +220,10 @@ if __name__=='__main__':
             ('all four report types and repeated rounds',all_report_types_and_independent_campaigns),
             ('registration progress stays consistent',topic_progress_consistent_after_live_sync),
             ('chat loads senders in bulk',chat_senders_are_loaded_in_bulk),
-            ('mentor directory queries and live quotas',mentor_directory_queries_and_quota_freshness)]:
+            ('mentor directory queries and live quotas',mentor_directory_queries_and_quota_freshness),
+            ('paginated member directory and report history',paginated_directories_and_history),
+            ('paginated mailbox and ownership',paginated_mailbox_respects_ownership_and_filters),
+            ('message unread badge and profile links',unread_badge_counts_messages_and_direct_profile_links)]:
             case(name,fn)
     output=dict(checks=len(RESULTS),failures=[row for row in RESULTS if row['status']=='FAIL'])
     print(json.dumps(output,ensure_ascii=False,default=str))

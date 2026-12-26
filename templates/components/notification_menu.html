@@ -1,5 +1,5 @@
 <ul class="dropdown-menu dropdown-menu-end notice-menu p-0 mt-3" aria-label="Thông báo">
-    <li class="notice-menu-header"><strong>Thông báo</strong><button type="button" class="notice-link" onclick="showAllNotifications()">Xem tất cả</button></li>
+    <li class="notice-menu-header"><strong>Thông báo</strong><button type="button" class="notice-link" onclick="showAllNotifications()">Xem chi tiết</button></li>
     <li><ul id="notifDropdownList" class="notice-menu-list">
         {% for notif in (notifications or [])|sort(attribute='id',reverse=true)|sort(attribute='is_read') %}
         {% set item=notif|notification_record %}

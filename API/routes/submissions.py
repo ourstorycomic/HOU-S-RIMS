@@ -233,6 +233,22 @@ def get_topic_submissions(topic_id):
     from models import SubmissionRoundTarget
     submissions = [sub for sub in submissions if not sub.round_link or target_access(current_user(),
         SubmissionRoundTarget.query.filter_by(round_id=sub.round_link.round_id, topic_id=sub.topic_id).one())]
+    if 'page' in request.args:
+        latest_id=submissions[0].id if submissions else None
+        search=request.args.get('q','').strip()[:200].casefold()
+        from_day=request.args.get('from','');to_day=request.args.get('to','')
+        try:
+            lower=datetime.strptime(from_day,'%Y-%m-%d')-timedelta(hours=7) if from_day else None
+            upper=datetime.strptime(to_day,'%Y-%m-%d')+timedelta(days=1,hours=-7) if to_day else None
+        except ValueError:return jsonify(error='Ngày tìm kiếm không hợp lệ.'),400
+        submissions=[sub for sub in submissions if
+            (not search or search in ' '.join([sub.file_name or '',sub.notes or '',sub.feedback or '',sub.faculty_feedback or '']).casefold())
+            and (not lower or sub.submitted_at>=lower) and (not upper or sub.submitted_at<upper)]
+        total=len(submissions);per_page=min(20,max(1,request.args.get('per_page',6,type=int)))
+        pages=max(1,(total+per_page-1)//per_page);page=min(pages,max(1,request.args.get('page',1,type=int)))
+        return jsonify(success=True,topic_id=topic.id,topic_title=topic.title,
+            submissions=[s.to_dict() for s in submissions[(page-1)*per_page:page*per_page]],
+            page=page,pages=pages,total=total,per_page=per_page,latest_id=latest_id)
     return jsonify({
         'success': True,
         'topic_id': topic.id,

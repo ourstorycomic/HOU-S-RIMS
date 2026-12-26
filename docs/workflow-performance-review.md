@@ -87,3 +87,14 @@ Deployment c268a58 đã được xác nhận trên production, region hnd1. Đă
 - Chọn một sự kiện trong danh sách lịch ngày sẽ đóng danh sách trước khi mở chi tiết; không giữ hai lớp popup chồng nhau.
 - Trên desktop, lịch và cột thông tin có chiều cao theo phần màn hình còn lại và cuộn riêng. Thông báo có nút thu gọn, danh sách được giới hạn chiều cao; phần hỗ trợ được rút gọn. Mobile tiếp tục xếp thành một cột.
 - Kiểm thử: 97 ca Chrome đạt, không có exception JavaScript chưa xử lý hoặc HTTP 404/5xx nội bộ; 45 kiểm tra hồi quy đạt; 10 kiểm tra gửi tin đạt. Bao gồm 24 ca đo kích thước trước/sau gửi ở chiều rộng 1558px và 390px, cả chat nhóm và cá nhân. Dữ liệu trả về trong các ca đo được mô phỏng từ đúng payload gửi đi, không tạo tin thử trên production.
+
+## Hộp thư, phân trang và hội thoại
+
+- Bỏ tiêu đề chọn đợt và các nút lặp ở cổng nộp báo cáo. Giữ thời hạn, thông báo chi tiết và yêu cầu tệp; nếu có nhiều kỳ cùng loại, chỉ hiện một lựa chọn gọn. Lịch sử bao gồm các kỳ trước, không cần nút chuyển sang dữ liệu cũ.
+- Danh sách thành viên dùng API phân trang 12 người; thông báo 10 mục; lịch sử báo cáo 6 bản nộp. Tìm kiếm/bộ lọc được áp dụng trước phân trang. Giảng viên và các bảng dài dùng phân trang giao diện 12 mục, vẫn tìm trên toàn bộ danh sách đã nạp. Các endpoint thông báo/báo cáo giữ cách trả cũ khi không có tham số phân trang để tương thích những màn hình khác.
+- Hồ sơ công khai có nút nhắn riêng theo người nhận; xác nhận cho sinh viên, giảng viên, Khoa và quản trị. Thay thông tin khoa lặp trên hồ sơ/thẻ thành viên bằng chuyên ngành, bỏ emoji ở bộ lọc trạng thái.
+- Chat hiển thị danh sách và hội thoại thành hai trạng thái riêng, có nút quay lại; không xếp danh sách lên trên khung chat trên điện thoại. Số ở menu là tổng tin nhóm/cá nhân chưa đọc, không còn là số nhóm tham gia. Hội thoại chưa đọc được đánh dấu và ưu tiên lên đầu; đọc xong sẽ đồng bộ lại số đếm.
+- Hộp thư dùng một popup: danh sách bên trái và nội dung/tệp/thao tác bên phải; chuyển thông báo giữ nguyên popup. Điện thoại có trang danh sách và trang nội dung với nút quay lại. API đọc từng mục kiểm tra quyền sở hữu.
+- Chạy các bộ kiểm thử cô lập và Chrome trên dữ liệu giả. Các kiểm tra mới bao gồm phân trang, tìm kết quả ngoài trang đầu, quyền đọc thông báo, chuyển loại báo cáo sau khi mở từ thông báo, nhận/đọc tin nhóm và tin riêng, khung chat và hộp thư ở 1558px/390px. 106 ca luồng Chrome và 6 ca kiểm tra giao diện/vai trò bổ sung đạt; không có lỗi JavaScript chưa xử lý hoặc HTTP 404/5xx trong lượt kiểm tra.
+
+Kết quả backend của đợt thay đổi này: 3.198 kiểm tra cô lập trong 15 bộ; gồm 2.476 kiểm tra validation. Không thay schema hoặc dữ liệu production. Các tệp kết quả đầy đủ được tạo bởi `qa/run_checks.py`.

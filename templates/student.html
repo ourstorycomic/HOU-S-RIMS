@@ -149,7 +149,7 @@
                         style="background: rgba(255,255,255,0.22); backdrop-filter: blur(8px); color: #ffffff; font-size: 11px; border: 1px solid rgba(255,255,255,0.35);">
                         <i class="fa-solid fa-graduation-cap me-1"></i> HỆ THỐNG CỐ VẤN NCKH
                     </span>
-                    <span class="small text-white-50 font-medium">• Khoa Công nghệ thông tin</span>
+
                 </div>
 
                 <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">
@@ -646,10 +646,10 @@
                             style="background: rgba(255,255,255,0.22); backdrop-filter: blur(8px); color: #ffffff; font-size: 11px; border: 1px solid rgba(255,255,255,0.35);">
                             <i class="fa-solid fa-users-gear me-1"></i> ĐỘI NGŨ GIẢNG VIÊN
                         </span>
-                        <span class="small text-white-50 font-medium">• Khoa Công nghệ thông tin</span>
+
                     </div>
                     <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">GIẢNG VIÊN HƯỚNG DẪN NCKH</h4>
-                    <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học {{ active_batch.academic_year if active_batch else current_academic_year() }} • Đồng hành và định hướng tiềm năng NCKH</p>
+                    <p class="mb-0 text-white-50 small font-medium">Năm học {{ active_batch.academic_year if active_batch else current_academic_year() }} • Đồng hành và định hướng tiềm năng NCKH</p>
                 </div>
                 <i class="fa-solid fa-chalkboard-user position-absolute text-white"
                     style="font-size: 130px; right: -15px; bottom: -25px; opacity: 0.12; pointer-events: none;"></i>
@@ -709,7 +709,7 @@
 
                     <div class="col-lg-6 col-12 mentor-item"
                          data-name="{{ m.full_name }}"
-                         data-dept="{{ m.faculty or 'Khoa Công nghệ thông tin' }}"
+                         data-dept="{{ (m.directory_research_interests | first) or 'Chưa cập nhật hướng nghiên cứu' }}"
                          data-field="{{ (m.bio | striptags) or 'Công nghệ thông tin' }} {{ m.full_name }}">
                         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between hover-shadow transition">
                             <div>
@@ -761,7 +761,7 @@
                                 </div>
                                 <div class="d-flex gap-2">
                                     <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 fw-medium px-3"
-                                        onclick="showStudentMentorDetail({{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or 'Khoa Công nghệ thông tin')|tojson|forceescape }}, '{{ count }}/{{ m.current_quota }} nhóm', {{ ('Đã đủ chỉ tiêu' if is_full else 'Đang nhận thêm')|tojson|forceescape }}, {{ (initials)|tojson|forceescape }}, {{ (((m.bio | striptags) or ''))|tojson|forceescape }}, {{ (bio_tag)|tojson|forceescape }})">
+                                        onclick="showStudentMentorDetail({{ (m.full_name)|tojson|forceescape }}, {{ ((m.directory_research_interests | first) or 'Chưa cập nhật hướng nghiên cứu')|tojson|forceescape }}, '{{ count }}/{{ m.current_quota }} nhóm', {{ ('Đã đủ chỉ tiêu' if is_full else 'Đang nhận thêm')|tojson|forceescape }}, {{ (initials)|tojson|forceescape }}, {{ (((m.bio | striptags) or ''))|tojson|forceescape }}, {{ (bio_tag)|tojson|forceescape }})">
                                         Chi tiết
                                     </button>
                                     {% if is_full %}
@@ -771,7 +771,7 @@
                                     {% else %}
                                     <button type="button" class="btn btn-primary btn-sm rounded-3 fw-medium px-3"
                                         style="background-color: #2563eb; border-color: #2563eb;"
-                                        onclick="applyForMentor({{ (m.full_name)|tojson|forceescape }}, {{ (m.faculty or 'Khoa Công nghệ thông tin')|tojson|forceescape }})">
+                                        onclick="applyForMentor({{ (m.full_name)|tojson|forceescape }}, {{ ((m.directory_research_interests | first) or 'Chưa cập nhật hướng nghiên cứu')|tojson|forceescape }})">
                                         Chọn Mentor
                                     </button>
                                     {% endif %}
@@ -918,7 +918,7 @@
             style="background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 50%, #38bdf8 100%);">
             <div class="position-relative z-1">
                 <h4 class="fw-bold mb-1 text-uppercase tracking-wide">TÌM KIẾM THÀNH VIÊN GHÉP NHÓM NCKH</h4>
-                <p class="mb-0 text-white-50 small font-medium">KHOA CÔNG NGHỆ THÔNG TIN • NĂM HỌC {{ active_batch.academic_year if active_batch else current_academic_year() }} • KẾT NỐI ĐỒNG ĐỘI CÙNG ĐỊNH HƯỚNG</p>
+                <p class="mb-0 text-white-50 small font-medium">NĂM HỌC {{ active_batch.academic_year if active_batch else current_academic_year() }} • KẾT NỐI ĐỒNG ĐỘI CÙNG ĐỊNH HƯỚNG</p>
             </div>
         </div>
 
@@ -948,21 +948,17 @@
             <div class="col-md-3 col-sm-6">
                 <select id="studentMemberMajor" onchange="filterStudentMembers()"
                     class="form-select bg-white rounded-3 shadow-xs border py-2 fw-medium text-secondary">
-                    <option value="all" selected>Tất cả hướng nghiên cứu</option>
-                    <option value="Kỹ thuật phần mềm">Kỹ thuật phần mềm</option>
-                    <option value="Hệ thống thông tin">Hệ thống thông tin</option>
-                    <option value="Khoa học máy tính">Khoa học máy tính</option>
-                    <option value="Trí tuệ nhân tạo">Trí tuệ nhân tạo (AI)</option>
-                    <option value="Mạng máy tính & ATTT">Mạng máy tính & ATTT</option>
+                    <option value="all" selected>Tất cả chuyên ngành</option>
+                    {% for major in student_majors %}<option value="{{ major }}">{{ major }}</option>{% endfor %}
                 </select>
             </div>
             <div class="col-md-3 col-sm-6">
                 <select id="studentMemberStatus" onchange="filterStudentMembers()"
                     class="form-select bg-white rounded-3 shadow-xs border py-2 fw-medium text-secondary">
                     <option value="all" selected>Tất cả trạng thái</option>
-                    <option value="seeking">🟢 Đang tìm nhóm</option>
-                    <option value="open">🟡 Nhóm còn chỗ</option>
-                    <option value="full">⚪ Đã đủ nhóm</option>
+                    <option value="seeking">Đang tìm nhóm</option>
+                    <option value="open">Nhóm còn chỗ</option>
+                    <option value="full">Đã đủ nhóm</option>
                 </select>
             </div>
         </div>
@@ -972,6 +968,7 @@
             {% include 'components/student_member_cards.html' %}
         </div>
 
+        <nav id="studentMembersPagination" data-total="{{ student_directory_count or 0 }}" class="mt-3" aria-label="Phân trang thành viên"></nav>
         <!-- Empty state for search filter -->
         <div id="noStudentMembersFound" class="card border-0 shadow-sm rounded-4 p-5 text-center d-none mt-4">
             <div class="text-muted mb-2"><i class="fa-solid fa-user-slash fs-2"></i></div>
@@ -1002,7 +999,7 @@
                             <span class="small text-white-50 font-medium">• Đợt xét duyệt chính thức</span>
                         </div>
                         <h4 class="fw-bold mb-1 text-white text-uppercase tracking-wide">THÔNG TIN NHÓM NGHIÊN CỨU KHOA HỌC</h4>
-                        <p class="mb-0 text-white-50 small font-medium">Khoa Công nghệ thông tin • Năm học {{ active_batch.academic_year if active_batch else current_academic_year() }}</p>
+                        <p class="mb-0 text-white-50 small font-medium">Năm học {{ active_batch.academic_year if active_batch else current_academic_year() }}</p>
                     </div>
                     <i class="fa-solid fa-users-gear position-absolute text-white"
                         style="font-size: 130px; right: -15px; bottom: -25px; opacity: 0.12; pointer-events: none;"></i>
@@ -4406,7 +4403,7 @@
         items.forEach(item => {
             const name = (item.getAttribute('data-name') || '').toLowerCase();
             const bio = (item.getAttribute('data-bio') || item.getAttribute('data-field') || '').toLowerCase();
-            const cardText = (item.innerText || '').toLowerCase();
+            const cardText = (item.textContent || '').toLowerCase();
 
             const matchQuery = !query || name.includes(query) || bio.includes(query) || cardText.includes(query);
             let matchField = true;
@@ -5614,14 +5611,14 @@
 
     // TÌM KIẾM & GHÉP THÀNH VIÊN NHÓM NCKH
     let memberSearchTimer, memberSearchController;
-    window.filterStudentMembers = function() {
+    window.filterStudentMembers = function(page = 1) {
         clearTimeout(memberSearchTimer);
         memberSearchController?.abort();
         memberSearchTimer=setTimeout(async()=>{
             memberSearchController=new AbortController();
             const params=new URLSearchParams({q:document.getElementById('studentMemberSearch')?.value || '',
                 major:document.getElementById('studentMemberMajor')?.value || 'all',
-                status:document.getElementById('studentMemberStatus')?.value || 'all'});
+                status:document.getElementById('studentMemberStatus')?.value || 'all',page:String(page),per_page:'12'});
             const target=document.getElementById('studentMembersContainer');
             target?.setAttribute('aria-busy','true');
             try{
@@ -5629,11 +5626,16 @@
                 if(!response.ok)throw new Error('Không thể tải danh sách thành viên.');
                 const data=await response.json();
                 if(target)target.innerHTML=data.html;
+                const majorSelect=document.getElementById('studentMemberMajor');
+                if(majorSelect && majorSelect.options.length<=1)for(const value of data.majors || [])majorSelect.add(new Option(value,value));
+                PortalPagination.render(document.getElementById('studentMembersPagination'),{page:data.page,pages:data.pages,total:data.count,perPage:data.per_page,onPage:filterStudentMembers});
                 document.getElementById('noStudentMembersFound')?.classList.add('d-none');
             }catch(error){if(error.name!=='AbortError')window.showToast?.(error.message,'error');}
             finally{target?.removeAttribute('aria-busy');}
         },250);
     };
+
+    document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('studentMembersPagination');const total=Number(nav?.dataset.total)||0;if(total)PortalPagination.render(nav,{page:1,pages:Math.ceil(total/12),total,perPage:12,onPage:filterStudentMembers});});
 
     window.openChatWithMember = function(userId, userName) {
         if (!userId) return;

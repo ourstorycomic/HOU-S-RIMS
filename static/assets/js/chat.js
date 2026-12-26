@@ -18,6 +18,21 @@ function getCurrentUserId() {
 
 const CHAT_POLL_ACTIVE_MS = 1500;
 const CHAT_POLL_HIDDEN_MS = 15000;
+function fitChatWorkspace(){
+    const workspace=document.querySelector('.chat-workspace');
+    if(!workspace || workspace.closest('.hidden'))return;
+    workspace.style.setProperty('--chat-available-height',Math.max(280,innerHeight-Math.max(0,workspace.getBoundingClientRect().top)-16)+'px');
+}
+function openChatConversation(){
+    document.querySelector('.chat-workspace')?.classList.add('is-conversation-open');
+    fitChatWorkspace();
+}
+window.showChatConversationList=function(){
+    stopChatPolling();document.querySelector('.chat-workspace')?.classList.remove('is-conversation-open');
+    document.getElementById('chat-sidebar')?.classList.remove('active');
+    fetchPrivateConversations();window.syncNotificationsLive?.(true);fitChatWorkspace();
+};
+window.addEventListener('resize',fitChatWorkspace,{passive:true});
 document.addEventListener('click', event=>{
     const media=event.target.closest?.('.chat-message-media');
     if(!media || media.tagName!=='IMG')return;
@@ -76,15 +91,18 @@ let currentSearchQuery = '';
 let isFetchingChat = false;
 async function fetchChatMessages(forceRender = false) {
     if (!activeChatId || (chatSendInProgress && !forceRender)) return;
+    if(!forceRender && (document.hidden || document.getElementById('main-chat-area')?.closest('.hidden')))return;
     if (isFetchingChat && !forceRender) return;
 
     isFetchingChat = true;
     try {
         const endpoint = activeChatType === "group" ? `/api/chat/${activeChatId}/messages` : `/api/chat/private/${activeChatId}/messages`;
+        const requestedId=activeChatId,requestedType=activeChatType;
         const response = await fetch(endpoint);
         if (!response.ok) return;
 
         const messages = await response.json();
+        if(activeChatId!==requestedId || activeChatType!==requestedType)return;
         if(chatSendInProgress && !forceRender)return;
 
         const signature=JSON.stringify(messages.map(message=>[message.id,message.content,message.is_read,message.file_url,message.meta_data]));
@@ -92,6 +110,7 @@ async function fetchChatMessages(forceRender = false) {
             lastMessageSignature=signature;
             renderChatMessages(messages);
             lastMessageCount = messages.length;
+            window.syncNotificationsLive?.(true);
             if (activeChatType === 'private') {
                 fetchPrivateConversations();
             }
@@ -343,6 +362,26 @@ async function sendChatMessage(groupId) {
 }
 
 function initChatUI() {
+    const main=document.getElementById('main-chat-area');
+    if(main){
+        const row=main.parentElement,workspace=row.parentElement;
+        workspace.classList.add('chat-workspace');row.classList.add('chat-layout');
+        row.firstElementChild.classList.add('chat-conversations');
+        if(!document.getElementById('chat-back-button')){
+            const button=document.createElement('button');button.id='chat-back-button';button.type='button';
+            button.className='btn btn-light btn-sm chat-back-button';button.textContent='← Hội thoại';button.setAttribute('aria-label','Quay lại danh sách hội thoại');
+            button.onclick=window.showChatConversationList;main.firstElementChild.prepend(button);
+        }
+        fitChatWorkspace();
+        const target=new URLSearchParams(location.search).get('target_id');
+        if(target && /^\d+$/.test(target) && !workspace.dataset.targetOpened){
+            workspace.dataset.targetOpened='1';
+            fetch('/api/profile/'+target).then(async response=>{
+                if(!response.ok)throw new Error('Không tìm thấy người nhận.');
+                const user=await response.json();startPrivateChat(user.id,user.full_name);
+            }).catch(error=>window.showToast?.(error.message,'error'));
+        }
+    }
     var inputField = document.getElementById('chat-input-field');
     if (inputField && !inputField.dataset.bound) {
         inputField.dataset.bound = 'true';
@@ -656,6 +695,7 @@ document.addEventListener('DOMContentLoaded', initChatUI);
 window.addEventListener('beforeunload', stopChatPolling);
 
 function updateChatHeader(chatName, chatId, chatType="group", isApproved=null) {
+    openChatConversation();
     activeChatType = chatType;
     window.activeChatType = chatType;
     var headerName = document.getElementById('chat-header-name');
@@ -722,7 +762,8 @@ function updateChatHeader(chatName, chatId, chatType="group", isApproved=null) {
 
 function startPrivateChat(userId, userName) {
     const myUserId = getCurrentUserId();
-    if (userId === myUserId) return; // Can't chat with self
+    if (Number(userId) === Number(myUserId)) return;
+    openChatConversation();
 
     // Pin this target so fetchPrivateConversations always keeps them in the list
     pinnedPrivateTarget = { id: userId, name: userName };
@@ -889,7 +930,7 @@ async function fetchPrivateConversations() {
         let items = data.map(c => ({
             id: c.id,
             name: c.name,
-            subtitle: c.last_message,
+            subtitle: (c.last_message || '').replace(/\*\*([^*]+)\*\*/g,'$1'),
             timestamp: c.timestamp,
             unread_count: c.unread_count || 0,
             last_message_id: c.last_message_id || 0

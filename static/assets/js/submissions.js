@@ -265,22 +265,15 @@ async function submitCurrentReport() {
     }
 }
 
-let cachedSubmissions = [];
-window.filterSubmissionHistory = function(){
-    const query=(document.getElementById('submission-history-search')?.value || '').trim().toLocaleLowerCase('vi');
-    const from=document.getElementById('submission-history-from')?.value || '';
-    const to=document.getElementById('submission-history-to')?.value || '';
-    const searching=!!(query || from || to);
-    const old=document.getElementById('older-submissions-container');
-    if(searching)old?.classList.remove('d-none');
-    document.querySelectorAll('[data-submission-history-card]').forEach(card=>{
-        const text=card.textContent.toLocaleLowerCase('vi');
-        const day=card.dataset.submissionDay;
-        card.hidden=!!((query && !text.includes(query)) || (from && day<from) || (to && day>to));
-    });
+let submissionHistoryTimer,submissionHistoryRequest=0,submissionHistoryContext=null;
+window.filterSubmissionHistory=function(){
+    clearTimeout(submissionHistoryTimer);
+    if(submissionHistoryContext)submissionHistoryTimer=setTimeout(()=>renderSubmissionHistory(...submissionHistoryContext,1),250);
 };
 
-async function renderSubmissionHistory(topicId, filterType = null) {
+async function renderSubmissionHistory(topicId, filterType = null, page = 1) {
+    submissionHistoryContext=[topicId,filterType];
+    const requestNumber=++submissionHistoryRequest;
     const listEl = document.getElementById('submission-history-list');
     if (!listEl) return;
 
@@ -292,12 +285,15 @@ async function renderSubmissionHistory(topicId, filterType = null) {
     `;
 
     try {
-        const params = new URLSearchParams();
+        const params = new URLSearchParams({page:String(page),per_page:'6',q:document.getElementById('submission-history-search')?.value || '',from:document.getElementById('submission-history-from')?.value || '',to:document.getElementById('submission-history-to')?.value || ''});
         if (filterType) params.set('type',filterType);
-        if (typeof selectedReportRoundId !== 'undefined') params.set('round_id',selectedReportRoundId);
         const url = `/api/submissions/topic/${topicId}?${params}`;
         const resp = await fetch(url);
         const data = await resp.json();
+        if(requestNumber!==submissionHistoryRequest)return;
+        let pagesHost=document.getElementById('submissionHistoryPages');
+        if(!pagesHost){pagesHost=document.createElement('nav');pagesHost.id='submissionHistoryPages';listEl.after(pagesHost);}
+        PortalPagination.render(pagesHost,{page:data.page,pages:data.pages,total:data.total,perPage:data.per_page,onPage:target=>renderSubmissionHistory(topicId,filterType,target)});
 
         if (!resp.ok || !data.success) {
             listEl.innerHTML = '<div class="text-center text-muted py-4 small">Chưa thể tải dữ liệu lịch sử nộp bài.</div>';
@@ -305,7 +301,6 @@ async function renderSubmissionHistory(topicId, filterType = null) {
         }
 
         const items = data.submissions || [];
-        cachedSubmissions = items;
 
         if (items.length === 0) {
             const config = SUBMISSION_TYPE_CONFIG[filterType] || {};
@@ -489,51 +484,7 @@ async function renderSubmissionHistory(topicId, filterType = null) {
             `;
         }
 
-        const latestSub = items[0];
-        const olderSubs = items.slice(1);
-        window._olderSubsCount = olderSubs.length;
-
-        let html = '<div class="d-flex flex-column gap-2.5">';
-
-        // 1. Latest Submission Card (Prominently displayed)
-        html += `
-            <div>
-                <div class="d-flex align-items-center justify-content-between mb-1.5">
-                    <span class="small fw-bold text-dark" style="font-size: 12px;">
-                        <i class="fa-solid fa-flag-checkered text-primary me-1"></i> BẢN NỘP HIỆN TẠI (v${latestSub.version}):
-                    </span>
-                    <span class="badge bg-light text-muted border rounded-pill small">Tổng: ${items.length} phiên bản</span>
-                </div>
-                ${renderSubmissionCard(latestSub, true)}
-            </div>
-        `;
-
-        // 2. Older Submissions if any (Collapsible with prominent Xem thêm button)
-        if (olderSubs.length > 0) {
-            const olderCards = olderSubs.map(s => renderSubmissionCard(s, false)).join('');
-            html += `
-                <div class="pt-1">
-                    <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill py-2 fw-bold shadow-xs transition-all d-flex align-items-center justify-content-center gap-2" 
-                            id="btn-toggle-older-subs" onclick="toggleOlderSubmissions()" style="background-color: #f8faff; border-style: dashed;">
-                        <i class="fa-solid fa-clock-rotate-left text-primary"></i>
-                        <span id="btn-toggle-older-text">Xem thêm lịch sử (${olderSubs.length} phiên bản cũ hơn)</span>
-                        <i class="fa-solid fa-chevron-down" id="btn-toggle-older-icon"></i>
-                    </button>
-                </div>
-
-                <div id="older-submissions-container" class="d-none d-flex flex-column gap-2.5 pt-2">
-                    <div class="small fw-bold text-muted border-bottom pb-1 d-flex align-items-center justify-content-between">
-                        <span><i class="fa-solid fa-history me-1 text-primary"></i> Các phiên bản đã nộp trước đây:</span>
-                        <span class="badge bg-secondary-subtle text-secondary rounded-pill">${olderSubs.length} bản cũ</span>
-                    </div>
-                    ${olderCards}
-                </div>
-            `;
-        }
-
-        html += '</div>';
-        listEl.innerHTML = html;
-        filterSubmissionHistory();
+        listEl.innerHTML='<div class="d-flex flex-column gap-3">'+items.map(sub=>renderSubmissionCard(sub,sub.id===data.latest_id)).join('')+'</div>';
 
     } catch (err) {
         console.error('Error fetching submissions history:', err);
@@ -646,31 +597,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
-
-window.toggleOlderSubmissions = function() {
-    const container = document.getElementById('older-submissions-container');
-    const textEl = document.getElementById('btn-toggle-older-text');
-    const iconEl = document.getElementById('btn-toggle-older-icon');
-    if (!container) return;
-
-    const isHidden = container.classList.contains('d-none');
-    if (isHidden) {
-        container.classList.remove('d-none');
-        if (textEl) textEl.textContent = 'Thu gọn lịch sử các phiên bản cũ';
-        if (iconEl) {
-            iconEl.classList.remove('fa-chevron-down');
-            iconEl.classList.add('fa-chevron-up');
-        }
-    } else {
-        container.classList.add('d-none');
-        const count = window._olderSubsCount || 1;
-        if (textEl) textEl.textContent = `Xem thêm lịch sử (${count} phiên bản cũ hơn)`;
-        if (iconEl) {
-            iconEl.classList.remove('fa-chevron-up');
-            iconEl.classList.add('fa-chevron-down');
-        }
-    }
-};
 
 window.selectSubmissionType = selectSubmissionType;
 window.clearSubmissionFile = clearSubmissionFile;

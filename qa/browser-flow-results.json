@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 97,
+    "PASS": 106,
     "FAIL": 0
   },
   "cases": [
@@ -189,7 +189,11 @@
       "status": "PASS"
     },
     {
-      "name": "report campaigns use visible choices and search controls",
+      "name": "report availability stays compact with history search controls",
+      "status": "PASS"
+    },
+    {
+      "name": "report announcement links allow changing report type afterwards",
       "status": "PASS"
     },
     {
@@ -382,6 +386,38 @@
     },
     {
       "name": "desktop calendar and notifications scroll independently inside viewport",
+      "status": "PASS"
+    },
+    {
+      "name": "member pagination limits cards and searches across every page",
+      "status": "PASS"
+    },
+    {
+      "name": "public profile opens the intended private conversation",
+      "status": "PASS"
+    },
+    {
+      "name": "chat list and conversation use separate full views at 1558px",
+      "status": "PASS"
+    },
+    {
+      "name": "chat list and conversation use separate full views at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "mailbox switches details without replacing the popup and paginates",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile mailbox shows either the list or detail with a back control",
+      "status": "PASS"
+    },
+    {
+      "name": "unread badges reflect incoming messages and clear after reading",
+      "status": "PASS"
+    },
+    {
+      "name": "long table pagination preserves search matches outside page one",
       "status": "PASS"
     },
     {

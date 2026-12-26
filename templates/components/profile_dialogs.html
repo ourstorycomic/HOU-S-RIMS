@@ -108,8 +108,8 @@
                         <label class="form-label" for="portfolioGpa">GPA tích lũy (thang 4)</label>
                         <input class="form-control" id="portfolioGpa" name="gpa" type="number" min="0" max="4" step="any" value="{{ profile_user.gpa or '' }}">
                         {% else %}
-                        <label class="form-label" for="portfolioFaculty">Đơn vị quản lý</label>
-                        <input class="form-control" id="portfolioFaculty" value="{{ profile_user.faculty or 'Chưa cập nhật' }}" readonly>
+                        <label class="form-label" for="portfolioSpecialty">Chuyên môn</label>
+                        <input class="form-control" id="portfolioSpecialty" value="{{ lecturer_research_interests(profile_user) | first or 'Chưa cập nhật' }}" readonly>
                         {% endif %}
                     </div>
                     <div class="profile-form-wide">

@@ -426,7 +426,7 @@ def chat_sending():
     for uid,path in [(1,'/student/chat'),(10,'/lecturer/chat')]:
         page=req(client(uid),'GET',path)
         expect(page,[200])
-        assert 'assets/js/chat.js?v=20261226.1' in page.get_data(as_text=True)
+        assert 'assets/js/chat.js?v=20261226.2' in page.get_data(as_text=True)
 
 
 def generated_chat():

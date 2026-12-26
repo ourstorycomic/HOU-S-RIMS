@@ -63,8 +63,8 @@ def normalize_research_interests(value):
     return interests
 
 
-def lecturer_research_interests(user):
-    settings = settings_for(user.id)
+def lecturer_research_interests(user, settings=None):
+    settings = settings_for(user.id) if settings is None else settings
     if 'research_interests' in settings:
         return settings['research_interests']
     # Older lecturer profiles stored interests in the introduction.

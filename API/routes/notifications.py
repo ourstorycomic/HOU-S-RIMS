@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, session
+from flask import Blueprint, jsonify, session, request
 from models import db, Notification
 from communications import notification_record
 
@@ -19,9 +19,28 @@ def get_notifications():
     if not user_id:
         return jsonify({'error': 'Unauthorized'}), 401
 
-    notifs = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all()
+    query=Notification.query.filter_by(user_id=user_id)
+    if 'page' in request.args:
+        state=request.args.get('filter','all')
+        if state in ('read','unread'):query=query.filter(Notification.is_read.is_(state=='read'))
+        search=request.args.get('q','').strip()[:200]
+        if search:query=query.filter(Notification.content.ilike('%'+search.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%',escape='\\'))
+        per_page=min(30,max(1,request.args.get('per_page',10,type=int)))
+        total=query.count();pages=max(1,(total+per_page-1)//per_page)
+        page=min(pages,max(1,request.args.get('page',1,type=int)))
+        rows=query.order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).offset((page-1)*per_page).limit(per_page).all()
+        unread=Notification.query.filter_by(user_id=user_id,is_read=False).count()
+        all_count=Notification.query.filter_by(user_id=user_id).count()
+        return jsonify(items=[notification_record(n) for n in rows],page=page,pages=pages,total=total,per_page=per_page,unread=unread,read=all_count-unread)
+    notifs = query.order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all()
     result = [notification_record(n) for n in notifs]
     return jsonify(result), 200
+
+@notifications_bp.get('/<int:notif_id>')
+def get_notification(notif_id):
+    if not session.get('user_id'):return jsonify(error='Unauthorized'),401
+    row=Notification.query.filter_by(id=notif_id,user_id=session['user_id']).first_or_404()
+    return jsonify(notification_record(row))
 
 @notifications_bp.route('/<int:notif_id>/read', methods=['PATCH'])
 def mark_read(notif_id):
@@ -227,6 +246,11 @@ def sync_notifications():
     except Exception:
         system_state_hash = f"{faculty_pending_count}_{lecturer_pending_count}"
 
+    chat_groups=__import__('chat_state').group_summaries([g for g in Group.query.filter_by(batch_id=active_batch_id).all() if (
+        (g.leader_id == user_id or g.mentor_id == user_id or any(m.student_id==user_id and m.status in ('accepted','joined') for m in g.members))
+        and any(t.status=='approved' for t in g.topics))],user_id)
+    from models import Message
+    private_unread=Message.query.filter(Message.group_id.is_(None),Message.receiver_id==user_id,Message.is_read.is_(False)).count()
     return jsonify({
         'total_badge_count': total_badge_count,
         'unread_notifs_count': unread_notifs_count,
@@ -235,9 +259,8 @@ def sync_notifications():
         'sent_pending_invitations': sent_pending_invitations,
         'notifications': [notification_record(n) for n in notifs],
         'group_data': group_data,
-        'chat_groups': __import__('chat_state').group_summaries([g for g in Group.query.filter_by(batch_id=active_batch_id).all() if (
-            (g.leader_id == user_id or g.mentor_id == user_id or any(m.student_id==user_id and m.status in ('accepted','joined') for m in g.members))
-            and any(t.status=='approved' for t in g.topics))],user_id),
+        'chat_groups':chat_groups,
+        'chat_unread_count':sum(group['unread_count'] for group in chat_groups)+private_unread,
         'user_role': user_role,
         'lecturer_pending_count': lecturer_pending_count,
         'faculty_pending_count': faculty_pending_count,

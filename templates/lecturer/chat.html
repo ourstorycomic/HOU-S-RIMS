@@ -1,4 +1,4 @@
-{% extends "layouts/lecturer_layout.html" %}
+{% extends "layouts/faculty_layout.html" if session.get("role") in ["faculty","admin"] else "layouts/lecturer_layout.html" %}
 
 {% block lecturer_content %}
 <div id="view-l-chat" class="fade-in">
@@ -345,10 +345,12 @@
                 if (btn) btn.classList.add('d-none');
                 setTimeout(() => {
                     if (typeof startPrivateChat === 'function') {
-                        startPrivateChat({{ target_user.id }}, '{{ target_user.full_name }}');
+                        startPrivateChat({{ target_user.id }}, {{ target_user.full_name|tojson }});
                     }
                 }, 100);
             });
         </script>
         {% endif %}
 {% endblock %}
+
+{% block faculty_content %}{{ self.lecturer_content() }}{% endblock %}

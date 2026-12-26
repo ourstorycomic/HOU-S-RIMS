@@ -139,34 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         return;
                     }
 
-                    const firstGroup = document.querySelector('#groups-pane .chat-group-item');
-                    if (firstGroup) {
-                        if (!window.activeChatId || window.activeChatType !== 'group') {
-                            firstGroup.click();
-                        }
-                    } else {
-                        // Chưa có nhóm đề tài được Khoa duyệt -> Chuyển sang tab Cá nhân trao đổi với Mentor
-                        const privateTab = document.getElementById('private-tab');
-                        if (privateTab) {
-                            if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
-                                bootstrap.Tab.getOrCreateInstance(privateTab).show();
-                            } else {
-                                privateTab.click();
-                            }
-                        }
-                        if (typeof loadPrivateConversations === 'function') {
-                            loadPrivateConversations().then(() => {
-                                const activeItem = document.querySelector('#private-chat-list .list-group-item.active') ||
-                                                   (window.activeChatId ? document.querySelector(`#private-chat-list .list-group-item[data-user-id="${window.activeChatId}"]`) : null);
-                                if (!activeItem && !window.activeChatId) {
-                                    const firstPrivate = document.querySelector('#private-chat-list .list-group-item');
-                                    if (firstPrivate) {
-                                        firstPrivate.click();
-                                    }
-                                }
-                            });
-                        }
-                    }
+                    if(!window.activeChatId)window.showChatConversationList?.();
                 }, 100);
             }
             if (hash === 's-submit') {
@@ -335,32 +308,7 @@ function switchTab(tabName, element, pushHistory = true) {
                 window.refreshStudentViewsLive();
             }
             if (typeof initChatUI === 'function') initChatUI();
-            setTimeout(() => {
-                const firstGroup = document.querySelector('#groups-pane .chat-group-item');
-                if (firstGroup) {
-                    if (!window.activeChatId || window.activeChatType !== 'group') {
-                        firstGroup.click();
-                    }
-                } else {
-                    // Chưa có nhóm đề tài được Khoa duyệt -> Chuyển sang tab Cá nhân trao đổi với Mentor
-                    const privateTab = document.getElementById('private-tab');
-                    if (privateTab) {
-                        if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
-                            bootstrap.Tab.getOrCreateInstance(privateTab).show();
-                        } else {
-                            privateTab.click();
-                        }
-                    }
-                    if (typeof loadPrivateConversations === 'function') {
-                        loadPrivateConversations().then(() => {
-                            const firstPrivate = document.querySelector('#private-chat-list .list-group-item');
-                            if (firstPrivate && !window.activeChatId) {
-                                firstPrivate.click();
-                            }
-                        });
-                    }
-                }
-            }, 80);
+            if(!window.activeChatId)window.showChatConversationList?.();
         }
     }
 

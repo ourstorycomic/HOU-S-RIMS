@@ -13,6 +13,7 @@ def student_directory():
         abort(403)
     batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
     rows = directory_rows(batch.id if batch else None)
+    majors=sorted({row['major'] for row in rows})
     normalize = lambda text: ''.join(c for c in unicodedata.normalize('NFD', str(text).lower().replace('đ','d')) if not unicodedata.combining(c))
     query = normalize(request.args.get('q', '')[:200]).strip()
     major, status = request.args.get('major', 'all'), request.args.get('status', 'all')
@@ -21,8 +22,27 @@ def student_directory():
         and (major == 'all' or row['major'] == major) and (status == 'all' or row['group_status'] == status)]
     invitations = GroupMember.query.join(Group).filter(Group.leader_id == session['user_id'],
         Group.batch_id == (batch.id if batch else None), GroupMember.status.in_(['pending','invited'])).all()
-    return jsonify(html=render_template('components/student_member_cards.html', students_list=rows,
-        current_user=db.session.get(User, session['user_id']), sent_pending_invitations=invitations), count=len(rows))
+    total=len(rows)
+    per_page=min(24,max(1,request.args.get('per_page',12,type=int)))
+    pages=max(1,(total+per_page-1)//per_page)
+    page=min(pages,max(1,request.args.get('page',1,type=int)))
+    return jsonify(html=render_template('components/student_member_cards.html', students_list=rows[(page-1)*per_page:page*per_page],
+        current_user=db.session.get(User, session['user_id']), sent_pending_invitations=invitations), count=total,page=page,pages=pages,per_page=per_page,majors=majors)
+
+@web_bp.route('/chat')
+def direct_chat():
+    target=request.args.get('target_id',type=int)
+    if 'target_id' not in request.args:
+        if session.get('role') in ('student','lecturer'):
+            return redirect('/'+session['role']+'/chat')
+        return render_template('lecturer/chat.html',my_groups=[],target_user=None)
+    user=db.session.get(User,target) if target else None
+    if not user or target==session.get('user_id'):
+        from flask import abort
+        abort(404)
+    if session.get('role') in ('student','lecturer'):
+        return redirect('/'+session['role']+'/chat?target_id='+str(target))
+    return render_template('lecturer/chat.html',my_groups=[],target_user=user)
 
 @web_bp.before_request
 def check_login():
@@ -172,13 +192,17 @@ def student_page(tab_name='explore'):
     from sqlalchemy.orm import selectinload
     mentors = User.query.options(selectinload(User.topics_mentored).joinedload(Topic.batch)).filter(
         func.lower(User.role) == 'lecturer').all()
-    from business_rules import mentor_quotas
+    from business_rules import mentor_quotas,lecturer_research_interests
+    from models import UserSettings
+    import json
     from student_directory import mentor_loads
     loads = mentor_loads(active_batch)
     quotas = mentor_quotas(mentors)
+    mentor_settings={row.user_id:json.loads(row.values_json) for row in UserSettings.query.filter(UserSettings.user_id.in_([m.id for m in mentors])).all()} if mentors else {}
     for mentor in mentors:
         mentor.current_load = loads.get(mentor.id, 0)
         mentor.current_quota = quotas[mentor.id]
+        mentor.directory_research_interests=lecturer_research_interests(mentor,mentor_settings.get(mentor.id,{}))
     faculties = {}
     for m in mentors:
         fac = m.faculty or 'Khoa Công nghệ thông tin'
@@ -190,7 +214,8 @@ def student_page(tab_name='explore'):
 
     # Danh sách sinh viên cho tính năng Tìm kiếm thành viên (ghép nhóm NCKH)
     from student_directory import directory_rows
-    students_list = directory_rows(active_batch_id) if active_tab == 's-members' else []
+    all_student_rows=directory_rows(active_batch_id) if active_tab == 's-members' else []
+    students_list=all_student_rows[:12]
 
     # Dữ liệu động cho tab Khám phá ý tưởng từ DB
     explore_topics = Topic.query.filter_by(status='approved').order_by(Topic.id.asc()).limit(9).all()
@@ -216,6 +241,8 @@ def student_page(tab_name='explore'):
                            achievements=achievements,
                            experiences=experiences,
                            students_list=students_list,
+                           student_directory_count=len(all_student_rows),
+                           student_majors=sorted({row['major'] for row in all_student_rows}),
                            explore_topics=explore_topics,
                            explore_fields=explore_fields,
                            explore_mentors=explore_mentors,

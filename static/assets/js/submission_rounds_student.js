@@ -5,22 +5,11 @@
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const labels = {draft:'Nháp', scheduled:'Đã lên lịch', upcoming:'Chưa mở nhận', open:'Đang nhận', closed:'Hết hạn', archived:'Đã lưu trữ', cancelled:'Đã hủy', deleted:'Đã xóa · lưu hồ sơ'};
     const format = iso => { if (!iso) return ''; const [date,time=''] = iso.split('T'), [year,month,day] = date.split('-'); return `${day}/${month}/${year} ${time.slice(0,5)}`.trim(); };
-    let rounds = [], active = null, requestNumber = 0, loadError = '', timer;
-    const choices=document.createElement('div');choices.className='submission-round-options';
-    choices.setAttribute('role','group');choices.setAttribute('aria-label','Các đợt nộp báo cáo');select.after(choices);
+    let rounds = [], active = null, requestNumber = 0, loadError = '', timer, requestedRoundApplied=false;
     function renderChoices(){
-        select.hidden=true;
-        choices.replaceChildren();
-        for(const option of select.options){
-            if(option.value==='legacy')continue;
-            if(!option.value){const empty=document.createElement('p');empty.className='text-muted small mb-0';empty.textContent=option.text;choices.append(empty);continue;}
-            const button=document.createElement('button');button.type='button';button.textContent=option.text;
-            button.setAttribute('aria-pressed',String(option.value===select.value));
-            button.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change'));};choices.append(button);
-        }
-        const history=document.createElement('button');history.type='button';history.textContent='Lịch sử các đợt trước';
-        history.setAttribute('aria-pressed',String(select.value==='legacy'));
-        history.onclick=()=>{select.value='legacy';select.dispatchEvent(new Event('change'));};choices.append(history);
+        const multiple=rounds.length>1;
+        select.hidden=!multiple;
+        select.parentElement.hidden=!multiple;
     }
     window.selectedReportRoundId = 'legacy';
     window.getSelectedReportRound = () => active;
@@ -45,8 +34,7 @@
         if (!active) {
             guidance.innerHTML = `<p class="small text-muted mb-0">${esc(window.reportRoundSubmissionError())}</p>`; files.replaceChildren(); setButton(); return;
         }
-        guidance.innerHTML = `<div class="submission-round-badges"><span class="badge ${active.state==='open'?'bg-success':'bg-secondary'}">${esc(labels[active.state])}</span>${active.required?'<span class="badge bg-warning-subtle text-dark">Bắt buộc</span>':''}<span class="badge bg-primary-subtle text-primary">Yêu cầu bản ${active.revision}</span></div>
-            <div class="submission-round-dates"><span>Nhận từ ${esc(format(active.opens_at))}</span><span>Hạn nộp <strong>${esc(format(active.effective_deadline))}</strong> · giờ Việt Nam</span>${active.revision_deadline?`<span>Hạn sửa ${esc(format(active.revision_deadline))}</span>`:''}</div>
+        guidance.innerHTML = `<div class="submission-round-dates"><span>${esc(labels[active.state])}</span><span>Hạn nộp <strong>${esc(format(active.effective_deadline))}</strong> · giờ Việt Nam</span>${active.revision_deadline?`<span>Hạn sửa ${esc(format(active.revision_deadline))}</span>`:''}</div>
             <button type="button" class="btn btn-sm btn-outline-primary submission-round-detail" onclick="Communications.openRound(${Number(active.id)})">Thông báo chi tiết</button>
             <div id="round-availability-message" class="alert alert-warning small p-2 ${active.submission_error?'':'d-none'}">${esc(active.submission_error || '')}</div>
             ${active.allow_late?'<p class="small text-warning-emphasis submission-late-note">Cho phép nộp muộn; thời điểm nộp thực tế được ghi nhận.</p>':''}`;
@@ -69,12 +57,14 @@
             if (!response.ok) throw new Error(result.error || 'Chưa tải được thông tin đợt nộp.');
             if (number!==requestNumber) return;
             const requestedRound = result.rounds.find(round=>String(round.id)===new URLSearchParams(location.search).get('round_id'));
-            if(requestedRound && requestedRound.report_type !== type){selectSubmissionType(requestedRound.report_type);return;}
+            if(!requestedRoundApplied && requestedRound){
+                requestedRoundApplied=true;
+                if(requestedRound.report_type !== type){selectSubmissionType(requestedRound.report_type);return;}
+            }
             rounds = result.rounds.filter(round=>round.report_type===type);
             select.replaceChildren();
             for (const round of rounds) select.add(new Option(round.name+' · '+labels[round.state],round.id));
             if (!rounds.length) select.add(new Option('Chưa có đợt nộp được công bố',''));
-            select.add(new Option('Xem lịch sử trước khi triển khai đợt','legacy'));
             const requested = new URLSearchParams(location.search).get('round_id');
             const preferred = rounds.find(round=>String(round.id)===(requested || selected)) || rounds.find(round=>!round.submission_error) || rounds[0];
             select.value = preferred ? String(preferred.id) : '';

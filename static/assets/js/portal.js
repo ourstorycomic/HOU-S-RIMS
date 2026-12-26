@@ -84,8 +84,8 @@ window.syncChatGroupList = groups => {
         }
     }
     for(const group of groups){
-        const item=document.createElement('a');item.href='#';item.className='chat-conversation chat-group-item'+(group.unread_count?' is-unread':'');item.dataset.groupId=group.id;item.dataset.isApproved='true';
-        item.innerHTML=`<span class="chat-conversation-main"><span class="chat-conversation-name">${portalEscape(group.name)}</span><span class="chat-conversation-preview">${portalEscape(group.last_message || 'Chưa có tin nhắn')}</span></span>${group.unread_count?`<span class="chat-unread-count" aria-label="${group.unread_count} tin nhắn chưa đọc">${group.unread_count}</span>`:''}`;
+        const item=document.createElement('a');item.href='#';item.className='chat-conversation chat-group-item'+(group.unread_count?' is-unread':'')+(Number(window.activeChatId)===Number(group.id)&&window.activeChatType==='group'?' is-active':'');item.dataset.groupId=group.id;item.dataset.isApproved='true';
+        item.innerHTML=`<span class="chat-conversation-main"><span class="chat-conversation-name">${portalEscape(group.name)}</span><span class="chat-conversation-preview">${portalEscape((group.last_message || 'Chưa có tin nhắn').replace(/\*\*([^*]+)\*\*/g,'$1'))}</span></span>${group.unread_count?`<span class="chat-unread-count" aria-label="${group.unread_count} tin nhắn chưa đọc">${group.unread_count}</span>`:''}`;
         item.onclick=event=>{event.preventDefault();updateChatHeader(group.name,group.id,'group',true);};pane.append(item);
     }
 };

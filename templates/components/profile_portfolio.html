@@ -10,12 +10,13 @@
             <div>
                 <p class="portfolio-eyebrow">{{ 'Giảng viên' if profile_user.role == 'lecturer' else 'Hồ sơ năng lực' if profile_user.role == 'student' else 'Hồ sơ cá nhân' }}</p>
                 <h2>{{ profile_user.full_name }}</h2>
-                <p class="portfolio-meta mb-1">{% if profile_user.student_id %}{{ profile_user.student_id }} · {% endif %}{{ profile_user.faculty or 'Chưa cập nhật đơn vị' }}</p>
+                <p class="portfolio-meta mb-1">{% if profile_user.student_id %}{{ profile_user.student_id }}{% endif %}{% if profile_user.major %} · {{ profile_user.major }}{% endif %}</p>
                 <p class="portfolio-meta mb-0">{{ profile_user.email }}{% if profile_user.role == 'lecturer' and profile_user.phone %} · {{ profile_user.phone }}{% endif %}</p>
             </div>
         </div>
         <div class="portfolio-header-actions profile-no-print">
             {% if owns_profile %}<button type="button" class="btn btn-primary" data-profile-basic>Chỉnh sửa hồ sơ</button>{% endif %}
+            {% if not owns_profile %}<a class="btn btn-primary" href="/chat?target_id={{ profile_user.id }}">Nhắn tin riêng</a>{% endif %}
             <button type="button" class="btn btn-outline-secondary" data-profile-print>In / Lưu Portfolio PDF</button>
         </div>
     </header>

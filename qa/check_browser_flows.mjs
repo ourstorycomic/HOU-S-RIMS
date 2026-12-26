@@ -256,12 +256,21 @@ try{
         await lecturer.navigate('/lecturer/progress');
         assert.equal(await lecturer.evaluate(`document.getElementById('feedbackRevisionDeadline').type`),'datetime-local');
     });
-    await test('report campaigns use visible choices and search controls',async()=>{
+    await test('report availability stays compact with history search controls',async()=>{
         await student.navigate('/student/submit');
-        await student.until(`document.querySelector('.submission-round-options button')`);
+        await student.until(`getSelectedReportRound()`);
+        assert.equal(await student.evaluate(`document.querySelector('.submission-round-options')===null`),true);
         assert.equal(await student.evaluate(`document.getElementById('submission-round-select').hidden`),true);
         assert.equal(await student.evaluate(`getComputedStyle(document.querySelector('.submission-action-bar')).position`),'static');
         assert.ok(await student.evaluate(`document.getElementById('submission-history-from').type==='date'`));
+    });
+    await test('report announcement links allow changing report type afterwards',async()=>{
+        await student.navigate('/student/submit?round_id='+reportRoundId);
+        await student.until(`getSelectedReportRound()?.id===${reportRoundId}`);
+        await student.click('#tab-btn-progress');
+        await student.until(`currentSubmissionType==='progress' && !document.getElementById('submission-round-guidance').textContent.includes('Đang kiểm tra')`);
+        assert.equal(await student.evaluate(`document.getElementById('tab-btn-progress').getAttribute('aria-selected')`),'true');
+        assert.equal(await student.evaluate(`document.querySelector('.submission-round-options')===null`),true);
     });
     await test('removing a member requires explicit confirmation',async()=>{
         await student.navigate('/student/register');
@@ -293,7 +302,7 @@ try{
     });
     await test('opening report and calendar tabs initializes them on demand',async()=>{
         await student.evaluate(`switchTab('s-submit')`);
-        await student.until(`!document.getElementById('view-s-submit').classList.contains('hidden') && document.querySelector('.submission-round-options button')`);
+        await student.until(`!document.getElementById('view-s-submit').classList.contains('hidden') && getSelectedReportRound()`);
         await student.evaluate(`switchTab('s-calendar')`);
         await student.until(`!document.getElementById('view-s-calendar').classList.contains('hidden') && document.querySelector('#studentCalGridBody td')`);
     });
@@ -331,14 +340,15 @@ try{
         await student.evaluate(`document.getElementById('qa-history-hover').remove()`);
     });
     await student.navigate('/student/chat');
-    await student.evaluate(`stopChatPolling()`);
+    await student.evaluate(`new Promise(resolve=>setTimeout(resolve,250))`);
+    await student.evaluate(`stopChatPolling();openChatConversation()`);
     await student.until(`!isFetchingChat`);
     for(const width of [1558,390])for(const mode of ['group','private']){
         for(const [label,text] of [['short','pp'],['single','d'],['multiline','Dòng một\nDòng hai'],['formatted','**Nội dung in đậm**'],['entities','Web & Mobile <b>văn bản</b>'],['long','Nội dung dài để kiểm tra xuống dòng. '.repeat(15)]]){
             await test(`chat bubble dimensions stay stable ${width}px ${mode} ${label}`,async()=>{
                 await student.call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false});
                 await student.evaluate(`(()=>{
-                    stopChatPolling();activeChatId=${mode==='group'?1:2};activeChatType=${JSON.stringify(mode)};
+                    stopChatPolling();activeChatId=${mode==='group'?1:2};activeChatType=${JSON.stringify(mode)};openChatConversation();
                     document.getElementById('chat-input-field').value=${JSON.stringify(text)};
                     renderChatMessages([]);
                     const original=window.fetch;window.__qaOriginalChatFetch=original;
@@ -361,6 +371,7 @@ try{
                     await student.until(`!!window.__qaFinishChatSend && document.querySelector('.chat-message.is-sending .chat-message-body')`);
                     const dimensions=`(()=>{const element=document.querySelector('.chat-message-body');const box=element.getBoundingClientRect();const css=getComputedStyle(element);return {width:box.width,height:box.height,font:css.fontSize,line:css.lineHeight,padding:css.padding};})()`;
                     const pending=await student.evaluate(dimensions);
+                    assert.ok(pending.width>0 && pending.height>0,JSON.stringify(pending));
                     await student.evaluate(`window.__qaFinishChatSend()`);
                     await student.until(`!chatSendInProgress && document.querySelector('.chat-message-body') && !document.querySelector('.chat-message.is-sending')`);
                     const sent=await student.evaluate(dimensions);
@@ -368,7 +379,7 @@ try{
                     assert.ok(Math.abs(pending.height-sent.height)<=1,JSON.stringify({pending,sent}));
                     assert.equal(pending.font,sent.font);assert.equal(pending.padding,sent.padding);assert.equal(pending.line,sent.line);
                 }finally{
-                    await student.evaluate(`window.fetch=window.__qaOriginalChatFetch;delete window.__qaFinishChatSend;stopChatPolling();`);
+                    await student.evaluate(`window.__qaFinishChatSend?.();window.fetch=window.__qaOriginalChatFetch;delete window.__qaFinishChatSend;stopChatPolling();`);
                 }
             });
         }
@@ -398,6 +409,87 @@ try{
         await student.until(`document.getElementById('studentCalNotificationsBody').classList.contains('show')`);
         await student.screenshot('calendar-contained-layout');
         await student.call('Emulation.clearDeviceMetricsOverride');
+    });
+    await test('member pagination limits cards and searches across every page',async()=>{
+        await student.navigate('/student/members');
+        assert.equal(await student.evaluate(`document.querySelectorAll('#studentMembersContainer .member-card-item').length`),12);
+        await student.click('#studentMembersPagination .pagination-controls button:last-child');
+        await student.until(`document.querySelector('#studentMembersPagination [aria-current="page"]')?.textContent==='2'`);
+        await student.fill('#studentMemberSearch','Pagination student 125');
+        await student.until(`document.querySelectorAll('#studentMembersContainer .member-card-item').length===1 && document.querySelector('#studentMembersContainer').textContent.includes('125')`);
+        assert.equal(await student.evaluate(`!!document.querySelector('#studentMembersPagination [aria-current="page"]')`),false);
+    });
+    await test('public profile opens the intended private conversation',async()=>{
+        await student.navigate('/profile/qa2');
+        assert.equal(await student.evaluate(`document.querySelector('a[href="/chat?target_id=2"]')?.textContent`),'Nhắn tin riêng');
+        await student.click('a[href="/chat?target_id=2"]');
+        await student.until(`location.pathname==='/student/chat' && window.activeChatId===2 && document.querySelector('.chat-workspace.is-conversation-open')`);
+        assert.equal(await student.evaluate(`document.getElementById('chat-header-name').textContent`),'QA student 2');
+    });
+    for(const width of [1558,390])await test(`chat list and conversation use separate full views at ${width}px`,async()=>{
+        await student.call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false});
+        await student.navigate('/student/chat');await student.until(`document.querySelector('.chat-workspace')`);
+        assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('main-chat-area')).display`),'none');
+        await student.click('.chat-group-item');await student.until(`document.querySelector('.chat-workspace.is-conversation-open')`);
+        const result=await student.evaluate(`(()=>{const root=document.querySelector('.chat-workspace'),main=document.getElementById('main-chat-area');return {list:getComputedStyle(root.querySelector('.chat-conversations')).display,width:main.getBoundingClientRect().width,root:root.clientWidth,bottom:root.getBoundingClientRect().bottom,height:innerHeight};})()`);
+        await student.screenshot('chat-full-'+width);
+        assert.equal(result.list,'none');assert.ok(Math.abs(result.width-result.root)<3,JSON.stringify(result));assert.ok(result.bottom<=result.height+2,JSON.stringify(result));
+        await student.click('#chat-back-button');
+        assert.equal(await student.evaluate(`getComputedStyle(document.getElementById('main-chat-area')).display`),'none');
+        assert.equal(await student.evaluate(`window.activeChatId`),null);
+    });
+    await student.call('Emulation.clearDeviceMetricsOverride');
+    await test('mailbox switches details without replacing the popup and paginates',async()=>{
+        await student.call('Emulation.setDeviceMetricsOverride',{width:1558,height:844,deviceScaleFactor:1,mobile:false});
+        await student.navigate('/student');await student.evaluate(`void Communications.showAll()`);
+        await student.until(`document.querySelectorAll('#noticeInboxRows [data-notif-id]').length===10`);
+        const ids=await student.evaluate(`Array.from(document.querySelectorAll('#noticeInboxRows [data-notif-id]')).map(node=>node.dataset.notifId)`);
+        await student.click('#noticeInboxRows [data-notif-id="'+ids[0]+'"]');
+        await student.until(`document.querySelector('#noticeInboxDetail article') && window._lastNotifModal?.id===Number(${JSON.stringify(ids[0])})`);
+        await student.evaluate(`document.querySelector('.notice-workbench').dataset.qaIdentity='preserved'`);
+        await student.click('#noticeInboxRows [data-notif-id="'+ids[1]+'"]');
+        await student.until(`window._lastNotifModal?.id===Number(${JSON.stringify(ids[1])})`);
+        assert.equal(await student.evaluate(`document.querySelector('.notice-workbench').dataset.qaIdentity`),'preserved');
+        assert.equal(await student.evaluate(`document.querySelectorAll('.swal2-container').length`),1);
+        await student.click('#noticeInboxPages .pagination-controls button:last-child');
+        await student.until(`document.querySelector('#noticeInboxPages [aria-current="page"]')?.textContent==='2'`);
+        assert.equal(await student.evaluate(`getComputedStyle(document.querySelector('.notice-workbench-sidebar')).display`),'flex');
+        await student.screenshot('mailbox-desktop');await student.evaluate(`Swal.close()`);
+    });
+    await test('mobile mailbox shows either the list or detail with a back control',async()=>{
+        await student.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+        await student.evaluate(`void Communications.showAll()`);await student.until(`document.querySelector('#noticeInboxRows [data-notif-id]')`);
+        await student.click('#noticeInboxRows [data-notif-id]');await student.until(`document.querySelector('.notice-workbench.is-detail-open')`);
+        assert.equal(await student.evaluate(`getComputedStyle(document.querySelector('.notice-workbench-sidebar')).display`),'none');
+        const box=await student.evaluate(`(()=>{const box=document.querySelector('.notice-workbench').getBoundingClientRect();return {right:box.right,bottom:box.bottom,width:innerWidth,height:innerHeight};})()`);
+        assert.ok(box.right<=box.width+1&&box.bottom<=box.height+1,JSON.stringify(box));
+        await student.screenshot('mailbox-mobile');await student.click('.notice-mobile-back');
+        assert.equal(await student.evaluate(`getComputedStyle(document.querySelector('.notice-workbench-detail')).display`),'none');
+        await student.evaluate(`Swal.close()`);await student.call('Emulation.clearDeviceMetricsOverride');
+    });
+    await test('unread badges reflect incoming messages and clear after reading',async()=>{
+        const peer=await newPage(2);
+        await student.navigate('/student/chat');
+        await student.evaluate(`Promise.all([fetch('/api/chat/1/messages'),fetch('/api/chat/private/2/messages')])`);
+        await student.evaluate(`syncNotificationsLive(true)`);
+        await student.until(`document.querySelector('[data-chat-unread]').hidden`);
+        await peer.evaluate(`fetch('/api/chat/1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:'QA unread group check'})}).then(r=>{if(!r.ok)throw Error('send failed')})`);
+        await student.evaluate(`syncNotificationsLive(true)`);
+        await student.until(`document.querySelector('[data-chat-unread]').textContent==='1' && !document.querySelector('[data-chat-unread]').hidden && document.querySelector('.chat-group-item.is-unread')`);
+        await student.click('.chat-group-item.is-unread');
+        await student.until(`document.querySelector('[data-chat-unread]').hidden && document.querySelector('#chat-messages-container').textContent.includes('QA unread group check')`);
+        await student.click('#chat-back-button');
+        await peer.evaluate(`fetch('/api/chat/private/1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:'QA unread private check'})}).then(r=>{if(!r.ok)throw Error('send failed')})`);
+        await student.evaluate(`syncNotificationsLive(true)`);
+        await student.click('#private-tab');
+        await student.until(`document.querySelector('#private-chat-list [data-user-id="2"].is-unread')`);
+        await student.click('#private-chat-list [data-user-id="2"]');
+        await student.until(`document.querySelector('[data-chat-unread]').hidden && document.querySelector('#chat-messages-container').textContent.includes('QA unread private check')`);
+    });
+    await test('long table pagination preserves search matches outside page one',async()=>{
+        await faculty.navigate('/faculty/topics');
+        const result=await faculty.evaluate(`(()=>{const table=document.createElement('table');const body=table.createTBody();for(let i=0;i<30;i++){body.insertRow().insertCell().textContent='Pagination item '+i;}document.body.append(table);PortalPagination.elements(table,'tbody > tr',12);const initial=[...body.rows].filter(row=>row.dataset.pageHidden!=='true').length;for(const row of body.rows)row.hidden=!row.textContent.includes('item 29');PortalPagination.elements(table,'tbody > tr',12,true);const matches=[...body.rows].filter(row=>!row.hidden&&row.dataset.pageHidden!=='true').map(row=>row.textContent);table.nextElementSibling.remove();table.remove();return {initial,matches};})()`);
+        assert.equal(result.initial,12);assert.deepEqual(result.matches,['Pagination item 29']);
     });
     await test('browser recorded no uncaught application exceptions',async()=>{assert.deepEqual(ERRORS,[]);});
     await test('browser pages loaded without internal HTTP failures',async()=>{assert.deepEqual(NETWORK_ERRORS,[]);});

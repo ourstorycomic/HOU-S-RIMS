@@ -1544,6 +1544,12 @@ async function syncNotificationsLive(immediate = false) {
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
+        const chatList=document.querySelector('.chat-workspace:not(.is-conversation-open)');
+        if(chatList && !chatList.closest('.hidden'))window.fetchPrivateConversations?.();
+        const unread=Math.max(0,Number(data.chat_unread_count)||0);
+        document.querySelectorAll('[data-chat-unread]').forEach(node=>{node.textContent=String(unread);node.hidden=!unread;});
+        if(window._lastChatUnreadCount!==undefined && unread>window._lastChatUnreadCount)window.showToast?.('Bạn có tin nhắn mới.','info');
+        window._lastChatUnreadCount=unread;
         
         // 1. Update bell badge counter
         const totalBadge = data.total_badge_count || 0;
