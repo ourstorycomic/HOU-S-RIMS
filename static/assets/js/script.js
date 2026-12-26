@@ -309,6 +309,7 @@ function switchTab(tabName, element, pushHistory = true) {
         selectedView.classList.remove('fade-in');
         void selectedView.offsetWidth; // Force reflow
         selectedView.classList.add('fade-in');
+        if(selectedView.classList.contains('calendar-page'))fitCalendarPanels();
 
         if(tabName==='s-members' && typeof window.filterStudentMembers==='function')window.filterStudentMembers();
 
@@ -875,6 +876,16 @@ window.updateWordToolbarActiveStates = function (editor) {
         }
     } catch (e) {}
 };
+
+function fitCalendarPanels() {
+    document.querySelectorAll('.calendar-page').forEach(page=>{
+        if(page.classList.contains('hidden'))return;
+        const top=page.getBoundingClientRect().top;
+        page.style.setProperty('--calendar-available-height',Math.max(300,innerHeight-Math.max(0,top)-20)+'px');
+    });
+}
+document.addEventListener('DOMContentLoaded',fitCalendarPanels);
+window.addEventListener('resize',fitCalendarPanels,{passive:true});
 
 // Lắng nghe sự kiện di chuyển con trỏ hoặc bôi đen văn bản để đổi trạng thái nút active
 function syncWordEditor(editor) {

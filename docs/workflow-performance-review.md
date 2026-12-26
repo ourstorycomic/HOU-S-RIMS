@@ -78,3 +78,12 @@ Số đo production đầu tiên vẫn chậm: đăng nhập khoảng 15.36 giâ
 Phép đo local với cùng database Supabase, mọi giao dịch chỉ đọc: 60 xuống 28 truy vấn; thời gian dựng trang 6.811 xuống 3.652 giây. Không sửa bản ghi production. Cần phân biệt số đo này với thời gian HTTP trên Vercel sau deployment mới.
 
 Kiểm thử bổ sung: thêm 60 giảng viên không làm số truy vấn trang tăng theo từng giảng viên; thay chỉ tiêu được phản ánh ngay ở lần đọc tiếp theo. Kiểm tra cấu hình `vercel.json` với schema chính thức đạt.
+
+Deployment c268a58 đã được xác nhận trên production, region hnd1. Đăng nhập khoảng 1.96 giây; các trang đăng ký, thành viên, lịch và nộp báo cáo khoảng 0.62–1.05 giây; tìm thành viên AJAX khoảng 0.26 giây. Đây là số đo một lượt với ứng dụng đang hoạt động, không phải cam kết thời gian cho mọi phiên truy cập.
+
+## Đồng bộ khung chat và lịch
+
+- Tin nhắn đang gửi và đã lưu dùng chung hàm dựng HTML, font, padding và trạng thái. Bỏ khoảng trắng thụt dòng trong phần nội dung và giữ chỗ thanh cuộn để tin dài không đổi chiều rộng khi danh sách bắt đầu cuộn. Nhãn dán cũng dùng chung hàm dựng.
+- Chọn một sự kiện trong danh sách lịch ngày sẽ đóng danh sách trước khi mở chi tiết; không giữ hai lớp popup chồng nhau.
+- Trên desktop, lịch và cột thông tin có chiều cao theo phần màn hình còn lại và cuộn riêng. Thông báo có nút thu gọn, danh sách được giới hạn chiều cao; phần hỗ trợ được rút gọn. Mobile tiếp tục xếp thành một cột.
+- Kiểm thử: 97 ca Chrome đạt, không có exception JavaScript chưa xử lý hoặc HTTP 404/5xx nội bộ; 45 kiểm tra hồi quy đạt; 10 kiểm tra gửi tin đạt. Bao gồm 24 ca đo kích thước trước/sau gửi ở chiều rộng 1558px và 390px, cả chat nhóm và cá nhân. Dữ liệu trả về trong các ca đo được mô phỏng từ đúng payload gửi đi, không tạo tin thử trên production.

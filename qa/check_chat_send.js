@@ -21,6 +21,9 @@ function setup(type = 'group') {
             createElement: () => ({ innerHTML: '', querySelector: () => null, remove() { this.removed = true; } })
         },
         window: { addEventListener() {} }, console: { error() {} },
+        uiText: value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+        // Network tests use escaped fixture text; real DOM sanitizing/layout is covered in Chrome.
+        uiRichText: value => value,
         setInterval() {}, clearInterval() {}, setTimeout() {},
         Swal: { fire: (...args) => alerts.push(args) },
         URL: { createObjectURL: () => 'blob:qa-image', revokeObjectURL: value => revoked.push(value) },

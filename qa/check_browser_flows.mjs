@@ -330,6 +330,75 @@ try{
         assert.equal(color,'rgb(29, 78, 216)');
         await student.evaluate(`document.getElementById('qa-history-hover').remove()`);
     });
+    await student.navigate('/student/chat');
+    await student.evaluate(`stopChatPolling()`);
+    await student.until(`!isFetchingChat`);
+    for(const width of [1558,390])for(const mode of ['group','private']){
+        for(const [label,text] of [['short','pp'],['single','d'],['multiline','Dòng một\nDòng hai'],['formatted','**Nội dung in đậm**'],['entities','Web & Mobile <b>văn bản</b>'],['long','Nội dung dài để kiểm tra xuống dòng. '.repeat(15)]]){
+            await test(`chat bubble dimensions stay stable ${width}px ${mode} ${label}`,async()=>{
+                await student.call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false});
+                await student.evaluate(`(()=>{
+                    stopChatPolling();activeChatId=${mode==='group'?1:2};activeChatType=${JSON.stringify(mode)};
+                    document.getElementById('chat-input-field').value=${JSON.stringify(text)};
+                    renderChatMessages([]);
+                    const original=window.fetch;window.__qaOriginalChatFetch=original;
+                    const endpoint=${JSON.stringify(mode==='group'?'/api/chat/1/messages':'/api/chat/private/2/messages')};
+                    const now=new Date();const timestamp=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+' 26/12/2026';
+                    let message;
+                    window.fetch=(url,options)=>{
+                        if(String(url)===endpoint){
+                            if(options?.method==='POST'){
+                                message={...JSON.parse(options.body),id:99999,sender_id:getCurrentUserId(),timestamp};
+                                return new Promise(resolve=>{window.__qaFinishChatSend=()=>resolve({ok:true,json:async()=>({data:message})});});
+                            }
+                            return Promise.resolve({ok:true,json:async()=>[message]});
+                        }
+                        return original(url,options);
+                    };
+                    void sendChatMessage();
+                })()`);
+                try{
+                    await student.until(`!!window.__qaFinishChatSend && document.querySelector('.chat-message.is-sending .chat-message-body')`);
+                    const dimensions=`(()=>{const element=document.querySelector('.chat-message-body');const box=element.getBoundingClientRect();const css=getComputedStyle(element);return {width:box.width,height:box.height,font:css.fontSize,line:css.lineHeight,padding:css.padding};})()`;
+                    const pending=await student.evaluate(dimensions);
+                    await student.evaluate(`window.__qaFinishChatSend()`);
+                    await student.until(`!chatSendInProgress && document.querySelector('.chat-message-body') && !document.querySelector('.chat-message.is-sending')`);
+                    const sent=await student.evaluate(dimensions);
+                    assert.ok(Math.abs(pending.width-sent.width)<=1,JSON.stringify({pending,sent}));
+                    assert.ok(Math.abs(pending.height-sent.height)<=1,JSON.stringify({pending,sent}));
+                    assert.equal(pending.font,sent.font);assert.equal(pending.padding,sent.padding);assert.equal(pending.line,sent.line);
+                }finally{
+                    await student.evaluate(`window.fetch=window.__qaOriginalChatFetch;delete window.__qaFinishChatSend;stopChatPolling();`);
+                }
+            });
+        }
+    }
+    await student.call('Emulation.clearDeviceMetricsOverride');
+    await test('calendar day list closes before opening event details',async()=>{
+        await student.navigate('/student/calendar');
+        await student.evaluate(`(()=>{window.studentCalEvents=[{id:'qa-detail',title:'QA calendar detail',start:'2026-12-26 09:00:00',end:'2026-12-26 10:00:00',status:'pending',description:'QA meeting'}];showStudentDayEvents('2026-12-26');})()`);
+        await student.until(`Swal.isVisible() && document.querySelector('[data-event-id="qa-detail"]')`);
+        await student.click('[data-event-id="qa-detail"]');
+        await visibleModal(student,'modalStudentEventDetail');
+        assert.equal(await student.evaluate(`!!document.querySelector('.swal2-container')`),false);
+        assert.equal(await student.evaluate(`document.querySelectorAll('.modal-backdrop').length`),1);
+        assert.equal(await student.evaluate(`document.getElementById('modalStudentEventTitle').textContent`),'QA calendar detail');
+        await closeModal(student,'modalStudentEventDetail');
+    });
+    await test('desktop calendar and notifications scroll independently inside viewport',async()=>{
+        await student.call('Emulation.setDeviceMetricsOverride',{width:1558,height:667,deviceScaleFactor:1,mobile:false});
+        await student.navigate('/student/calendar');
+        await student.evaluate(`(()=>{const list=document.getElementById('studentCalNotifsList');for(let i=0;i<82;i++){const item=document.createElement('p');item.textContent='QA thông báo '+i;list.append(item);}fitCalendarPanels();})()`);
+        const result=await student.evaluate(`(()=>{const page=document.getElementById('view-s-calendar');const aside=page.querySelector('.calendar-aside');const board=page.querySelector('.calendar-board');return {page:page.getBoundingClientRect().bottom,aside:aside.getBoundingClientRect().bottom,board:board.getBoundingClientRect().bottom,height:innerHeight,sideOverflow:getComputedStyle(aside).overflowY,gridOverflow:getComputedStyle(page.querySelector('.calendar-grid-scroll')).overflowY};})()`);
+        assert.ok(result.page<=result.height+2,JSON.stringify(result));assert.ok(result.aside<=result.height+2,JSON.stringify(result));assert.ok(result.board<=result.height+2,JSON.stringify(result));
+        assert.equal(result.sideOverflow,'auto');assert.equal(result.gridOverflow,'auto');
+        await student.click('[data-bs-target="#studentCalNotificationsBody"]');
+        await student.until(`!document.getElementById('studentCalNotificationsBody').classList.contains('show') && !document.getElementById('studentCalNotificationsBody').classList.contains('collapsing')`);
+        await student.click('[data-bs-target="#studentCalNotificationsBody"]');
+        await student.until(`document.getElementById('studentCalNotificationsBody').classList.contains('show')`);
+        await student.screenshot('calendar-contained-layout');
+        await student.call('Emulation.clearDeviceMetricsOverride');
+    });
     await test('browser recorded no uncaught application exceptions',async()=>{assert.deepEqual(ERRORS,[]);});
     await test('browser pages loaded without internal HTTP failures',async()=>{assert.deepEqual(NETWORK_ERRORS,[]);});
 }catch(error){

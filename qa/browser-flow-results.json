@@ -1,6 +1,6 @@
 {
   "summary": {
-    "PASS": 71,
+    "PASS": 97,
     "FAIL": 0
   },
   "cases": [
@@ -278,6 +278,110 @@
     },
     {
       "name": "history hover keeps text readable on a light background",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px group short",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px group single",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px group multiline",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px group formatted",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px group entities",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px group long",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px private short",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px private single",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px private multiline",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px private formatted",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px private entities",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 1558px private long",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px group short",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px group single",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px group multiline",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px group formatted",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px group entities",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px group long",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px private short",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px private single",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px private multiline",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px private formatted",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px private entities",
+      "status": "PASS"
+    },
+    {
+      "name": "chat bubble dimensions stay stable 390px private long",
+      "status": "PASS"
+    },
+    {
+      "name": "calendar day list closes before opening event details",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop calendar and notifications scroll independently inside viewport",
       "status": "PASS"
     },
     {

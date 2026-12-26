@@ -75,7 +75,7 @@ function stopChatPolling() {
 let currentSearchQuery = '';
 let isFetchingChat = false;
 async function fetchChatMessages(forceRender = false) {
-    if (!activeChatId) return;
+    if (!activeChatId || (chatSendInProgress && !forceRender)) return;
     if (isFetchingChat && !forceRender) return;
 
     isFetchingChat = true;
@@ -85,6 +85,7 @@ async function fetchChatMessages(forceRender = false) {
         if (!response.ok) return;
 
         const messages = await response.json();
+        if(chatSendInProgress && !forceRender)return;
 
         const signature=JSON.stringify(messages.map(message=>[message.id,message.content,message.is_read,message.file_url,message.meta_data]));
         if (signature !== lastMessageSignature || forceRender) {
@@ -102,35 +103,42 @@ async function fetchChatMessages(forceRender = false) {
     }
 }
 
+function createChatMessage(message, sending = false) {
+    const own=Number(message.sender_id)===Number(getCurrentUserId());
+    const time=String(message.timestamp || '').split(' ')[0];
+    const element=document.createElement('div');
+    element.className='chat-message'+(own?' is-mine':'')+(sending?' is-sending':'');
+    let content=String(message.content || '').replace(/^(?:📢|📩)\s*/,'');
+    content=uiRichText(content.includes('&')?'<div>'+content+'</div>':content).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    let extra='';
+    if(message.message_type==='invitation' && !own){
+        let meta={};try{meta=JSON.parse(message.meta_data || '{}');}catch{}
+        content='<strong class="chat-invitation-title">Lời mời tham gia nhóm nghiên cứu</strong>'+content;
+        if(meta.invite_status==='accepted')extra='<div class="chat-message-status">Đã đồng ý tham gia</div>';
+        else if(meta.invite_status==='rejected')extra='<div class="chat-message-status">Đã từ chối lời mời</div>';
+        else if(Number(meta.invite_group_id))extra=`<div class="chat-invitation-actions"><button type="button" class="notice-button primary" onclick="respondInvitation(${Number(meta.invite_group_id)},'accepted',${Number(message.id)})">Đồng ý</button><button type="button" class="notice-button" onclick="respondInvitation(${Number(meta.invite_group_id)},'rejected',${Number(message.id)})">Từ chối</button></div>`;
+    }else if(message.file_url || message.file_name){
+        const url=uiText(message.file_url || '');
+        if(['image','sticker'].includes(message.message_type))extra=`<a href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="Ảnh đính kèm" class="chat-message-media"></a>`;
+        else if(message.message_type==='video')extra=`<video src="${url}" class="chat-message-media" controls></video>`;
+        else extra=`<div class="chat-attachment"><span>${uiText(message.file_name || 'Tài liệu đính kèm')}</span><a ${url?`href="${url}" target="_blank" rel="noopener noreferrer"`:'aria-disabled="true"'}>Tải về</a></div>`;
+    }
+    const status=sending?'Đang gửi…':message.is_read?'Đã đọc':'Đã gửi';
+    // Keep body content inline in the markup: pre-wrap must not preserve template indentation.
+    element.innerHTML=`<div class="chat-message-meta">${own?'Bạn':uiText(message.sender_name)} · ${uiText(time)}</div><div class="chat-message-body">${content}${extra}</div>${own?`<div class="chat-message-status" role="status">${status}</div>`:''}`;
+    return element;
+}
+
 function renderChatMessages(messages) {
     const container=document.getElementById('chat-messages-container');if(!container)return;
     const shouldScroll=!container.innerHTML || container.scrollHeight-container.scrollTop-container.clientHeight<96;
     container.innerHTML='';
     if(!messages?.length){container.innerHTML='<div class="notice-empty">Chưa có tin nhắn. Bắt đầu cuộc trò chuyện tại đây.</div>';return;}
-    const myId=getCurrentUserId();let lastDate='';
+    let lastDate='';
     for(const message of messages){
-        const [time,...dateParts]=message.timestamp.split(' ');const date=dateParts.join(' ');
+        const date=String(message.timestamp || '').split(' ').slice(1).join(' ');
         if(date!==lastDate){const divider=document.createElement('div');divider.className='chat-day-label';divider.textContent=date;container.appendChild(divider);lastDate=date;}
-        const own=Number(message.sender_id)===Number(myId);const element=document.createElement('div');element.className='chat-message'+(own?' is-mine':'');
-        let content=message.content || '';
-        content=content.replace(/^(?:📢|📩)\s*/,'');
-        // Stored messages already contain escaped entities. Parse them once in
-        // an inert container before copying only the allowed formatting nodes.
-        content=uiRichText(content.includes('&')?'<div>'+content+'</div>':content).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
-        let extra='';
-        if(message.message_type==='invitation' && !own){
-            let meta={};try{meta=JSON.parse(message.meta_data || '{}');}catch{}
-            content='<strong class="chat-invitation-title">Lời mời tham gia nhóm nghiên cứu</strong>'+content.replace(/^📩\s*/,'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
-            if(meta.invite_status==='accepted')extra='<div class="chat-message-status">Đã đồng ý tham gia</div>';
-            else if(meta.invite_status==='rejected')extra='<div class="chat-message-status">Đã từ chối lời mời</div>';
-            else if(Number(meta.invite_group_id))extra=`<div class="chat-invitation-actions"><button type="button" class="notice-button primary" onclick="respondInvitation(${Number(meta.invite_group_id)},'accepted',${Number(message.id)})">Đồng ý</button><button type="button" class="notice-button" onclick="respondInvitation(${Number(meta.invite_group_id)},'rejected',${Number(message.id)})">Từ chối</button></div>`;
-        }else if(message.file_url){
-            if(['image','sticker'].includes(message.message_type))extra=`<a href="${uiText(message.file_url)}" target="_blank" rel="noopener noreferrer"><img src="${uiText(message.file_url)}" alt="Ảnh đính kèm" class="chat-message-media"></a>`;
-            else if(message.message_type==='video')extra=`<video src="${uiText(message.file_url)}" class="chat-message-media" controls></video>`;
-            else extra=`<div class="chat-attachment"><span>${uiText(message.file_name || 'Tài liệu đính kèm')}</span><a href="${uiText(message.file_url)}" target="_blank" rel="noopener noreferrer">Tải về</a></div>`;
-        }
-        element.innerHTML=`<div class="chat-message-meta">${own?'Bạn':uiText(message.sender_name)} · ${uiText(time)}</div><div class="chat-message-body">${content}${extra}</div>${own?`<div class="chat-message-status">${message.is_read?'Đã đọc':'Đã gửi'}</div>`:''}`;
-        container.appendChild(element);
+        container.appendChild(createChatMessage(message));
     }
     if(shouldScroll)container.scrollTop=container.scrollHeight;
 }
@@ -226,41 +234,23 @@ async function sendChatMessage(groupId) {
     const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
     if (container) {
-        const placeholder = container.querySelector('.text-center.py-5');
+        const placeholder = container.querySelector('.notice-empty, .text-center.py-5');
         if (placeholder) placeholder.remove();
     }
 
-    let optimisticContent = messageContent;
     let tempBlobUrl = null;
-
-    if (fileToUpload) {
-        const ext = fileToUpload.name.split('.').pop().toLowerCase();
-        if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
-            tempBlobUrl = URL.createObjectURL(fileToUpload);
-            optimisticContent = `${messageContent ? `<div>${messageContent}</div>` : ''}<img src="${tempBlobUrl}" class="img-fluid rounded mt-2" style="max-height: 200px;">`;
-        } else if (['mp4','webm','ogg'].includes(ext)) {
-            tempBlobUrl = URL.createObjectURL(fileToUpload);
-            optimisticContent = `${messageContent ? `<div>${messageContent}</div>` : ''}<video src="${tempBlobUrl}" controls class="w-100 rounded mt-2" style="max-height: 250px;"></video>`;
-        } else {
-            optimisticContent = `${messageContent ? `<div>${messageContent}</div>` : ''}<div class="mt-2 p-2 bg-light rounded text-dark d-flex align-items-center"><i class="fa-solid fa-file me-2 fs-3 text-primary"></i> <span class="text-truncate" style="max-width:150px;">${escapeChatText(fileToUpload.name)}</span></div>`;
-        }
+    let previewType='text';
+    if(fileToUpload){
+        const extension=fileToUpload.name.split('.').pop().toLowerCase();
+        previewType=['jpg','jpeg','png','gif','webp'].includes(extension)?'image':['mp4','webm','ogg'].includes(extension)?'video':'file';
+        if(previewType==='image' || previewType==='video')tempBlobUrl=URL.createObjectURL(fileToUpload);
     }
-
     let tempBubble = null;
-    if (container) {
-        tempBubble = document.createElement('div');
-        tempBubble.className = 'chat-message is-mine';
-        tempBubble.innerHTML = `
-            <div>
-                <div class="chat-message-meta">Bạn · ${timeStr}</div>
-                <div class="chat-message-body">
-                    ${optimisticContent}
-                </div>
-                <div class="chat-message-status text-end mt-1">Đang gửi...</div>
-            </div>
-        `;
+    if(container){
+        tempBubble=createChatMessage({sender_id:myUserId,timestamp:timeStr,content:messageContent,
+            message_type:previewType,file_url:tempBlobUrl,file_name:fileToUpload?.name || null},true);
         container.appendChild(tempBubble);
-        container.scrollTop = container.scrollHeight;
+        container.scrollTop=container.scrollHeight;
     }
 
     chatSendInProgress = true;
@@ -324,10 +314,9 @@ async function sendChatMessage(groupId) {
                 if (pendingUploadFile === fileToUpload) cancelChatUpload();
             }
             if (tempBubble) {
-                const statusEl = tempBubble.querySelector('.text-end.mt-1');
-                if (statusEl) {
-                    statusEl.innerHTML = '<small class="text-muted" style="font-size:10px;"><i class="fa-solid fa-check text-muted me-1"></i>Đã gửi</small>';
-                }
+                tempBubble.className='chat-message is-mine';
+                const statusEl=tempBubble.querySelector('.chat-message-status');
+                if(statusEl)statusEl.textContent='Đã gửi';
             }
             // Đồng bộ dữ liệu chính thức từ server
             if (activeChatId === targetGroup && activeChatType === targetType) await fetchChatMessages(true);
@@ -447,7 +436,12 @@ function initChatUI() {
                 emojiContainer.classList.add('d-none');
                 
                 const stickerUrl = this.getAttribute('data-url');
-                if (!stickerUrl || !activeChatId) return;
+                if (!stickerUrl || !activeChatId || chatSendInProgress) return;
+                const targetId=activeChatId;
+                const targetType=activeChatType;
+                const myId=getCurrentUserId();
+                const sPayload={content:'Đã gửi một nhãn dán',message_type:'sticker',file_url:stickerUrl,file_name:'sticker.png'};
+                if(myId)sPayload.sender_id=myId;
                 
                 // Send sticker directly with optimistic display
                 const container = document.getElementById('chat-messages-container');
@@ -455,42 +449,28 @@ function initChatUI() {
                 const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
                 let tempSticker = null;
                 if (container) {
-                    const placeholder = container.querySelector('.text-center.py-5');
+                    const placeholder = container.querySelector('.notice-empty, .text-center.py-5');
                     if (placeholder) placeholder.remove();
-                    tempSticker = document.createElement('div');
-                    tempSticker.className = 'd-flex gap-3 mb-4 flex-row-reverse';
-                    tempSticker.innerHTML = `
-                        <div style="max-width: 70%;">
-                            <div class="text-end"><small class="text-muted fw-bold me-1">Bạn - ${timeStr}</small></div>
-                            <div class="mt-1 text-start p-3 rounded-3 chat-bubble-content bg-transparent">
-                                <img src="${stickerUrl}" class="img-fluid" style="width: 120px; height: 120px; object-fit: contain;">
-                            </div>
-                            <div class="text-end mt-1"><small class="text-muted" style="font-size:10px;"><i class="fa-regular fa-clock me-1"></i>Đang gửi...</small></div>
-                        </div>
-                    `;
+                    tempSticker=createChatMessage({...sPayload,sender_id:myId,timestamp:timeStr},true);
                     container.appendChild(tempSticker);
                     container.scrollTop = container.scrollHeight;
                 }
 
+                chatSendInProgress=true;
                 try {
-                    const myId = getCurrentUserId();
-                    const sPayload = { 
-                        content: 'Đã gửi một nhãn dán',
-                        message_type: 'sticker',
-                        file_url: stickerUrl,
-                        file_name: 'sticker.png'
-                    };
-                    if (myId) sPayload.sender_id = myId;
-
-                    const response = await fetch(activeChatType === "group" ? `/api/chat/${activeChatId}/messages` : `/api/chat/private/${activeChatId}/messages`, {
+                    const response = await fetch(targetType === "group" ? `/api/chat/${targetId}/messages` : `/api/chat/private/${targetId}/messages`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(sPayload)
                     });
 
                     if (response.ok) {
-                        await fetchChatMessages(true);
-                        if (activeChatType === 'private') {
+                        if(tempSticker){
+                            tempSticker.classList.remove('is-sending');
+                            tempSticker.querySelector('.chat-message-status').textContent='Đã gửi';
+                        }
+                        if(activeChatId===targetId && activeChatType===targetType)await fetchChatMessages(true);
+                        if (targetType === 'private') {
                             fetchPrivateConversations();
                         }
                     } else if (tempSticker) {
@@ -499,6 +479,8 @@ function initChatUI() {
                 } catch (error) {
                     if (tempSticker) tempSticker.remove();
                     console.error('Error sending sticker:', error);
+                } finally {
+                    chatSendInProgress=false;
                 }
             });
         });

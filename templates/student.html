@@ -2550,10 +2550,10 @@
         </div>
     </div>
 
-    <div id="view-s-calendar" class="fade-in {% if current_active_tab != 's-calendar' %}hidden{% endif %}">
-        <div class="row g-4">
+    <div id="view-s-calendar" class="fade-in calendar-page {% if current_active_tab != 's-calendar' %}hidden{% endif %}">
+        <div class="row g-4 calendar-columns">
             <div class="col-xl-8 col-lg-7 col-12">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column calendar-board">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                         <div>
                             <h5 class="fw-bold mb-1 text-primary"><i class="fa-regular fa-calendar-check me-2"></i> LỊCH TRÌNH NCKH CỦA TÔI</h5>
@@ -2597,7 +2597,7 @@
                     </div>
 
                     <!-- Bảng Calendar Grid -->
-                    <div class="table-responsive flex-grow-1">
+                    <div class="table-responsive flex-grow-1 calendar-grid-scroll">
                         <table class="table table-bordered align-top mb-0" id="studentCalendarTable" style="min-height: 480px; table-layout: fixed;">
                             <thead class="text-muted small text-uppercase text-center bg-light border-0">
                                 <tr>
@@ -2618,20 +2618,22 @@
                 </div>
             </div>
 
-            <div class="col-xl-4 col-lg-5 col-12 d-flex flex-column gap-4">
+            <div class="col-xl-4 col-lg-5 col-12 d-flex flex-column gap-3 calendar-aside">
                 <!-- Card Thông báo mới (Real) -->
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h6 class="fw-bold mb-0 text-dark">
-                            Thông báo mới
-                            {% if notifications %}
-                            <span class="badge bg-danger rounded-pill ms-1" style="font-size: 10px;">{{ notifications|length }}</span>
-                            {% endif %}
+                            <button type="button" class="calendar-notifications-toggle" data-bs-toggle="collapse" data-bs-target="#studentCalNotificationsBody" aria-expanded="true" aria-controls="studentCalNotificationsBody">
+                                Thông báo mới
+                                {% if notifications %}<span class="badge bg-danger rounded-pill ms-1">{{ notifications|length }}</span>{% endif %}
+                                <span class="calendar-collapse-chevron" aria-hidden="true">⌄</span>
+                            </button>
                         </h6>
                         <a href="javascript:void(0)" class="small fw-bold text-primary text-decoration-none" onclick="event.preventDefault(); window.showAllNotifications()">Xem tất cả</a>
                     </div>
 
-                    <div class="d-flex flex-column gap-2" id="studentCalNotifsList">
+                    <div id="studentCalNotificationsBody" class="collapse show">
+                    <div class="d-flex flex-column gap-2 calendar-notifications-list" id="studentCalNotifsList">
                         {% if notifications %}
                             {% include 'components/notification_cards.html' %}
                         {% else %}
@@ -2639,6 +2641,7 @@
                                 Chưa có thông báo mới nào
                             </div>
                         {% endif %}
+                    </div>
                     </div>
                 </div>
 
@@ -2660,17 +2663,9 @@
                     </div>
                 </div>
 
-                <!-- Card Hỗ trợ NCKH -->
-                <div class="card border-0 shadow-sm rounded-4 p-4 text-white text-center position-relative overflow-hidden mt-auto"
-                    style="background-color: #1e1b4b;">
-                    <h5 class="fw-bold mb-1">HỖ TRỢ NCKH</h5>
-                    <i class="fa-solid fa-headset fs-1 mb-3 text-white-50"></i>
-                    <p class="small opacity-75 mb-3 px-2" style="font-size: 11px;">"Mọi thắc mắc về quy chế NCKH hoặc cần trợ giúp đặt lịch, sinh viên có thể trao đổi với Giảng viên qua Trao đổi nhóm."</p>
-                    <button class="btn btn-light text-primary fw-bold rounded-pill w-100 shadow-sm" onclick="switchTab('s-chat')">
-                        <i class="fa-regular fa-comments me-1"></i> MỞ CHATGROUPS
-                    </button>
-                    <i class="fa-regular fa-life-ring position-absolute"
-                        style="font-size: 100px; right: -20px; bottom: -20px; opacity: 0.05;"></i>
+                <div class="card border-0 shadow-sm rounded-4 p-3 calendar-help">
+                    <span class="small text-muted">Cần hỗ trợ về lịch hẹn hoặc quy chế NCKH?</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="switchTab('s-chat')">Trao đổi với giảng viên</button>
                 </div>
             </div>
         </div>
@@ -6093,9 +6088,11 @@
     window.showStudentDayEvents = function(day,event) {
         event?.stopPropagation();
         const rows=(window.studentCalEvents || []).filter(item=>item.start?.slice(0,10)===day);
+        let selectedEventId=null;
         Swal.fire({title:'Lịch ngày '+day.split('-').reverse().join('/'),
             html:rows.map(item=>`<button type="button" class="btn btn-light border text-start w-100 mb-2" data-event-id="${uiText(item.id)}">${uiText(item.start.slice(11,16))} · ${uiText(item.title)}</button>`).join(''),
-            didOpen:popup=>popup.querySelectorAll('[data-event-id]').forEach(button=>button.onclick=()=>openStudentEventDetail(button.dataset.eventId)),
+            didOpen:popup=>popup.querySelectorAll('[data-event-id]').forEach(button=>button.onclick=()=>{selectedEventId=button.dataset.eventId;Swal.close();}),
+            didClose:()=>{if(selectedEventId!==null)openStudentEventDetail(selectedEventId);},
             showCloseButton:true,showConfirmButton:false});
     };
     window.handleStudentCalCellClick = function(dateStr, e) {
