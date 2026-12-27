@@ -347,7 +347,7 @@ def dialogs_at_page_level():
     from lxml import html
 
     for uid, path in ((1, '/student/profile'), (10, '/lecturer/dashboard'), (10, '/profile/10')):
-        response = req(client(uid), 'GET', path)
+        response = req(client(uid), 'GET', path, follow_redirects=True)
         expect(response, [200])
         page = html.fromstring(response.data.decode('utf-8'))
         for dialog in ('portfolioEditor', 'portfolioBasic', 'portfolioEvidenceDetail'):
@@ -386,13 +386,15 @@ def lecturer_profile_update_with_avatar():
     assert lecturer_research_interests(user) == ['Học máy', 'Dữ liệu y tế']
     assert saved.json['avatar_url'] == user.avatar_url
     expect(req(lecturer, 'GET', f'/static/{user.avatar_url}'), [200])
-    page = req(lecturer, 'GET', '/lecturer/dashboard')
+    page = req(lecturer, 'GET', '/lecturer/dashboard', follow_redirects=True)
     expect(page, [200])
     assert 'My introduction' in page.text and 'Dữ liệu y tế' in page.text
     expect(req(lecturer, 'PUT', '/api/profile/10', json={'degree': 'TS'}), [403])
     expect(req(client(1), 'PUT', '/api/profile/1', json={'research_interests': ['Test']}), [403])
     expect(req(lecturer, 'PUT', '/api/profile/10', json={'research_interests': ['x' * 121]}), [400])
     expect(req(client(11), 'PUT', '/api/profile/11', json={'research_interests': ['Dữ liệu y tế']}), [200])
+    # Recommendations follow the proposal's direction, not the old mentor's interests.
+    db.session.get(Topic,1).field='Dữ liệu y tế';db.session.commit()
     topic = db.session.get(Topic, 1)
     matches = suggest_mentors(topic, topic.batch.academic_year)
     assert any(choice['id'] == 11 and 'du lieu y te' in choice['matched_keywords'] for choice in matches)

@@ -92,6 +92,45 @@ def match_info(ref_dept, ref_keywords, topic_text, cand_dept, cand_bio):
     return score, same_dept, matched
 
 
+RESEARCH_FIELDS = {
+    'Công nghệ phần mềm': ('software', 'web', 'mobile', 'kiểm thử', 'saas', 'devops'),
+    'Hệ thống thông tin': ('hệ thống thông tin', 'database', 'cơ sở dữ liệu', 'gis', 'mis'),
+    'Mạng máy tính & An toàn thông tin': ('security', 'mạng máy tính', 'network', 'iot', 'nhúng'),
+    'Trí tuệ nhân tạo & Khoa học dữ liệu': ('ai', 'data', 'nlp', 'vision', 'học sâu', 'học máy'),
+    'Khoa học máy tính': ('khoa học máy tính', 'computer science', 'thuật toán', 'tối ưu'),
+    'Đồ họa đa phương tiện': ('đa phương tiện', 'multimedia', 'đồ họa', 'ui/ux', 'game', '3d'),
+}
+
+
+def topic_research_field(topic):
+    """Topic.field is a research direction, never the student's degree/major."""
+    field = (getattr(topic, 'field', '') or '').strip()
+    if normalize(field) not in ('', 'ky thuat & cong nghe', 'ky thuat va cong nghe', 'cong nghe thong tin'):
+        return field
+    # Old registrations put the broad domain in field and mislabeled the chosen
+    # direction in their description. Recover only known direction values.
+    description = plain(getattr(topic, 'description', '') or '')
+    for direction in RESEARCH_FIELDS:
+        if re.search(r'(?:Chuyên ngành|Hướng nghiên cứu)\s*:\s*' + re.escape(direction) + r'(?=\s*(?:Lĩnh vực|\||$))', description, re.I):
+            return direction
+    return ''
+
+
+def research_fit(field, interests):
+    """Match declared research interests; department, degree and name are excluded."""
+    candidate = keywords(', '.join(interests or []))
+    wanted = keywords(field)
+    for direction, aliases in RESEARCH_FIELDS.items():
+        if normalize(direction) == normalize(field):
+            for alias in aliases:
+                wanted.update(keywords(alias))
+    matched = sorted(wanted & candidate)
+    text = normalize(', '.join(interests or []))
+    matched += [word for word in sorted(wanted) if word not in matched and _in_text(word, text)]
+    return {'matches_research': bool(matched), 'matched_keywords': matched,
+            'research_field': field, 'research_interests': interests or []}
+
+
 # Database queries and mentor ranking.
 def _is_lecturer():
     return func.lower(User.role) == 'lecturer'
@@ -151,8 +190,9 @@ def suggest_mentors(topic, academic_year, include_all=False):
     ref_settings = settings.get(ref.id, {}) if ref else {}
     ref_dept_name = get_department(ref, ref_settings) if ref else ''
     ref_dept = normalize(ref_dept_name)
-    ref_kw = keywords(', '.join(lecturer_research_interests(ref, ref_settings))) if ref else set()
-    topic_text = f'{topic.title or ""} {topic.description or ""}'
+    field = topic_research_field(topic)
+    # When no direction was recorded, use the proposal, never the old mentor's bio.
+    field = field or f'{topic.title or ""} {plain(topic.description or "")}'
     loads = mentor_loads(academic_year)
 
     result = []
@@ -163,10 +203,11 @@ def suggest_mentors(topic, academic_year, include_all=False):
         cand_dept_name = get_department(u, user_settings)
         cand_dept = normalize(cand_dept_name)
         interests = lecturer_research_interests(u, user_settings)
-        score, same_dept, matched = match_info(ref_dept, ref_kw, topic_text, cand_dept, ', '.join(interests))
-        # A guessed department alone is not evidence of matching research expertise.
-        explicit_department = bool(user_settings.get('department') or (u.faculty and not is_cntt(u.faculty)))
-        same_specialty = bool(matched) or (same_dept and explicit_department and not ref_kw)
+        fit = research_fit(field, interests)
+        same_dept = bool(ref_dept) and cand_dept == ref_dept
+        matched = fit['matched_keywords']
+        score = len(matched)
+        same_specialty = fit['matches_research']
         if not same_specialty and not include_all:
             continue
         l = _load_of(loads, u.id)
@@ -177,9 +218,10 @@ def suggest_mentors(topic, academic_year, include_all=False):
             'ref_department': ref_dept_name,
             'bio': plain(u.bio), 'same_department': same_dept, 'matched_keywords': matched,
             'research_interests': interests,
+            'research_field': topic_research_field(topic), 'matches_research': same_specialty,
             'same_specialty': same_specialty, 'score': score,
             'current_topics': l['total'], 'approved': l['approved'], 'pending': l['pending'],
             'quota': quota, 'available': l['total'] < quota,
         })
-    result.sort(key=lambda m: (not m['same_specialty'], not m['same_department'], not m['available'], -m['score'], m['current_topics'], m['full_name'] or ''))
+    result.sort(key=lambda m: (not m['matches_research'], not m['available'], -m['score'], m['current_topics'], m['full_name'] or '', m['id']))
     return result

@@ -109,6 +109,24 @@ def get_events():
     return jsonify(result), 200
 
 
+@calendar_bp.route('/topics', methods=['GET'])
+def scheduling_topics():
+    from models import Topic, GroupMember, Batch
+    from security import role
+    from sqlalchemy.orm import joinedload
+    query = Topic.query.join(Batch).options(joinedload(Topic.mentor)).filter(
+        Batch.status == 'active', Topic.status == 'approved', Topic.mentor_id.isnot(None))
+    if role() == 'lecturer':
+        query = query.filter(Topic.mentor_id == session['user_id'])
+    elif role() == 'student':
+        query = query.join(GroupMember, GroupMember.group_id == Topic.group_id).filter(
+            GroupMember.student_id == session['user_id'], GroupMember.status.in_(['accepted','joined']))
+    else:
+        return jsonify(error='Không có quyền tạo lịch cho đề tài.'), 403
+    return jsonify([dict(id=topic.id, label=f'ĐT-{topic.id} · {topic.title} · {topic.mentor.full_name}')
+        for topic in query.order_by(Topic.id.desc()).all()])
+
+
 @calendar_bp.route('/events', methods=['POST'])
 def create_event():
     """

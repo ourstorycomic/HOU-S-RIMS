@@ -21,10 +21,10 @@
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
                                 <h5 class="fw-bold mb-0 text-primary"><i class="fa-regular fa-calendar-check me-2"></i> LỊCH TRÌNH & SỰ KIỆN</h5>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <button class="btn btn-primary fw-bold btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalLecturerCreateMeeting">
-                                        <i class="fa-solid fa-plus me-1"></i> Lên lịch họp với SV
+                                    <button class="btn btn-primary fw-bold btn-sm rounded-pill px-3 shadow-sm" onclick="ResearchSchedule.open()">
+                                        <i class="fa-solid fa-plus me-1"></i> Đặt lịch họp
                                     </button>
-                                    <button class="btn btn-light border text-muted fw-bold btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalCreateEvent">
+                                    <button class="btn btn-light border text-muted fw-bold btn-sm rounded-pill px-3" onclick="ResearchSchedule.open({kind:'reminder'})">
                                         <i class="fa-regular fa-flag me-1"></i> Tạo nhắc hẹn
                                     </button>
                                 </div>
@@ -66,121 +66,8 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="{{ url_for('static', filename='assets/js/research_calendar.js') }}?v=20261226.10"></script>
 <script>
-// ---------- Tiện ích ngày giờ (giờ máy người dùng, không dùng toISOString vì lệch UTC) ----------
-function calPad(n) { return String(n).padStart(2, '0'); }
-function calLocalDate(d) { return d.getFullYear() + '-' + calPad(d.getMonth() + 1) + '-' + calPad(d.getDate()); }
-function calLocalDT(d) { return calLocalDate(d) + 'T' + calPad(d.getHours()) + ':' + calPad(d.getMinutes()); }
-
-// Đổi ô "Hạn chót" từ chỉ-ngày thành ngày + giờ, và không cho chọn thời điểm đã qua
-function calUpgradeDeadlineInput() {
-    var el = document.getElementById('calendarMilestoneDeadline');
-    if (!el) return null;
-    if (el.type === 'date') el.type = 'datetime-local';
-    el.min = calLocalDT(new Date());
-    return el;
-}
-
-// Giá trị giờ mặc định khi nhấp đúp vào một ngày; trả về null nếu ngày/giờ đã qua
-function calDefaultDeadline(dateStr) {
-    var now = new Date();
-    var s = String(dateStr);
-    var day = s.substring(0, 10);
-    if (s.length > 10) {                       // bấm vào ô giờ ở dạng xem Tuần
-        var d = new Date(s);
-        if (!isNaN(d) && d > now) return calLocalDT(d);
-    }
-    var morning = day + 'T08:00';
-    if (new Date(morning) > now) return morning;
-    if (day === calLocalDate(now)) {           // hôm nay mà 8h đã qua -> giờ tròn kế tiếp
-        var n = new Date(now.getTime() + 3600000);
-        n.setMinutes(0, 0, 0);
-        if (calLocalDate(n) === day) return calLocalDT(n);
-    }
-    return null;
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    calUpgradeDeadlineInput();
-    var modalEl = document.getElementById('modalCreateEvent');
-    if (modalEl) modalEl.addEventListener('show.bs.modal', calUpgradeDeadlineInput);
-});
-
 window.currentUserId = {{ current_user.id if current_user else 'null' }};
 
-async function submitLecturerMeeting() {
-    const topicId = document.getElementById('lecturerMeetingTopicId').value;
-    const title = document.getElementById('lecturerMeetingTitle').value.trim();
-    const desc = document.getElementById('lecturerMeetingDesc').value.trim();
-    const date = document.getElementById('lecturerMeetingDate').value;
-    const startTime = document.getElementById('lecturerMeetingStartTime').value;
-    const endTime = document.getElementById('lecturerMeetingEndTime').value;
-
-    if (!topicId || !title || !date || !startTime || !endTime) {
-        return Swal.fire('Thiếu thông tin', 'Vui lòng điền đầy đủ đề tài, tiêu đề, ngày và giờ họp.', 'warning');
-    }
-
-    const startDT = new Date(`${date}T${startTime}`);
-    const endDT = new Date(`${date}T${endTime}`);
-    if (startDT <= new Date()) {
-        return Swal.fire('Thời gian không hợp lệ', 'Thời gian họp phải sau thời điểm hiện tại.', 'warning');
-    }
-    if (endDT <= startDT) {
-        return Swal.fire('Thời gian không hợp lệ', 'Giờ kết thúc phải sau giờ bắt đầu.', 'warning');
-    }
-
-    try {
-        const res = await fetch('/api/calendar/events', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                topic_id: parseInt(topicId),
-                titleText: title,
-                description: desc,
-                start_time: `${date}T${startTime}`,
-                end_time: `${date}T${endTime}`
-            })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Thành công',
-                text: 'Đã gửi lịch hẹn tới sinh viên trong nhóm để xác nhận!'
-            }).then(() => location.reload());
-        } else {
-            Swal.fire('Lỗi', data.error || 'Không thể tạo lịch hẹn', 'error');
-        }
-    } catch(err) {
-        console.error(err);
-        Swal.fire('Lỗi kết nối', err.message, 'error');
-    }
-}
-
-async function submitCalendarMilestone() {
-    const topicId = document.getElementById('calendarMilestoneTopicId').value;
-    const name = document.getElementById('calendarMilestoneName').value.trim();
-    const deadline = document.getElementById('calendarMilestoneDeadline').value; // YYYY-MM-DDTHH:MM
-    if (!topicId || !name || !deadline) return Swal.fire('Lỗi', 'Vui lòng điền đủ thông tin', 'warning');
-    if (deadline.indexOf('T') === -1) return Swal.fire('Thiếu giờ', 'Vui lòng chọn cả ngày và giờ của hạn chót.', 'warning');
-    if (new Date(deadline) <= new Date()) return Swal.fire('Thời gian không hợp lệ', 'Hạn chót phải sau thời điểm hiện tại (tính cả giờ).', 'warning');
-
-    try {
-        const res = await fetch(`/api/topics/${topicId}/milestones`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({name, deadline})
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-            Swal.fire('Thành công', 'Đã thêm cột mốc/nhắc hẹn!', 'success').then(() => location.reload());
-        } else {
-            Swal.fire('Lỗi', data.error || 'Thêm thất bại', 'error');
-        }
-    } catch (e) {
-        console.error(e);
-        Swal.fire('Lỗi kết nối', e.message, 'error');
-    }
-}
 document.addEventListener('DOMContentLoaded', function() {
     var calendarEl = document.getElementById('calendar');
     if (!calendarEl) return;
@@ -197,26 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
             cancel.addEventListener('click', event => { event.stopPropagation(); revokeMeeting(info.event.id, event); });
             content.append(cancel);
         },
-        dateClick: function(info) {
-            if (window.clickTimer) {
-                clearTimeout(window.clickTimer);
-                window.clickTimer = null;
-                // Double click action
-                var dl = calUpgradeDeadlineInput();
-                var preset = calDefaultDeadline(info.dateStr);
-                if (preset === null) {
-                    Swal.fire('Ngày không hợp lệ', 'Không thể tạo nhắc hẹn trong quá khứ (hoặc đã hết ngày hôm nay).', 'warning');
-                    return;
-                }
-                if (dl) dl.value = preset;
-                var myModal = new bootstrap.Modal(document.getElementById('modalCreateEvent'));
-                myModal.show();
-            } else {
-                window.clickTimer = setTimeout(() => {
-                    window.clickTimer = null;
-                }, 300);
-            }
-        },
+        dateClick(info) { ResearchSchedule.open({date:info.dateStr.slice(0,10)}); },
         eventClick: function(arg) {
             var status = arg.event.extendedProps.status;
             var desc = arg.event.extendedProps.description || 'Không có mô tả';

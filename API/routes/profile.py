@@ -57,6 +57,7 @@ def get_profile(user_id):
         'gender': user.gender,
         'role': user.role,
         'student_id': user.student_id,
+        'major': user.major,
         'transcript_verification':status_for(user.id,'transcript'),
         'official_records':official_records(user.id),
         'skills': skills,

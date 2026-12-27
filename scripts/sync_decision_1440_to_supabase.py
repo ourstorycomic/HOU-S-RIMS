@@ -747,7 +747,9 @@ def sync_all():
             else:
                 mentor_user.username = assigned_username
                 mentor_user.full_name = m_name
-                mentor_user.email = m_info["email"]
+                # Imported reference data must not replace an account's contact email.
+                if not (mentor_user.email or '').strip():
+                    mentor_user.email = m_info["email"]
                 mentor_user.role = "lecturer"
                 mentor_user.faculty = "Khoa Công nghệ thông tin"
                 mentor_user.bio = m_info["bio"]
@@ -789,7 +791,8 @@ def sync_all():
                 stu.username = msv_lower
                 stu.student_id = msv_upper
                 stu.full_name = info["name"]
-                stu.email = info["email"]
+                if not (stu.email or '').strip():
+                    stu.email = info["email"]
                 if "phone" in info:
                     stu.phone = info["phone"]
                 stu.role = "student"

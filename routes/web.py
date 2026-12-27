@@ -178,8 +178,7 @@ def student_page(tab_name='explore'):
         ).all() if active_batch_id else []
 
     from sqlalchemy import func
-    from sqlalchemy.orm import selectinload
-    mentors = User.query.options(selectinload(User.topics_mentored).joinedload(Topic.batch)).filter(
+    mentors = User.query.filter(
         func.lower(User.role) == 'lecturer').all()
     from business_rules import mentor_quotas,lecturer_research_interests
     from models import UserSettings
@@ -247,10 +246,11 @@ def mentors_page():
 # Chi tiết giảng viên (Mentor Detail)
 @web_bp.route('/mentor/detail')
 @web_bp.route('/mentor/<int:mentor_id>')
+@web_bp.route('/student/mentors/<int:mentor_id>')
 def mentor_detail_page(mentor_id=None):
     from flask import request
     mentor_id=mentor_id or request.args.get('mentor_id',type=int) or request.args.get('id',type=int)
     if not mentor_id:
         return redirect('/student/mentors')
     user=User.query.filter(User.id==mentor_id,User.role.ilike('lecturer')).first_or_404()
-    return redirect(url_for('view_profile',identifier=user.username))
+    return redirect(url_for('view_profile',identifier=user.id))

@@ -1,0 +1,54 @@
+<div class="modal fade research-schedule-dialog" id="modalScheduleMeeting" tabindex="-1" aria-labelledby="researchScheduleTitle" data-schedule-role="{{ session.get('role') }}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="researchScheduleTitle"><i class="fa-regular fa-calendar-check me-2" aria-hidden="true"></i>Tạo lịch hẹn</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formStudentScheduleMeeting" onsubmit="event.preventDefault(); ResearchSchedule.submit()">
+                    <div class="mb-3">
+                        <label for="scheduleKind" class="form-label">Loại lịch</label>
+                        <select id="scheduleKind" class="form-select" onchange="ResearchSchedule.updateKind()">
+                            <option value="meeting">Cuộc họp</option>
+                            {% if session.get('role') == 'lecturer' %}<option value="reminder">Nhắc hẹn</option>{% endif %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="meetingTopicId" class="form-label">Đề tài <span class="text-danger">*</span></label>
+                        <select id="meetingTopicId" class="form-select" required><option value="">Chọn đề tài</option></select>
+                        <p class="small text-muted mt-2 mb-0" data-schedule-topics-status role="status"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label for="meetingTitle" class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                        <input id="meetingTitle" class="form-control" maxlength="200" placeholder="Nhập tiêu đề lịch hẹn" required>
+                    </div>
+                    <div class="mb-3" data-schedule-description>
+                        <label for="meetingDesc" class="form-label">Nội dung trao đổi</label>
+                        <textarea id="meetingDesc" class="form-control" rows="3" data-rich-text placeholder="Nội dung hoặc câu hỏi cần trao đổi"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="meetingDate" class="form-label">Ngày <span class="text-danger">*</span></label>
+                        <input type="date" id="meetingDate" class="form-control" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label for="meetingStartTime" class="form-label" data-schedule-start-label>Giờ bắt đầu</label>
+                            <input type="time" id="meetingStartTime" class="form-control" value="08:30" required>
+                        </div>
+                        <div class="col-6" data-schedule-end>
+                            <label for="meetingEndTime" class="form-label">Giờ kết thúc</label>
+                            <input type="time" id="meetingEndTime" class="form-control" value="09:30" required>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0" data-schedule-help></p>
+                    <p class="small text-danger mb-0 mt-2" data-schedule-error role="alert"></p>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" form="formStudentScheduleMeeting" id="btnSubmitMeeting" class="btn btn-primary">Gửi lịch hẹn</button>
+            </div>
+        </div>
+    </div>
+</div>

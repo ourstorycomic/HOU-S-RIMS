@@ -298,9 +298,10 @@ async function facultyApprove(topicId) {
                 icon:'question',showCancelButton:true,confirmButtonText:'Phê duyệt',cancelButtonText:'Hủy'});
             if (!confirmation.isConfirmed) return;
         }
-        const resp = await fetch(`/api/topics/${topicId}/faculty-approve`, {
+        const resp = await window.fetchMentorRequest(`/api/topics/${topicId}/faculty-approve`, {
             method: 'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
         });
+        if (!resp) return;
         const data = await resp.json();
         if (resp.ok) {
             await Swal.fire({
@@ -637,78 +638,6 @@ async function saveBatch() {
     }
 }
 
-// ĐẶT LỊCH HẸN
-document.addEventListener('DOMContentLoaded', function () {
-    const btnSubmitMeeting = document.getElementById('btnSubmitMeeting');
-    if (btnSubmitMeeting) {
-        btnSubmitMeeting.addEventListener('click', async function() {
-            const title = document.getElementById('meetingTitle')?.value?.trim();
-            const desc = document.getElementById('meetingDesc')?.value?.trim();
-            const dateVal = document.getElementById('meetingDate')?.value;
-            const startTimeVal = document.getElementById('meetingStartTime')?.value;
-            const endTimeVal = document.getElementById('meetingEndTime')?.value;
-            const topicId = document.getElementById('meetingTopicId')?.value;
-
-            // Hỗ trợ cả form cũ (meetingTime) nếu có
-            let time = document.getElementById('meetingTime')?.value;
-            let startIso = '';
-            let endIso = '';
-
-            if (dateVal && startTimeVal && endTimeVal) {
-                // Validate giờ kết thúc > giờ bắt đầu
-                if (endTimeVal <= startTimeVal) {
-                    return Swal.fire('Lỗi thời gian', 'Giờ kết thúc cuộc họp phải sau giờ bắt đầu!', 'warning');
-                }
-
-                // Validate khung giờ hành chính (07:30 - 17:30)
-                if (startTimeVal < '07:30' || endTimeVal > '17:30') {
-                    return Swal.fire('Ngoài giờ hành chính', 'Lịch hẹn phải nằm trong khung giờ hành chính (từ 07:30 đến 17:30)!', 'warning');
-                }
-
-                startIso = `${dateVal}T${startTimeVal}`;
-                endIso = `${dateVal}T${endTimeVal}`;
-            } else if (time) {
-                startIso = time;
-                endIso = time;
-            } else {
-                return Swal.fire('Thiếu thông tin', 'Vui lòng chọn ngày họp, giờ bắt đầu và giờ kết thúc!', 'warning');
-            }
-
-            if (!title) {
-                return Swal.fire('Thiếu thông tin', 'Vui lòng nhập tiêu đề cuộc họp.', 'warning');
-            }
-
-            try {
-                const resp = await fetch('/api/calendar/events', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        title: title,
-                        description: desc,
-                        start_time: startIso,
-                        end_time: endIso,
-                        topic_id: topicId ? parseInt(topicId) : null
-                    })
-                });
-                const data = await resp.json();
-                if (resp.ok || resp.status === 201) {
-                    bootstrap.Modal.getInstance(document.getElementById('modalScheduleMeeting'))?.hide();
-                    await Swal.fire({
-                        icon: 'success', title: 'Đặt lịch thành công.',
-                        text: 'Lịch họp đã được lưu vào hệ thống.',
-                        timer: 2000, showConfirmButton: false
-                    });
-                    location.reload();
-                } else {
-                    Swal.fire('Lỗi', data.error || 'Đặt lịch thất bại.', 'error');
-                }
-            } catch (e) {
-                Swal.fire('Lỗi kết nối', e.message, 'error');
-            }
-        });
-    }
-});
-
 // NỘP FILE BÁO CÁO
 document.addEventListener('DOMContentLoaded', function () {
     const btnUpload = document.getElementById('btnUploadSubmission');
@@ -886,7 +815,7 @@ async function submitEditTopic() {
     const status = document.getElementById('editTopicStatus').value;
 
     try {
-        const resp = await fetch(`/api/topics/${id}`, {
+        const resp = await window.fetchMentorRequest(`/api/topics/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -896,6 +825,7 @@ async function submitEditTopic() {
                 reason: document.getElementById('editTopicReason').value.trim()
             })
         });
+        if (!resp) return;
         const data = await resp.json();
         if (resp.ok) {
             await Swal.fire({

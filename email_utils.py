@@ -6,6 +6,13 @@ import os
 
 AUTOMATIC_MAIL_VERSION = 1
 
+# Deliberate simulation addresses in this project. Never rewrite them into real
+# university addresses or hand them to SMTP as if delivery were possible.
+SIMULATED_EMAIL_DOMAINS = frozenset(('hou.edu', 'students.hou.edu'))
+
+def simulated_recipient(address):
+    return str(address or '').strip().rsplit('@', 1)[-1].lower() in SIMULATED_EMAIL_DOMAINS
+
 from email.mime.base import MIMEBase
 from email import encoders
 
@@ -80,6 +87,8 @@ def deliver_pending_mail(limit=10, *, automatic_only=False):
 
 
 def send_notification_email(to_email, subject, content, html_content=None, attachment_paths=None):
+    if simulated_recipient(to_email):
+        return False
     from communications import email_document
     html_content=email_document(subject,content,html_content,attachment_paths)
     # Cấu hình email tại đây hoặc qua biến môi trường
@@ -119,6 +128,10 @@ def send_notification_email(to_email, subject, content, html_content=None, attac
         msg['To'] = to_email
         msg['Reply-To'] = SENDER_EMAIL
         msg['Subject'] = Header(subject, 'utf-8')
+        from email.utils import formatdate, make_msgid
+        msg['Date'] = formatdate(usegmt=True)
+        msg['Message-ID'] = make_msgid(domain=SENDER_EMAIL.rsplit('@', 1)[-1])
+        msg['Auto-Submitted'] = 'auto-generated'
             
         # Attach files if provided
         for attachment_path in files:
@@ -166,10 +179,13 @@ def enqueue_mail(to_email, subject, content, html_content=None, attachment_paths
             'automatic_delivery':AUTOMATIC_MAIL_VERSION}
         if category:
             payload.update(category=category, reference=reference or {})
+        simulated = simulated_recipient(to_email)
+        if simulated:
+            payload['suppressed_reason'] = 'simulation_address'
         db.session.add(OutgoingEmail(recipient=to_email,subject=subject[:255],payload_json=json.dumps(
-            payload,ensure_ascii=False)))
+            payload,ensure_ascii=False),status='cancelled' if simulated else 'pending'))
         from flask import has_request_context,g
-        if has_request_context():g.mail_delivery_pending=True
+        if has_request_context() and not simulated:g.mail_delivery_pending=True
 
 def install_mail_outbox(app):
     @app.after_request
@@ -182,7 +198,7 @@ def install_mail_outbox(app):
             db.session.rollback()
             for payload in pending:enqueue_mail(*payload)
             db.session.commit()
-        if response.status_code<400 and (pending or direct):request_mail_delivery()
+        if response.status_code<400 and (direct or any(not simulated_recipient(payload[0]) for payload in pending)):request_mail_delivery()
         return response
 
 def drain_outbox(limit=50, *, category=None,automatic_only=False):
@@ -201,6 +217,8 @@ def drain_outbox(limit=50, *, category=None,automatic_only=False):
     for _ in range(limit):
         row=scoped().filter(OutgoingEmail.status=='pending',OutgoingEmail.available_at<=datetime.utcnow()).order_by(OutgoingEmail.id).with_for_update(skip_locked=True).first()
         if not row:break
+        if simulated_recipient(row.recipient):
+            row.status='cancelled';row.updated_at=datetime.utcnow();db.session.commit();continue
         row.status='processing';row.attempts+=1;row.updated_at=datetime.utcnow();db.session.commit()
         payload=json.loads(row.payload_json)
         payload.pop('category',None);payload.pop('reference',None);payload.pop('automatic_delivery',None)

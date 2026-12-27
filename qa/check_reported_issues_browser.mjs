@@ -41,7 +41,7 @@ class CDP {
         this.label=route;
         const canonical={'/student/dashboard':'/student','/student/explore':'/student','/student/result':'/student/register'};
         const expected=route.startsWith('/chat?')?'/student/chat':canonical[route] || route.split('?')[0];
-        await this.until(`document.readyState==='complete' && location.pathname===${JSON.stringify(expected)}`,25000);
+        await this.until(`document.readyState==='complete' && (location.pathname===${JSON.stringify(expected)} || (${JSON.stringify(route)}==='/lecturer/dashboard' && location.pathname.startsWith('/profile/')))`,25000);
     }
     async click(selector){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing control: '+${JSON.stringify(selector)});element.click();})()`);}
     async fill(selector,value){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing input');element.value=${JSON.stringify(value)};element.dispatchEvent(new Event('input',{bubbles:true}));element.dispatchEvent(new Event('change',{bubbles:true}));})()`);}
@@ -88,16 +88,14 @@ async function closeModal(page,id){await page.click('#'+id+' [data-bs-dismiss=mo
 try {
     const student=await newPage(5),owner=await newPage(1),faculty=await newPage(20),lecturer=await newPage(11);
     await student.navigate('/student/mentors');
-    await test('distinct lecturer cards load the selected identity with real projects',async()=>{
-        await student.click('[onclick*="showStudentMentorDetail(10)"]');
-        assert.equal(await student.evaluate("document.getElementById('detailMentorName').textContent"),'TS. Trương Tiến Tùng');
-        assert.equal(await student.evaluate("document.getElementById('detailMentorProjectsContainer').children.length"),1);
-        await student.click('#btnBackToMentorList');
-        await student.click('[onclick*="showStudentMentorDetail(11)"]');
-        assert.equal(await student.evaluate("document.getElementById('detailMentorName').textContent"),'ThS. Lê Thị Thanh Thủy');
-        assert.equal(await student.evaluate("document.getElementById('detailMentorProjectsCount').textContent"),'0 đề tài đã duyệt');
-        assert.ok(await student.evaluate("document.getElementById('detailMentorProjectsContainer').textContent.includes('Chưa có đề tài')"));
-        await student.screenshot('mentor-detail-correct-empty');await student.click('#btnBackToMentorList');
+    await test('distinct lecturer cards open the canonical portfolio with real participation',async()=>{
+        await student.click('[data-mentor-profile="10"]');await student.until(`location.pathname==='/profile/10' && document.readyState==='complete'`);
+        assert.equal(await student.evaluate(`document.querySelector('[data-profile-owner] h2').textContent`),'TS. Trương Tiến Tùng');
+        assert.equal(await student.evaluate(`document.querySelectorAll('[data-mentor-project]').length`),1);
+        await student.navigate('/student/mentors');await student.click('[data-mentor-profile="11"]');await student.until(`location.pathname==='/profile/11' && document.readyState==='complete'`);
+        assert.equal(await student.evaluate(`document.querySelector('[data-profile-owner] h2').textContent`),'ThS. Lê Thị Thanh Thủy');
+        assert.ok(await student.evaluate(`document.querySelector('[data-mentor-projects]').textContent.includes('Thành viên hội đồng')`));
+        await student.navigate('/student/mentors');
     });
     await test('mentor search accepts names without accents',async()=>{
         await student.fill('#studentMentorSearch','Truong Tien Tung');
@@ -136,10 +134,8 @@ try {
         assert.ok(await faculty.evaluate(`document.getElementById('studentImportPreview').textContent.includes('Tải thông tin đăng nhập')`));
         await closeModal(faculty,'importStudentsModal');
     });
-    await test('full lecturer portfolio retains selected teacher and sidebar context',async()=>{
-        await student.navigate('/student/mentors');await student.click('[onclick*="showStudentMentorDetail(11)"]');
-        assert.equal(await student.evaluate(`document.getElementById('detailMentorProfileLink').getAttribute('href')`),'/profile/11');
-        await student.navigate('/profile/11');
+    await test('full lecturer portfolio is the sole selected teacher route',async()=>{
+        await student.navigate('/student/mentors');await student.click('[data-mentor-profile="11"]');await student.until(`location.pathname==='/profile/11' && document.readyState==='complete'`);
         assert.equal(await student.evaluate(`document.querySelector('[data-profile-owner] h2').textContent`),'ThS. Lê Thị Thanh Thủy');
         assert.ok(await student.evaluate(`document.querySelector('.sidebar [data-tab="s-profile"]').classList.contains('active-student') && !document.querySelector('.sidebar [data-tab="s-explore"]').classList.contains('active-student')`));
     });

@@ -20,9 +20,11 @@ def reselect_rejected_mentor():
 
 def different_mentor_still_requires_relevant_expertise():
     db.session.get(User,13).bio='Ngôn ngữ học, Văn học';db.session.commit()
-    response=req(client(3),'POST','/api/topics/2/change-mentor',json={'mentor_id':13});expect(response,[400])
-    assert 'chưa phù hợp' in response.json['error']
+    response=req(client(3),'POST','/api/topics/2/change-mentor',json={'mentor_id':13});expect(response,[409])
+    assert response.json['code']=='MENTOR_RESEARCH_MISMATCH'
     assert db.session.get(Topic,2).mentor_id==11
+    response=req(client(3),'POST','/api/topics/2/change-mentor',json={'mentor_id':13,'confirm_research_mismatch':True});expect(response,[200])
+    assert db.session.get(Topic,2).mentor_id==13
 
 
 def suggestions_keep_matching_first():

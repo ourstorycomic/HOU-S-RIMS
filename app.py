@@ -113,7 +113,10 @@ from werkzeug.exceptions import HTTPException
 def http_error(error):
     from flask import request, jsonify
     if request.path.startswith('/api/'):
-        return jsonify(error=error.description), error.code
+        db.session.rollback()
+        payload = {'error': error.description}
+        if getattr(error, 'api_code', None): payload['code'] = error.api_code
+        return jsonify(payload), error.code
     return error
 
 @app.errorhandler(ValueError)
@@ -167,6 +170,7 @@ def view_profile(identifier):
         'current_user': current_user,
         'current_time': current_time,
         'active_batch': active_batch,
+        'notifications': Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(), Notification.created_at.desc()).all(),
     }
     
     if role == 'student':
@@ -185,7 +189,13 @@ def view_profile(identifier):
     conditions = [(User.student_id == identifier), (User.username == identifier)]
     if identifier.isdigit():
         conditions.append(User.id == int(identifier))
-    user = User.query.filter(or_(*conditions)).first_or_404()
+    user = db.session.get(User, int(identifier)) if identifier.isdigit() else None
+    user = user or User.query.filter(or_(*conditions)).first_or_404()
+    if str(identifier) != str(user.id):
+        return redirect(url_for('view_profile', identifier=user.id))
+    if (user.role or '').lower() == 'lecturer':
+        from mentor_profile import portfolio_context
+        context.update(portfolio_context(user))
     
     # Get portfolio data if student
     skills = Skill.query.filter_by(student_id=user.id).all()

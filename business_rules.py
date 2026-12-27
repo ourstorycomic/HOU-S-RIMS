@@ -101,7 +101,7 @@ def mentor_count(mentor_id, batch_id, exclude_topic=None):
         query = query.filter(Topic.id != exclude_topic)
     return query.count()
 
-def validate_mentor(mentor_id, batch_id, exclude_topic=None, topic=None):
+def validate_mentor(mentor_id, batch_id, exclude_topic=None, topic=None, confirm_research_mismatch=False):
     mentor = db.session.get(User, int(mentor_id))
     if not mentor or (mentor.role or '').lower() != 'lecturer':
         raise ValueError('Giảng viên hướng dẫn không hợp lệ.')
@@ -109,11 +109,14 @@ def validate_mentor(mentor_id, batch_id, exclude_topic=None, topic=None):
     User.query.filter_by(id=mentor.id).with_for_update().first()
     if mentor_count(mentor.id, batch_id, exclude_topic) >= mentor_quota(mentor):
         raise ValueError('Giảng viên đã đủ chỉ tiêu hướng dẫn. Vui lòng chọn giảng viên khác.')
-    if topic and mentor.id != topic.mentor_id:
-        from mentor_suggest import suggest_mentors
-        choices = suggest_mentors(topic, topic.batch.academic_year, include_all=False)
-        if not any(c['id'] == mentor.id for c in choices):
-            raise ValueError('Hướng nghiên cứu của giảng viên chưa phù hợp với đề tài.')
+    if topic and mentor.id != getattr(topic, 'mentor_id', None):
+        from mentor_suggest import topic_research_field, research_fit
+        field = topic_research_field(topic)
+        if field and not research_fit(field, lecturer_research_interests(mentor))['matches_research'] and confirm_research_mismatch is not True:
+            from werkzeug.exceptions import Conflict
+            warning = Conflict(description='Hướng nghiên cứu của giảng viên khác với hướng nghiên cứu của đề tài. Bạn vẫn có thể tiếp tục sau khi xác nhận.')
+            warning.api_code = 'MENTOR_RESEARCH_MISMATCH'
+            raise warning
     return mentor
 
 def validate_members(ids, batch_id, group_id=None):
@@ -189,10 +192,10 @@ def synchronize_pending_group(group, *, notify=False):
     return topic
 
 
-def select_pending_mentor(group,mentor_id):
+def select_pending_mentor(group,mentor_id,confirm_research_mismatch=False):
     from models import TopicRegistration
     topic=require_roster_editable(group)
-    mentor=validate_mentor(mentor_id,group.batch_id,topic.id if topic else None,topic)
+    mentor=validate_mentor(mentor_id,group.batch_id,topic.id if topic else None,topic,confirm_research_mismatch)
     group.mentor_id=mentor.id
     group.status='pending_mentor'
     if topic:

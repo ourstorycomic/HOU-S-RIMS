@@ -78,7 +78,7 @@ def run_extended():
         case('assignment:faculty list',lambda:expect(req(client(20),'GET','/api/assignment/requests'),[200]))
         def mentor_change_while_invited():
             t=db.session.get(Topic,2);t.status='waiting_for_members';db.session.commit()
-            expect(req(client(3),'POST','/api/topics/2/change-mentor',json={'mentor_id':10}),[200]);assert db.session.get(Topic,2).status=='waiting_for_members','Mentor change skips still-pending student invitation'
+            expect(req(client(3),'POST','/api/topics/2/change-mentor',json={'mentor_id':10,'confirm_research_mismatch':True}),[200]);assert db.session.get(Topic,2).status=='waiting_for_members','Mentor change skips still-pending student invitation'
         case('assignment:student mentor change preserves pending invitations',mentor_change_while_invited)
         def no_capacity():
             for k in range(5):db.session.add(Topic(title=f'QA quota {k}',mentor_id=10,batch_id=1,status='approved'))

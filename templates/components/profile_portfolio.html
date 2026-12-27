@@ -17,6 +17,10 @@
         <div class="portfolio-header-actions profile-no-print">
             {% if owns_profile %}<button type="button" class="btn btn-primary" data-profile-basic>Chỉnh sửa hồ sơ</button>{% endif %}
             {% if not owns_profile %}<a class="btn btn-primary" href="/chat?target_id={{ profile_user.id }}">Nhắn tin riêng</a>{% endif %}
+            {% if mentor_portfolio is defined and mentor_portfolio.can_select %}
+                {% if mentor_portfolio.load.total < mentor_portfolio.quota %}<a class="btn btn-outline-primary" href="/student/register?mentor_id={{ profile_user.id }}{% if mentor_portfolio.change_topic %}&change_topic_id={{ mentor_portfolio.change_topic }}{% endif %}" data-select-profile-mentor>Chọn giảng viên</a>
+                {% else %}<button type="button" class="btn btn-outline-secondary" disabled>Đã đủ chỉ tiêu</button>{% endif %}
+            {% endif %}
             <button type="button" class="btn btn-outline-secondary" data-profile-print>In / Lưu Portfolio PDF</button>
         </div>
     </header>
@@ -42,6 +46,7 @@
         {% endif %}
     </section>
 
+    {% if mentor_portfolio is defined %}{% include 'components/mentor_projects.html' %}{% endif %}
     <div class="portfolio-evidence-heading">
         <h2>Thành tích và minh chứng</h2>
     </div>

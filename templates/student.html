@@ -644,7 +644,7 @@
                                         </div>
                                         <div>
                                             <div class="d-flex align-items-center gap-2 mb-1">
-                                                <h5 class="fw-bold mb-0 text-dark">{{ m.full_name }}</h5>
+                                                <h5 class="fw-bold mb-0"><a class="text-dark text-decoration-none" href="{{ url_for('view_profile',identifier=m.id) }}">{{ m.full_name }}</a></h5>
 
                                             </div>
                                             {% if m.email %}
@@ -681,21 +681,7 @@
                                     Tải trọng: <strong class="{% if is_full %}text-secondary{% else %}text-dark{% endif %} fw-bold">{{ count }}/{{ m.current_quota }} nhóm</strong>
                                 </div>
                                 <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 fw-medium px-3"
-                                        onclick="window.lastMentorDetailSource=null; showStudentMentorDetail({{ m.id }})">
-                                        Chi tiết
-                                    </button>
-                                    {% if is_full %}
-                                    <button type="button" class="btn btn-light text-muted btn-sm rounded-3 fw-medium px-3 border-0" disabled>
-                                        Đã chốt sổ
-                                    </button>
-                                    {% else %}
-                                    <button type="button" class="btn btn-primary btn-sm rounded-3 fw-medium px-3"
-                                        style="background-color: #2563eb; border-color: #2563eb;"
-                                        onclick="applyForMentor({{ (m.full_name)|tojson|forceescape }}, {{ ((m.directory_research_interests | first) or 'Chưa cập nhật hướng nghiên cứu')|tojson|forceescape }})">
-                                        Chọn Mentor
-                                    </button>
-                                    {% endif %}
+                                    <a class="btn btn-outline-secondary btn-sm rounded-3" href="{{ url_for('view_profile',identifier=m.id) }}" data-mentor-profile="{{ m.id }}">Xem hồ sơ</a>
                                 </div>
                             </div>
                         </div>
@@ -716,109 +702,6 @@
             </div>
         </div>
 
-        <!-- 2. SUBVIEW: CHI TIẾT MENTOR (IN-PAGE SPA) -->
-        <div id="s-mentors-detail" class="d-none">
-            <!-- Back Button -->
-            <div class="mb-3 d-flex gap-2">
-                <button type="button" id="btnBackToMentorList"
-                    class="btn btn-white bg-white border rounded-3 btn-sm fw-bold shadow-xs px-3 py-2 text-dark"
-                    onclick="hideStudentMentorDetail()">
-                    <i class="fa-solid fa-arrow-left me-2"></i> Quay lại danh sách
-                </button>
-                <button type="button" id="btnBackToRegisterFromMentorDetail"
-                    class="btn btn-white bg-white border rounded-3 btn-sm fw-bold shadow-xs px-3 py-2 text-dark d-none"
-                    onclick="backToRegisterView()">
-                    <i class="fa-solid fa-arrow-left me-2 text-primary"></i> Quay lại Đăng ký Đề tài
-                </button>
-            </div>
-
-            <!-- Profile Banner -->
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-                <div class="p-4 p-md-5 text-white"
-                    style="background: linear-gradient(135deg, #3b5ee6 0%, #60a5fa 100%);">
-                    <div
-                        class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4">
-                        <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-4">
-                            <div id="detailMentorAvatar"
-                                class="rounded-circle bg-white text-primary fw-bold d-flex align-items-center justify-content-center shadow-lg"
-                                style="width: 80px; height: 80px; font-size: 28px; border: 4px solid rgba(255,255,255,0.4);">—</div>
-                            <div>
-                                <h3 id="detailMentorName" class="fw-bold mb-1 text-white">Giảng viên</h3>
-                                <div class="d-flex align-items-center gap-2 mb-2 text-white-50 small">
-
-                                    <span id="detailMentorDept">Khoa Công nghệ Thông tin</span>
-                                </div>
-                                <div>
-                                    <span id="detailMentorTag" class="badge rounded-pill px-3 py-1 fw-bold small"
-                                        style="background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.3);">
-                                        <i class="fa-solid fa-brain me-1"></i> Trí tuệ nhân tạo (AI)
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-3 rounded-4 shadow-sm"
-                            style="background: rgba(255,255,255,0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); min-width: 200px;">
-                            <div class="small text-white-50">Tải trọng hiện tại:</div>
-                            <div id="detailMentorLoad" class="h5 fw-bold text-white mb-2">Chưa tải thông tin</div>
-                            <div class="pt-2 border-top border-white-50 d-flex align-items-center gap-2">
-                                <span class="p-1 bg-success rounded-circle"></span>
-                                <span id="detailMentorStatus" class="fw-bold small text-white">Đang nhận thêm</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Body Grid -->
-                <div class="card-body p-4 p-md-5 bg-white">
-                    <div class="row g-5">
-                        <!-- Left Column: Bio & Action -->
-                        <div class="col-lg-4 col-12 border-end-lg">
-                            <h6 class="fw-bold text-dark pb-2 border-bottom mb-3">
-                                Giới thiệu
-                            </h6>
-                            <p id="detailMentorBio" class="text-muted small mb-4"
-                                style="line-height: 1.7; text-align: justify;">Chưa cập nhật giới thiệu chuyên môn.</p>
-
-                            <div class="p-3 bg-light rounded-4 border border-light-subtle">
-                                <div class="small text-muted fw-bold mb-2">
-                                    Liên hệ & Đăng ký
-                                </div>
-                                <a id="detailMentorProfileLink" class="btn btn-outline-secondary w-100 mb-2" href="/student/mentors">Xem hồ sơ đầy đủ</a>
-                                <button type="button"
-                                    class="btn btn-white bg-white border w-100 fw-bold py-2 text-dark shadow-xs mb-2"
-                                    onclick="chatWithCurrentMentor()">
-                                    <i class="fa-regular fa-comment-dots text-primary me-2"></i> Nhắn tin trao đổi
-                                </button>
-                                <button type="button" id="btnDetailSelectMentor"
-                                    class="btn btn-primary w-100 fw-bold py-2 shadow-xs text-white btn-select-mentor {% if my_topics %}d-none{% endif %}"
-                                    style="background-color: #3b5ee6; border-color: #3b5ee6;"
-                                    onclick="applyForMentor(document.getElementById('detailMentorName').textContent, document.getElementById('detailMentorDept').textContent)">
-                                    Chọn làm Giảng viên Hướng dẫn
-                                </button>
-                                <div id="detailRegisteredTopicNote"
-                                    class="alert alert-light border small text-muted mb-0 py-2 px-3 rounded-3 text-center {% if not my_topics %}d-none{% endif %}">
-                                    <i class="fa-solid fa-circle-check text-success me-1"></i> Đã đăng ký đề tài NCKH
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Portfolio -->
-                        <div class="col-lg-8 col-12">
-                            <div class="d-flex justify-content-between align-items-center pb-2 border-bottom mb-4">
-                                <h6 class="fw-bold text-dark mb-0">
-                                    Danh mục đề tài hướng dẫn
-                                </h6>
-                                <span id="detailMentorProjectsCount" class="badge bg-light text-muted fw-bold">0 đề tài đã duyệt</span>
-                            </div>
-
-                            <div id="detailMentorProjectsContainer" class="d-flex flex-column gap-3">
-                                <!-- Rendered dynamically by showStudentMentorDetail -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- VIEW: TÌM KIẾM THÀNH VIÊN (DANH SÁCH SINH VIÊN GHÉP NHÓM) -->
@@ -1245,7 +1128,7 @@
                                 <span class="input-group-text bg-light text-primary border-end-0">
                                     <i class="fa-solid fa-laptop-code"></i>
                                 </span>
-                                <select id="registerMajorSelect" class="form-select bg-light py-2.5 border-start-0"
+                                <select id="registerMajorSelect" name="research_field" data-field-kind="research" class="form-select bg-light py-2.5 border-start-0"
                                     onchange="onRegisterMajorChange(this.value)">
                                     <option value="">-- Chọn hướng nghiên cứu (Khoa CNTT) --</option>
                                     <option value="Công nghệ phần mềm" selected>Công nghệ phần mềm</option>
@@ -2540,88 +2423,6 @@
 
 {% block modals %}
 {% with profile_user=current_user %}{% include 'components/profile_dialogs.html' %}{% endwith %}
-<!-- MODAL ĐẶT LỊCH HỌP VỚI GIẢNG VIÊN HƯỚNG DẪN -->
-<div class="modal fade" id="modalScheduleMeeting" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header bg-primary text-white p-4">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-circle bg-white bg-opacity-25 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                        <i class="fa-regular fa-calendar-check fs-5"></i>
-                    </div>
-                    <h5 class="modal-title fw-bold mb-0">Đặt lịch họp với Giảng viên</h5>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <form id="formStudentScheduleMeeting" onsubmit="event.preventDefault(); submitStudentMeetingRequest(event);">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase">Đề tài & Giảng viên hướng dẫn <span class="text-danger">*</span></label>
-                        {% if my_topics %}
-                            <select id="meetingTopicId" class="form-select rounded-3 py-2">
-                                {% for topic in my_topics %}
-                                <option value="{{ topic.id }}">
-                                    DT-00{{ topic.id }} - {{ topic.title }} (GVHD: {{ topic.mentor.full_name if topic.mentor else 'Chưa phân công' }})
-                                </option>
-                                {% endfor %}
-                            </select>
-                        {% else %}
-                            <div class="alert alert-warning small rounded-3 p-3 mb-2">
-                                <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                                Bạn chưa có đề tài NCKH đã phân công GVHD. Yêu cầu đặt lịch sẽ gửi theo thông tin tài khoản của bạn.
-                            </div>
-                            <input type="hidden" id="meetingTopicId" value="">
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase">Tiêu đề cuộc họp <span class="text-danger">*</span></label>
-                        <input type="text" id="meetingTitle" class="form-control rounded-3 py-2"
-                            placeholder="Ví dụ: Báo cáo tiến độ Chương 1, Thảo luận phương pháp nghiên cứu..." required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase">Nội dung trao đổi / Câu hỏi dự kiến</label>
-                        <textarea id="meetingDesc" class="form-control rounded-3" rows="3"
-                            placeholder="Mô tả tóm tắt nội dung nhóm muốn báo cáo hoặc những câu hỏi cần GVHD giải đáp..." data-rich-text></textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase">
-                            <i class="fa-solid fa-calendar-day text-primary me-1"></i> Ngày họp dự kiến <span class="text-danger">*</span>
-                        </label>
-                        <input type="date" id="meetingDate" class="form-control rounded-3 py-2" required>
-                    </div>
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Giờ bắt đầu <span class="text-danger">*</span></label>
-                            <input type="time" id="meetingStartTime" class="form-control rounded-3 py-2" value="08:30" min="07:30" max="17:30" required>
-                            <small class="text-muted" style="font-size: 11px;"><i class="fa-regular fa-clock me-1"></i>Từ 07:30 (Giờ HC)</small>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Giờ kết thúc <span class="text-danger">*</span></label>
-                            <input type="time" id="meetingEndTime" class="form-control rounded-3 py-2" value="09:30" min="07:30" max="17:30" required>
-                            <small class="text-muted" style="font-size: 11px;"><i class="fa-regular fa-clock me-1"></i>Đến 17:30 (Giờ HC)</small>
-                        </div>
-                    </div>
-
-                    <div class="p-3 bg-light rounded-3 small text-muted border border-dashed mb-1">
-                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
-                        Lịch hẹn sau khi gửi sẽ ở trạng thái <strong>Chờ phê duyệt</strong>. Giảng viên hướng dẫn sẽ nhận được thông báo để xác nhận hoặc từ chối.
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer border-0 px-4 pb-4 pt-0">
-                <button type="button" class="btn btn-light fw-bold rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" form="formStudentScheduleMeeting" id="btnSubmitMeeting" class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm">
-                    <i class="fa-solid fa-paper-plane me-1"></i> Gửi yêu cầu đặt lịch
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- MODAL XEM CHI TIẾT SỰ KIỆN / LỊCH HỌP -->
 <div class="modal fade" id="modalStudentEventDetail" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -2737,13 +2538,17 @@
                 </div>
             </div>
 
+            <label class="d-flex align-items-center gap-2 px-3 py-2 small border-bottom">
+                <input type="checkbox" class="form-check-input m-0" id="regShowAllMentors" onchange="filterMentorsInPickerModal()">
+                Hiện cả giảng viên khác hướng nghiên cứu
+            </label>
             <!-- Modal Body: Danh sách giảng viên -->
             <div class="modal-body p-4 bg-light">
                 <div class="row g-3" id="modalMentorCardsContainer">
                     {% for m in mentors %}
                     {% set bio_parts = (m.bio | striptags).split(',') if (m.bio | striptags) else ['Công nghệ thông tin'] %}
                     {% set bio_tag = bio_parts[0].strip() %}
-                    <div class="col-lg-6 col-12 mentor-picker-card" data-name="{{ (m.full_name or '') | lower }}"
+                    <div class="col-lg-6 col-12 mentor-picker-card" data-mentor-id="{{ m.id }}" data-name="{{ (m.full_name or '') | lower }}"
                         data-field="{{ bio_tag | lower }}"
                         data-faculty="{{ (m.faculty or 'Khoa CNTT') | lower }}"
                         data-email="{{ (m.email or '') | lower }}" data-bio="{{ ((m.bio | striptags) or '') | lower }}">
@@ -2815,53 +2620,6 @@
     </div>
 </div>
 
-<!-- MODAL XEM CHI TIẾT GIẢNG VIÊN (MENTOR DETAIL POPUP) -->
-<div class="modal fade" id="modalMentorDetailInfo" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header border-0 bg-primary text-white p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center fw-bold fs-4 shadow-sm"
-                        id="mentorDetailAvatar" style="width: 54px; height: 54px; min-width: 54px;">
-                        GV
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold text-white mb-0" id="mentorDetailName">Thông tin Giảng viên</h5>
-                        <div class="opacity-75 small" id="mentorDetailFaculty">Khoa Công nghệ Thông tin</div>
-                    </div>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div class="mb-3">
-                    <label class="small fw-bold text-muted text-uppercase mb-1">Email liên hệ</label>
-                    <div class="p-2.5 bg-light rounded-3 text-dark fw-semibold small" id="mentorDetailEmail">
-                        <i class="fa-regular fa-envelope text-primary me-2"></i> mentor@hou.edu.vn
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label class="small fw-bold text-muted text-uppercase mb-1">Hướng nghiên cứu & Giới thiệu</label>
-                    <div class="p-3 bg-light rounded-3 text-secondary small" id="mentorDetailBio"
-                        style="line-height: 1.6; min-height: 80px;">
-                        Chưa có thông tin giới thiệu.
-                    </div>
-                </div>
-                <div class="p-3 bg-primary-subtle rounded-3 text-primary small d-flex align-items-center gap-2">
-                    <i class="fa-solid fa-circle-check fs-5"></i>
-                    <span>Giảng viên trực thuộc Hội đồng Khoa, sẵn sàng nhận hướng dẫn đề tài NCKH sinh viên.</span>
-                </div>
-            </div>
-            <div class="modal-footer border-0 p-3 bg-light d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
-                    data-bs-dismiss="modal">Đóng</button>
-                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" id="btnSelectFromDetailModal"
-                    style="background-color: #0284c7;">
-                    <i class="fa-solid fa-check me-1"></i> Chọn Giảng viên này
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
 <div class="modal fade" id="modalConfirmRegister" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4">
@@ -3036,9 +2794,9 @@
     const registrationDraftKey=()=>window.currentRegistrationContext?.batch_id?LEGACY_DRAFT_KEY+'_batch_'+window.currentRegistrationContext.batch_id:null;
     let _draftDebounceTimer = null;
 
-    window.saveRegistrationDraft = function () {
+    window.saveRegistrationDraft = function (immediate = false) {
         clearTimeout(_draftDebounceTimer);
-        _draftDebounceTimer = setTimeout(() => {
+        const persist = () => {
             try {
                 if(!window.currentRegistrationContext?.batch_id || window.currentRegistrationContext.error)return;
                 const formContainer = document.getElementById('registerTopicFormContainer');
@@ -3054,7 +2812,7 @@
                     batchId: window.currentRegistrationContext.batch_id,groupId:window.currentGroupId || 0,
                     nameVi: vi,
                     nameEn: en,
-                    major: major,
+                    researchField: major,
                     descHtml: descEditor,
                     descText: desc,
                     mentor: window.regSelectedMentor,
@@ -3073,7 +2831,8 @@
             } catch (e) {
                 console.warn('Lỗi lưu nháp đăng ký:', e);
             }
-        }, 300);
+        };
+        if (immediate) persist(); else _draftDebounceTimer = setTimeout(persist, 300);
     };
 
     window.restoreRegistrationDraft = function () {
@@ -3099,10 +2858,10 @@
 
             // 3. Phục hồi Chuyên ngành
             const major = document.getElementById('registerMajorSelect');
-            if (major && draft.major) {
-                major.value = draft.major;
+            if (major && (draft.researchField || draft.major)) {
+                major.value = (draft.researchField || draft.major);
                 if (typeof window.onRegisterMajorChange === 'function') {
-                    window.onRegisterMajorChange(draft.major);
+                    window.onRegisterMajorChange((draft.researchField || draft.major));
                 }
             }
 
@@ -3208,17 +2967,7 @@
             bio: {{ ((m.bio | striptags) or '') | tojson }},
             research_interests: {{ m.directory_research_interests | tojson }},
             current_load: {{ m.current_load }},
-            current_quota: {{ m.current_quota }},
-            topics: [
-                {% for t in m.topics_mentored if t.status == 'approved' and t.batch and t.batch.status != 'hidden' %}
-                {
-                    title: {{ t.title | tojson }},
-                    desc: {{ (t.description or 'Đề tài nghiên cứu khoa học sinh viên theo QĐ 1440/QĐ-ĐHM.') | tojson }},
-                    field: {{ (t.field or 'Công nghệ thông tin') | tojson }}
-                    ,academic_year: {{ (t.batch.academic_year if t.batch else '')|tojson }}
-                }{% if not loop.last %},{% endif %}
-                {% endfor %}
-            ]
+            current_quota: {{ m.current_quota }}
         }{% if not loop.last %},{% endif %}
         {% endfor %}
         {% endif %}
@@ -3335,161 +3084,6 @@
         }
     });
 
-    // CHUYÊN NGÀNH <-> GIẢNG VIÊN TIÊU BIỂU (2 CHIỀU)
-    window.MAJOR_MENTOR_CRITERIA = {
-        'Công nghệ phần mềm': {
-            keywords: ['phần mềm', 'software', 'di động', 'mobile', 'flutter', 'react', 'web', 'app', 'devops', 'cloud', 'vi dịch vụ', 'microservices', 'kiểm thử'],
-            priorityMentors: []
-        },
-        'Hệ thống thông tin': {
-            keywords: ['hệ thống thông tin', 'gis', 'mis', 'cơ sở dữ liệu', 'database', 'chuyển đổi số', 'phân tán', 'quy hoạch', 'quản lý', 'web gis'],
-            priorityMentors: []
-        },
-        'Mạng máy tính & An toàn thông tin': {
-            keywords: ['an toàn', 'an ninh', 'mạng', 'bảo mật', 'blockchain', 'mật mã', 'cyber', 'iot', 'nhúng', 'smart contract', 'ddos', 'lorawan', 'vi điều khiển', 'hạ tầng'],
-            priorityMentors: []
-        },
-        'Trí tuệ nhân tạo & Khoa học dữ liệu': {
-            keywords: ['trí tuệ nhân tạo', 'ai', 'dữ liệu', 'data', 'machine learning', 'deep learning', 'học sâu', 'thị giác', 'computer vision', 'transformer', 'llm', 'rag', 'phobert', 'nlp', 'big data'],
-            priorityMentors: []
-        },
-        'Khoa học máy tính': {
-            keywords: ['khoa học máy tính', 'thuật toán', 'tối ưu', 'học sâu', 'ai', 'computer science', 'cơ sở lý thuyết', 'xử lý ảnh'],
-            priorityMentors: []
-        },
-        'Đồ họa đa phương tiện': {
-            keywords: ['đồ họa', 'đa phương tiện', 'ui/ux', 'multimedia', 'thiết kế', 'game', 'truyền thông số', '3d', 'animation'],
-            priorityMentors: []
-        }
-    };
-
-    window.detectMajorFromMentor = function (mentorName, bio = '', faculty = '') {
-        const normName = (mentorName || '').toLowerCase();
-        const normBio = (bio || '').toLowerCase();
-        const profile = typeof MENTOR_PROFILES !== 'undefined' ? (MENTOR_PROFILES[mentorName] || Object.values(MENTOR_PROFILES).find(p => p.name && p.name.toLowerCase() === normName)) : null;
-        const tag = profile && profile.tag ? profile.tag.toLowerCase() : '';
-        const combined = `${normName} ${normBio} ${tag}`;
-
-        // 1. Kiểm tra theo danh sách mentor ưu tiên
-        for (const [major, crit] of Object.entries(window.MAJOR_MENTOR_CRITERIA)) {
-            if (crit.priorityMentors && crit.priorityMentors.some(m => normName.includes(m.toLowerCase()) || m.toLowerCase().includes(normName))) {
-                return major;
-            }
-        }
-
-        // 2. Kiểm tra theo từ khóa chuyên môn
-        if (combined.includes('trí tuệ nhân tạo') || combined.includes('ai') || combined.includes('dữ liệu') || combined.includes('deep learning') || combined.includes('thị giác') || combined.includes('machine learning')) {
-            return 'Trí tuệ nhân tạo & Khoa học dữ liệu';
-        }
-        if (combined.includes('an toàn') || combined.includes('an ninh') || combined.includes('bảo mật') || combined.includes('blockchain') || combined.includes('nhúng') || combined.includes('iot')) {
-            return 'Mạng máy tính & An toàn thông tin';
-        }
-        if (combined.includes('hệ thống thông tin') || combined.includes('gis') || combined.includes('mis') || combined.includes('cơ sở dữ liệu')) {
-            return 'Hệ thống thông tin';
-        }
-        if (combined.includes('đồ họa') || combined.includes('truyền thông số') || combined.includes('đa phương tiện') || combined.includes('ui/ux') || combined.includes('thiết kế')) {
-            return 'Đồ họa đa phương tiện';
-        }
-        if (combined.includes('thuật toán') || combined.includes('khoa học máy tính')) {
-            return 'Khoa học máy tính';
-        }
-        if (combined.includes('phần mềm') || combined.includes('software') || combined.includes('di động') || combined.includes('mobile') || combined.includes('app') || combined.includes('web') || combined.includes('cloud') || combined.includes('devops')) {
-            return 'Công nghệ phần mềm';
-        }
-
-        return 'Công nghệ phần mềm';
-    };
-
-    window.onRegisterMajorChange = function (majorName) {
-        if (!majorName) return;
-        updateQuickMentorsByMajor(majorName);
-    };
-
-    window.updateQuickMentorsByMajor = function (majorName) {
-        const listEl = document.getElementById('regQuickMentorsList');
-        if (!listEl) return;
-        if (!window.allMentorsList || window.allMentorsList.length === 0) return;
-
-        const effectiveMajor = majorName || document.getElementById('registerMajorSelect')?.value || 'Công nghệ phần mềm';
-        const criteria = window.MAJOR_MENTOR_CRITERIA[effectiveMajor] || window.MAJOR_MENTOR_CRITERIA['Công nghệ phần mềm'];
-        const pNames = (criteria.priorityMentors || []).map(n => n.toLowerCase());
-        const kws = criteria.keywords || [];
-
-        // Tính điểm độ phù hợp cho từng giảng viên
-        const scoredMentors = window.allMentorsList.map(m => {
-            let score = 0;
-            const normName = (m.name || '').toLowerCase();
-            const normBio = (m.bio || '').toLowerCase();
-            const profile = typeof MENTOR_PROFILES !== 'undefined' ? (MENTOR_PROFILES[m.name] || Object.values(MENTOR_PROFILES).find(p => p.name && p.name.toLowerCase() === normName)) : null;
-            const tag = profile && profile.tag ? profile.tag.toLowerCase() : '';
-            const combined = `${normName} ${normBio} ${tag}`;
-
-            // Điểm ưu tiên trực tiếp
-            if (pNames.some(p => normName.includes(p) || p.includes(normName))) {
-                score += 20;
-            }
-
-            // Điểm theo từ khóa chuyên ngành
-            kws.forEach(kw => {
-                if (combined.includes(kw)) score += 3;
-            });
-
-            // Ưu tiên khoa CNTT
-            if ((m.faculty || '').toLowerCase().includes('công nghệ') || (m.faculty || '').toLowerCase().includes('cntt')) {
-                score += 2;
-            }
-
-            return { mentor: m, score, tag: (profile && profile.tag) || (m.faculty || 'Khoa CNTT') };
-        });
-
-        // Sắp xếp giảm dần theo điểm
-        scoredMentors.sort((a, b) => b.score - a.score);
-        const top = scoredMentors.slice(0, 3).map(item => item.mentor);
-
-        // Render danh sách gợi ý tiêu biểu
-        listEl.innerHTML = top.map(m => {
-            const profile = typeof MENTOR_PROFILES !== 'undefined' ? (MENTOR_PROFILES[m.name] || Object.values(MENTOR_PROFILES).find(p => p.name && p.name.toLowerCase() === (m.name || '').toLowerCase())) : null;
-            const tagBadge = profile && profile.tag ? `<span class="badge bg-light text-primary border border-primary-subtle" style="font-size: 9px;">${profile.tag}</span>` : '';
-            return `
-                <div class="p-2 bg-white border rounded-3 d-flex align-items-center justify-content-between hover-shadow transition cursor-pointer"
-                    onclick="selectRegMentor(${m.id}, ${uiArgument(m.name)}, ${uiArgument((m.faculty || ''))}, ${uiArgument(m.email || '')}, ${uiArgument((m.bio || ''))})"
-                    title="Bấm để chọn Thầy/Cô ${uiText(m.name)}">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center"
-                            style="width: 36px; height: 36px; min-width: 36px; font-size: 12px; background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%) !important;">
-                            ${(m.name || 'G')[0].toUpperCase()}
-                        </div>
-                        <div>
-                            <div class="fw-bold text-dark small" style="line-height: 1.2;">${uiText(m.name)}</div>
-                            <div class="d-flex align-items-center gap-1 mt-0.5">
-                                <small class="text-muted" style="font-size: 10px;">${uiText(m.faculty || 'Khoa CNTT')}</small>
-                                ${tagBadge}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="d-flex gap-1 align-items-center">
-                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2 py-0.5" style="font-size: 10px;"
-                            onclick="event.stopPropagation(); showMentorDetailInfo(${m.id}, ${uiArgument(m.name)}, ${uiArgument((m.faculty || ''))}, ${uiArgument(m.email || '')}, ${uiArgument((m.bio || ''))})" title="Xem thông tin chi tiết">
-                            <i class="fa-solid fa-circle-info"></i>
-                        </button>
-                        <button type="button" class="btn btn-light btn-sm rounded-pill px-2.5 py-1 text-primary fw-bold" style="font-size: 11px; background-color: #eef2ff;"
-                            onclick="event.stopPropagation(); selectRegMentor(${m.id}, ${uiArgument(m.name)}, ${uiArgument((m.faculty || ''))}, ${uiArgument(m.email || '')}, ${uiArgument((m.bio || ''))})">
-                            <i class="fa-solid fa-check me-1"></i> Chọn
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        window.regRankedMentors = scoredMentors;
-        window.RegistrationMentorSearch?.refresh();
-    };
-
-    window.setRegisterFaculty = function (facultyName) {
-        const facInput = document.getElementById('registerFacultySelect');
-        if (facInput) facInput.value = 'Khoa Công nghệ Thông tin';
-    };
-
     window.selectRegMentor = function (id, name, faculty, email, bio, suppressToast = false) {
         if (!faculty && typeof MENTOR_PROFILES !== 'undefined' && MENTOR_PROFILES[name]) {
             faculty = MENTOR_PROFILES[name].dept;
@@ -3502,21 +3096,12 @@
         window.regSelectedMentor = { id: (id || 0), name, faculty: (faculty || 'Khoa Công nghệ Thông tin'), email: (email || ''), bio: (bio || '') };
         renderRegSelectedMentor();
 
-        // TỰ ĐỘNG ĐIỀN CHUYÊN NGÀNH THEO GIẢNG VIÊN ĐÃ CHỌN (CHIỀU 2)
-        const detectedMajor = detectMajorFromMentor(name, bio, faculty);
-        const majorSelect = document.getElementById('registerMajorSelect');
-        if (majorSelect && detectedMajor) {
-            majorSelect.value = detectedMajor;
-            // Cập nhật lại gợi ý tiêu biểu theo hướng nghiên cứu đó
-            updateQuickMentorsByMajor(detectedMajor);
-        }
-
         if (typeof saveRegistrationDraft === 'function') {
             saveRegistrationDraft();
         }
 
         if (!suppressToast && typeof showToast === 'function') {
-            showToast(`Đã chọn Thầy/Cô ${name} (Hướng nghiên cứu: ${detectedMajor || 'CNTT'})`);
+            showToast(`Đã chọn Thầy/Cô ${name}. Hướng nghiên cứu của đề tài được giữ nguyên.`);
         }
     };
 
@@ -3592,15 +3177,6 @@
         'is_edtech': ['hệ thống thông tin', 'giáo dục số', 'quản lý đào tạo', 'khuyến nghị', 'qr code', 'chuyển đổi số']
     };
 
-    const MAJOR_TO_RESEARCH_FIELD = {
-        'Công nghệ phần mềm': 'se_web',
-        'Hệ thống thông tin': 'is_edtech',
-        'Mạng máy tính & An toàn thông tin': 'security',
-        'Trí tuệ nhân tạo & Khoa học dữ liệu': 'ai_vision',
-        'Khoa học máy tính': 'ai_vision',
-        'Đồ họa đa phương tiện': 'se_web'
-    };
-
     window.onRegisterFacultyChange = function () {
         filterMentorsInPickerModal();
     };
@@ -3614,9 +3190,8 @@
         const majorSelect = document.getElementById('registerMajorSelect');
         const selectedMajor = majorSelect ? majorSelect.value.trim() : '';
         const modalFieldSelect = document.getElementById('modalMentorFieldSelect');
-        if (modalFieldSelect && selectedMajor && MAJOR_TO_RESEARCH_FIELD[selectedMajor]) {
-            modalFieldSelect.value = MAJOR_TO_RESEARCH_FIELD[selectedMajor];
-        }
+        if (modalFieldSelect) modalFieldSelect.value = '';
+        const showAll = document.getElementById('regShowAllMentors');if (showAll) showAll.checked = false;
         filterMentorsInPickerModal();
         const modalEl = document.getElementById('modalSpaMentorPicker');
         if (modalEl) {
@@ -3625,81 +3200,9 @@
         }
     };
 
-    window.filterMentorsInPickerModal = function () {
-        const q = (document.getElementById('modalMentorSearchInput')?.value || '').toLowerCase().trim();
-        const fieldKey = (document.getElementById('modalMentorFieldSelect')?.value || '').trim();
-        const kws = fieldKey && RESEARCH_FIELD_KEYWORDS[fieldKey] ? RESEARCH_FIELD_KEYWORDS[fieldKey] : null;
-        const cards = document.querySelectorAll('.mentor-picker-card');
-        let visibleCount = 0;
-
-        cards.forEach(card => {
-            const name = (card.getAttribute('data-name') || '').toLowerCase();
-            const email = (card.getAttribute('data-email') || '').toLowerCase();
-            const bio = (card.getAttribute('data-bio') || '').toLowerCase();
-            const field = (card.getAttribute('data-field') || '').toLowerCase();
-            const fullText = (card.innerText || '').toLowerCase();
-
-            let matchesField = true;
-            if (kws) {
-                matchesField = kws.some(kw => bio.includes(kw) || field.includes(kw) || fullText.includes(kw));
-            }
-
-            const matchesQ = !q || name.includes(q) || email.includes(q) || bio.includes(q) || field.includes(q) || fullText.includes(q);
-
-            if (matchesField && matchesQ) {
-                card.classList.remove('d-none');
-                visibleCount++;
-            } else {
-                card.classList.add('d-none');
-            }
-        });
-
-        const emptyEl = document.getElementById('modalMentorPickerEmpty');
-        if (emptyEl) {
-            if (visibleCount === 0) emptyEl.classList.remove('d-none');
-            else emptyEl.classList.add('d-none');
-        }
-
-        const countText = document.getElementById('modalMentorPickerCountText');
-        if (countText) {
-            countText.textContent = `Hiển thị ${visibleCount} giảng viên`;
-        }
-    };
-
-    window.showMentorDetailInfo = function (id, name, faculty, email, bio) {
+    window.showMentorDetailInfo = function (id) {
         window.lastMentorDetailSource = 'register';
-
-        // 1. Đóng modal danh sách giảng viên nếu đang mở
-        const pickerModalEl = document.getElementById('modalSpaMentorPicker');
-        if (pickerModalEl) {
-            const pickerModal = bootstrap.Modal.getInstance(pickerModalEl);
-            if (pickerModal) pickerModal.hide();
-        }
-        const detailModalEl = document.getElementById('modalMentorDetailInfo');
-        if (detailModalEl) {
-            const detailModal = bootstrap.Modal.getInstance(detailModalEl);
-            if (detailModal) detailModal.hide();
-        }
-
-        // Dọn sạch backdrop bootstrap để tránh đơ/mờ màn hình
-        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-        document.body.classList.remove('modal-open');
-        document.body.style.removeProperty('overflow');
-        document.body.style.removeProperty('padding-right');
-
-        // 2. Chuyển sang tab Tìm giảng viên hướng dẫn (s-mentors)
-        const mentorsNav = document.querySelector('a[href*="s-mentors"]') || document.querySelector('[onclick*="s-mentors"]');
-        if (typeof switchTab === 'function') {
-            switchTab('s-mentors', mentorsNav);
-        }
-
-        // 3. Hiển thị chi tiết giảng viên trong s-mentors-detail
-        if (typeof showStudentMentorDetail === 'function') {
-            showStudentMentorDetail(id);
-        }
-
-        // 4. Cuộn mượt lên đầu trang
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showStudentMentorDetail(id);
     };
 
     window.showSelectedMentorDetail = function () {
@@ -3729,11 +3232,6 @@
     };
 
     window.selectRegMentorFromModal = function (id, name, faculty, email, bio) {
-        const detailModalEl = document.getElementById('modalMentorDetailInfo');
-        if (detailModalEl) {
-            const detailModal = bootstrap.Modal.getInstance(detailModalEl);
-            if (detailModal) detailModal.hide();
-        }
         const pickerModalEl = document.getElementById('modalSpaMentorPicker');
         if (pickerModalEl) {
             const pickerModal = bootstrap.Modal.getInstance(pickerModalEl);
@@ -3755,11 +3253,12 @@
             }).then(async (res) => {
                 if (res.isConfirmed) {
                     try {
-                        const resp = await fetch(`/api/topics/${topicId}/change-mentor`, {
+                        const resp = await window.fetchMentorRequest(`/api/topics/${topicId}/change-mentor`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ mentor_id: id })
                         });
+                        if (!resp) return;
                         const data = await resp.json();
                         if (resp.ok) {
                             window._changeMentorForTopicId = null;
@@ -4092,7 +3591,7 @@
             const domain = document.querySelector('input[name="domain"]:checked')?.value || 'Kỹ thuật & Công nghệ';
             const batchId = document.getElementById('registerBatchSelect')?.value || null;
             const membersList = window.regInvitedMembers.filter(m=>!['rejected','declined'].includes(m.status)).map(m => m.id);
-            const resp = await fetch('/api/topics/register', {
+            const resp = await window.fetchMentorRequest('/api/topics/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -4101,14 +3600,15 @@
                     description: desc,
                     raw_description: topicDesc,
                     faculty: faculty,
-                    major: major,
+                    research_field: major,
                     domain: domain,
                     batch_id: batchId,
                     mentor_id: window.regSelectedMentor.id,
                     members: membersList
                 })
             });
-            const data = await resp.json();
+            if (!resp) return;
+                        const data = await resp.json();
             if (resp.ok) {
                 if (data.group_id) {
                     window.currentGroupId = data.group_id;
@@ -4279,69 +3779,10 @@
     };
 
     function showStudentMentorDetail(mentorId) {
-        const mentor = (window.allMentorsList || []).find(item => Number(item.id) === Number(mentorId));
-        if (!mentor) return window.showToast?.('Không tìm thấy hồ sơ giảng viên. Vui lòng tải lại danh sách.', 'warning');
-        window.currentDetailMentorId = mentor.id;
-        document.getElementById('detailMentorProfileLink').href='/profile/'+mentor.id;
-        document.getElementById('s-mentors-list')?.classList.add('d-none');
-        const detail = document.getElementById('s-mentors-detail');
-        detail?.classList.remove('d-none');
-        if (detail) detail.dataset.mentorId = mentor.id;
+        if (!Number.isInteger(Number(mentorId)) || Number(mentorId) < 1) return;
         const fromRegister = window.lastMentorDetailSource === 'register';
-        document.getElementById('btnBackToMentorList')?.classList.toggle('d-none', fromRegister);
-        document.getElementById('btnBackToRegisterFromMentorDetail')?.classList.toggle('d-none', !fromRegister);
-        const words = mentor.name.replace(/^(PGS\.\s*TS\.|PGS\.TS\.|ThS\.|TS\.|GS\.)\s*/i, '').trim().split(/\s+/);
-        const initials = words.slice(-2).map(word => word[0]).join('').toUpperCase();
-        const interests = mentor.research_interests || [];
-        const full = Number(mentor.current_load) >= Number(mentor.current_quota);
-        const values = {
-            detailMentorName: mentor.name,
-            detailMentorDept: interests[0] || 'Chưa cập nhật hướng nghiên cứu',
-            detailMentorLoad: `${mentor.current_load}/${mentor.current_quota} nhóm`,
-            detailMentorStatus: full ? 'Đã đủ chỉ tiêu' : 'Đang nhận nhóm',
-            detailMentorAvatar: initials,
-            detailMentorBio: mentor.bio || 'Chưa cập nhật giới thiệu chuyên môn.',
-            detailMentorTag: interests.join(' · ') || 'Chưa cập nhật hướng nghiên cứu'
-        };
-        for (const [id, value] of Object.entries(values)) document.getElementById(id).textContent = value;
-        const projects = mentor.topics || [];
-        document.getElementById('detailMentorProjectsCount').textContent = `${projects.length} đề tài đã duyệt`;
-        document.getElementById('detailMentorProjectsContainer').innerHTML = projects.length ? projects.map(project => `
-            <article class="p-3 bg-white border rounded-3">
-                <div class="d-flex flex-wrap justify-content-between gap-2"><h6 class="fw-bold text-primary">${uiText(project.title)}</h6><span class="small text-muted">${uiText(project.academic_year || '')}</span></div>
-                <div class="rich-text small text-muted">${window.uiRichText(project.desc || '')}</div>
-                <span class="badge bg-light text-dark mt-2">${uiText(project.field || 'Chưa cập nhật lĩnh vực')}</span>
-            </article>`).join('') : '<p class="text-muted p-3 mb-0">Chưa có đề tài hướng dẫn được phê duyệt.</p>';
-        window.scrollTo({top: 0, behavior: 'smooth'});
-    }
-
-    function hideStudentMentorDetail() {
-        const list = document.getElementById('s-mentors-list');
-        const detail = document.getElementById('s-mentors-detail');
-        if (detail) detail.classList.add('d-none');
-        if (list) list.classList.remove('d-none');
-
-        const backListBtn = document.getElementById('btnBackToMentorList');
-        const backRegBtn = document.getElementById('btnBackToRegisterFromMentorDetail');
-        if (backListBtn) backListBtn.classList.remove('d-none');
-        if (backRegBtn) backRegBtn.classList.add('d-none');
-        window.lastMentorDetailSource = null;
-    }
-
-    window.backToRegisterView = function () {
-        window.lastMentorDetailSource = null;
-        hideStudentMentorDetail();
-        const regNav = document.querySelector('a[href*="s-register"]') || document.querySelector('[onclick*="s-register"]');
-        if (typeof switchTab === 'function') {
-            switchTab('s-register', regNav);
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    function chatWithCurrentMentor() {
-        const name = (document.getElementById('detailMentorName')?.textContent || '').trim();
-        const dept = (document.getElementById('detailMentorDept')?.textContent || '').trim();
-        chatWithMentorByName(name, dept);
+        if (fromRegister) window.saveRegistrationDraft?.(true);
+        location.assign('/profile/' + Number(mentorId) + (fromRegister ? '?from=registration' : ''));
     }
 
     function chatWithMentorByName(mentorName, dept = '') {
@@ -4438,11 +3879,6 @@
                 showToast('Bạn/nhóm của bạn đã đăng ký đề tài NCKH rồi nên không thể chọn thêm Mentor!', 'warning');
             }
             return;
-        }
-
-        // Đóng subview chi tiết mentor nếu đang mở
-        if (typeof hideStudentMentorDetail === 'function') {
-            hideStudentMentorDetail();
         }
 
         // Tìm khoa tương ứng và bio nếu có
@@ -4556,7 +3992,8 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ student_id: code })
             });
-            const data = await resp.json();
+            if (!resp) return;
+                        const data = await resp.json();
 
             if (resp.ok && data.success) {
                 const st = data.student;
@@ -4924,7 +4361,8 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' }
             });
-            const data = await resp.json();
+            if (!resp) return;
+                        const data = await resp.json();
             if (resp.ok && data.success) {
                 await Swal.fire({
                     icon: 'success',
@@ -5287,9 +4725,6 @@
             window.restoreRegistrationDraft();
         }
 
-        if (window.regSelectedMentor && window.regSelectedMentor.faculty) {
-            setRegisterFaculty(window.regSelectedMentor.faculty);
-        }
         if (typeof window.renderRegMembersTable === 'function') {
             window.renderRegMembersTable();
         }
@@ -5523,140 +4958,6 @@
         });
 
         listEl.innerHTML = html;
-    };
-
-    window.openStudentScheduleModal = function(prefillDate) {
-        const modalEl = document.getElementById('modalScheduleMeeting');
-        if (!modalEl) return;
-
-        const dateInput = document.getElementById('meetingDate');
-        const todayStr = formatCalDateStr(new Date());
-
-        if (dateInput) {
-            dateInput.min = todayStr;
-            if (prefillDate && prefillDate >= todayStr) {
-                dateInput.value = prefillDate;
-            } else {
-                // Mặc định ngày mai
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                dateInput.value = formatCalDateStr(tomorrow);
-            }
-        }
-
-        const titleInput = document.getElementById('meetingTitle');
-        if (titleInput) titleInput.value = '';
-        const descInput = document.getElementById('meetingDesc');
-        if (descInput) descInput.value = '';
-
-        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-    };
-
-    window.isSubmittingMeeting = false;
-    window.submitStudentMeetingRequest = async function(e) {
-        if (e && e.preventDefault) e.preventDefault();
-        if (window.isSubmittingMeeting) return;
-
-        const topicSelect = document.getElementById('meetingTopicId');
-        const topicId = topicSelect ? topicSelect.value : null;
-        const titleInput = document.getElementById('meetingTitle');
-        const title = titleInput ? titleInput.value.trim() : '';
-        const descInput = document.getElementById('meetingDesc');
-        const desc = descInput ? descInput.value.trim() : '';
-        const dateInput = document.getElementById('meetingDate');
-        const date = dateInput ? dateInput.value : '';
-        const startTimeInput = document.getElementById('meetingStartTime');
-        const startTime = startTimeInput ? startTimeInput.value : '';
-        const endTimeInput = document.getElementById('meetingEndTime');
-        const endTime = endTimeInput ? endTimeInput.value : '';
-
-        if (!title) {
-            return Swal.fire({ icon: 'warning', title: 'Thiếu thông tin', text: 'Vui lòng nhập tiêu đề cuộc họp.' });
-        }
-        if (!date) {
-            return Swal.fire({ icon: 'warning', title: 'Thiếu thông tin', text: 'Vui lòng chọn ngày họp.' });
-        }
-        if (!startTime || !endTime) {
-            return Swal.fire({ icon: 'warning', title: 'Thiếu thông tin', text: 'Vui lòng chọn đầy đủ giờ bắt đầu và giờ kết thúc.' });
-        }
-
-        const startDT = new Date(`${date}T${startTime}`);
-        const endDT = new Date(`${date}T${endTime}`);
-        const now = new Date();
-
-        if (startDT <= now) {
-            return Swal.fire({ icon: 'warning', title: 'Thời gian không hợp lệ', text: 'Thời gian họp phải sau thời điểm hiện tại.' });
-        }
-        if (endDT <= startDT) {
-            return Swal.fire({ icon: 'warning', title: 'Thời gian không hợp lệ', text: 'Giờ kết thúc phải sau giờ bắt đầu.' });
-        }
-
-        // Check giờ hành chính (07:30 -> 17:30)
-        if (startTime < '07:30' || endTime > '17:30') {
-            return Swal.fire({ icon: 'warning', title: 'Ngoài giờ hành chính', text: 'Lịch hẹn phải trong khung giờ hành chính từ 07:30 đến 17:30.' });
-        }
-
-        window.isSubmittingMeeting = true;
-        const btn = document.getElementById('btnSubmitMeeting');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Đang gửi...';
-        }
-
-        try {
-            const payload = {
-                topic_id: topicId ? parseInt(topicId) : null,
-                title: title,
-                description: desc,
-                start_time: `${date}T${startTime}`,
-                end_time: `${date}T${endTime}`
-            };
-
-            const res = await fetch('/api/calendar/events', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            const data = await res.json().catch(() => ({}));
-
-            if (res.ok) {
-                const modalEl = document.getElementById('modalScheduleMeeting');
-                if (modalEl) {
-                    const modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) modal.hide();
-                }
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Đặt lịch thành công.',
-                    text: 'Yêu cầu hẹn đã được gửi tới Giảng viên hướng dẫn để phê duyệt.',
-                    confirmButtonColor: '#4f46e5'
-                });
-
-                await window.loadStudentCalendarEvents();
-            } else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Đặt lịch thất bại',
-                    text: data.error || 'Có lỗi xảy ra khi tạo cuộc họp, vui lòng thử lại.'
-                });
-            }
-        } catch(err) {
-            console.error('Lỗi kết nối submit meeting:', err);
-            Swal.fire({
-                icon: 'error',
-                title: 'Lỗi kết nối',
-                text: err.message || 'Không thể kết nối đến máy chủ.'
-            });
-        } finally {
-            window.isSubmittingMeeting = false;
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1"></i> Gửi yêu cầu đặt lịch';
-            }
-        }
     };
 
     window.openStudentEventDetail = function(eventId, e) {

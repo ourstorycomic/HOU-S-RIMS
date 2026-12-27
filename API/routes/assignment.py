@@ -39,8 +39,8 @@ def _year():
     return session.get('academic_year', '2025-2026')
 
 
-def _err(msg, code, **extra):
-    return jsonify({'error': msg, **extra}), code
+def _err(msg, status, **extra):
+    return jsonify({'error': msg, **extra}), status
 
 
 @assignment_bp.route('/requests', methods=['GET'])
@@ -174,7 +174,7 @@ def reassign():
 
     from business_rules import validate_mentor
     try:
-        validate_mentor(new_m.id,topic.batch_id,topic.id,topic)
+        validate_mentor(new_m.id,topic.batch_id,topic.id,topic,d.get('confirm_research_mismatch') is True)
     except ValueError as exc:
         return _err(str(exc),400)
     old_id = topic.mentor_id

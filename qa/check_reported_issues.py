@@ -80,7 +80,7 @@ def verification_removed_preserves_files():
 def teacher_routes_require_selected_id():
     for uid in (10,11):
         response=req(client(1),'GET',f'/mentor/detail?id={uid}');expect(response,[302])
-        assert response.location.endswith('/profile/qa'+str(uid))
+        assert response.location.endswith('/profile/'+str(uid))
     response=req(client(1),'GET','/mentor/detail');expect(response,[302]);assert response.location.endswith('/student/mentors')
 
 
@@ -92,7 +92,8 @@ def no_topic_chat_empty_state():
 
 def teacher_approved_topics_are_real_only():
     response=req(client(1),'GET','/student/mentors');expect(response,[200])
-    assert 'showStudentMentorDetail(10)' in response.text and 'showStudentMentorDetail(11)' in response.text
+    assert 'data-mentor-profile="10"' in response.text and 'data-mentor-profile="11"' in response.text
+    assert 'id="s-mentors-detail"' not in response.text
     assert 'Nghiên cứu ứng dụng công nghệ trong lĩnh vực ${finalTag}' not in response.text
 
 

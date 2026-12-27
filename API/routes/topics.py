@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 from models import Topic, User, Batch, db
 
 topics_bp = Blueprint('topics', __name__, url_prefix='/api/topics')
@@ -228,17 +228,22 @@ def get_mentors():
       200:
         description: List of mentors
     """
-    mentors = User.query.filter_by(role='Lecturer').all()
+    from business_rules import lecturer_research_interests, mentor_quota
+    from mentor_suggest import research_fit, mentor_loads, _settings_for
+    field = request.args.get('research_field', '').strip()[:100]
+    mentors = User.query.filter(User.role.ilike('lecturer')).all()
+    active = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
+    year = session.get('academic_year') or (active.academic_year if active else '')
+    loads, settings = mentor_loads(year), _settings_for(mentors)
     result = []
     for mentor in mentors:
-        result.append({
-            'id': mentor.id,
-            'username': mentor.username,
-            'full_name': mentor.full_name,
-            'email': mentor.email,
-            'phone': mentor.phone,
-            'bio': mentor.bio
-        })
+        values = settings.get(mentor.id, {})
+        fit = research_fit(field, lecturer_research_interests(mentor, values))
+        result.append(dict(id=mentor.id, username=mentor.username, full_name=mentor.full_name,
+            email=mentor.email, phone=mentor.phone, bio=mentor.bio, profile_url=f'/profile/{mentor.id}',
+            current_load=loads.get(mentor.id, {}).get('total', 0), quota=mentor_quota(mentor, values), **fit))
+    result.sort(key=lambda row: (not row['matches_research'], row['current_load'] >= row['quota'],
+        -len(row['matched_keywords']), row['full_name'] or '', row['id']))
     return jsonify(result), 200
 
 @topics_bp.route('/register', methods=['POST'])
@@ -309,7 +314,10 @@ def register_topic():
         if prior and Topic.query.filter_by(group_id=prior.id, batch_id=batch_id).first():
             return jsonify(error='Nhóm đã đăng ký đề tài trong đợt này.'), 409
         validate_members({user_id, *members_list}, batch_id, prior.id if prior else None)
-        validate_mentor(data['mentor_id'], batch_id)
+        from types import SimpleNamespace
+        research_field = str(data.get('research_field') or data.get('field') or data.get('major') or '').strip()[:100]
+        validate_mentor(data['mentor_id'], batch_id, topic=SimpleNamespace(field=research_field, description=''),
+                        confirm_research_mismatch=data.get('confirm_research_mismatch') is True)
         topic_title = data.get('name', '').strip() or 'Đề tài NCKH (Chưa đặt tên)'
 
         # 1. Xác định target_group hợp lệ (bảo vệ tuyệt đối khỏi ForeignKeyViolation)
@@ -455,7 +463,7 @@ def register_topic():
         topic_status = 'waiting_for_members' if has_pending_invitations else 'pending'
 
         faculty = 'Khoa Công nghệ thông tin'
-        major = data.get('major', '')
+        research_field = str(data.get('research_field') or data.get('field') or data.get('major') or '').strip()[:100]
         domain = data.get('domain', '') or 'Kỹ thuật & Công nghệ'
         user_desc = (data.get('raw_description') or '').strip()
         raw_desc = (data.get('description') or '').strip()
@@ -465,7 +473,7 @@ def register_topic():
 
         if user_desc:
             meta_badges = []
-            if major: meta_badges.append(f"<span class='badge bg-light text-dark border me-1'>Chuyên ngành: {major}</span>")
+            if research_field: meta_badges.append(f"<span class='badge bg-light text-dark border me-1'>Hướng nghiên cứu: {research_field}</span>")
             if domain: meta_badges.append(f"<span class='badge bg-light text-dark border'>Lĩnh vực: {domain}</span>")
             meta_html = f"<div class='mt-2 pt-2 border-top'>{' '.join(meta_badges)}</div>" if meta_badges else ""
             final_desc = f"{user_desc}{meta_html}"
@@ -473,12 +481,12 @@ def register_topic():
             desc_parts = []
             if raw_desc and not any(tag in raw_desc for tag in ['Khoa:', 'Chuyên ngành:', 'Lĩnh vực:']):
                 desc_parts.append(raw_desc)
-            if major: desc_parts.append(f"Chuyên ngành: {major}")
+            if research_field: desc_parts.append(f"Hướng nghiên cứu: {research_field}")
             if domain: desc_parts.append(f"Lĩnh vực: {domain}")
             final_desc = " | ".join(desc_parts) if desc_parts else (raw_desc or 'Chờ nhóm và GVHD thảo luận thống nhất tên đề tài.')
 
         new_topic = Topic(
-            field=(data.get('domain') or data.get('field') or data.get('major') or '')[:100],
+            field=research_field,
             title=topic_title[:200],
             description=final_desc,
             batch_id=batch_id,
@@ -991,7 +999,7 @@ def update_topic(topic_id):
         if data.get('mentor_id') and int(data['mentor_id'])!=topic.mentor_id:
             if topic.council_id:
                 return jsonify(error='Cần điều chỉnh phân công hội đồng trước khi thay giảng viên hướng dẫn.'),409
-            replacement=validate_mentor(data['mentor_id'],topic.batch_id,topic.id,topic)
+            replacement=validate_mentor(data['mentor_id'],topic.batch_id,topic.id,topic,data.get('confirm_research_mismatch') is True)
             from API.routes.assignment import _release_group_slots
             _release_group_slots(topic.group_id,topic.mentor_id)
             topic.mentor_id=replacement.id
@@ -1082,7 +1090,7 @@ def faculty_approve_topic(topic_id):
         if not group_confirmed(topic.group):
             return jsonify(error='Nhóm chưa xác nhận đầy đủ thành viên.'), 400
         if new_mentor_id:
-            validate_mentor(new_mentor_id, topic.batch_id, topic.id, topic)
+            validate_mentor(new_mentor_id, topic.batch_id, topic.id, topic, data.get('confirm_research_mismatch') is True)
         if topic.status not in ('faculty_pending','approved'):
             return jsonify(error='Đề tài phải được GVHD đồng ý trước khi Khoa duyệt.'),400
         audit('faculty_approve_topic', 'topic', topic.id)
@@ -1649,7 +1657,7 @@ def change_mentor(topic_id):
 
     try:
         from business_rules import select_pending_mentor
-        new_mentor,topic=select_pending_mentor(group,new_mentor.id)
+        new_mentor,topic=select_pending_mentor(group,new_mentor.id,data.get('confirm_research_mismatch') is True)
 
         from email_utils import send_email_async
         if topic.status == 'pending':

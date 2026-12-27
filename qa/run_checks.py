@@ -1,6 +1,6 @@
 """Run isolated suites sequentially and fail the command on any failed check."""
 from pathlib import Path
-import json,subprocess,sys
+import json,subprocess,sys,os
 ROOT=Path(__file__).resolve().parents[1]
 SUITES=[('audit_system.py','audit-results.json'),('audit_extended.py','audit-extended-results.json'),('audit_workflow.py','audit-workflow-results.json'),('regression_fixes.py','fix-regression-results.json'),('check_communications.py','communications-results.json'),('check_profile_evidence.py','profile-evidence-results.json')]
 SUITES.append(('check_validation.py','validation-results.json'))
@@ -15,6 +15,7 @@ SUITES += [(script,None) for script in ('check_invitation_banners_approval.py','
 SUITES.append(('check_automatic_mail.py',None))
 SUITES.append(('check_faculty_scope.py',None))
 SUITES.append(('check_reported_issues.py',None))
+SUITES.append(('check_profile_calendar_alignment.py',None))
 
 def main():
     import argparse
@@ -33,7 +34,9 @@ def main():
     for script,result in SUITES[start:]:
         log=ROOT/'qa'/('final-'+script.removesuffix('.py')+'.log')
         with log.open('w',encoding='utf-8') as stream:
-            process=subprocess.run([sys.executable,'-X','utf8',str(ROOT/'qa'/script)],cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT)
+            environment=os.environ.copy()
+            environment.setdefault('HOU_QA_DATABASE_NAME','runner-'+script.removesuffix('.py')+'.sqlite.db')
+            process=subprocess.run([sys.executable,'-X','utf8',str(ROOT/'qa'/script)],cwd=ROOT,env=environment,stdout=stream,stderr=subprocess.STDOUT)
         data={};issues=[]
         if not process.returncode:
             if result:

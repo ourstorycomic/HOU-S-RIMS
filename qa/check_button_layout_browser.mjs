@@ -41,7 +41,7 @@ class CDP {
         this.label=route;
         const canonical={'/student/dashboard':'/student','/student/explore':'/student','/student/result':'/student/register'};
         const expected=route.startsWith('/chat?')?'/student/chat':canonical[route] || route.split('?')[0];
-        await this.until(`document.readyState==='complete' && location.pathname===${JSON.stringify(expected)}`,25000);
+        await this.until(`document.readyState==='complete' && (location.pathname===${JSON.stringify(expected)} || (${JSON.stringify(route)}==='/lecturer/dashboard' && location.pathname.startsWith('/profile/')))`,25000);
     }
     async click(selector){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing control: '+${JSON.stringify(selector)});element.click();})()`);}
     async fill(selector,value){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing input');element.value=${JSON.stringify(value)};element.dispatchEvent(new Event('input',{bubbles:true}));element.dispatchEvent(new Event('change',{bubbles:true}));})()`);}

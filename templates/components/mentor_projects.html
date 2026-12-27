@@ -1,0 +1,23 @@
+<section class="portfolio-panel" data-mentor-projects>
+    <h3>Hướng dẫn và tham gia nghiên cứu</h3>
+    <p class="text-muted small mb-3">{{ mentor_portfolio.department }} · Năm học {{ mentor_portfolio.year }}</p>
+    <div class="d-flex flex-wrap gap-3 mb-4" aria-label="Số liệu hướng dẫn">
+        <div><strong>{{ mentor_portfolio.load.total }}/{{ mentor_portfolio.quota }}</strong> nhóm đang nhận</div>
+        <div><strong>{{ mentor_portfolio.load.approved }}</strong> nhóm đã phê duyệt</div>
+        <div><strong>{{ mentor_portfolio.load.pending }}</strong> nhóm đang chờ duyệt</div>
+    </div>
+    <h4 class="h6">Đề tài đã phê duyệt ({{ mentor_portfolio.total }})</h4>
+    {% for project in mentor_portfolio.projects %}
+    <article class="py-3 border-bottom" data-mentor-project="{{ project.id }}">
+        <h5 class="h6 mb-1">{{ project.title }}</h5>
+        <p class="text-muted small mb-0">{{ project.batch.academic_year }} · {{ 'Giảng viên hướng dẫn' if project.mentor_id == profile_user.id else 'Thành viên hội đồng' }}{% if project.field %} · {{ project.field }}{% endif %}</p>
+    </article>
+    {% else %}<p class="portfolio-empty">Chưa có đề tài đã phê duyệt để hiển thị.</p>{% endfor %}
+    {% if mentor_portfolio.pages > 1 %}
+    <nav class="d-flex flex-wrap align-items-center gap-2 mt-3 profile-no-print" aria-label="Trang đề tài giảng viên">
+        {% if mentor_portfolio.page > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('view_profile',identifier=profile_user.id,projects_page=mentor_portfolio.page-1) }}">Trước</a>{% endif %}
+        <span class="small text-muted">{{ mentor_portfolio.page }}/{{ mentor_portfolio.pages }}</span>
+        {% if mentor_portfolio.page < mentor_portfolio.pages %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('view_profile',identifier=profile_user.id,projects_page=mentor_portfolio.page+1) }}">Sau</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
