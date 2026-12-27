@@ -64,6 +64,14 @@ def main():
         if process.returncode or summary.get('FAIL') or issues:
             # Surface the failed assertion in Actions without printing request payloads.
             failures=[item for item in data.get('cases',[]) if item.get('status')=='FAIL']
+            if os.getenv('GITHUB_ACTIONS')=='true':
+                # A public check annotation lets maintainers see the failed assertion
+                # without downloading the full artifact or opening thousands of log lines.
+                reasons=[str(item.get('error') or item.get('name') or 'Assertion failed') for item in failures[:2]]
+                detail=' | '.join(reasons or [str(item) for item in issues[:2]])
+                if not detail:detail=log.read_text(encoding='utf-8')[-1500:]
+                detail=detail[-2000:].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                print(f'::error title=Isolated checks - {script}::{detail}',flush=True)
             for failure in failures[:10]:
                 detail=failure.get('error') or failure.get('trace') or 'Assertion failed'
                 print(json.dumps({'suite':script,'failed_check':failure.get('name'),'detail':str(detail)[-2000:]},ensure_ascii=False),flush=True)
