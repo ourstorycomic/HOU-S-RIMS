@@ -102,6 +102,15 @@ def standard_email_headers():
         message=smtp.send_message.call_args.args[0]
         assert message['Date'] and message['Message-ID'] and message['Auto-Submitted']=='auto-generated'
 
+def future_dates_follow_application_clock():
+    import check_validation
+    # At Vietnamese New Year the UTC host can still be in the previous year.
+    # Test data must be future-dated relative to the application, not that host.
+    with patch.object(check_validation,'now_local',return_value=datetime(2030,1,1,0,30)):
+        achievement=next(row for row in check_validation.actions() if row.name=='achievement')
+    assert dict(achievement.fields['achieved_on'])['future']=='2030-01-02'
+    assert dict(achievement.fields['year'])['future year']=='2031'
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
@@ -114,6 +123,7 @@ if __name__=='__main__':
             ('canonical lecturer profile pages actual projects',canonical_profile_and_paging),
             ('notification uses registered account email',actual_registered_email),
             ('simulation domains stay stored without SMTP delivery',simulated_addresses_are_preserved),
-            ('notification email has standard transport headers',standard_email_headers)]:case(name,fn)
+            ('notification email has standard transport headers',standard_email_headers),
+            ('future-date cases use the application timezone',future_dates_follow_application_clock)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

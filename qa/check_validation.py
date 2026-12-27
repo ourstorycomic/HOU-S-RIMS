@@ -12,6 +12,7 @@ import re
 import io
 import csv
 from tempfile import TemporaryDirectory
+from business_rules import now_local
 
 RESULTS = []
 logging.getLogger('app').setLevel(logging.CRITICAL)
@@ -275,9 +276,9 @@ def actions():
         action.fields['email'] += [('duplicate case','QA1@EXAMPLE.INVALID')]
         action.fields['student_id'] += [('duplicate existing student','SV0001')]
     by_name['achievement'].fields['achieved_on'] = text_cases(10)+[
-        ('invalid date','2026-02-30'),('future',(datetime.now()+timedelta(days=1)).strftime('%Y-%m-%d')),
+        ('invalid date','2026-02-30'),('future',(now_local()+timedelta(days=1)).strftime('%Y-%m-%d')),
         ('below minimum','1949-12-31'),('wrong format','01/01/2020')]
-    by_name['achievement'].fields['year'] += [('old year','1949'),('future year',str(datetime.now().year+1))]
+    by_name['achievement'].fields['year'] += [('old year','1949'),('future year',str(now_local().year+1))]
     by_name['batch creation'].fields['end_date'] += [('equal start',future),('before start','2000-01-01')]
     by_name['batch creation'].fields['submission_deadline'] = text_cases(30)+[
         ('before start','2000-01-01'),('after end','2029-01-01'),('invalid date','2027-02-30')]
