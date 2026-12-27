@@ -1,15 +1,23 @@
 # Application email delivery
 
-Application actions queue email in `outgoing_emails`; this is separate from in-app notifications. A queued record is not proof of SMTP delivery. The frontend never sends email while polling notifications.
+Actions commit email to `outgoing_emails` before requesting delivery. SMTP never runs in page polling or the request that creates a batch, invitation or report announcement.
 
-Set `MAIL_USERNAME` to the sending Gmail address and `MAIL_PASSWORD` to its Google app password in the deployment's production environment. Do not use the Google account sign-in password. Configure the same values and production database access on a persistent worker, then run:
+Production uses the private Vercel Schedule `mail_delivery.deliver`, declared in `vercel.json` and `mail_jobs.py`. After committing new email, the app requests an immediate invocation using Vercel's deployment OIDC identity. Each run processes at most 10 messages and requests another run when eligible messages remain. A 15-minute schedule recovers missed handoffs and retryable failures. The handler is disabled outside Production and does not have a public URL or need a shared cron secret.
+
+References: [Python scheduled handlers](https://vercel.com/docs/schedules/handle-runs#python-module-targets), [Schedules SDK](https://vercel.com/docs/schedules/sdk/python).
+
+Set `MAIL_USERNAME` to the sending Gmail address and `MAIL_PASSWORD` to its Google app password in Production. Never use the Google sign-in password. The SDK and dependencies are pinned in `requirements.lock`.
+
+Newly queued emails carry `automatic_delivery: 1`. All automated workers restrict processing and lease recovery to that marker. The unmarked legacy backlog stays untouched, as requested by the owner on December 26, 2026. Do not backfill markers or drain that backlog without separate approval. Manual `drain_outbox()` remains an operator primitive and must not be run unscoped against Production.
+
+For another deployment platform, run a persistent worker with SMTP and database settings:
 
 ```powershell
 python scripts/run_mail_worker.py --interval 60 --limit 10
 ```
 
-Alternatively, set a random `CRON_SECRET` in Vercel and configure an external scheduler to call `GET /api/notifications/cron/deliver-mail` with `Authorization: Bearer <CRON_SECRET>` at the chosen interval. Keep that secret in the scheduler's secret store. The endpoint rejects missing/wrong credentials and processes at most 10 records per invocation. Repeated invocations deliver the remaining queue with the existing retry and claim rules. No scheduler is enabled automatically by this change.
+This worker also processes only new marked messages. The existing `/api/notifications/cron/deliver-mail` endpoint is an alternative for an external scheduler; it requires `CRON_SECRET` bearer authentication and excludes legacy mail.
 
-The worker preserves retry attempts when SMTP configuration is missing. Faculty/admin users can inspect queue totals, configuration presence and the last delivery attempt through `/api/notifications/delivery-status` or the email-status button on the batch page. Credentials and recipient addresses are never returned by this status API.
+Faculty/admin users can inspect new pending mail, held legacy mail, sent/failed totals and the last attempt through `/api/notifications/delivery-status`. A POST to that endpoint tests SMTP authentication without sending a message. Credentials and recipient addresses are never returned.
 
-Before starting delivery against a backlog, review whether old queued notifications are still relevant. The December 26 inspection found 435 pending emails with zero attempts; this change does not flush or delete them.
+The worker preserves retry attempts when SMTP configuration is missing. Existing atomic claims and retry delays prevent concurrent workers from intentionally sending the same completed row again. SMTP itself cannot guarantee exactly-once delivery after an ambiguous network failure.

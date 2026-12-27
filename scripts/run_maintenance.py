@@ -11,7 +11,7 @@ def main():
         from submission_rounds import dispatch_round_reminders
         round_notices = dispatch_round_reminders()
         reminders=check_and_send_deadline_reminders()
-        mail=deliver_pending_mail(limit=50)
+        mail=deliver_pending_mail(limit=50,automatic_only=True)
         delivered=mail['delivered']
         from models import db,RevokedToken
         from datetime import datetime

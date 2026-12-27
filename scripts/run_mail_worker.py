@@ -21,7 +21,7 @@ def main():
         parser.error('interval must be 10–3600 seconds and limit must be 1–50')
     while True:
         with app.app_context():
-            try:print(json.dumps(deliver_pending_mail(args.limit)),flush=True)
+            try:print(json.dumps(deliver_pending_mail(args.limit,automatic_only=True)),flush=True)
             except Exception as error:
                 db.session.rollback()
                 print(json.dumps({'status':'worker_error','error_type':type(error).__name__}),flush=True)

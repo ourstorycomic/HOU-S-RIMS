@@ -105,8 +105,18 @@ async function showEmailDeliveryStatus(){
         if(!response.ok)throw new Error(data.error || 'Không đọc được trạng thái gửi email.');
         const counts=data.counts || {},last=data.last_attempt?new Date(data.last_attempt).toLocaleString('vi-VN'):'Chưa có lần thử gửi';
         const configuration=data.smtp_configured?'Đã có cấu hình tài khoản gửi.':'Chưa cấu hình tài khoản gửi email trên máy chủ.';
-        await Swal.fire({title:'Trạng thái gửi email',html:`<p>${uiText(configuration)}</p><dl class="text-start"><dt>Đang chờ gửi</dt><dd>${Number(counts.pending || 0)}</dd><dt>Đã gửi</dt><dd>${Number(counts.sent || 0)}</dd><dt>Gửi thất bại</dt><dd>${Number(counts.failed || 0)}</dd><dt>Lần thử gửi gần nhất</dt><dd>${uiText(last)}</dd></dl><p class="small text-muted">Thông báo trong hệ thống và email có trạng thái riêng. Email chỉ được gửi khi bộ gửi thư hoạt động.</p>`,confirmButtonText:'Đóng'});
+        await Swal.fire({title:'Trạng thái gửi email',html:`<p>${uiText(configuration)}</p><dl class="text-start"><dt>Thư mới đang chờ gửi tự động</dt><dd>${Number(data.automatic_pending || 0)}</dd><dt>Thư cũ đang giữ lại</dt><dd>${Number(data.legacy_pending || 0)}</dd><dt>Đã gửi</dt><dd>${Number(counts.sent || 0)}</dd><dt>Gửi thất bại</dt><dd>${Number(counts.failed || 0)}</dd><dt>Lần thử gửi gần nhất</dt><dd>${uiText(last)}</dd></dl><button type="button" class="btn btn-outline-secondary btn-sm" onclick="checkEmailConnection(this)">Kiểm tra kết nối Gmail</button><p id="emailConnectionResult" class="small mt-2" role="status"></p>`,confirmButtonText:'Đóng'});
     }catch(error){window.showToast?.(error.message,'warning');}
+}
+
+async function checkEmailConnection(button){
+    const result=document.getElementById('emailConnectionResult');if(!result)return;
+    button.disabled=true;result.textContent='Đang kiểm tra kết nối…';
+    try{
+        const response=await fetch('/api/notifications/delivery-status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+        const data=await response.json();if(!response.ok)throw Error('Không kiểm tra được kết nối.');
+        result.textContent=data.connected?(data.worker_requested?'Đã kết nối Gmail và khởi động bộ gửi thư.':'Đã kết nối Gmail. Bộ gửi thư sẽ thử lại theo lịch nền.'):({configuration_missing:'Chưa cấu hình tài khoản gửi.',authentication_failed:'Gmail từ chối đăng nhập. Hãy kiểm tra mật khẩu ứng dụng.',connection_failed:'Chưa kết nối được tới Gmail. Vui lòng thử lại.'}[data.reason] || 'Không kiểm tra được kết nối.');
+    }catch(error){result.textContent=error.message;}finally{button.disabled=false;}
 }
 
 function validateBatchDateFields(prefix, report = false) {

@@ -1,0 +1,128 @@
+"""Automatic delivery boundaries, durable handoff and legacy backlog protection."""
+import os
+os.environ['HOU_QA_DATABASE_NAME']='automatic-mail.sqlite.db'
+from audit_system import *
+from unittest.mock import patch,MagicMock
+import email_utils
+from datetime import timedelta
+
+
+def automatic_scope():
+    old=OutgoingEmail(recipient='old@example.invalid',subject='QA old mail',payload_json=json.dumps({'content':'old'}))
+    db.session.add(old);email_utils.enqueue_mail('new@example.invalid','QA new mail','new');db.session.commit()
+    sent=[]
+    def transport(recipient,subject,**payload):
+        sent.append((recipient,payload));assert 'automatic_delivery' not in payload;return True
+    with patch('email_utils.send_notification_email',side_effect=transport):
+        assert email_utils.drain_outbox(automatic_only=True)==1
+        assert email_utils.drain_outbox(automatic_only=True)==0
+    assert [row[0] for row in sent]==['new@example.invalid']
+    db.session.refresh(old);assert old.status=='pending' and old.attempts==0
+    status=email_utils.outbox_status();assert status['automatic_pending']==0 and status['legacy_pending']==1
+
+
+def stale_lease_scope():
+    old=OutgoingEmail(recipient='old@example.invalid',subject='QA old lease',status='processing',
+        updated_at=datetime.utcnow()-timedelta(hours=1),payload_json=json.dumps({'content':'old'}))
+    db.session.add(old);db.session.commit()
+    with patch('email_utils.send_notification_email') as send:
+        assert email_utils.drain_outbox(automatic_only=True)==0
+        send.assert_not_called()
+    db.session.refresh(old);assert old.status=='processing' and old.attempts==0
+
+
+def commit_then_handoff():
+    for creator in ('queued','direct'):
+        seed();c=client(1)
+        endpoint='/qa-automatic-'+creator
+        # Routes are registered once before this test, before requests start.
+        with patch('email_utils.send_email_async',REAL_SEND_EMAIL_ASYNC),patch('email_utils.request_mail_delivery') as wake:
+            response=c.post(endpoint,json={});assert response.status_code==200
+            wake.assert_called_once()
+            row=OutgoingEmail.query.one();assert json.loads(row.payload_json)['automatic_delivery']==1
+
+
+def failed_action_does_not_dispatch():
+    with patch('email_utils.send_email_async',REAL_SEND_EMAIL_ASYNC),patch('email_utils.request_mail_delivery') as wake:
+        response=client(1).post('/qa-automatic-failure',json={});assert response.status_code==400
+        wake.assert_not_called();assert OutgoingEmail.query.count()==0
+
+
+def failed_transport_retries_new_only():
+    old=OutgoingEmail(recipient='old@example.invalid',subject='QA old',payload_json='{"content":"old"}')
+    db.session.add(old);email_utils.enqueue_mail('new@example.invalid','QA retry','new');db.session.commit()
+    with patch('email_utils.send_notification_email',return_value=False):
+        assert email_utils.drain_outbox(automatic_only=True)==0
+        assert email_utils.drain_outbox(automatic_only=True)==0
+    new=OutgoingEmail.query.filter_by(recipient='new@example.invalid').one()
+    assert new.attempts==1 and new.status=='pending' and new.available_at>datetime.utcnow()
+    assert old.attempts==0
+
+
+def worker_registration_and_nonproduction():
+    import mail_jobs
+    from vercel.schedules import get_registered_schedules
+    schedules=get_registered_schedules();assert any(row.name=='deliver' for row in schedules)
+    with patch.dict(os.environ,{'VERCEL_ENV':'preview'}):
+        assert mail_jobs.deliver()['status']=='disabled_outside_production'
+
+
+def sdk_handoff_failure_preserves_mail():
+    from vercel.schedules import sync
+    email_utils.enqueue_mail('qa@example.invalid','QA handoff','new');db.session.commit()
+    with patch.dict(os.environ,{'VERCEL_ENV':'production','MAIL_USERNAME':'qa@example.invalid','MAIL_PASSWORD':'qa-only'}),patch.object(sync,'invoke_schedule',side_effect=RuntimeError('QA unavailable')):
+        assert not email_utils.request_mail_delivery()
+    row=OutgoingEmail.query.one();assert row.status=='pending' and row.attempts==0
+
+
+def worker_continuation_and_idempotence():
+    import mail_jobs
+    for i in range(12):email_utils.enqueue_mail(f'qa{i}@example.invalid','QA chain','new')
+    db.session.commit()
+    with patch.dict(os.environ,{'VERCEL_ENV':'production','MAIL_USERNAME':'qa@example.invalid','MAIL_PASSWORD':'qa-only'}),patch('email_utils.send_notification_email',return_value=True),patch('email_utils.request_mail_delivery') as wake:
+        assert mail_jobs.deliver()['delivered']==10
+        wake.assert_called_once();wake.reset_mock()
+        assert mail_jobs.deliver()['delivered']==2
+        assert mail_jobs.deliver()['delivered']==0
+        wake.assert_not_called()
+    assert OutgoingEmail.query.filter_by(status='sent').count()==12
+
+
+def connection_check_never_sends():
+    c=client(20);fake=MagicMock()
+    with patch.dict(os.environ,{'MAIL_USERNAME':'qa@example.invalid','MAIL_PASSWORD':'qa-only'}),patch('email_utils.smtplib.SMTP',return_value=fake):
+        response=c.post('/api/notifications/delivery-status',json={});assert response.status_code==200 and response.json['connected']
+        fake.send_message.assert_not_called();fake.login.assert_called_once();fake.quit.assert_called_once()
+    for uid in (None,1,10):
+        assert client(uid).post('/api/notifications/delivery-status',json={}).status_code in (401,403)
+
+
+def queued_route():
+    email_utils.send_email_async('qa@example.invalid','QA queued','body');return {'ok':True}
+
+
+def direct_route():
+    email_utils.enqueue_mail('qa@example.invalid','QA direct','body');db.session.commit();return {'ok':True}
+
+
+def failed_route():
+    email_utils.send_email_async('qa@example.invalid','QA failed action','body');return {'error':'QA failure'},400
+
+
+app.add_url_rule('/qa-automatic-queued',view_func=queued_route,methods=['POST'])
+app.add_url_rule('/qa-automatic-direct',view_func=direct_route,methods=['POST'])
+app.add_url_rule('/qa-automatic-failure',view_func=failed_route,methods=['POST'])
+if __name__=='__main__':
+    with app.app_context():
+        db.create_all()
+        for name,fn in [('new mail sends once while old backlog remains untouched',automatic_scope),
+            ('stale legacy leases remain untouched',stale_lease_scope),
+            ('queued and direct committed mail both wake worker',commit_then_handoff),
+            ('failed action never wakes worker',failed_action_does_not_dispatch),
+            ('failed SMTP retries only new mail',failed_transport_retries_new_only),
+            ('private schedule is registered and disabled in preview',worker_registration_and_nonproduction),
+            ('scheduler outage preserves committed mail',sdk_handoff_failure_preserves_mail),
+            ('bounded processing drains multiple batches without repeats',worker_continuation_and_idempotence),
+            ('connection check authenticates without sending and enforces roles',connection_check_never_sends)]:case(name,fn)
+    failures=[row for row in RESULTS if row['status']!='PASS']
+    print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

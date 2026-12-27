@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["hnd1"]
+  "regions": ["hnd1"],
+  "schedules": {
+    "mail_delivery": {
+      "root": ".",
+      "entrypoint": "mail_jobs",
+      "runtime": "python"
+    }
+  }
 }

@@ -5,10 +5,18 @@ from communications import notification_record
 notifications_bp = Blueprint('notifications_api', __name__, url_prefix='/api/notifications')
 
 
-@notifications_bp.get('/delivery-status')
+@notifications_bp.route('/delivery-status',methods=['GET','POST'])
 def delivery_status():
     if session.get('role') not in ('faculty','admin'):
         return jsonify(error='Bạn không có quyền xem trạng thái gửi email.'),403
+    if request.method=='POST':
+        from email_utils import check_smtp_connection,request_mail_delivery
+        result=check_smtp_connection()
+        result['worker_requested']=request_mail_delivery() if result['connected'] else False
+        if not result['worker_requested']:
+            from flask import g
+            result['worker_reason']=getattr(g,'mail_worker_error',None)
+        return jsonify(result)
     from email_utils import outbox_status
     return jsonify(outbox_status())
 
@@ -21,7 +29,7 @@ def deliver_mail():
     if not expected or not hmac.compare_digest(expected,provided):
         return jsonify(error='Unauthorized'),401
     from email_utils import deliver_pending_mail
-    result=deliver_pending_mail(limit=10)
+    result=deliver_pending_mail(limit=10,automatic_only=True)
     return jsonify(result),200 if result['status']=='ready' else 503
 
 

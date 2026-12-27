@@ -4,11 +4,32 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import os
 
+AUTOMATIC_MAIL_VERSION = 1
+
 from email.mime.base import MIMEBase
 from email import encoders
 
 def smtp_configured():
     return bool((os.getenv('MAIL_USERNAME') or '').strip() and (os.getenv('MAIL_PASSWORD') or '').replace(' ', '').strip())
+
+
+def check_smtp_connection():
+    """Authenticate without sending a message or exposing account credentials."""
+    if not smtp_configured():return {'connected':False,'reason':'configuration_missing'}
+    server=None
+    try:
+        server=smtplib.SMTP('smtp.gmail.com',587,timeout=8)
+        server.starttls()
+        server.login(os.getenv('MAIL_USERNAME','').strip(),os.getenv('MAIL_PASSWORD','').replace(' ','').strip())
+        return {'connected':True,'reason':'authenticated'}
+    except smtplib.SMTPAuthenticationError:
+        return {'connected':False,'reason':'authentication_failed'}
+    except Exception:
+        return {'connected':False,'reason':'connection_failed'}
+    finally:
+        if server:
+            try:server.quit()
+            except Exception:pass
 
 
 def outbox_status():
@@ -17,14 +38,44 @@ def outbox_status():
     counts={status:0 for status in ('pending','processing','sent','failed','cancelled')}
     counts.update(dict(db.session.query(OutgoingEmail.status,func.count(OutgoingEmail.id)).group_by(OutgoingEmail.status).all()))
     last_attempt=db.session.query(func.max(OutgoingEmail.updated_at)).filter(OutgoingEmail.attempts>0).scalar()
-    return dict(counts=counts,smtp_configured=smtp_configured(),last_attempt=last_attempt.isoformat()+'Z' if last_attempt else None)
+    automatic_pending=automatic_outbox().filter(OutgoingEmail.status=='pending').count()
+    return dict(counts=counts,smtp_configured=smtp_configured(),last_attempt=last_attempt.isoformat()+'Z' if last_attempt else None,
+        automatic_pending=automatic_pending,legacy_pending=counts['pending']-automatic_pending,
+        automatic_delivery='private_schedule',schedule='mail_delivery.deliver')
 
 
-def deliver_pending_mail(limit=10):
+def automatic_outbox():
+    from models import OutgoingEmail
+    import json
+    marker=json.dumps({'automatic_delivery':AUTOMATIC_MAIL_VERSION})[1:-1]
+    return OutgoingEmail.query.filter(OutgoingEmail.payload_json.contains(marker))
+
+
+def request_mail_delivery():
+    """Wake the private worker; SMTP runs in a separate invocation, never here."""
+    if os.getenv('VERCEL_ENV')!='production' or not smtp_configured():
+        return False
+    try:
+        from datetime import timedelta
+        from vercel.api import session
+        from vercel.schedules.sync import invoke_schedule,SchedulesServiceOptions
+        with session(service_options=[SchedulesServiceOptions(timeout=timedelta(seconds=4))]):
+            invoke_schedule('mail_delivery.deliver')
+        return True
+    except Exception as error:
+        # The durable rows remain pending; the recurring private schedule retries.
+        reason=str(getattr(error,'code',None) or type(error).__name__)[:100]
+        print('Mail worker handoff deferred: '+reason)
+        from flask import has_request_context,g
+        if has_request_context():g.mail_worker_error=reason
+        return False
+
+
+def deliver_pending_mail(limit=10, *, automatic_only=False):
     """Worker entry point: missing configuration never consumes retry attempts."""
     if not smtp_configured():
         return dict(status='configuration_missing',delivered=0,**outbox_status())
-    delivered=drain_outbox(limit=limit)
+    delivered=drain_outbox(limit=limit,automatic_only=automatic_only)
     return dict(status='ready',delivered=delivered,**outbox_status())
 
 
@@ -111,11 +162,14 @@ def enqueue_mail(to_email, subject, content, html_content=None, attachment_paths
     from models import db,OutgoingEmail
     import json
     if to_email:
-        payload = {'content':content,'html_content':html_content,'attachment_paths':attachment_paths}
+        payload = {'content':content,'html_content':html_content,'attachment_paths':attachment_paths,
+            'automatic_delivery':AUTOMATIC_MAIL_VERSION}
         if category:
             payload.update(category=category, reference=reference or {})
         db.session.add(OutgoingEmail(recipient=to_email,subject=subject[:255],payload_json=json.dumps(
             payload,ensure_ascii=False)))
+        from flask import has_request_context,g
+        if has_request_context():g.mail_delivery_pending=True
 
 def install_mail_outbox(app):
     @app.after_request
@@ -123,19 +177,21 @@ def install_mail_outbox(app):
         from flask import g
         from models import db
         pending=g.pop('outgoing_email_queue',[])
+        direct=g.pop('mail_delivery_pending',False)
         if pending and response.status_code<400:
             db.session.rollback()
             for payload in pending:enqueue_mail(*payload)
             db.session.commit()
+        if response.status_code<400 and (pending or direct):request_mail_delivery()
         return response
 
-def drain_outbox(limit=50, *, category=None):
+def drain_outbox(limit=50, *, category=None,automatic_only=False):
     from models import db,OutgoingEmail
     from datetime import datetime,timedelta
     import json
     now=datetime.utcnow()
     def scoped():
-        query=OutgoingEmail.query
+        query=automatic_outbox() if automatic_only else OutgoingEmail.query
         if category:
             query=query.filter(OutgoingEmail.payload_json.contains(json.dumps({'category':category})[1:-1]))
         return query
@@ -147,7 +203,7 @@ def drain_outbox(limit=50, *, category=None):
         if not row:break
         row.status='processing';row.attempts+=1;row.updated_at=datetime.utcnow();db.session.commit()
         payload=json.loads(row.payload_json)
-        payload.pop('category',None);payload.pop('reference',None)
+        payload.pop('category',None);payload.pop('reference',None);payload.pop('automatic_delivery',None)
         success=send_notification_email(row.recipient,row.subject,**payload)
         row.status='sent' if success else ('failed' if row.attempts>=5 else 'pending')
         row.updated_at=datetime.utcnow();row.available_at=datetime.utcnow()+timedelta(minutes=min(60,2**row.attempts))

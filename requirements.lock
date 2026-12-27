@@ -61,3 +61,10 @@ typing_extensions==4.16.0
 tzdata==2026.4
 Werkzeug==3.1.9
 wrapt==2.5.0
+httpcore2==2.18.2
+httpx2==2.18.2
+truststore==0.10.5
+vercel-headers==0.8.0
+vercel-internal-core==0.3.4
+vercel-oidc==0.13.1
+vercel-schedules==0.1.6
