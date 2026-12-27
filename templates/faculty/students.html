@@ -1,47 +1,43 @@
 {% extends "layouts/faculty_layout.html" %}
 
 {% block faculty_content %}
-<div id="view-f-students" class="fade-in ">
-                <div class="bg-white p-3 p-md-4 rounded-4 shadow-sm mb-4 d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3">
-                    <h5 class="fw-bold mb-0">DANH SÁCH SINH VIÊN</h5>
-                    <div class="d-flex flex-wrap gap-2">
-                        <input type="text" class="form-control rounded-pill px-3 search-input-responsive" id="facultyStudentSearch" value="{{ student_search }}" placeholder="Tìm tên, MSSV, email..." style="width: 200px; max-width: 100%;">
-                        <button class="btn btn-outline-primary fw-bold rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#importStudentsModal"><i class="fa-solid fa-file-excel me-1"></i> IMPORT</button>
-                    </div>
-                </div>
-                <div id="facultyStudentList">{% include "faculty/student_list.html" %}</div>
+<div id="view-f-students" class="fade-in">
+    <div class="bg-white p-3 p-md-4 rounded-4 shadow-sm mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div><h5 class="fw-bold text-primary mb-1"><i class="fa-solid fa-user-graduate me-2"></i> DANH SÁCH SINH VIÊN</h5><p class="text-muted small mb-0">Hồ sơ, lớp và chuyên ngành sinh viên CNTT</p></div>
+            <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#importStudentsModal"><i class="fa-solid fa-file-excel me-1"></i> Nhập danh sách</button><button class="btn btn-primary" id="addStudent"><i class="fa-solid fa-plus me-1"></i> Thêm sinh viên</button></div>
         </div>
-
-    <!-- Modal Sửa Sinh viên -->
-    <div class="modal fade" id="modalEditStudent" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 rounded-4 shadow">
-                <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="fw-bold mb-0 text-primary">SỬA THÔNG TIN SINH VIÊN</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4 pt-3">
-                    <input type="hidden" id="editStudentId">
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentCode">MSSV</label><input type="text" class="form-control" id="editStudentCode" readonly></div>
-                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentName">Họ và tên <span class="text-danger">*</span></label><input type="text" class="form-control" id="editStudentName" maxlength="100" required></div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold" for="editStudentEmail">Email <span class="text-danger">*</span></label>
-                        <input type="email" class="form-control" id="editStudentEmail" maxlength="120" required>
-                    </div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentPhone">Số điện thoại</label><input type="tel" class="form-control" id="editStudentPhone" maxlength="20"></div>
-                        <div class="col-md-6"><label class="form-label fw-bold" for="editStudentMajor">Chuyên ngành</label><input type="text" class="form-control" id="editStudentMajor" maxlength="100"></div>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="button" class="btn btn-light fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary fw-bold px-4 shadow-sm" onclick="submitEditStudent()">Lưu thay đổi</button>
-                </div>
-            </div>
+        <div class="row g-3 border-top mt-3 pt-2">
+            <div class="col-md-8"><label class="visually-hidden" for="facultyStudentSearch">Tìm sinh viên</label><div class="input-group"><span class="input-group-text bg-white"><i class="fa-solid fa-search text-muted"></i></span><input type="search" class="form-control" id="facultyStudentSearch" value="{{ student_search }}" placeholder="Tìm tên, MSSV, email hoặc lớp..."></div></div>
+            <div class="col-md-4"><label class="visually-hidden" for="facultyStudentMajor">Chuyên ngành</label><select class="form-select" id="facultyStudentMajor"><option value="">Tất cả chuyên ngành</option>{% for major in student_majors %}<option value="{{ major }}" {{ 'selected' if major==student_major }}>{{ major }}</option>{% endfor %}</select></div>
         </div>
     </div>
+    <div id="facultyStudentList">{% include "faculty/student_list.html" %}</div>
+</div>
+<div class="modal fade" id="modalEditStudent" tabindex="-1" aria-labelledby="studentEditorTitle">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><form class="modal-content border-0 rounded-4" id="studentEditor">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="studentEditorTitle">Sửa thông tin sinh viên</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body p-3 p-md-4">
+            <div id="studentEditorFeedback" class="alert alert-danger d-none" role="alert"></div>
+            <input type="hidden" id="editStudentId">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="editStudentCode">MSSV <span class="text-danger">*</span></label><input class="form-control" id="editStudentCode" maxlength="50" minlength="3" pattern="[A-Za-z0-9_.-]+" required><div class="form-text" id="studentCodeHelp">MSSV là tên đăng nhập và được giữ cố định sau khi tạo.</div></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentName">Họ và tên <span class="text-danger">*</span></label><input class="form-control" id="editStudentName" maxlength="100" required></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentEmail">Email nhận thông báo <span class="text-danger">*</span></label><input type="email" class="form-control" id="editStudentEmail" maxlength="120" required></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentPhone">Số điện thoại</label><input type="tel" class="form-control" id="editStudentPhone" maxlength="20"></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentClass">Lớp</label><input class="form-control" id="editStudentClass" maxlength="50"></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentMajor">Chuyên ngành</label><input class="form-control" id="editStudentMajor" maxlength="100" list="studentMajorOptions"><datalist id="studentMajorOptions">{% for major in student_majors %}<option value="{{ major }}">{% endfor %}</datalist></div>
+                <div class="col-md-4"><label class="form-label" for="editStudentDob">Ngày sinh</label><input type="date" class="form-control" id="editStudentDob"></div>
+                <div class="col-md-4"><label class="form-label" for="editStudentGender">Giới tính</label><select class="form-select" id="editStudentGender"><option value="">Chưa cập nhật</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></div>
+                <div class="col-md-4"><label class="form-label" for="editStudentGpa">GPA (thang 4)</label><input type="number" class="form-control" id="editStudentGpa" min="0" max="4" step="0.01"></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentHometown">Quê quán</label><input class="form-control" id="editStudentHometown" maxlength="100"></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentAddress">Địa chỉ liên hệ</label><input class="form-control" id="editStudentAddress" maxlength="255"></div>
+                <div class="col-12" id="studentPasswordRow" hidden><label class="form-label" for="editStudentPassword">Mật khẩu ban đầu <span class="text-danger">*</span></label><input type="password" class="form-control" id="editStudentPassword" minlength="12" maxlength="256" autocomplete="new-password"><div class="form-text">Ít nhất 12 ký tự. Bàn giao mật khẩu qua kênh riêng.</div></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary" id="saveStudent">Lưu thay đổi</button></div>
+    </form></div>
+</div>
 <div class="modal fade" id="importStudentsModal" tabindex="-1" aria-labelledby="importStudentsTitle"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
 <div class="modal-header"><h5 class="modal-title" id="importStudentsTitle">Nhập danh sách sinh viên</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
 <div class="modal-body"><p class="small">CSV hoặc XLSX, tối đa 200 sinh viên. Các cột bắt buộc: <strong>MSSV, Họ tên, Email</strong>. Có thể thêm Chuyên ngành, Lớp, Mật khẩu (tối thiểu 12 ký tự). Nếu không có mật khẩu, hệ thống tạo riêng cho từng tài khoản.</p>
@@ -51,69 +47,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static',filename='assets/js/faculty_students.js') }}?v=1"></script>
-<script>
-    function openEditStudent(id, code, name, email, major, phone) {
-        document.getElementById('editStudentId').value = id;
-        document.getElementById('editStudentCode').value = code;
-        document.getElementById('editStudentName').value = name;
-        document.getElementById('editStudentEmail').value = email;
-        document.getElementById('editStudentMajor').value = major;
-        document.getElementById('editStudentPhone').value = phone;
-        new bootstrap.Modal(document.getElementById('modalEditStudent')).show();
-    }
-
-    async function submitEditStudent() {
-        for (const input of document.querySelectorAll('#modalEditStudent input')) {
-            if (!input.reportValidity()) return;
-        }
-        const id = document.getElementById('editStudentId').value;
-        const name = document.getElementById('editStudentName').value.trim();
-        const email = document.getElementById('editStudentEmail').value.trim();
-        const major = document.getElementById('editStudentMajor').value.trim();
-        const phone = document.getElementById('editStudentPhone').value.trim();
-        
-        // Student identifiers are managed separately from editable profile fields.
-        
-        if (!name || !email) return Swal.fire('Lỗi', 'Vui lòng điền đủ Họ tên và Email', 'warning');
-        
-        try {
-            const res = await fetch('/api/profile/' + id, {
-                method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ full_name: name, email: email, major: major, phone: phone })
-            });
-            if (res.ok) {
-                Swal.fire('Thành công', 'Đã cập nhật sinh viên!', 'success').then(() => location.reload());
-            } else {
-                const data = await res.json().catch(() => ({}));
-                Swal.fire({title:'Không thể lưu hồ sơ', text:data.error || data.message || 'Cập nhật thất bại.', icon:'warning'});
-            }
-        } catch (e) { console.error(e); }
-    }
-
-    async function deleteStudent(id) {
-        const result = await Swal.fire({
-            title: 'Xóa sinh viên?',
-            text: 'Bạn có chắc chắn muốn xóa sinh viên này khỏi hệ thống? Toàn bộ dữ liệu liên quan sẽ bị ảnh hưởng.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Đồng ý xóa',
-            cancelButtonText: 'Hủy'
-        });
-        
-        if (result.isConfirmed) {
-            try {
-                const res = await fetch('/api/profile/' + id, { method: 'DELETE' });
-                if (res.ok) {
-                    Swal.fire('Đã xóa', 'Sinh viên đã được xóa khỏi hệ thống', 'success').then(() => location.reload());
-                } else {
-                    Swal.fire('Lỗi', 'Không thể xóa sinh viên này', 'error');
-                }
-            } catch (e) { console.error(e); }
-        }
-    }
-</script>
+<script src="{{ url_for('static',filename='assets/js/faculty_students.js') }}?v=20261229.1"></script>
 {% endblock %}

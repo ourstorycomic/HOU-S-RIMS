@@ -400,60 +400,63 @@ def upload_council_decision(council_id):
     }), 200
 
 
-# THUẬT TOÁN TỰ ĐỘNG TÍNH & CHIA ĐỀ TÀI VÀO HỘI ĐỒNG
 @evaluation_bp.route('/councils/auto-group-topics', methods=['POST'])
 def auto_group_topics():
-    from datetime import timedelta
-    from business_rules import now_local
-    from council_service import save
-    from mentor_suggest import normalize,keywords
+    from council_service import save, validate
+    from mentor_suggest import normalize, keywords
+    from business_rules import lecturer_research_interests
+    from api_errors import classify_error
     data=request.get_json(silent=True) or {}
     batch_id=data.get('batch_id')
     batch=db.session.get(Batch,batch_id) if batch_id else Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
     if not batch or batch.status!='active':return jsonify(error='Không có đợt đang hoạt động.'),400
     try:maximum=max(2,min(10,int(data.get('max_topics_per_council') or 5)))
     except (ValueError,TypeError):return jsonify(error='Số nhóm/hội đồng không hợp lệ.'),400
-    topics=[t for t in Topic.query.filter_by(batch_id=batch.id,council_id=None,status='approved').all() if t.check_council_eligibility()[0]]
+    topics=[t for t in Topic.query.filter_by(batch_id=batch.id,council_id=None,status='approved').order_by(Topic.id).all() if t.check_council_eligibility()[0]]
     if not topics:return jsonify(error='Không có đề tài đủ điều kiện hồ sơ.'),400
+    apply=data.get('apply') is True
+    scheduled=bool(data.get('meeting_date') or data.get('meeting_time') or apply)
+    meeting=None
+    if scheduled:
+        try:meeting=datetime.strptime(str(data.get('meeting_date',''))+' '+str(data.get('meeting_time','')),'%Y-%m-%d %H:%M')
+        except (ValueError,TypeError):return jsonify(error='Vui lòng chọn ngày và giờ họp hợp lệ trước khi phân bổ.'),400
     lecturers=User.query.filter(User.role.ilike('lecturer')).all()
+    busy=set()
+    if meeting:
+        busy={row.mentor_id for row in CouncilMember.query.join(Council).filter(
+            Council.meeting_date==meeting.date(),db.or_(Council.meeting_time==meeting.time(),Council.meeting_time.is_(None))).all()}
     groups={}
-    for t in topics:groups.setdefault(t.field or 'Liên ngành CNTT',[]).append(t)
-    plans=[];loads={u.id:0 for u in lecturers}
+    for topic in topics:groups.setdefault(topic.field or 'Liên ngành CNTT',[]).append(topic)
+    plans=[];loads={user.id:0 for user in lecturers};allocated=set()
+    prefix=str(data.get('name_prefix') or 'Hội đồng NCKH').strip()
+    if len(prefix)>100:return jsonify(error='Tiền tố tên hội đồng tối đa 100 ký tự.'),400
     for field,items in sorted(groups.items()):
         for offset in range(0,len(items),maximum):
-            chunk=items[offset:offset+maximum];blocked={t.mentor_id for t in chunk}
-            candidates=[u for u in lecturers if u.id not in blocked]
-            if len(candidates)<3:return jsonify(error='Không đủ 3 giảng viên độc lập với GVHD; cần bổ sung giảng viên hoặc điều chỉnh nhóm đề tài.'),400
+            chunk=items[offset:offset+maximum];blocked={topic.mentor_id for topic in chunk}
+            candidates=[user for user in lecturers if user.id not in blocked | busy and (not meeting or user.id not in allocated)]
+            if len(candidates)<3:return jsonify(error='Không đủ 3 giảng viên độc lập với GVHD và còn trống cùng giờ. Hãy chọn phiên khác hoặc tạo từng hội đồng.'),409
             terms=keywords(field)
-            candidates.sort(key=lambda u:(loads[u.id],-sum(1 for k in terms if k in normalize(u.bio)),u.id))
+            candidates.sort(key=lambda user:(loads[user.id],-sum(1 for term in terms if term in normalize(' '.join(lecturer_research_interests(user))+' '+(user.bio or ''))),user.id))
             selected=candidates[:3]
-            for u in selected:loads[u.id]+=1
-            plans.append(dict(name=f'Hội đồng NCKH {field} - {len(plans)+1}',field=field,
-                topics=[dict(id=t.id,title=t.title,mentor_id=t.mentor_id,field=t.field) for t in chunk],
+            for user in selected:loads[user.id]+=1
+            allocated.update(user.id for user in selected)
+            plans.append(dict(name=f'{prefix} {field} - {len(plans)+1}',field=field,
+                topics=[dict(id=topic.id,title=topic.title,mentor_id=topic.mentor_id,field=topic.field) for topic in chunk],
                 president=dict(id=selected[0].id,full_name=selected[0].full_name),secretary=dict(id=selected[1].id,full_name=selected[1].full_name),
                 members=[dict(id=selected[2].id,full_name=selected[2].full_name)]))
-    apply=data.get('apply') is True
-    if not apply:return jsonify(councils=plans,total_topics=len(topics),total_councils=len(plans)),200
-    if not data.get('meeting_date') or not data.get('meeting_time'):
-        return jsonify(error='Vui lòng chọn ngày và giờ họp trước khi thành lập.'),400
-    ids=[]
+    if apply and 'expected_plan' in data and data['expected_plan']!=plans:
+        return jsonify(error='Danh sách đề tài hoặc giảng viên đã thay đổi. Xem lại phương án trước khi thành lập.'),409
     try:
-        # Validate all plans before persisting the first one.
-        from council_service import validate
         payloads=[]
-        for plan in plans:
-            payload=dict(plan,batch_id=batch.id,president=[plan['president']['id']],secretary=[plan['secretary']['id']],members=[x['id'] for x in plan['members']],
-                         meeting_date=data['meeting_date'],meeting_time=data['meeting_time'],location=data.get('location','Phòng Hội thảo Khoa CNTT'),block_supervisor=True)
-            validate(payload);payloads.append(payload)
-        # Avoid simultaneously scheduling a lecturer twice in generated plans.
-        allocated=set()
-        for payload in payloads:
-            members=set(payload['president']+payload['secretary']+payload['members'])
-            if allocated & members:return jsonify(error='Phương án có giảng viên trùng lịch. Hãy chia thành các phiên khác giờ.'),409
-            allocated.update(members)
-        for payload in payloads:ids.append(save(payload,commit=False).id)
+        if scheduled:
+            for plan in plans:
+                payload=dict(plan,batch_id=batch.id,president=[plan['president']['id']],secretary=[plan['secretary']['id']],members=[member['id'] for member in plan['members']],
+                    meeting_date=data['meeting_date'],meeting_time=data['meeting_time'],location=data.get('location','Phòng Hội thảo Khoa CNTT'),
+                    decision_number=data.get('decision_number',''),block_supervisor=True)
+                validate(payload);payloads.append(payload)
+        if not apply:return jsonify(councils=plans,total_topics=len(topics),total_councils=len(plans)),200
+        ids=[save(payload,commit=False).id for payload in payloads]
         db.session.commit()
-        return jsonify(message='Đã thành lập hội đồng và gửi thông báo.',council_ids=ids,councils=plans),201
+        return jsonify(message=f'Đã thành lập {len(ids)} hội đồng và gửi thông báo.',council_ids=ids,councils=plans),201
     except Exception as exc:
-        from api_errors import classify_error
         classify_error(exc)

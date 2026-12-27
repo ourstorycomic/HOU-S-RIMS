@@ -6,21 +6,6 @@ async function portalRequest(url, data, method='POST') {
     if (!response.ok) throw new Error(result.error || result.message || 'Không thể thực hiện yêu cầu.');
     return result;
 }
-window.openAutoGroupModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAutoGroup')).show();
-window.calcAutoGroupPreview = async () => {
-    try {
-        const result=await portalRequest('/api/councils/auto-group-topics',{max_topics_per_council:Number(document.getElementById('autoMaxTopics').value)});
-        document.getElementById('autoGroupResultContainer').innerHTML=result.councils.map(c=>`<section class="border rounded p-3 mb-2"><h6>${portalEscape(c.name)}</h6><p>${c.topics.map(t=>portalEscape(t.title)).join(' · ')}</p><p>Chủ tịch: ${portalEscape(c.president.full_name)} · Thư ký: ${portalEscape(c.secretary.full_name)} · Ủy viên: ${c.members.map(m=>portalEscape(m.full_name)).join(', ')}</p></section>`).join('');
-        document.getElementById('btnApplyAutoGroup').classList.remove('d-none');
-    } catch(error) { Swal.fire('Không thể phân bổ',error.message,'warning'); }
-};
-window.applyAutoGroupCouncils = async () => {
-    try {
-        const result=await portalRequest('/api/councils/auto-group-topics',{apply:true,max_topics_per_council:Number(document.getElementById('autoMaxTopics').value),meeting_date:document.getElementById('autoMeetingDate').value,meeting_time:document.getElementById('autoMeetingTime').value});
-        bootstrap.Modal.getInstance(document.getElementById('modalAutoGroup'))?.hide();
-        await Swal.fire('Thành công',result.message,'success');location.reload();
-    } catch(error) { Swal.fire('Không thể thành lập',error.message,'warning'); }
-};
 window.openUploadDecisionModal = (id,name,url) => {
     document.getElementById('decisionCouncilId').value=id;
     document.getElementById('decisionCouncilNameDisplay').textContent=name;

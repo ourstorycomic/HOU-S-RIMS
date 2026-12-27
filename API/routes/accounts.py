@@ -61,6 +61,25 @@ def create():
         return jsonify(error=str(exc)),400
     user=User(username=username,email=email,password_hash=generate_password_hash(password),role=role,full_name=d['full_name'].strip()[:100],
         faculty=faculty,phone=str(d.get('phone') or '')[:20],gender=str(d.get('gender') or '')[:10],bio=str(d.get('bio') or '')[:5000],student_id=student_id)
+    if role=='student':
+        from datetime import datetime
+        from business_rules import now_local
+        from profile_evidence import normalize_gpa
+        for key,limit in (('major',100),('class_name',50),('hometown',100),('address',255)):
+            value=str(d.get(key) or '').strip()
+            if len(value)>limit:return jsonify(error=f'Trường {key} quá dài.'),400
+            setattr(user,key,value)
+        if not student_id or len(student_id)>50:return jsonify(error='Vui lòng nhập mã sinh viên hợp lệ.'),400
+        if user.phone and not re.fullmatch(r'[+0-9 ()-]{8,20}',str(d.get('phone'))):return jsonify(error='Số điện thoại không hợp lệ.'),400
+        if user.gender not in ('','Nam','Nữ','Khác'):return jsonify(error='Giới tính không hợp lệ.'),400
+        try:
+            user.gpa=normalize_gpa(d.get('gpa'))
+            if d.get('dob'):
+                born=datetime.strptime(str(d['dob']),'%d/%m/%Y').date();today=now_local().date()
+                age=today.year-born.year-((today.month,today.day)<(born.month,born.day))
+                if not 16<=age<=100:raise ValueError('Ngày sinh phải tương ứng độ tuổi từ 16 đến 100.')
+                user.dob=born.strftime('%d/%m/%Y')
+        except (ValueError,TypeError) as exc:return jsonify(error=str(exc) or 'Ngày sinh hoặc GPA không hợp lệ.'),400
     try:
         db.session.add(user);db.session.flush()
         save_settings(user.id,{'quota':quota,'degree':str(d.get('degree') or '')[:50], **({'department':department} if department else {})})

@@ -171,13 +171,19 @@ def students():
     from sqlalchemy import or_
     query=User.query.filter(User.role.ilike('student'))
     search=request.args.get('q','').strip()[:200]
+    major=request.args.get('major','').strip()[:100]
+    majors=[row[0] for row in db.session.query(User.major).filter(
+        User.role.ilike('student'),User.major.isnot(None),User.major!='').distinct().order_by(User.major).all()]
+    if major:
+        query=query.filter(User.major==major)
     if search:
         term='%'+search.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
-        query=query.filter(or_(*[column.ilike(term,escape='\\') for column in (User.full_name,User.student_id,User.email,User.major)]))
+        query=query.filter(or_(*[column.ilike(term,escape='\\') for column in (User.full_name,User.student_id,User.email,User.major,User.class_name)]))
     total=query.count();pages=max(1,(total+19)//20)
     page=min(pages,max(1,request.args.get('page',1,type=int)))
     rows=query.order_by(User.full_name,User.id).offset((page-1)*20).limit(20).all()
-    context=dict(students=rows,student_search=search,student_page=page,student_pages=pages,student_total=total)
+    context=dict(students=rows,student_search=search,student_major=major,student_majors=majors,
+                 student_page=page,student_pages=pages,student_total=total)
     if request.args.get('fragment')=='1':
         return jsonify(html=render_template('faculty/student_list.html',**context),page=page,pages=pages,total=total)
     return render_template('faculty/students.html',**context)

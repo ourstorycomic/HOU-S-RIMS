@@ -46,6 +46,9 @@ def get_profile(user_id):
                 attachment=current_evidence(user.id,kind,entry['id'])
                 entry['attachment']=serialize(attachment,True) if attachment else None
     
+    management = {}
+    if private_access(user) and session.get('role') in ('faculty','admin'):
+        management = {key:getattr(user,key) for key in ('dob','class_name','hometown','gpa','address')}
     return jsonify({
         'id': user.id,
         'username': user.username,
@@ -58,6 +61,7 @@ def get_profile(user_id):
         'role': user.role,
         'student_id': user.student_id,
         'major': user.major,
+        'management': management,
         'transcript_verification':status_for(user.id,'transcript'),
         'official_records':official_records(user.id),
         'skills': skills,

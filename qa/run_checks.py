@@ -16,6 +16,7 @@ SUITES.append(('check_automatic_mail.py',None))
 SUITES.append(('check_faculty_scope.py',None))
 SUITES.append(('check_reported_issues.py',None))
 SUITES.append(('check_profile_calendar_alignment.py',None))
+SUITES.append(('check_directory_council.py',None))
 
 def main():
     import argparse

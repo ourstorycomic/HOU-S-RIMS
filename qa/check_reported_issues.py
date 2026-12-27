@@ -19,7 +19,7 @@ def student_search_pagination():
     for index in range(30):db.session.add(User(username=f'newstudent{index}',password_hash=PASSWORD_HASH,full_name=f'QA extra {index}',role='student',email=f'extra{index}@example.invalid',faculty='CNTT'))
     db.session.commit()
     page=req(client(20),'GET','/faculty/students?fragment=1');expect(page,[200]);assert page.json['pages']==2
-    assert page.json['html'].count('onclick="openEditStudent(')==20
+    assert page.json['html'].count('data-student-action="edit"')==20
 
 
 def import_preview_commit_and_repeat():

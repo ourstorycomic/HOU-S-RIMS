@@ -2,19 +2,85 @@
     'use strict';
     const search=document.getElementById('facultyStudentSearch'),list=document.getElementById('facultyStudentList');
     if(!search || !list)return;
-    let controller,timer;
-    async function load(page=1){
-        controller?.abort();controller=new AbortController();list.setAttribute('aria-busy','true');
+    const major=document.getElementById('facultyStudentMajor');
+    let controller,timer,currentPage=1,editorVersion=0;
+    async function load(page=currentPage){
+        controller?.abort();const active=new AbortController();controller=active;list.setAttribute('aria-busy','true');
         try{
-            const params=new URLSearchParams({q:search.value,page,fragment:'1'});
-            const response=await fetch('/faculty/students?'+params,{signal:controller.signal});
+            const params=new URLSearchParams({q:search.value,major:major.value,page,fragment:'1'});
+            const response=await fetch('/faculty/students?'+params,{signal:active.signal});
             const data=await response.json();if(!response.ok)throw Error(data.error || 'Không tải được danh sách.');
-            list.innerHTML=data.html;
+            if(controller!==active)return;
+            list.innerHTML=data.html;currentPage=data.page;
         }catch(error){if(error.name!=='AbortError')window.showToast?.(error.message,'error');}
-        finally{list.removeAttribute('aria-busy');}
+        finally{if(controller===active)list.removeAttribute('aria-busy');}
     }
     search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>load(1),220);});
-    list.addEventListener('click',event=>{const button=event.target.closest('[data-student-page]');if(button&&!button.disabled)load(Number(button.dataset.studentPage));});
+    major.addEventListener('change',()=>load(1));
+    const form=document.getElementById('studentEditor'),feedback=document.getElementById('studentEditorFeedback');
+    const modal=bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditStudent'));
+    const save=document.getElementById('saveStudent');
+    const fieldMap={full_name:'Name',email:'Email',phone:'Phone',major:'Major',class_name:'Class',dob:'Dob',gender:'Gender',gpa:'Gpa',hometown:'Hometown',address:'Address'};
+    const input=key=>document.getElementById('editStudent'+key);
+    const errorMessage=message=>{feedback.textContent=message;feedback.classList.remove('d-none');};
+    function resetEditor(create){
+        form.reset();input('Id').value='';feedback.classList.add('d-none');feedback.textContent='';
+        input('Code').readOnly=!create;input('Password').required=create;input('Password').disabled=!create;
+        document.getElementById('studentPasswordRow').hidden=!create;
+        document.getElementById('studentEditorTitle').textContent=create?'Thêm sinh viên':'Sửa thông tin sinh viên';
+        save.textContent=create?'Tạo tài khoản':'Lưu thay đổi';save.disabled=false;
+    }
+    document.getElementById('addStudent').addEventListener('click',()=>{editorVersion++;resetEditor(true);modal.show();});
+    document.getElementById('modalEditStudent').addEventListener('hidden.bs.modal',()=>{editorVersion++;input('Password').value='';});
+    async function editStudent(id){
+        const version=++editorVersion;resetEditor(false);save.disabled=true;modal.show();
+        try{
+            const response=await fetch('/api/profile/'+id),data=await response.json();
+            if(!response.ok)throw Error(data.error || 'Không tải được hồ sơ.');
+            if(version!==editorVersion)return;
+            input('Id').value=data.id;input('Code').value=data.student_id || '';
+            const values={...data,...data.management};
+            Object.entries(fieldMap).forEach(([key,suffix])=>{
+                let value=values[key] ?? '';
+                if(key==='dob' && value){const parts=value.split('/');value=parts.length===3?parts.reverse().join('-'):'';}
+                input(suffix).value=value;
+            });save.disabled=false;
+        }catch(error){if(version===editorVersion)errorMessage(error.message);}
+    }
+    form.addEventListener('submit',async event=>{
+        event.preventDefault();if(!form.reportValidity() || save.disabled)return;
+        const id=input('Id').value,create=!id,payload={};
+        Object.entries(fieldMap).forEach(([key,suffix])=>{payload[key]=input(suffix).value.trim();});
+        if(payload.dob)payload.dob=payload.dob.split('-').reverse().join('/');
+        if(create)Object.assign(payload,{role:'student',student_id:input('Code').value.trim().toUpperCase(),username:input('Code').value.trim().toLowerCase(),password:input('Password').value});
+        save.disabled=true;feedback.classList.add('d-none');
+        try{
+            const response=await fetch(create?'/api/accounts':'/api/profile/'+id,{method:create?'POST':'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+            const data=await response.json();if(!response.ok)throw Error(data.error || 'Không thể lưu sinh viên.');
+            if(payload.major && !Array.from(major.options).some(option=>option.value===payload.major)){
+                major.add(new Option(payload.major,payload.major));
+                document.getElementById('studentMajorOptions').append(new Option(payload.major,payload.major));
+            }
+            modal.hide();await load();window.showToast?.(create?'Đã tạo tài khoản sinh viên.':'Đã lưu thông tin sinh viên.','success');
+        }catch(error){errorMessage(error.message);}
+        finally{save.disabled=false;}
+    });
+    async function deleteStudent(card){
+        const result=await Swal.fire({title:'Xóa tài khoản sinh viên?',text:`${card.dataset.studentName} · ${card.dataset.studentCode || 'Chưa có MSSV'}. Chỉ xóa được tài khoản chưa có hồ sơ nghiệp vụ; hồ sơ đã tham gia nhóm hoặc đề tài được giữ lại để bảo toàn lịch sử.`,icon:'warning',showCancelButton:true,confirmButtonText:'Xóa tài khoản',cancelButtonText:'Hủy',confirmButtonColor:'#dc3545',focusCancel:true});
+        if(!result.isConfirmed)return;
+        try{
+            const response=await fetch('/api/profile/'+card.dataset.studentId,{method:'DELETE'}),data=await response.json();
+            if(!response.ok)throw Error(data.error || 'Không thể xóa tài khoản.');
+            await load();window.showToast?.('Đã xóa tài khoản sinh viên.','success');
+        }catch(error){await Swal.fire({title:'Không thể xóa tài khoản',text:error.message,icon:'warning'});}
+    }
+    list.addEventListener('click',event=>{
+        const page=event.target.closest('[data-student-page]');if(page && !page.disabled){load(Number(page.dataset.studentPage));return;}
+        const action=event.target.closest('[data-student-action]'),card=action?.closest('[data-student-id]');
+        if(!card)return;
+        if(action.dataset.studentAction==='edit')editStudent(card.dataset.studentId);
+        else if(action.dataset.studentAction==='delete')deleteStudent(card);
+    });
     const file=document.getElementById('studentImportFile'),preview=document.getElementById('previewStudentImport'),confirm=document.getElementById('confirmStudentImport');
     const status=document.getElementById('studentImportFeedback'),table=document.getElementById('studentImportPreview');
     let checkedFile=null;

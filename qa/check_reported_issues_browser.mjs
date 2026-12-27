@@ -121,9 +121,9 @@ try {
     });
     await test('faculty student search filters exact IDs and empty results',async()=>{
         await faculty.navigate('/faculty/students');await faculty.fill('#facultyStudentSearch','SV0001');
-        await faculty.until(`document.querySelectorAll('#facultyStudentList tbody tr').length===1 && document.getElementById('facultyStudentList').textContent.includes('SV0001')`);
+        await faculty.until(`document.querySelectorAll('#facultyStudentList .student-directory-card').length===1 && document.getElementById('facultyStudentList').textContent.includes('SV0001')`);
         await faculty.fill('#facultyStudentSearch','zzzzzz');await faculty.until(`document.getElementById('facultyStudentList').textContent.includes('Không có kết quả phù hợp')`);
-        await faculty.fill('#facultyStudentSearch','');await faculty.until(`document.querySelectorAll('#facultyStudentList tbody tr').length===20`);
+        await faculty.fill('#facultyStudentSearch','');await faculty.until(`document.querySelectorAll('#facultyStudentList .student-directory-card').length===20`);
     });
     await test('student import previews before creating and produces a credential download',async()=>{
         await faculty.click('[data-bs-target="#importStudentsModal"]');await visibleModal(faculty,'importStudentsModal');

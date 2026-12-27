@@ -11,9 +11,6 @@
                         <small class="text-muted">Thành lập hội đồng, phân nhóm theo lĩnh vực, chấm điểm và tải lên biên bản</small>
                     </div>
                     <div class="council-toolbar-actions">
-                        <button class="btn btn-outline-primary fw-bold rounded-pill px-3 shadow-xs" onclick="openAutoGroupModal()">
-                            <i class="fa-solid fa-list-check me-1"></i> Tự động chia hội đồng
-                        </button>
                         <button class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAddCouncil">
                             <i class="fa-solid fa-plus me-2"></i> Thành lập hội đồng
                         </button>
@@ -229,41 +226,52 @@
 <!-- ======================================================= -->
 <!-- MODAL THÀNH LẬP / CẬP NHẬT HỘI ĐỒNG (GOM NHÓM THEO LĨNH VỰC) -->
 <!-- ======================================================= -->
-<div class="modal fade" id="modalAddCouncil" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
+<div class="modal fade" id="modalAddCouncil" tabindex="-1" data-batch-id="{{ active_batch.id if active_batch else '' }}" aria-labelledby="modalCouncilTitle">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title fw-bold" id="modalCouncilTitle"><i class="fa-solid fa-gavel me-2"></i> Thành lập Hội đồng Mới</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
+                <div class="mb-4" id="councilCreationModes"><label for="councilCreationMode" class="form-label fw-semibold">Cách thành lập</label><select id="councilCreationMode" class="form-select"><option value="manual">Tự chọn đề tài và thành viên</option><option value="auto">Tự phân bổ theo hướng nghiên cứu</option></select></div>
+
                 <div class="row g-3 mb-3">
                     <div class="col-md-8">
-                        <label class="form-label fw-semibold">Tên Hội đồng</label>
-                        <input type="text" id="councilName" class="form-control" placeholder="VD: Hội đồng Nghiệm thu NCKH - Tiểu ban AI & Data">
+                        <label class="form-label fw-semibold" for="councilName" id="councilNameLabel">Tên hội đồng</label>
+                        <input type="text" id="councilName" maxlength="100" class="form-control" placeholder="VD: Hội đồng Nghiệm thu NCKH - Tiểu ban AI & Data">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Số Quyết định thành lập</label>
-                        <input type="text" id="councilDecision" class="form-control" placeholder="VD: 125/QĐ-CNTT">
+                        <label class="form-label fw-semibold" for="councilDecision">Số Quyết định thành lập</label>
+                        <input type="text" id="councilDecision" maxlength="100" class="form-control" placeholder="VD: 125/QĐ-CNTT">
                     </div>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Ngày họp</label>
+                        <label class="form-label fw-semibold" for="councilDate">Ngày họp</label>
                         <input type="date" id="councilDate" class="form-control" 
                             min="{{ active_batch.start_date.strftime('%Y-%m-%d') if active_batch and active_batch.start_date else '' }}"
                             max="{{ active_batch.end_date.strftime('%Y-%m-%d') if active_batch and active_batch.end_date else '' }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Giờ bắt đầu</label>
+                        <label class="form-label fw-semibold" for="councilTime">Giờ bắt đầu</label>
                         <input type="time" id="councilTime" class="form-control">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Địa điểm phòng họp</label>
+                        <label class="form-label fw-semibold" for="councilLocation">Địa điểm phòng họp</label>
                         <input type="text" id="councilLocation" class="form-control" placeholder="VD: Phòng Hội thảo A2 - Tầng 3">
                     </div>
                 </div>
 
+
+                <div id="councilAutoPanel" hidden>
+                    <div class="border rounded-3 bg-light p-3 mb-3">
+                        <p class="small text-muted mb-3">Gom các đề tài đủ điều kiện theo hướng nghiên cứu, chọn ba giảng viên cho mỗi hội đồng và loại trừ GVHD. Xem lại phương án trước khi xác nhận.</p>
+                        <div class="row g-3 align-items-end"><div class="col-md-7"><label for="autoMaxTopics" class="form-label">Số đề tài tối đa mỗi hội đồng</label><select id="autoMaxTopics" class="form-select"><option value="3">3 đề tài</option><option value="4">4 đề tài</option><option value="5" selected>5 đề tài</option><option value="6">6 đề tài</option></select></div><div class="col-md-5"><button type="button" class="btn btn-outline-primary" id="btnPreviewAutoGroup" onclick="calcAutoGroupPreview()">Xem phương án phân bổ</button></div></div>
+                    </div>
+                    <div id="autoGroupResultContainer" role="status" aria-live="polite"><div class="text-center text-muted py-4">Chọn ngày giờ họp rồi xem phương án phân bổ.</div></div>
+                </div>
+                <div id="councilManualPanel">
                 <hr class="my-4">
 
                 <!-- GOM NHÓM THEO LĨNH VỰC -->
@@ -405,10 +413,12 @@
                     </div>
                     {% endfor %}
                 </div>
+                </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
                 <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy bỏ</button>
                 <button type="button" class="btn btn-success fw-bold px-4" id="btnSubmitCouncil" onclick="createCouncil()">Xác nhận thành lập</button>
+                <button type="button" class="btn btn-primary d-none" id="btnApplyAutoGroup" onclick="applyAutoGroupCouncils()" disabled>Thành lập theo phương án</button>
             </div>
         </div>
     </div>
@@ -774,6 +784,7 @@ let _editingCouncilId = null;
 let _councilSubmitting = false;
 
 async function createCouncil() {
+    if (document.getElementById('councilCreationMode').value === 'auto') return applyAutoGroupCouncils();
     if (_councilSubmitting) return;
     _councilSubmitting = true;
     const btn = document.getElementById('btnSubmitCouncil');
@@ -915,6 +926,7 @@ function editCouncil(id) {
     const data = window.COUNCILS_DATA[id];
     if (!data) return;
     _editingCouncilId = id;
+    window.setCouncilCreationMode?.('manual', true);
     
     document.getElementById('modalCouncilTitle').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i> Cập nhật Hội đồng';
     document.getElementById('councilName').value = data.name;
@@ -961,6 +973,7 @@ document.getElementById('modalAddCouncil').addEventListener('shown.bs.modal', ()
 
 document.getElementById('modalAddCouncil').addEventListener('hidden.bs.modal', () => {
     _editingCouncilId = null;
+    window.setCouncilCreationMode?.('manual', false);
     _currentFieldFilter = 'all';
     document.querySelectorAll('.filter-field-btn').forEach(b => {
         if (b.dataset.field === 'all') {
@@ -1154,58 +1167,8 @@ async function doUploadMinutes() {
     </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL TỰ ĐỘNG CHIA HỘI ĐỒNG THÔNG MINH -->
-<!-- ======================================================= -->
-<div class="modal fade" id="modalAutoGroup" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header bg-gradient bg-primary text-white">
-                <h5 class="modal-title fw-bold"><i class="fa-solid fa-list-check me-2"></i> Thuật toán Tự động Tính & Chia Hội đồng</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div class="row g-3 mb-4 bg-light p-3 rounded-4 border">
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold text-dark small">SỐ ĐỀ TÀI TỐI ĐA / MỖI HỘI ĐỒNG</label>
-                        <select id="autoMaxTopics" class="form-select fw-semibold">
-                            <option value="3">3 đề tài / Hội đồng</option>
-                            <option value="4">4 đề tài / Hội đồng</option>
-                            <option value="5" selected>5 đề tài / Hội đồng (Khuyến nghị)</option>
-                            <option value="6">6 đề tài / Hội đồng</option>
-                        </select>
-                        <small class="text-muted">Cân đối thời gian mỗi đề tài báo cáo 20-30 phút.</small>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label fw-bold text-dark small">NGÀY HỌP DỰ KIẾN</label>
-                        <input type="date" id="autoMeetingDate" class="form-control"
-                            value="{{ active_batch.end_date.strftime('%Y-%m-%d') if active_batch and active_batch.end_date else '' }}">
-                        <label for="autoMeetingTime" class="form-label small mt-2">Giờ họp</label><input type="time" id="autoMeetingTime" class="form-control" value="09:00" required><small class="text-muted">Chọn phiên họp; các giảng viên không được trùng lịch.</small>
-                    </div>
-                    <div class="col-md-3 d-flex align-items-end">
-                        <button type="button" class="btn btn-primary fw-bold w-100 py-2 rounded-3 shadow-sm" onclick="calcAutoGroupPreview()">
-                            <i class="fa-solid fa-calculator me-1"></i> Tính toán phân bổ
-                        </button>
-                    </div>
-                </div>
+{% endblock %}
 
-                <!-- KHU VỰC HIỂN THỊ KẾT QUẢ GỢI Ý -->
-                <div id="autoGroupResultContainer">
-                    <div class="text-center py-5 text-muted">
-                        <i class="fa-solid fa-brain fs-1 d-block mb-3 opacity-25 text-primary"></i>
-                        <h6 class="fw-bold text-dark mb-1">Phân bổ hội đồng theo lĩnh vực</h6>
-                        <p class="small text-muted mb-0">Nhấn <strong>"Tính toán phân bổ"</strong> để hệ thống tự động gom nhóm đề tài theo Hướng nghiên cứu,<br>loại trừ GVHD và đề xuất Hội đồng tối ưu.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer border-0 px-4 pb-4">
-                <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Đóng</button>
-                <button type="button" class="btn btn-success fw-bold px-4 d-none" id="btnApplyAutoGroup" onclick="applyAutoGroupCouncils()">
-                    <i class="fa-solid fa-check-double me-1"></i> Xác nhận & Thành lập tất cả Hội đồng
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
+{% block extra_js %}
+<script src="{{ url_for('static',filename='assets/js/council_creation.js') }}?v=20261229.1"></script>
 {% endblock %}
