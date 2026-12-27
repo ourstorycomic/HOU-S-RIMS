@@ -5,6 +5,7 @@ from sqlalchemy import func
 from werkzeug.security import generate_password_hash
 from models import db, User
 from sqlalchemy.exc import IntegrityError
+from faculty_scope import FACULTY_NAME, is_cntt
 auth_bp = Blueprint('auth_api', __name__, url_prefix='/api/auth')
 @auth_bp.route('/register', methods=['POST'])
 def register():
@@ -19,13 +20,15 @@ def register():
         return jsonify(error='Mật khẩu tối thiểu 8 ký tự và email phải hợp lệ.'), 400
     if str(data.get('role', 'student')).lower() != 'student':
         return jsonify(error='Tài khoản giảng viên/Khoa phải do quản trị cấp.'), 403
+    if data.get('faculty') and not is_cntt(data['faculty']):
+        return jsonify(error='Cổng đăng ký dành cho sinh viên CNTT.'),400
     if User.query.filter((func.lower(User.username) == username.lower()) | (func.lower(User.email) == email)).first():
         return jsonify(error='Tài khoản hoặc email đã tồn tại.'), 409
     student_id = (data.get('student_id') or '').strip() or None
     if student_id and User.query.filter(func.lower(func.trim(User.student_id))==student_id.lower()).first():
         return jsonify(error='Mã sinh viên đã được sử dụng.'),409
     user = User(username=username, password_hash=generate_password_hash(password), full_name=name,
-                email=email, role='student', student_id=student_id)
+                email=email, role='student', student_id=student_id, faculty=FACULTY_NAME)
     db.session.add(user)
     try:
         db.session.commit()

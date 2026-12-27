@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["hnd1"],
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{qa,docs,NEEDTOREAD,.github}/**"
+    }
+  },
   "schedules": {
     "mail_delivery": {
       "root": ".",

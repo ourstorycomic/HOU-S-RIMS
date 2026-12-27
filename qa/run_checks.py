@@ -13,6 +13,7 @@ SUITES.append(('check_mailbox_registration.py',None))
 SUITES.append(('check_invitation_history.py',None))
 SUITES += [(script,None) for script in ('check_invitation_banners_approval.py','check_live_chat_mentor_mail.py')]
 SUITES.append(('check_automatic_mail.py',None))
+SUITES.append(('check_faculty_scope.py',None))
 
 def main():
     import argparse

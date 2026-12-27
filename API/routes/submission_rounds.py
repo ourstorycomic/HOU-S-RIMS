@@ -102,14 +102,11 @@ def save_and_issue(id=None):
 @submission_rounds_bp.route('/options')
 def options():
     user = staff()
+    from faculty_scope import FACULTY_NAME, is_cntt
     batches = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).all()
-    topics = [topic for batch in batches for topic in eligible_topics(user, batch.id)]
-    faculties = {topic.group.leader.faculty for topic in topics if topic.group.leader.faculty}
-    faculties.update(row.faculty for row in SubmissionRound.query.all() if row.faculty and can_manage(user, row))
-    if scope_name(user):
-        faculties.add(scope_name(user))
-    faculties = sorted(faculties)
-    return jsonify(types=TYPE_LABELS, faculty=scope_name(user), is_admin=user.role.lower() == 'admin',
+    topics = [topic for batch in batches for topic in eligible_topics(user, batch.id) if is_cntt(topic.group.leader.faculty)]
+    faculties = [FACULTY_NAME]
+    return jsonify(types=TYPE_LABELS, faculty=FACULTY_NAME, is_admin=user.role.lower() == 'admin',
         batches=[dict(id=batch.id, name=batch.name, academic_year=batch.academic_year) for batch in batches],
         faculties=faculties, faculty_keys={name: faculty_key(name) for name in faculties}, topics=[dict(id=topic.id, title=topic.title, batch_id=topic.batch_id,
         group_name=topic.group.name, faculty=topic.group.leader.faculty,

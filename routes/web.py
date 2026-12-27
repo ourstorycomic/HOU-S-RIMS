@@ -192,13 +192,6 @@ def student_page(tab_name='explore'):
         mentor.current_load = loads.get(mentor.id, 0)
         mentor.current_quota = quotas[mentor.id]
         mentor.directory_research_interests=lecturer_research_interests(mentor,mentor_settings.get(mentor.id,{}))
-    faculties = {}
-    for m in mentors:
-        fac = m.faculty or 'Khoa Công nghệ thông tin'
-        if fac not in faculties:
-            faculties[fac] = []
-        faculties[fac].append(m)
-
     notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
 
     # Danh sách sinh viên cho tính năng Tìm kiếm thành viên (ghép nhóm NCKH)
@@ -222,7 +215,6 @@ def student_page(tab_name='explore'):
                            registration_errors=registration_errors,
                            registration_state={**registration_context(active_batch),'group_id':active_group.id if active_group else None},
                            mentors=mentors,
-                           faculties=faculties,
                            notifications=notifications,
                            received_invitations=pending_invitations,
                            pending_invitations=pending_invitations,

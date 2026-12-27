@@ -54,10 +54,9 @@ def permissions():
     expect(req(client(30),'PUT',f'/api/submission-rounds/{rid}',json={'contact':'Hijack'}),[403])
     expect(req(client(31),'GET',f'/api/submission-rounds/{rid}'),[403])
     assert not req(client(31),'GET','/api/submission-rounds?topic_id=3').json['rounds']
-    school=make(actor=21,faculty='',topic_ids=[1,3])
-    view=req(client(30),'GET',f'/api/submission-rounds/{school}');expect(view,[200])
-    assert [row['topic_id'] for row in view.json['targets']]==[3] and not view.json['round']['can_manage']
-    expect(req(client(30),'POST',f'/api/submission-rounds/{school}/state',json={'status':'cancelled','reason':'QA cancel'}),[403])
+    expect(req(client(21),'POST','/api/submission-rounds',json=payload(faculty='',topic_ids=[1,3])),[403])
+    school=make(actor=21,faculty='',topic_ids=[1])
+    expect(req(client(30),'GET',f'/api/submission-rounds/{school}'),[403])
 
 
 def faculty_aliases():
@@ -66,7 +65,7 @@ def faculty_aliases():
     db.session.commit()
     response=req(client(20),'GET','/api/submission-rounds/options');expect(response,[200])
     assert [topic['id'] for topic in response.json['topics']]==[1]
-    assert response.json['faculty_keys']['Khoa CNTT']==response.json['topics'][0]['faculty_key']
+    assert response.json['faculty_keys'][response.json['faculty']]==response.json['topics'][0]['faculty_key']
     make()
 
 

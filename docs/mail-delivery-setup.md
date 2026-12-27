@@ -8,6 +8,8 @@ References: [Python scheduled handlers](https://vercel.com/docs/schedules/handle
 
 Set `MAIL_USERNAME` to the sending Gmail address and `MAIL_PASSWORD` to its Google app password in Production. Never use the Google sign-in password. The SDK and dependencies are pinned in `requirements.lock`.
 
+This existing project opts into Vercel's large Python functions with the Production configuration variable `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`. Both Flask and the private scheduled handler must build successfully before delivery is available. QA files, documentation and sample reference documents are excluded from the Flask function bundle; runtime uploads and assets are preserved.
+
 Newly queued emails carry `automatic_delivery: 1`. All automated workers restrict processing and lease recovery to that marker. The unmarked legacy backlog stays untouched, as requested by the owner on December 26, 2026. Do not backfill markers or drain that backlog without separate approval. Manual `drain_outbox()` remains an operator primitive and must not be run unscoped against Production.
 
 For another deployment platform, run a persistent worker with SMTP and database settings:

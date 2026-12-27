@@ -154,6 +154,13 @@ def topics():
 @faculty_bp.route('/lecturers')
 def lecturers():
     all_lecturers = User.query.filter(func.lower(User.role) == 'lecturer').all()
+    from mentor_suggest import get_department
+    from models import UserSettings
+    import json
+    settings = {row.user_id:json.loads(row.values_json) for row in UserSettings.query.filter(
+        UserSettings.user_id.in_([user.id for user in all_lecturers])).all()} if all_lecturers else {}
+    for lecturer in all_lecturers:
+        lecturer.directory_department = get_department(lecturer, settings.get(lecturer.id, {})).removeprefix('Bộ môn ')
     current_year = get_effective_academic_year()
     all_topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year).all()
     return render_template('faculty/lecturers.html', mentors=all_lecturers, topics=all_topics)

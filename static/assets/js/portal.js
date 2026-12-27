@@ -52,7 +52,7 @@ window.createLecturerAccount = async () => {
     }});
     if(!credentials.isConfirmed)return;
     try {
-        const result=await portalRequest('/api/accounts',{...credentials.value,role:'lecturer',full_name:fields[0].value,email:fields[1].value,phone:fields[2].value,quota:Number(fields[3].value),gender:selects[0].value,degree:selects[1].value,faculty:selects[2].value,bio:modal.querySelector('textarea').value});
+        const result=await portalRequest('/api/accounts',{...credentials.value,role:'lecturer',full_name:fields[0].value,email:fields[1].value,phone:fields[2].value,quota:Number(fields[3].value),gender:selects[0].value,degree:selects[1].value,department:selects[2].value,bio:modal.querySelector('textarea').value});
         bootstrap.Modal.getInstance(modal)?.hide();await Swal.fire('Đã tạo',result.message,'success');location.reload();
     } catch(error) { Swal.fire('Lỗi',error.message,'error'); }
 };

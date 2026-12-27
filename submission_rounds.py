@@ -190,13 +190,13 @@ def validated_config(user, data, existing=None):
         raise ValueError('Quy trình duyệt hoặc quyền đại diện nhóm không hợp lệ.')
     if merged.get('faculty') is not None and not isinstance(merged.get('faculty'), str):
         raise ValueError('Đơn vị áp dụng không hợp lệ.')
+    from faculty_scope import FACULTY_NAME, is_cntt
     faculty = scope_name(user)
-    if (user.role or '').lower() == 'admin':
-        faculty = (merged.get('faculty') or '').strip() or None
-        if faculty and not User.query.filter(func.lower(User.faculty) == faculty.casefold()).first():
-            raise ValueError('Khoa được chọn không tồn tại.')
-    elif data.get('faculty') and not same_faculty(data['faculty'], faculty):
-        abort(403, description='Không được triển khai cho Khoa khác.')
+    if faculty and not is_cntt(faculty):
+        abort(403, description='Cổng triển khai nội bộ CNTT.')
+    if data.get('faculty') and not is_cntt(data['faculty']):
+        abort(403, description='Chỉ được triển khai trong CNTT.')
+    faculty = FACULTY_NAME
     result = dict(name=name.strip(), batch_id=batch.id, report_type=kind, faculty=faculty,
                   opens_at=opens, deadline=deadline, review_deadline=review,
                   review_flow=flow, submitter_role=submitter)

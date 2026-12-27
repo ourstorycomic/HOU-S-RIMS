@@ -454,7 +454,7 @@ def register_topic():
         has_pending_members = has_pending_invitations
         topic_status = 'waiting_for_members' if has_pending_invitations else 'pending'
 
-        faculty = data.get('faculty', '') or 'Khoa Công nghệ Thông tin'
+        faculty = 'Khoa Công nghệ thông tin'
         major = data.get('major', '')
         domain = data.get('domain', '') or 'Kỹ thuật & Công nghệ'
         user_desc = (data.get('raw_description') or '').strip()

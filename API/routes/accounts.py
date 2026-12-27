@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash
 from models import db,User
 from sqlalchemy.exc import IntegrityError
 from business_rules import save_settings,audit
+from faculty_scope import account_unit
 
 accounts_bp=Blueprint('accounts',__name__,url_prefix='/api/accounts')
 @accounts_bp.route('',methods=['POST'])
@@ -24,11 +25,15 @@ def create():
         quota=int(d.get('quota',5))
         if not 1<=quota<=50:raise ValueError()
     except (ValueError,TypeError):return jsonify(error='Chỉ tiêu từ 1 đến 50 nhóm.'),400
+    try:
+        faculty, department = account_unit(d.get('faculty'), d.get('department'))
+    except ValueError as exc:
+        return jsonify(error=str(exc)),400
     user=User(username=username,email=email,password_hash=generate_password_hash(password),role=role,full_name=d['full_name'].strip()[:100],
-        faculty=str(d.get('faculty') or '')[:100],phone=str(d.get('phone') or '')[:20],gender=str(d.get('gender') or '')[:10],bio=str(d.get('bio') or '')[:5000],student_id=student_id)
+        faculty=faculty,phone=str(d.get('phone') or '')[:20],gender=str(d.get('gender') or '')[:10],bio=str(d.get('bio') or '')[:5000],student_id=student_id)
     try:
         db.session.add(user);db.session.flush()
-        save_settings(user.id,{'quota':quota,'degree':str(d.get('degree') or '')[:50]})
+        save_settings(user.id,{'quota':quota,'degree':str(d.get('degree') or '')[:50], **({'department':department} if department else {})})
         audit('create_account','user',user.id,{'role':role})
         db.session.commit()
     except IntegrityError:

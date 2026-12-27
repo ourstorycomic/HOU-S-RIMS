@@ -368,10 +368,7 @@
     act(async()=>{
         options=await api('/options');
         for(const batch of options.batches)fields.batch_id.add(new Option(batch.name+' · '+batch.academic_year,batch.id));
-        if(options.is_admin)fields.faculty.add(new Option('Toàn trường / nhiều Khoa',''));
-        for(const faculty of options.faculties)fields.faculty.add(new Option(faculty,faculty));
-        if(options.faculty && !options.faculties.includes(options.faculty))fields.faculty.add(new Option(options.faculty,options.faculty));
-        fields.faculty.value=options.faculty || '';
+        fields.faculty.value=options.faculty;
         await refresh();if(new URLSearchParams(location.search).has('new'))await showEditor();
     });
 })();

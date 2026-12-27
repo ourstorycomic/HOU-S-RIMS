@@ -6,7 +6,7 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
             <div>
                 <h5 class="fw-bold mb-1 text-primary"><i class="fa-solid fa-users me-2"></i>DANH SÁCH GIẢNG VIÊN HƯỚNG DẪN NCKH</h5>
-                <p class="text-muted small mb-0">Quản lý danh sách, phân trang hiển thị mượt mà và cập nhật hồ sơ chuyên môn giảng viên</p>
+                <p class="text-muted small mb-0">Thông tin và chuyên môn giảng viên CNTT</p>
             </div>
             <button class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalAddLecturer">
                 <i class="fa-solid fa-user-plus me-2"></i> THÊM GIẢNG VIÊN
@@ -27,7 +27,7 @@
                     <option value="Công nghệ phần mềm">Bộ môn Công nghệ phần mềm</option>
                     <option value="Khoa học máy tính">Bộ môn Khoa học máy tính</option>
                     <option value="Hệ thống thông tin">Bộ môn Hệ thống thông tin</option>
-                    <option value="Mạng máy tính">Bộ môn Mạng & ATTT</option>
+                    <option value="Mạng &amp; An toàn thông tin">Bộ môn Mạng & ATTT</option>
                 </select>
             </div>
             <div class="col-md-2 col-4 text-end">
@@ -45,7 +45,7 @@
             <div class="col-md-4 col-sm-6 col-12 lecturer-col-item"
                  data-name="{{ (m.full_name or '')|lower }}"
                  data-email="{{ (m.email or '')|lower }}"
-                 data-faculty="{{ (m.faculty or '') }}"
+                 data-faculty="{{ m.directory_department }}"
                  data-bio="{{ (m.bio or '')|lower }}">
                 <div class="card border-0 shadow-sm p-3 rounded-4 h-100 d-flex flex-row align-items-center gap-3 lecturer-card position-relative bg-white hover-shadow transition-all">
                     <div class="avatar-letter bg-primary-subtle text-primary rounded-4 d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="width: 58px; height: 58px;">
@@ -54,7 +54,7 @@
                     <div class="overflow-hidden flex-grow-1">
                         <div class="fw-bold text-dark text-truncate fs-6" title="{{ m.full_name }}">{{ m.full_name }}</div>
                         <div class="small text-primary fw-bold text-uppercase mb-1 text-truncate" style="font-size: 11px;">
-                            <i class="fa-solid fa-building me-1"></i>{{ m.faculty or 'Khoa CNTT' }}
+                            <i class="fa-solid fa-building me-1"></i>{{ m.directory_department }}
                         </div>
                         <div class="small text-muted fst-italic mb-2 text-truncate" style="font-size: 11px;" title="{{ m.email }}">
                             <i class="fa-regular fa-envelope me-1"></i>{{ m.email }}
@@ -72,7 +72,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
                                 <li>
-                                    <a class="dropdown-item fw-bold text-primary py-2" href="javascript:void(0)" onclick="openEditLecturerFromBtn(this)" data-id="{{ m.id }}" data-name="{{ m.full_name|e }}" data-email="{{ m.email|e }}" data-faculty="{{ (m.faculty or '')|e }}" data-phone="{{ (m.phone or '')|e }}" data-bio="{{ (m.bio or '')|e }}">
+                                    <a class="dropdown-item fw-bold text-primary py-2" href="javascript:void(0)" onclick="openEditLecturerFromBtn(this)" data-id="{{ m.id }}" data-name="{{ m.full_name|e }}" data-email="{{ m.email|e }}" data-faculty="{{ m.directory_department|e }}" data-phone="{{ (m.phone or '')|e }}" data-bio="{{ (m.bio or '')|e }}">
                                         <i class="fa-solid fa-pen-to-square me-2"></i> Sửa thông tin
                                     </a>
                                 </li>
@@ -134,7 +134,7 @@
                         <div class="col-md-6"><label class="form-label fw-bold">Số điện thoại</label><input type="text" class="form-control" id="editLecPhone" maxlength="20"></div>
                     </div>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><label class="form-label fw-bold">Bộ môn trực thuộc</label><select class="form-select" id="editLecFaculty"><option value="Công nghệ phần mềm">Công nghệ phần mềm</option><option value="Khoa học máy tính">Khoa học máy tính</option><option value="Hệ thống thông tin">Hệ thống thông tin</option></select></div>
+                        <div class="col-md-6"><label class="form-label fw-bold">Bộ môn trực thuộc</label><select class="form-select" id="editLecFaculty"><option value="Công nghệ phần mềm">Công nghệ phần mềm</option><option value="Khoa học máy tính">Khoa học máy tính</option><option value="Hệ thống thông tin">Hệ thống thông tin</option><option value="Mạng &amp; An toàn thông tin">Mạng &amp; An toàn thông tin</option></select></div>
                         <div class="col-md-6"><label class="form-label fw-bold">Quota hướng dẫn (Số nhóm tối đa)</label><input type="number" class="form-control" id="editLecQuota" min="1" max="50" step="1" required value="5"></div>
                     </div>
                     <div class="mb-0"><label class="form-label fw-bold">Hướng nghiên cứu chuyên sâu (Dùng để gợi ý đề tài)</label><textarea class="form-control" rows="2" id="editLecBio" maxlength="5000" placeholder="Ví dụ: Học máy, IoT, Blockchain..." data-rich-text></textarea></div>
@@ -293,7 +293,9 @@
         document.getElementById('editLecPhone').value = phone || '';
         document.getElementById('editLecBio').value = bio || '';
         fetch('/api/profile/'+id).then(r=>r.json()).then(data=>{
+            if (String(document.getElementById('editLecId').value) !== String(id)) return;
             document.getElementById('editLecQuota').value=data.settings?.quota || 5;
+            if (data.settings?.department) setLecturerSelectValue('editLecFaculty', data.settings.department);
             setLecturerSelectValue('editLecDegree', data.settings?.degree);
             setLecturerSelectValue('editLecGender', data.gender);
         });
@@ -318,7 +320,7 @@
             const res = await fetch('/api/profile/' + id, {
                 method: 'PUT',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ full_name: name, email: email, faculty: faculty, phone: phone, bio: bio, gender: document.getElementById('editLecGender').value, degree:document.getElementById('editLecDegree').value, quota:Number(document.getElementById('editLecQuota').value) })
+                body: JSON.stringify({ full_name: name, email: email, department: faculty, phone: phone, bio: bio, gender: document.getElementById('editLecGender').value, degree:document.getElementById('editLecDegree').value, quota:Number(document.getElementById('editLecQuota').value) })
             });
             if (res.ok) {
                 Swal.fire('Thành công', 'Đã cập nhật thông tin giảng viên!', 'success').then(() => location.reload());

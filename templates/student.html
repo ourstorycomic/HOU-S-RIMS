@@ -1742,7 +1742,7 @@
                                 {% if step >= 3 or (t and t.status == 'approved') %}<i
                                     class="fa-solid fa-check"></i>{% else %}3{% endif %}
                             </div>
-                            <div class="small fw-bold text-dark" style="font-size: 12px;">Khoa / Viện</div>
+                            <div class="small fw-bold text-dark" style="font-size: 12px;">Khoa</div>
                             <div id="step3Subtext" class="text-muted" style="font-size: 10px;">{{ 'Phê duyệt chính thức'
                                 if t and t.status == 'approved' else 'Chờ phê duyệt' }}</div>
                         </div>
@@ -2245,7 +2245,7 @@
                                     </div>
                                     <h6 class="fw-bold text-dark mb-1">Chưa có Nhóm thảo luận chung</h6>
                                     <p class="small text-muted mb-3" style="line-height: 1.5; font-size: 12px;">
-                                        Đề tài hiện đang trong quá trình thẩm định. Nhóm trao đổi chung chỉ được kích hoạt sau khi Đề tài được <strong>Khoa / Viện phê duyệt chính thức</strong>.
+                                        Đề tài hiện đang trong quá trình thẩm định. Nhóm trao đổi chung chỉ được kích hoạt sau khi Đề tài được <strong>Khoa phê duyệt chính thức</strong>.
                                     </p>
                                     <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs"
                                         onclick="{% if current_group and current_group.mentor %}startPrivateChat({{ current_group.mentor.id }}, {{ (current_group.mentor.full_name | escape)|tojson|forceescape }}){% else %}document.getElementById('private-tab')?.click(){% endif %}"
@@ -3805,15 +3805,6 @@
 
         selectRegMentor(id, name, faculty, email, bio);
 
-        const facSelect = document.getElementById('registerFacultySelect');
-        if (facSelect && faculty) {
-            for (let opt of facSelect.options) {
-                if (opt.value && (opt.value.toLowerCase() === faculty.toLowerCase() || faculty.toLowerCase().includes(opt.value.toLowerCase()))) {
-                    facSelect.value = opt.value;
-                    break;
-                }
-            }
-        }
     };
 
     const pendingRegistrationInvites=new Set();
@@ -4564,65 +4555,6 @@
         }
     }
 
-    const FACULTY_MENTORS_DATA = {
-        "Khoa Công nghệ Thông tin": [
-            {% for m in mentors %}
-            {{ m.full_name | tojson }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ],
-        "Khoa Công nghệ thông tin": [
-            {% for m in mentors %}
-            {{ m.full_name | tojson }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ]
-    };
-
-    function onRegisterFacultyChange(selectedMentor = '') {
-        const facultySelect = document.getElementById('registerFacultySelect');
-        const mentorSelect = document.getElementById('registerMentorSelect');
-        if (!facultySelect || !mentorSelect) return;
-
-        const faculty = facultySelect.value;
-        mentorSelect.innerHTML = '';
-
-        if (!faculty) {
-            const defaultOpt = new Option('-- Vui lòng chọn Khoa trước --', '');
-            mentorSelect.add(defaultOpt);
-            mentorSelect.disabled = true;
-            return;
-        }
-
-        mentorSelect.disabled = false;
-        const defaultOpt = new Option(`-- Chọn Giảng viên (${faculty}) --`, '');
-        mentorSelect.add(defaultOpt);
-
-        const mentors = FACULTY_MENTORS_DATA[faculty] || [];
-        let matched = false;
-
-        mentors.forEach(m => {
-            const opt = new Option(m, m);
-            if (selectedMentor && (m === selectedMentor || m.includes(selectedMentor) || selectedMentor.includes(m))) {
-                opt.selected = true;
-                matched = true;
-            }
-            mentorSelect.add(opt);
-        });
-
-        if (selectedMentor && !matched) {
-            const customOpt = new Option(selectedMentor, selectedMentor, true, true);
-            mentorSelect.add(customOpt);
-        }
-
-        // Tự động điều chỉnh radio Lĩnh vực nghiên cứu theo Khoa
-        if (faculty.includes('Kinh tế') || faculty.includes('Ngoại ngữ') || faculty.includes('Luật')) {
-            const ecoRadio = document.getElementById('eco');
-            if (ecoRadio) ecoRadio.checked = true;
-        } else if (faculty.includes('Thông tin') || faculty.includes('Kỹ thuật')) {
-            const techRadio = document.getElementById('tech');
-            if (techRadio) techRadio.checked = true;
-        }
-    }
-
     window.applyForMentor = function (mentorName, dept = '') {
         const memberGroupNotice = document.getElementById('memberGroupInfoContainer');
         if (memberGroupNotice && !memberGroupNotice.classList.contains('d-none')) {
@@ -4733,80 +4665,6 @@
     };
     function applyForMentor(mentorName, dept = '') {
         return window.applyForMentor(mentorName, dept);
-    }
-
-    function syncAndOpenRegisterModal() {
-        const topicVi = (document.getElementById('registerTopicNameVi')?.value || '').trim();
-        const mentor = document.getElementById('registerMentorSelect')?.value || '';
-
-        if (!topicVi) {
-            if (typeof showToast === 'function') {
-                showToast('Vui lòng nhập Tên đề tài (Tiếng Việt) trước khi gửi!');
-            }
-            document.getElementById('registerTopicNameVi')?.focus();
-            return;
-        }
-
-        if (!mentor) {
-            if (typeof showToast === 'function') {
-                showToast('Vui lòng chọn Giảng viên hướng dẫn!');
-            }
-            document.getElementById('registerMentorSelect')?.focus();
-            return;
-        }
-
-        syncRegisterDataToModal();
-
-        const modalEl = document.getElementById('modalConfirmRegister');
-        if (modalEl && typeof bootstrap !== 'undefined') {
-            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-            modal.show();
-        }
-    }
-
-    function syncRegisterDataToModal() {
-        const topicVi = (document.getElementById('registerTopicNameVi')?.value || '').trim();
-        const topicEn = (document.getElementById('registerTopicNameEn')?.value || '').trim();
-        const major = document.getElementById('registerMajorSelect')?.value || '';
-        const faculty = 'Khoa Công nghệ Thông tin';
-        const mentor = document.getElementById('registerMentorSelect')?.value || '';
-
-        // 1. Tự động đồng bộ Tên đề tài vào modal
-        const modalTopicName = document.getElementById('topicName');
-        if (modalTopicName && topicVi) {
-            modalTopicName.value = topicVi;
-        }
-
-        // 2. Tự động đồng bộ Mô tả tóm tắt nếu có
-        const modalTopicDesc = document.getElementById('topicDesc');
-        const userDesc = (document.getElementById('registerTopicDesc')?.value || '').trim();
-        if (modalTopicDesc) {
-            let descParts = [];
-            if (userDesc) descParts.push(userDesc);
-            if (topicEn) descParts.push(`Tên tiếng Anh: ${topicEn}`);
-            if (major) descParts.push(`Hướng nghiên cứu: ${major}`);
-            const domain = document.querySelector('input[name="domain"]:checked');
-            if (domain) descParts.push(`Lĩnh vực: ${domain.value || 'Kỹ thuật'}`);
-            modalTopicDesc.value = descParts.join(' • ');
-        }
-
-        // 3. Tự động đồng bộ Giảng viên HD đã chọn vào modal
-        const modalMentorSelect = document.getElementById('mentorId');
-        if (modalMentorSelect && mentor) {
-            modalMentorSelect.innerHTML = '';
-            let mentorId = null;
-            if (window.allMentorsList && window.allMentorsList.length > 0) {
-                const norm = s => (s || '').toLowerCase().replace(/^(ts\.|ths\.|pgs\.\s*ts\.|kts\.|gs\.\s*ts\.|gv\.|thầy|cô)\s*/i, '').trim();
-                const mTarget = window.allMentorsList.find(m => (m.name || '').toLowerCase() === mentor.toLowerCase()) ||
-                                window.allMentorsList.find(m => norm(m.name) === norm(mentor)) ||
-                                window.allMentorsList.find(m => norm(m.name).includes(norm(mentor)) || norm(mentor).includes(norm(m.name)));
-                if (mTarget) mentorId = mTarget.id;
-            }
-            if (!mentorId) mentorId = 25;
-            const opt = new Option(`${mentor} (${faculty || 'Khoa'})`, mentorId, true, true);
-            modalMentorSelect.add(opt);
-            modalMentorSelect.value = mentorId;
-        }
     }
 
     // THÊM & XÓA THÀNH VIÊN VÀO NHÓM BẰNG MÃ SV
@@ -4930,19 +4788,6 @@
 
     // Khởi tạo ban đầu cho select giảng viên & lắng nghe modal mở
     document.addEventListener('DOMContentLoaded', function () {
-        const facultySelect = document.getElementById('registerFacultySelect');
-        if (facultySelect && !facultySelect.value) {
-            onRegisterFacultyChange();
-        }
-
-        const modalEl = document.getElementById('modalConfirmRegister');
-        if (modalEl) {
-            modalEl.addEventListener('show.bs.modal', function () {
-                syncRegisterDataToModal();
-            });
-        }
-
-        // Reset feedback khi mở modalAddMember
         const addMemberModal = document.getElementById('modalAddMember');
         if (addMemberModal) {
             addMemberModal.addEventListener('show.bs.modal', function () {

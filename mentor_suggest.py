@@ -5,12 +5,14 @@ trong năm học, bỏ qua đề tài bị từ chối và đợt đã ẩn. Ch�
 UserSettings; khi chưa thiết lập, dùng MENTOR_MAX_TOPICS (mặc định 5).
 """
 import os
+import json
 import re
 import unicodedata
 
 from sqlalchemy import func
-from models import db, User, Topic, Batch
-from business_rules import lecturer_research_interests, mentor_quota
+from models import db, User, Topic, Batch, UserSettings
+from business_rules import lecturer_research_interests, mentor_quota, settings_for
+from faculty_scope import is_cntt, normalize_department
 from communications import plain
 
 MAX_TOPICS_PER_MENTOR = int(os.getenv('MENTOR_MAX_TOPICS', '5'))
@@ -51,7 +53,7 @@ def _in_text(keyword, normalized_text):
     return re.search(r'(?<!\w)' + re.escape(keyword) + r'(?!\w)', normalized_text) is not None
 
 
-def get_department(user):
+def get_department(user, settings=None):
     """
     Xác định Bộ môn chuyên môn cụ thể của Giảng viên.
     Nếu faculty là Bộ môn cụ thể (khác Khoa CNTT chung), trả về tên bộ môn đó.
@@ -60,9 +62,15 @@ def get_department(user):
     """
     if not user:
         return 'Bộ môn Công nghệ phần mềm'
+    settings = settings_for(user.id) if settings is None else settings
+    if settings.get('department'):
+        return 'Bộ môn ' + settings['department']
     fac = (user.faculty or '').strip()
-    if fac and fac not in ('Khoa Công nghệ thông tin', 'Khoa CNTT', 'Công nghệ thông tin', 'CNTT'):
-        return fac if fac.startswith('Bộ môn') else f'Bộ môn {fac}'
+    if fac and not is_cntt(fac):
+        try:
+            return 'Bộ môn ' + normalize_department(fac)
+        except ValueError:
+            pass
 
     bio = (plain(user.bio) + ' ' + (user.full_name or '')).lower()
     if any(k in bio for k in ['an toan', 'an toàn', 'bao mat', 'bảo mật', 'mat ma', 'mật mã', 'giau tin', 'giấu tin', 'ma doc', 'mã độc', 'nhung', 'nhúng', 'iot']):
@@ -108,17 +116,26 @@ def _load_of(loads, mentor_id):
     return loads.get(mentor_id, {'total': 0, 'approved': 0, 'pending': 0})
 
 
+def _settings_for(users):
+    ids = [user.id for user in users]
+    return {row.user_id:json.loads(row.values_json) for row in
+            UserSettings.query.filter(UserSettings.user_id.in_(ids)).all()} if ids else {}
+
+
 def mentor_stats(academic_year):
     """Thống kê tải hướng dẫn của mọi giảng viên (cho panel 'Thống kê')."""
     loads = mentor_loads(academic_year)
+    users = User.query.filter(_is_lecturer()).order_by(User.full_name).all()
+    settings = _settings_for(users)
     out = []
-    for u in User.query.filter(_is_lecturer()).order_by(User.full_name).all():
+    for u in users:
         l = _load_of(loads, u.id)
+        quota = mentor_quota(u, settings.get(u.id, {}))
         out.append({'id': u.id, 'full_name': u.full_name, 'faculty': u.faculty,
-                    'department': get_department(u),
+                    'department': get_department(u, settings.get(u.id, {})),
                     'current_topics': l['total'], 'approved': l['approved'],
-                    'pending': l['pending'], 'quota': mentor_quota(u),
-                    'available': l['total'] < mentor_quota(u)})
+                    'pending': l['pending'], 'quota': quota,
+                    'available': l['total'] < quota})
     return out
 
 
@@ -128,27 +145,32 @@ def suggest_mentors(topic, academic_year, include_all=False):
     Mặc định chỉ trả GV cùng chuyên môn; include_all=True trả tất cả (kèm cờ same_specialty).
     Sắp xếp: còn chỗ trước -> điểm cao -> ít đề tài -> theo tên.
     """
+    users = User.query.filter(_is_lecturer()).all()
     ref = db.session.get(User, topic.mentor_id) if topic.mentor_id else None
-    ref_dept_name = get_department(ref) if ref else ''
+    settings = _settings_for(users + ([ref] if ref else []))
+    ref_settings = settings.get(ref.id, {}) if ref else {}
+    ref_dept_name = get_department(ref, ref_settings) if ref else ''
     ref_dept = normalize(ref_dept_name)
-    ref_kw = keywords(', '.join(lecturer_research_interests(ref))) if ref else set()
+    ref_kw = keywords(', '.join(lecturer_research_interests(ref, ref_settings))) if ref else set()
     topic_text = f'{topic.title or ""} {topic.description or ""}'
     loads = mentor_loads(academic_year)
 
     result = []
-    for u in User.query.filter(_is_lecturer()).all():
+    for u in users:
         if ref and u.id == ref.id:
             continue
-        cand_dept_name = get_department(u)
+        user_settings = settings.get(u.id, {})
+        cand_dept_name = get_department(u, user_settings)
         cand_dept = normalize(cand_dept_name)
-        interests = lecturer_research_interests(u)
+        interests = lecturer_research_interests(u, user_settings)
         score, same_dept, matched = match_info(ref_dept, ref_kw, topic_text, cand_dept, ', '.join(interests))
         # A guessed department alone is not evidence of matching research expertise.
-        explicit_department = bool(u.faculty and u.faculty not in ('CNTT','Khoa CNTT','Khoa Công nghệ thông tin','Công nghệ thông tin'))
+        explicit_department = bool(user_settings.get('department') or (u.faculty and not is_cntt(u.faculty)))
         same_specialty = bool(matched) or (same_dept and explicit_department and not ref_kw)
         if not same_specialty and not include_all:
             continue
         l = _load_of(loads, u.id)
+        quota = mentor_quota(u, user_settings)
         result.append({
             'id': u.id, 'full_name': u.full_name, 'email': u.email, 'faculty': u.faculty,
             'department': cand_dept_name,
@@ -157,7 +179,7 @@ def suggest_mentors(topic, academic_year, include_all=False):
             'research_interests': interests,
             'same_specialty': same_specialty, 'score': score,
             'current_topics': l['total'], 'approved': l['approved'], 'pending': l['pending'],
-            'quota': mentor_quota(u), 'available': l['total'] < mentor_quota(u),
+            'quota': quota, 'available': l['total'] < quota,
         })
     result.sort(key=lambda m: (not m['same_specialty'], not m['same_department'], not m['available'], -m['score'], m['current_topics'], m['full_name'] or ''))
     return result

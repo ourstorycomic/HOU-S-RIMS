@@ -55,7 +55,7 @@ def get_profile(user_id):
         'official_records':official_records(user.id),
         'skills': skills,
         'achievements': achievements,
-        'settings': {key:value for key,value in settings_for(user.id).items() if key in ('quota','degree')},
+        'settings': {key:value for key,value in settings_for(user.id).items() if key in ('quota','degree','department')},
         'experiences': experiences
     }), 200
 
@@ -106,11 +106,14 @@ def update_profile(user_id):
             values['gpa'] = normalize_gpa(data['gpa'])
         except ValueError as exc:
             return jsonify(error=str(exc)),400
-    if 'faculty' in values and values['faculty']!=(user.faculty or '') and role()!='admin':
-        from profile_evidence import department
-        manager=db.session.get(User,session['user_id'])
-        if role()!='faculty' or department(values['faculty'])!=department(manager.faculty):
-            return jsonify(error='Đơn vị quản lý không được tự chuyển ngoài phạm vi phụ trách; liên hệ quản trị để cập nhật dữ liệu nội bộ.'),403
+    from faculty_scope import FACULTY_NAME, is_cntt, normalize_department
+    if 'faculty' in values:
+        if not is_cntt(values['faculty']):
+            return jsonify(error='Cổng nội bộ CNTT không hỗ trợ chuyển sang khoa khác.'),403
+        # Preserve existing ownership checks before normalizing equivalent CNTT names.
+        if not is_cntt(user.faculty) and role() not in ('faculty','admin'):
+            return jsonify(error='Liên hệ quản trị để cập nhật đơn vị quản lý.'),403
+        values['faculty']=FACULTY_NAME
     settings={}
     if 'research_interests' in data:
         if user.id != session['user_id'] or user.role != 'lecturer':
@@ -119,10 +122,15 @@ def update_profile(user_id):
             settings['research_interests'] = normalize_research_interests(data['research_interests'])
         except ValueError as exc:
             return jsonify(error=str(exc)),400
-    for key in ('quota','degree','research_directions'):
+    for key in ('quota','degree','research_directions','department'):
         if key in data:
             if role() not in ('faculty','admin'):return jsonify(error='Chỉ Khoa được cập nhật chỉ tiêu và chuyên môn chính thức.'),403
             settings[key]=data[key]
+    if 'department' in settings:
+        try:
+            settings['department']=normalize_department(settings['department'])
+        except ValueError as exc:
+            return jsonify(error=str(exc)),400
     if 'quota' in settings:
         try:settings['quota']=int(settings['quota'])
         except (ValueError,TypeError):return jsonify(error='Chỉ tiêu phải là số nguyên.'),400
