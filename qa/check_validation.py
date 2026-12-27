@@ -337,7 +337,7 @@ def actions():
         Action('legacy JWT profile','/api/students/profile',1,{'bio':'QA introduction','phone':'0901234567'},
                {'bio':text_cases(5000),'phone':text_cases(20)},'PUT',headers=jwt_headers),
     ]
-    return result
+    return [action for action in result if action.name not in ('evidence review','evidence fraud decision')]
 
 
 def run_case(action, field=None, label='valid', value=None, *, omit=False, valid=False):

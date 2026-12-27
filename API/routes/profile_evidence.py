@@ -21,17 +21,11 @@ def list_evidence():
     if not private_access(owner,viewer):abort(403)
     rows=ProfileEvidence.query.filter_by(user_id=owner.id).order_by(ProfileEvidence.id.desc()).all()
     return jsonify(items=[serialize(row,True) for row in rows],official=official_records(owner.id),
-        can_verify=may_verify(owner,viewer),can_handle_fraud=viewer.role=='admin')
+        can_verify=False,can_handle_fraud=False)
 
 @evidence_bp.route('/evidence/queue',methods=['GET'])
 def verification_queue():
-    viewer=actor()
-    if viewer.role not in ('faculty','lecturer','admin'):abort(403)
-    query=ProfileEvidence.query.filter_by(is_current=True)
-    if request.args.get('requested')=='1':query=query.filter_by(review_requested=True)
-    rows=query.order_by(ProfileEvidence.review_requested.desc(),ProfileEvidence.submitted_at.desc(),ProfileEvidence.id.desc()).all()
-    rows=[row for row in rows if viewer.role=='admin' or may_verify(row.owner,viewer)]
-    return jsonify(items=[serialize(row,True) for row in rows])
+    return jsonify(error='Tính năng xác minh minh chứng đã được gỡ.'),410
 
 @evidence_bp.route('/evidence',methods=['POST'])
 def upload_evidence():
@@ -43,7 +37,7 @@ def upload_evidence():
     try:
         row,paths=attach(owner,kind,item_id,data,request.files.getlist('files')+request.files.getlist('file'))
         db.session.commit()
-        message = 'Đã lưu GPA và bảng điểm để đối chiếu.' if kind == 'transcript' and 'gpa' in data else 'Đã lưu minh chứng. Hồ sơ hiển thị ngay với nhãn chưa xác minh.'
+        message = 'Đã lưu GPA và bảng điểm để đối chiếu.' if kind == 'transcript' and 'gpa' in data else 'Đã lưu tài liệu hồ sơ.'
         return jsonify(message=message,evidence=serialize(row,True)),201
     except Exception as error:
         for path in paths:discard_upload(path)
@@ -51,36 +45,10 @@ def upload_evidence():
         classify_error(error)
 
 @evidence_bp.route('/evidence/<int:evidence_id>/request',methods=['POST'])
-def request_verification(evidence_id):
-    row=locked_evidence(evidence_id);viewer=actor()
-    if row.user_id!=viewer.id:abort(403)
-    if not row.is_current or row.status=='verified':abort(409)
-    reviewers=[person for person in User.query.filter(User.role.in_(['faculty','lecturer'])).all() if may_verify(viewer,person)]
-    if not row.review_requested:
-        row.review_requested=True
-        db.session.add(EvidenceReview(evidence_id=row.id,actor_id=viewer.id,action='requested',reason='Chủ hồ sơ đề nghị xác minh theo nhu cầu.'))
-        for reviewer in reviewers:
-            db.session.add(Notification(user_id=reviewer.id,content=f'{escape(viewer.full_name)} đề nghị xác minh minh chứng hồ sơ. <a href="/{reviewer.role}/verification">Xem hồ sơ cần xác minh</a>'))
-        audit('request_profile_verification','profile_evidence',row.id);db.session.commit()
-    return jsonify(message='Đã ghi nhận đề nghị xác minh và thông báo người có thẩm quyền.' if reviewers else 'Đã ghi nhận đề nghị. Hiện chưa có giảng viên/Khoa có thẩm quyền trong hệ thống để nhận thông báo.',reviewers_count=len(reviewers))
-
 @evidence_bp.route('/evidence/<int:evidence_id>/review',methods=['POST'])
-def review_evidence(evidence_id):
-    row=locked_evidence(evidence_id)
-    try:review(row,actor(),request.get_json(silent=True) or {});db.session.commit()
-    except Exception as error:
-        from api_errors import classify_error
-        classify_error(error)
-    return jsonify(message='Đã lưu kết quả xác minh và lịch sử đối chiếu.',evidence=serialize(row,True))
-
 @evidence_bp.route('/evidence/<int:evidence_id>/fraud',methods=['POST'])
-def reject_fraud(evidence_id):
-    row=locked_evidence(evidence_id)
-    try:review(row,actor(),request.get_json(silent=True) or {},fraud=True);db.session.commit()
-    except Exception as error:
-        from api_errors import classify_error
-        classify_error(error)
-    return jsonify(message='Đã ghi nhận xử lý gian lận và lưu lịch sử.',evidence=serialize(row,True))
+def verification_retired(evidence_id):
+    return jsonify(error='Tính năng xác minh minh chứng đã được gỡ. Tài liệu hồ sơ vẫn được lưu.'),410
 
 @evidence_bp.route('/evidence/files/<int:file_id>',methods=['GET'])
 def evidence_file(file_id):

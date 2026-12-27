@@ -192,6 +192,14 @@ def student_page(tab_name='explore'):
         mentor.current_load = loads.get(mentor.id, 0)
         mentor.current_quota = quotas[mentor.id]
         mentor.directory_research_interests=lecturer_research_interests(mentor,mentor_settings.get(mentor.id,{}))
+    if active_tab == 's-group':
+        from business_rules import topic_progress, milestone_progress
+        from models import Progress
+        for topic in my_topics:
+            topic.display_progress=topic_progress(topic)
+            for milestone in topic.milestones:
+                milestone.display_percentage=milestone_progress(milestone)
+
     notifications = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(),Notification.created_at.desc(),Notification.id.desc()).all() if user_id else []
 
     # Danh sách sinh viên cho tính năng Tìm kiếm thành viên (ghép nhóm NCKH)
@@ -239,6 +247,10 @@ def mentors_page():
 # Chi tiết giảng viên (Mentor Detail)
 @web_bp.route('/mentor/detail')
 @web_bp.route('/mentor/<int:mentor_id>')
-def mentor_detail_page(mentor_id=1):
+def mentor_detail_page(mentor_id=None):
+    from flask import request
+    mentor_id=mentor_id or request.args.get('mentor_id',type=int) or request.args.get('id',type=int)
+    if not mentor_id:
+        return redirect('/student/mentors')
     user=User.query.filter(User.id==mentor_id,User.role.ilike('lecturer')).first_or_404()
     return redirect(url_for('view_profile',identifier=user.username))

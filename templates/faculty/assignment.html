@@ -224,10 +224,10 @@
     if (full) warn.push(`${selectedMentor.full_name} đã giữ ${selectedMentor.current_topics}/${selectedMentor.quota} đề tài.`);
     if (approved) warn.push('Đề tài đã được phê duyệt chính thức.');
     const c = await Swal.fire({
-      title: `Chuyển cho ${selectedMentor.full_name}?`,
-      html: (warn.length ? warn.map(esc).join('<br>') + '<br><br>' : '') + 'Hệ thống sẽ gửi thông báo đến Sinh viên, Giảng viên cũ và Giảng viên mới, đồng thời tự động cập nhật nhóm chat.',
+      title: approved ? `Chuyển cho ${selectedMentor.full_name}?` : 'Chuyển giảng viên và phê duyệt đề tài?',
+      html: (warn.length ? warn.map(esc).join('<br>') + '<br><br>' : '') + (approved ? '' : `<p>Đề tài sẽ được <strong>phê duyệt chính thức</strong> và giao cho <strong>${esc(selectedMentor.full_name)}</strong>. Không yêu cầu giảng viên mới đồng ý lại.</p>`) + 'Hệ thống sẽ gửi thông báo đến Sinh viên, Giảng viên cũ và Giảng viên mới, đồng thời cập nhật nhóm chat.',
       icon: warn.length ? 'warning' : 'question', showCancelButton: true,
-      confirmButtonText: 'Chuyển', cancelButtonText: 'Hủy'
+      confirmButtonText: approved ? 'Xác nhận chuyển' : 'Chuyển & phê duyệt', cancelButtonText: 'Hủy', focusCancel: true
     });
     if (!c.isConfirmed) return;
     try {

@@ -1,5 +1,5 @@
 from upload_store import write_upload, discard_upload
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, session
 from models import db, Batch
 from datetime import datetime
 from uuid import uuid4
@@ -183,11 +183,13 @@ def create_batch():
                 send_email_async(user.email,'[HOU S-RIMS] Mở đợt NCKH',content,attachment_paths=doc_paths)
 
         db.session.commit()
+        session['academic_year']=new_batch.academic_year
         
         return jsonify({
             'message': 'Batch created successfully',
             'batch': {
                 'id': new_batch.id,
+                'academic_year':new_batch.academic_year,
                 'name': new_batch.name,
                 'type': new_batch.type,
                 'status': new_batch.status

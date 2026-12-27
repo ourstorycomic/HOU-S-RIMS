@@ -413,9 +413,8 @@ def rich_text_round_trip():
     unsafe = description + '<img src=x onerror="QA"><script>QA_script</script>'
     expect(req(client(1), 'PUT', '/api/profile/1', json={'bio': unsafe}), [200])
     item = add(proof=True, description=unsafe)
-    expect(verify(item['verification']['evidence_id']), [200])
     expect(req(client(1), 'PUT', f'/api/profile/achievements/{item["id"]}', json={'description': description}), [200])
-    assert status_for(1, 'achievement', item['id'])['status'] == 'verified'
+    assert status_for(1, 'achievement', item['id'])['status'] == 'evidenced'
     fragment = req(client(1), 'GET', '/api/profile/1/portfolio?preview=1')
     parsed = html.fromstring(fragment.text)
     assert parsed.xpath('//div[contains(@class,"rich-text")]//strong[text()="Mobile"]')
@@ -459,20 +458,22 @@ def main():
     from scripts.migrate_schema import migrate
     with app.app_context():
         migrate(db.engine, db.metadata, apply=True)
-        checks=[('immediate drafts without review',draft_immediate),('image evidence is unverified and immediately public',photo_evidence_immediate),('all five independent status labels',five_states),('optional request notifies only scoped reviewers',optional_request),('lecturer faculty admin and self verification scope',scoped_permissions),('managed unit cannot be forged to gain scope',authority_cannot_be_self_changed),('API and static aliases enforce private file scope',private_files),('source details private while claim labels visible',sources_private),('editing claim invalidates verified credit and preserves history',edit_invalidates),('replacing evidence creates version and invalidates old review',replace_invalidates),('no-op edit preserves verification',same_content_keeps_verification),('name and GPA changes invalidate related evidence',identity_edit_invalidates),('delete retains provenance history',deleted_claim_history),('review requires source method reason and authority',review_requirements),('official scoring requires faculty verification and school rule',scoring_gate),('admin handles fraud without approving profiles',admin_fraud),('valid PNG JPEG WEBP PDF accepted without auto-authentication',valid_formats),('failed upload rolls back claim',bad_file_atomic),('file counts and sizes enforced',file_limits),('public source metadata with no network fetch',public_sources),('claim ownership enforced',ownership),('client cannot forge verification or points',forged_status),('official facts derive from approved and published records',official_truth),('all roles render labels and export controls',staff_and_export_render),('lecturer profile also supports evidence',lecturer_portfolio),('detail rendering escapes all supplied text',rendered_js_details)]
-        for name,fn in checks:case('profile-evidence:'+name,fn)
-        case('profile-evidence:active PDF fixture rejected',active_pdf_rejected)
-        case('profile-evidence:optional request reports absence of authorized reviewer',no_reviewer_request)
-        case('profile-evidence:legacy transcript is never implicitly authenticated',legacy_transcript_label)
-        case('profile-evidence:transcripts require an image or PDF and leave GPA unchanged',transcript_requires_file)
-        case('profile-evidence:GPA and transcript update together and keep prior review on failed uploads',transcript_saves_gpa_with_file)
-        case('profile-evidence:achievement date and multiple links work without a certificate code',achievement_date_and_multiple_links)
-        case('profile-evidence:rich introductions and descriptions retain formatting without escaped entities',rich_text_round_trip)
-        case('profile-evidence:meeting and progress descriptions are sanitized consistently',rich_calendar_content)
-        case('profile-evidence:normalized static aliases cannot bypass evidence ownership',static_aliases_private)
-        case('profile-evidence:edit dialogs render outside animated page containers',dialogs_at_page_level)
-        case('profile-evidence:lecturer edits photo and research interests from a single form',lecturer_profile_update_with_avatar)
-        for name,raw,filename in [('renamed script',b'<script>QA</script>','fake.png'),('corrupt PDF',b'%PDF QA invalid','fake.pdf'),('unsupported SVG',b'<svg/>','fake.svg')]:case('profile-evidence:reject '+name,lambda r=raw,n=filename:invalid_format(r,n))
+        checks=[('profile attachments accept PNG JPEG WEBP PDF',valid_formats),
+            ('invalid upload rolls back the portfolio item',bad_file_atomic),
+            ('attachment count and size limits remain enforced',file_limits),
+            ('source URL validation forbids active and private links',public_sources),
+            ('portfolio ownership remains enforced',ownership),
+            ('client cannot forge official status or credit',forged_status),
+            ('private static file aliases remain guarded',static_aliases_private),
+            ('legacy transcript remains an uploaded attachment',legacy_transcript_label),
+            ('transcripts require an attachment',transcript_requires_file),
+            ('rich introductions retain safe formatting',rich_text_round_trip),
+            ('calendar descriptions retain safe formatting',rich_calendar_content),
+            ('dialogs render at page level',dialogs_at_page_level),
+            ('lecturer photo and interests persist',lecturer_profile_update_with_avatar),
+            ('active PDF is rejected',active_pdf_rejected)]
+        for name,fn in checks:case(name,fn)
+        for name,raw,filename in [('renamed script',b'<script>QA</script>','fake.png'),('corrupt PDF',b'%PDF QA invalid','fake.pdf'),('unsupported SVG',b'<svg/>','fake.svg')]:case('profile attachments reject '+name,lambda r=raw,n=filename:invalid_format(r,n))
         output={'summary':dict(Counter(row['status'] for row in RESULTS)),'cases':RESULTS}
         (QA/'profile-evidence-results.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
         print(json.dumps({'summary':output['summary'],'failures':[row for row in RESULTS if row['status']=='FAIL']},ensure_ascii=False,indent=2))

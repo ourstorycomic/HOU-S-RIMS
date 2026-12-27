@@ -124,8 +124,8 @@ def progress():
             if t.milestones_list:
                 ms_pct_sum = 0
                 for m in t.milestones_list:
-                    p = Progress.query.filter_by(milestone_id=m.id).order_by(Progress.updated_at.desc()).first()
-                    m.progress_pct = p.percentage if p else 0
+                    from business_rules import milestone_progress
+                    m.progress_pct = milestone_progress(m)
                     ms_pct_sum += m.progress_pct
                     all_milestones.append(m)
                 avg_ms = ms_pct_sum / len(t.milestones_list)
@@ -194,9 +194,12 @@ def council():
     my_councils = Council.query.filter(Council.id.in_(council_ids)).all() if council_ids else []
     from models import Rubric
     active_rubric = Rubric.query.first()
-    return render_template('lecturer/council.html', my_councils=my_councils, active_rubric=active_rubric)
+    from models import Evaluation
+    my_evaluations={row.topic_id:row for row in Evaluation.query.filter(Evaluation.council_id.in_(council_ids),Evaluation.evaluator_id==user_id).all()} if council_ids else {}
+    return render_template('lecturer/council.html', my_councils=my_councils, active_rubric=active_rubric,my_evaluations=my_evaluations)
 
 
 @lecturer_bp.route('/verification')
 def verification():
-    return render_template('profile_verification.html')
+    from flask import redirect
+    return redirect('/profile/' + str(session['user_id']))

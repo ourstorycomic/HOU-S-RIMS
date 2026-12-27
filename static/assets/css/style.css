@@ -83,10 +83,16 @@ a { text-decoration: none !important; }
 .nav-link:hover {
     color: #fff;
     background-color: rgba(255,255,255,0.05);
-    padding-left: 28px; /* Hiệu ứng trượt */
+    transform: translateX(3px);
 }
 
 .nav-link i { width: 20px; text-align: center; }
+
+.sidebar .nav-link { padding-right: 16px; gap: 10px; white-space: nowrap; }
+.sidebar .nav-link i { flex: 0 0 20px; }
+.sidebar .nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mentor-availability { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 6px; font-size: 11px; line-height: 1.4; white-space: nowrap; flex-shrink: 0; }
+.mentor-availability > span { flex-shrink: 0; }
 
 /* Sidebar menu scroll styling */
 .sidebar-menu-wrapper::-webkit-scrollbar {
@@ -1356,3 +1362,7 @@ a { text-decoration: none !important; }
 }
 
 .reminder-tag { display: none; }
+
+.mentor-card-header {gap:10px;flex-wrap:wrap}
+.mentor-card-header>div {min-width:0;flex:1 1 200px}
+@media (prefers-reduced-motion:reduce){.sidebar .nav-link {transition:none;transform:none}}

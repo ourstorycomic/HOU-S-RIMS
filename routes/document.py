@@ -90,6 +90,14 @@ def generate_doc():
         if dataset_id:
             from datasets import get_dataset
             df = get_dataset(dataset_id)['df']
+            total_rows,total_cols=df.shape
+        identifier_names={'id','identifier','uuid','mssv','studentid','masinhvien','maso','ma'}
+        import re
+        if col_names and all(re.sub(r'[^a-z0-9]','',name.lower()) in identifier_names for name in col_names):
+            analysis_ii='Các bảng dưới đây chỉ mô tả tần suất xuất hiện của mã định danh trong tệp đã tải lên.'
+            analysis_meth='Chưa có thông tin về cách chọn mẫu hoặc thu thập dữ liệu. Tính duy nhất hay phân bố đều của mã định danh không chứng minh mẫu ngẫu nhiên, tính đại diện hoặc thiết kế bao phủ.'
+            analysis_iv='Không diễn giải mã định danh như thang đo Có/Không và không suy ra quan hệ nhân quả từ phân bố các mã.'
+            analysis_v='Cần thông tin về nội dung biến đo lường, phương pháp chọn mẫu và bối cảnh nghiên cứu để kết luận thêm.'
 
         doc = Document()
         for s in doc.sections:
@@ -129,7 +137,7 @@ def generate_doc():
             try:
                 if "," in image_data: image_data = image_data.split(",")[1]
                 doc.add_picture(io.BytesIO(base64.b64decode(image_data)), width=Inches(5.5))
-                c = doc.add_paragraph('Hình 1. Biểu đồ mô tả phân bố và xu hướng dữ liệu'); c.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                c = doc.add_paragraph('Hình 1. Biểu đồ mô tả phân bố dữ liệu'); c.alignment = WD_ALIGN_PARAGRAPH.CENTER
             except: doc.add_paragraph("[Lỗi kết xuất biểu đồ]")
 
         # II.
@@ -185,6 +193,7 @@ def generate_doc():
                 p_val = stats_data.get('p_value', 1.0)
                 doc.add_paragraph(f"Giá trị Chi-square: {stats_data.get('chi2')} | P-value (Sig): {p_val} ({stats_data.get('sig')})")
                 
+                for note in stats_data.get("warnings",[]):doc.add_paragraph(note)
                 doc.add_paragraph("Bảng Crosstabulation:").italic = True
                 cols = stats_data.get('columns', [])
                 t = doc.add_table(rows=1, cols=len(cols)+1); t.style = 'Table Grid'
@@ -200,6 +209,7 @@ def generate_doc():
                         r[i+1].text = str(row_data.get(str(cname), 0))
 
             elif stats_type == 'anova':
+                for note in stats_data.get('warnings',[]):doc.add_paragraph(note)
                 doc.add_paragraph(f"Phân tích ANOVA: Biến {stats_data.get('value_col')} theo {stats_data.get('group_col')}").bold = True
                 doc.add_paragraph(f"F-statistic: {stats_data.get('f_statistic')} | P-value (Sig): {stats_data.get('p_value')} ({stats_data.get('sig')})")
                 

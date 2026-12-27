@@ -167,12 +167,12 @@ def run_extended():
         for rule in app.url_map.iter_rules():
             if not str(rule).startswith('/api/') or 'GET' not in rule.methods:continue
             p=re.sub(r'<(?:\w+:)?\w+>','1',str(rule))
-            case('api GET smoke:'+p,lambda path=p:expect(req(client(20),'GET',path),[200,400,401,403,404,422]))
+            case('api GET smoke:'+p,lambda path=p:expect(req(client(20),'GET',path),[200,400,401,403,404,410,422]))
         # Empty JSON validation on every JSON/multipart write endpoint: no 500s.
         for rule in app.url_map.iter_rules():
             if not str(rule).startswith('/api/') or not (rule.methods & {'POST','PUT','PATCH'}):continue
             method=sorted(rule.methods & {'POST','PUT','PATCH'})[0];p=re.sub(r'<(?:\w+:)?\w+>','1',str(rule))
-            case('empty-body:'+method+' '+p,lambda path=p,m=method:expect(req(client(20),m,path,json={}),[200,201,400,401,403,404,409,415,422]))
+            case('empty-body:'+method+' '+p,lambda path=p,m=method:expect(req(client(20),m,path,json={}),[200,201,400,401,403,404,409,410,415,422]))
         seed();add_council()
         # Render every HTML page, compile all inline scripts/handlers and check local assets/duplicate ids.
         for rule in app.url_map.iter_rules():

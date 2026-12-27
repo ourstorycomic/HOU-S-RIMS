@@ -34,7 +34,7 @@
         if (!active) {
             guidance.innerHTML = `<p class="small text-muted mb-0">${esc(window.reportRoundSubmissionError())}</p>`; files.replaceChildren(); setButton(); return;
         }
-        guidance.innerHTML = `<div class="submission-round-dates"><span>${esc(labels[active.state])}</span><span>Hạn nộp <strong>${esc(format(active.effective_deadline))}</strong> · giờ Việt Nam</span>${active.revision_deadline?`<span>Hạn sửa ${esc(format(active.revision_deadline))}</span>`:''}</div>
+        guidance.innerHTML = `<div class="submission-round-dates"><span>${esc(labels[active.state])}</span><span>Hạn nộp gốc <strong>${esc(format(active.deadline))}</strong> · giờ Việt Nam</span>${active.revision_deadline?`<span>Hạn sửa ${esc(format(active.revision_deadline))}</span>`:''}${active.effective_deadline!==active.deadline?`<span>Được nộp đến ${esc(format(active.effective_deadline))}</span>`:''}</div>
             <button type="button" class="btn btn-sm btn-outline-primary submission-round-detail" onclick="Communications.openRound(${Number(active.id)})">Thông báo chi tiết</button>
             <div id="round-availability-message" class="alert alert-warning small p-2 ${active.submission_error?'':'d-none'}">${esc(active.submission_error || '')}</div>
             ${active.allow_late?'<p class="small text-warning-emphasis submission-late-note">Cho phép nộp muộn; thời điểm nộp thực tế được ghi nhận.</p>':''}`;

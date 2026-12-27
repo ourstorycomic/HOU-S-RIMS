@@ -99,8 +99,7 @@ def save(data, council=None, commit=True):
         user = db.session.get(User,uid)
         date = council.meeting_date.strftime('%d/%m/%Y')
         text = f'Hội đồng #{council.id}: {council.name}. Ngày báo cáo: {date}. Địa điểm: {council.location or "Chưa xác định"}.'
-        if (user.role or '').lower() != 'student':
-            text += f' Giờ họp: {council.meeting_time.strftime("%H:%M")}.'
+        text += f' Giờ họp: {council.meeting_time.strftime("%H:%M")}.'
         db.session.add(Notification(user_id=uid,content=text))
         if user.email:
             send_email_async(user.email,'[HOU S-RIMS] Lịch hội đồng NCKH',text)

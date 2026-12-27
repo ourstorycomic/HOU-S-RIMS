@@ -331,6 +331,7 @@ def get_topic_evaluations(council_id, topic_id):
     results = []
     for e in evals:
         evaluator = User.query.get(e.evaluator_id) if e.evaluator_id else None
+        saved_rubric=db.session.get(Rubric,e.rubric_id)
         crit_scores = {}
         try:
             crit_scores = json.loads(e.criteria_scores) if e.criteria_scores else {}
@@ -342,9 +343,13 @@ def get_topic_evaluations(council_id, topic_id):
             'evaluator_name': evaluator.full_name if evaluator else 'Thành viên HĐ',
             'score': e.score,
             'criteria_scores': crit_scores,
+            'rubric_id': e.rubric_id,
+            'rubric_criteria': json.loads(saved_rubric.criteria_json) if saved_rubric and saved_rubric.criteria_json else [],
             'comments': e.comments or ''
         })
-    return jsonify({'evaluations': results}), 200
+    required=CouncilMember.query.filter_by(council_id=council_id).count()
+    submitted=Evaluation.query.filter_by(council_id=council_id,topic_id=topic_id).count()
+    return jsonify({'evaluations': results,'submitted_count':submitted,'required_count':required,'is_provisional':submitted<required}), 200
 
 
 # UPLOAD QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG

@@ -67,6 +67,10 @@ function startChatPolling(groupId) {
     window.activeChatId = groupId;
     window.activeChatType = activeChatType;
     lastMessageSignature = '';
+    isFetchingChat=false;
+    currentSearchQuery='';
+    const messages=document.getElementById('chat-messages-container');if(messages)messages.innerHTML='<div class="notice-empty" role="status">Đang tải cuộc trò chuyện...</div>';
+    document.getElementById('chat-sidebar')?.classList.remove('active');
     lastMessageCount = -1; // Reset so messages re-render on group switch
     if (document.getElementById('chat-sidebar')?.classList.contains('active')) {
         fetchChatMedia();
@@ -74,7 +78,7 @@ function startChatPolling(groupId) {
 
     if (chatPollInterval) clearInterval(chatPollInterval);
 
-    fetchChatMessages();
+    fetchChatMessages(true);
     chatPollInterval = setInterval(fetchChatMessages, CHAT_POLL_ACTIVE_MS);
 }
 
@@ -160,6 +164,7 @@ function renderChatMessages(messages) {
         container.appendChild(createChatMessage(message));
     }
     if(shouldScroll)container.scrollTop=container.scrollHeight;
+    if(currentSearchQuery)window.searchVisibleChatMessages?.();
 }
 
 // Show a quick profile popup (mini card) instead of navigating away
@@ -451,6 +456,8 @@ function initChatUI() {
         // Send sticker
         const stickers = emojiContainer.querySelectorAll('.sticker-item');
         stickers.forEach(item => {
+            const fail=()=>{item.hidden=true;item.removeAttribute('data-url');};
+            item.addEventListener('error',fail);if(item.complete&&!item.naturalWidth)fail();
             item.addEventListener('click', async function(e) {
                 e.stopPropagation();
                 emojiContainer.classList.add('d-none');
@@ -519,86 +526,35 @@ function initChatUI() {
     const chatSearchInput = document.getElementById('chat-search-input');
 
     if (chatSearchBtn && chatSearchContainer && chatSearchInput && !chatSearchBtn.dataset.bound) {
-        chatSearchBtn.dataset.bound = 'true';
-        chatSearchBtn.addEventListener('click', () => {
-            const isClosed = chatSearchContainer.style.width === '0px' || chatSearchContainer.style.width === '';
-            if (isClosed) {
-                chatSearchContainer.style.width = '250px';
-                chatSearchContainer.style.opacity = '1';
-                setTimeout(() => chatSearchInput.focus(), 300);
-            } else {
-                chatSearchContainer.style.width = '0px';
-                chatSearchContainer.style.opacity = '0';
-                chatSearchInput.value = '';
-                
-                const bubbles = document.querySelectorAll('.chat-bubble-content');
-                bubbles.forEach(el => {
-                    if (el.dataset.originalBg) {
-                        el.style.backgroundColor = el.dataset.originalBg;
-                        el.style.color = el.dataset.originalColor;
-                        el.dataset.originalBg = '';
-                    }
-                });
-                const container = document.getElementById('chat-messages-container');
-                if (container) container.scrollTop = container.scrollHeight;
-            }
+        chatSearchBtn.dataset.bound='true';
+        const result=document.createElement('span');result.className='chat-search-status small text-muted';result.setAttribute('role','status');result.setAttribute('aria-live','polite');
+        chatSearchContainer.after(result);
+        let activeMatch=-1,matches=[];
+        window.searchVisibleChatMessages=function(next=false){
+            currentSearchQuery=chatSearchInput.value.trim().toLocaleLowerCase('vi');
+            document.querySelectorAll('.chat-message-body').forEach(node=>node.classList.remove('chat-search-match'));
+            matches=Array.from(document.querySelectorAll('.chat-message-body')).filter(node=>currentSearchQuery && node.textContent.toLocaleLowerCase('vi').includes(currentSearchQuery));
+            matches.forEach(node=>node.classList.add('chat-search-match'));
+            activeMatch=next ? (activeMatch+1)%Math.max(1,matches.length) : 0;
+            result.textContent=currentSearchQuery ? matches.length ? `${activeMatch+1}/${matches.length} kết quả trong tin đã tải` : 'Không có kết quả trong tin đã tải' : '';
+            matches[activeMatch]?.scrollIntoView({block:'center',behavior:'smooth'});
+        };
+        chatSearchBtn.addEventListener('click',()=>{
+            const open=chatSearchContainer.style.width==='0px' || !chatSearchContainer.style.width;
+            chatSearchContainer.style.width=open?'min(250px, 40vw)':'0px';chatSearchContainer.style.opacity=open?'1':'0';
+            if(open)chatSearchInput.focus();else{chatSearchInput.value='';window.searchVisibleChatMessages();}
         });
-
-        let searchTimeout = null;
-        chatSearchInput.addEventListener('input', (e) => {
-            if (searchTimeout) clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => {
-                const query = e.target.value.trim().toLowerCase();
-                const bubbles = document.querySelectorAll('.chat-bubble-content');
-                let firstMatch = null;
-                
-                bubbles.forEach(el => {
-                    if (el.dataset.originalBg) {
-                        el.style.backgroundColor = el.dataset.originalBg;
-                        el.style.color = el.dataset.originalColor;
-                        el.dataset.originalBg = '';
-                    }
-                    
-                    if (query && el.textContent.toLowerCase().includes(query)) {
-                        if (!firstMatch) firstMatch = el;
-                        el.dataset.originalBg = el.style.backgroundColor || '';
-                        el.dataset.originalColor = el.style.color || '';
-                        el.style.backgroundColor = '#ffeb3b';
-                        el.style.color = '#000';
-                    }
-                });
-                
-                if (firstMatch) {
-                    firstMatch.scrollIntoView({behavior: 'smooth', block: 'center'});
-                }
-            }, 300);
-        });
+        chatSearchInput.addEventListener('input',()=>window.searchVisibleChatMessages());
+        chatSearchInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();window.searchVisibleChatMessages(true);}});
     }
 
-    // Sidebar toggle logic
-    const chatInfoBtn = document.getElementById('chat-info-btn');
-    const chatSidebar = document.getElementById('chat-sidebar');
-    const mainChatArea = document.getElementById('main-chat-area');
-
-    if (chatInfoBtn && chatSidebar && mainChatArea && !chatInfoBtn.dataset.bound) {
-        chatInfoBtn.dataset.bound = 'true';
-        chatInfoBtn.addEventListener('click', () => {
-            chatSidebar.classList.toggle('active');
-            if (chatSidebar.classList.contains('active')) {
-                if (mainChatArea.classList.contains('col-md-9')) {
-                    mainChatArea.classList.replace('col-md-9', 'col-md-6');
-                } else if (mainChatArea.classList.contains('col-md-8')) {
-                    mainChatArea.classList.replace('col-md-8', 'col-md-5');
-                }
-                if (activeChatId) fetchChatMedia();
-            } else {
-                if (mainChatArea.classList.contains('col-md-6')) {
-                    mainChatArea.classList.replace('col-md-6', 'col-md-9');
-                } else if (mainChatArea.classList.contains('col-md-5')) {
-                    mainChatArea.classList.replace('col-md-5', 'col-md-8');
-                }
-            }
-        });
+    const chatInfoBtn=document.getElementById('chat-info-btn'),chatSidebar=document.getElementById('chat-sidebar');
+    if(chatInfoBtn && chatSidebar && !chatInfoBtn.dataset.bound){
+        chatInfoBtn.dataset.bound='true';
+        const close=document.createElement('button');close.type='button';close.className='btn-close chat-info-close';close.setAttribute('aria-label','Đóng thông tin hội thoại');
+        close.onclick=()=>chatSidebar.classList.remove('active');chatSidebar.prepend(close);
+        chatInfoBtn.addEventListener('click',()=>{chatSidebar.classList.toggle('active');if(chatSidebar.classList.contains('active')&&activeChatId)fetchChatMedia();});
+        document.addEventListener('keydown',event=>{if(event.key==='Escape')chatSidebar.classList.remove('active');});
     }
 
     // User Search Autocomplete

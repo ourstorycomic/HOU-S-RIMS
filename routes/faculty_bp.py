@@ -167,8 +167,20 @@ def lecturers():
 
 @faculty_bp.route('/students')
 def students():
-    all_students = User.query.filter(User.role.ilike('student')).all()
-    return render_template('faculty/students.html', students=all_students)
+    from flask import request, jsonify
+    from sqlalchemy import or_
+    query=User.query.filter(User.role.ilike('student'))
+    search=request.args.get('q','').strip()[:200]
+    if search:
+        term='%'+search.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
+        query=query.filter(or_(*[column.ilike(term,escape='\\') for column in (User.full_name,User.student_id,User.email,User.major)]))
+    total=query.count();pages=max(1,(total+19)//20)
+    page=min(pages,max(1,request.args.get('page',1,type=int)))
+    rows=query.order_by(User.full_name,User.id).offset((page-1)*20).limit(20).all()
+    context=dict(students=rows,student_search=search,student_page=page,student_pages=pages,student_total=total)
+    if request.args.get('fragment')=='1':
+        return jsonify(html=render_template('faculty/student_list.html',**context),page=page,pages=pages,total=total)
+    return render_template('faculty/students.html',**context)
 
 @faculty_bp.route('/council')
 def council():
@@ -212,4 +224,5 @@ def assignment():
 
 @faculty_bp.route('/verification')
 def verification():
-    return render_template('profile_verification.html')
+    from flask import redirect
+    return redirect('/profile/' + str(session['user_id']))

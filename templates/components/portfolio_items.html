@@ -1,8 +1,6 @@
 {% set owns_profile = not portfolio_preview and session.get('user_id') == profile_user.id %}
 {% set can_view_evidence = not portfolio_preview and profile_evidence_access(profile_user) %}
-{% macro state(info, print_only=false) %}
-    <span class="verify-state verify-{{ info.status }}{% if print_only or info.status == 'self_declared' %} portfolio-print-only{% endif %}">{{ info.label }}</span>
-{% endmacro %}
+{% macro state(info, print_only=false) %}{% endmacro %}
 {% macro item_card(item,kind) %}
 {% set info = profile_verification(profile_user.id,kind,item.id) %}
 <article class="portfolio-item" data-kind="{{ kind }}" data-item-id="{{ item.id }}">
@@ -13,11 +11,9 @@
     {% if item.description %}<div class="portfolio-description rich-text">{{ item.description | rich_text }}</div>{% endif %}
     {{ state(info) }}
     {% if info.issuer %}<p class="portfolio-meta mt-2 mb-0">Đơn vị cấp: {{ info.issuer }}</p>{% endif %}
-    {% if info.reviewed_at %}<p class="portfolio-meta mt-2 mb-0">{{ info.reviewer_name }} · {{ info.reviewed_at }}</p>{% endif %}
-    {% if info.scoring_eligible %}<p class="portfolio-rule">Đủ điều kiện xét điểm NCKH theo: {{ info.rule_reference }}</p>{% endif %}
     <div class="portfolio-actions profile-no-print">
         {% if owns_profile %}<button type="button" class="btn btn-sm btn-outline-secondary" data-profile-edit="{{ kind }}" data-id="{{ item.id }}">Chỉnh sửa</button>{% endif %}
-        {% if can_view_evidence and info.evidence_id %}<button type="button" class="btn btn-sm btn-light" data-evidence-detail="{{ info.evidence_id }}">Nguồn & lịch sử</button>{% endif %}
+        {% if can_view_evidence and info.evidence_id %}<button type="button" class="btn btn-sm btn-light" data-evidence-detail="{{ info.evidence_id }}">Tài liệu đính kèm</button>{% endif %}
     </div>
 </article>
 {% endmacro %}
@@ -43,7 +39,7 @@
             <button type="button" class="portfolio-skill-name" data-profile-edit="skill" data-id="{{ skill.id }}" aria-label="Chỉnh sửa {{ skill.name }}">{{ skill.name }}</button>
             {% else %}<span class="portfolio-skill-name">{{ skill.name }}</span>{% endif %}
             {% if can_view_evidence and info.evidence_id %}
-            <button type="button" class="verify-state verify-{{ info.status }} portfolio-skill-source profile-no-print" data-evidence-detail="{{ info.evidence_id }}" aria-label="Nguồn và lịch sử của {{ skill.name }}: {{ info.label }}">{{ info.label }}</button>
+            <button type="button" class="verify-state verify-{{ info.status }} portfolio-skill-source profile-no-print" data-evidence-detail="{{ info.evidence_id }}" aria-label="Tài liệu của {{ skill.name }}: {{ info.label }}">Tài liệu</button>
             {{ state(info, print_only=true) }}
             {% else %}{{ state(info) }}{% endif %}
         </li>
@@ -58,9 +54,8 @@
     {% if profile_user.gpa %}<p class="portfolio-meta mb-2">GPA tích lũy <strong>{{ profile_user.gpa }}/4</strong></p>{% endif %}
     {{ state(transcript) }}
     {% if transcript.issuer %}<p class="portfolio-meta mt-2">Đơn vị cấp: {{ transcript.issuer }}</p>{% endif %}
-    {% if transcript.reviewed_at %}<p class="portfolio-meta">{{ transcript.reviewer_name }} · {{ transcript.reviewed_at }}</p>{% endif %}
-    {% if transcript.evidence_id and can_view_evidence %}<div class="portfolio-actions profile-no-print"><button class="btn btn-sm btn-light" data-evidence-detail="{{ transcript.evidence_id }}">Nguồn & lịch sử</button></div>
-    {% elif profile_user.transcript_url and owns_profile %}<p class="small text-muted mt-2">Có tệp tải lên trước đây, chưa có kết quả xác minh nguồn. Hãy cập nhật minh chứng để quản lý phiên bản và lịch sử.</p>{% endif %}
+    {% if transcript.evidence_id and can_view_evidence %}<div class="portfolio-actions profile-no-print"><button class="btn btn-sm btn-light" data-evidence-detail="{{ transcript.evidence_id }}">Tài liệu đính kèm</button></div>
+    {% elif profile_user.transcript_url and owns_profile %}<p class="small text-muted mt-2">Bảng điểm đã tải lên. Bạn có thể cập nhật tệp mới khi cần.</p>{% endif %}
 </section>
 {% endif %}
 <section class="portfolio-panel mt-4">
@@ -69,7 +64,7 @@
     <article class="portfolio-item">
         <h4>{{ record.title }}</h4>
         <p class="portfolio-meta">{{ record.batch or 'Đề tài NCKH' }}{% if record.academic_year %} · {{ record.academic_year }}{% endif %}</p>
-        <span class="verify-state verify-official">{{ record.status_label }}</span>
+        <span class="verify-state verify-official">Đề tài đã được duyệt</span>
         {% if record.result %}<p class="mt-2 mb-0">Kết quả công bố: {{ 'Đạt' if record.result == 'passed' else 'Không đạt' }}{% if record.score is not none %} · Điểm nghiệm thu: {{ record.score }}{% endif %}</p>{% endif %}
         <p class="portfolio-meta mt-2 mb-0">Nguồn: {{ record.source }} · Mã đề tài #{{ record.id }}</p>
     </article>

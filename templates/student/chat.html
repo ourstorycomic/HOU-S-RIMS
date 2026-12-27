@@ -57,7 +57,7 @@
                                             </div>
                                             <h6 class="fw-bold text-dark mb-1">Chưa có Nhóm thảo luận chung</h6>
                                             <p class="small text-muted mb-3" style="line-height: 1.5; font-size: 12px;">
-                                                Đề tài hiện đang trong quá trình xét duyệt. Nhóm trao đổi chung chỉ được kích hoạt sau khi Đề tài được <strong>Khoa phê duyệt chính thức</strong>.
+                                                {% if my_topics %}Đề tài đang chờ xét duyệt. Nhóm trao đổi chung sẽ mở sau khi Khoa phê duyệt.{% else %}Bạn chưa đăng ký đề tài. Hãy đăng ký đề tài để tạo nhóm trao đổi nghiên cứu. Bạn vẫn có thể nhắn tin riêng.{% endif %}
                                             </p>
                                             <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs" onclick="document.getElementById('private-tab')?.click()" style="background-color: #6366f1;">
                                                 <i class="fa-solid fa-chalkboard-user me-1"></i> Trao đổi cá nhân với Giảng viên
@@ -158,7 +158,6 @@
                                                         <img src="https://cdn-icons-png.flaticon.com/512/4694/4694665.png" class="img-fluid sticker-item hover-scale cursor-pointer" data-url="https://cdn-icons-png.flaticon.com/512/4694/4694665.png">
                                                         <img src="https://cdn-icons-png.flaticon.com/512/4694/4694770.png" class="img-fluid sticker-item hover-scale cursor-pointer" data-url="https://cdn-icons-png.flaticon.com/512/4694/4694770.png">
                                                         <img src="https://cdn-icons-png.flaticon.com/512/4694/4694793.png" class="img-fluid sticker-item hover-scale cursor-pointer" data-url="https://cdn-icons-png.flaticon.com/512/4694/4694793.png">
-                                                        <img src="https://cdn-icons-png.flaticon.com/512/4694/4694808.png" class="img-fluid sticker-item hover-scale cursor-pointer" data-url="https://cdn-icons-png.flaticon.com/512/4694/4694808.png">
                                                         <img src="https://cdn-icons-png.flaticon.com/512/4694/4694833.png" class="img-fluid sticker-item hover-scale cursor-pointer" data-url="https://cdn-icons-png.flaticon.com/512/4694/4694833.png">
                                                     </div>
                                                 </div>

@@ -636,18 +636,16 @@
                          data-field="{{ (m.bio | striptags) or 'Công nghệ thông tin' }} {{ m.full_name }}">
                         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between hover-shadow transition">
                             <div>
-                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex justify-content-between align-items-start mb-2 mentor-card-header">
                                     <div class="d-flex align-items-center gap-3">
                                         <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-xs"
-                                            style="width: 46px; height: 46px; background-color: #f1f5f9; color: #1e293b; font-size: 15px; border: 1px solid #e2e8f0;">
+                                            style="flex-shrink:0; width: 46px; height: 46px; background-color: #f1f5f9; color: #1e293b; font-size: 15px; border: 1px solid #e2e8f0;">
                                             {{ initials }}
                                         </div>
                                         <div>
                                             <div class="d-flex align-items-center gap-2 mb-1">
                                                 <h5 class="fw-bold mb-0 text-dark">{{ m.full_name }}</h5>
-                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 11px;">
-                                                    <i class="fa-solid fa-compass me-1"></i>{{ bio_tag }}
-                                                </span>
+
                                             </div>
                                             {% if m.email %}
                                             <div class="text-muted small mt-0.5" style="font-size: 11.5px;">
@@ -657,13 +655,13 @@
                                         </div>
                                     </div>
                                     {% if is_full %}
-                                    <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill small fw-medium"
-                                        style="font-size: 11.5px; background-color: #f8fafc; color: #64748b; border: 1px solid #e2e8f0;">
+                                    <span class="mentor-availability"
+                                        style="background-color: #f8fafc; color: #64748b;">
                                         <span style="width: 6px; height: 6px; border-radius: 50%; background-color: #94a3b8; display: inline-block;"></span> Đã đủ chỉ tiêu
                                     </span>
                                     {% else %}
-                                    <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill small fw-medium"
-                                        style="font-size: 11.5px; background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;">
+                                    <span class="mentor-availability"
+                                        style="background-color: #f0fdf4; color: #166534;">
                                         <span style="width: 6px; height: 6px; border-radius: 50%; background-color: #22c55e; display: inline-block;"></span> Đang nhận nhóm
                                     </span>
                                     {% endif %}
@@ -684,7 +682,7 @@
                                 </div>
                                 <div class="d-flex gap-2">
                                     <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 fw-medium px-3"
-                                        onclick="showStudentMentorDetail({{ (m.full_name)|tojson|forceescape }}, {{ ((m.directory_research_interests | first) or 'Chưa cập nhật hướng nghiên cứu')|tojson|forceescape }}, '{{ count }}/{{ m.current_quota }} nhóm', {{ ('Đã đủ chỉ tiêu' if is_full else 'Đang nhận thêm')|tojson|forceescape }}, {{ (initials)|tojson|forceescape }}, {{ (((m.bio | striptags) or ''))|tojson|forceescape }}, {{ (bio_tag)|tojson|forceescape }})">
+                                        onclick="window.lastMentorDetailSource=null; showStudentMentorDetail({{ m.id }})">
                                         Chi tiết
                                     </button>
                                     {% if is_full %}
@@ -743,11 +741,9 @@
                         <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-4">
                             <div id="detailMentorAvatar"
                                 class="rounded-circle bg-white text-primary fw-bold d-flex align-items-center justify-content-center shadow-lg"
-                                style="width: 80px; height: 80px; font-size: 28px; border: 4px solid rgba(255,255,255,0.4);">
-                                NA
-                            </div>
+                                style="width: 80px; height: 80px; font-size: 28px; border: 4px solid rgba(255,255,255,0.4);">—</div>
                             <div>
-                                <h3 id="detailMentorName" class="fw-bold mb-1 text-white">Giảng viên Hướng dẫn</h3>
+                                <h3 id="detailMentorName" class="fw-bold mb-1 text-white">Giảng viên</h3>
                                 <div class="d-flex align-items-center gap-2 mb-2 text-white-50 small">
 
                                     <span id="detailMentorDept">Khoa Công nghệ Thông tin</span>
@@ -781,20 +777,13 @@
                                 Giới thiệu
                             </h6>
                             <p id="detailMentorBio" class="text-muted small mb-4"
-                                style="line-height: 1.7; text-align: justify;">
-                                Ưu tiên sinh viên code cứng Python, nắm chắc kiến thức cơ bản về Machine Learning và
-                                Deep
-                                Learning. Nhóm nghiên cứu yêu cầu tinh thần chủ động cao, khả năng đọc hiểu tài liệu
-                                nghiên
-                                cứu bằng tiếng Anh và có định hướng công bố bài báo khoa học hoặc tham gia hội thi NCKH
-                                các
-                                cấp của Trường và Bộ.
-                            </p>
+                                style="line-height: 1.7; text-align: justify;">Chưa cập nhật giới thiệu chuyên môn.</p>
 
                             <div class="p-3 bg-light rounded-4 border border-light-subtle">
                                 <div class="small text-muted fw-bold mb-2">
                                     Liên hệ & Đăng ký
                                 </div>
+                                <a id="detailMentorProfileLink" class="btn btn-outline-secondary w-100 mb-2" href="/student/mentors">Xem hồ sơ đầy đủ</a>
                                 <button type="button"
                                     class="btn btn-white bg-white border w-100 fw-bold py-2 text-dark shadow-xs mb-2"
                                     onclick="chatWithCurrentMentor()">
@@ -819,9 +808,7 @@
                                 <h6 class="fw-bold text-dark mb-0">
                                     Danh mục đề tài hướng dẫn
                                 </h6>
-                                <span id="detailMentorProjectsCount" class="badge bg-light text-muted fw-bold">3 đề tài
-                                    tiêu
-                                    biểu</span>
+                                <span id="detailMentorProjectsCount" class="badge bg-light text-muted fw-bold">0 đề tài đã duyệt</span>
                             </div>
 
                             <div id="detailMentorProjectsContainer" class="d-flex flex-column gap-3">
@@ -1718,7 +1705,7 @@
                                 <i class="fa-solid fa-check"></i>
                             </div>
                             <div class="small fw-bold text-dark" style="font-size: 12px;">Nộp hồ sơ</div>
-                            <div class="text-muted" style="font-size: 10px;">Chờ duyệt</div>
+                            <div id="step1Subtext" class="text-muted" style="font-size: 10px;">Đã nộp hồ sơ</div>
                         </div>
 
                         <!-- Bước 2 -->
@@ -1880,7 +1867,7 @@
                                 {% elif t and t.status == 'approved' %}
                                 Đề tài đã được Khoa/Viện phê duyệt thành công. Bạn có thể bắt đầu nghiên cứu.
                                 {% elif t and t.status == 'rejected' %}
-                                Đề tài bị Giảng viên từ chối hướng dẫn. Bạn có thể bấm "Chọn Giảng viên khác" bên dưới để tiếp tục gửi phê duyệt.
+                                Giảng viên đã từ chối hướng dẫn. Bạn có thể cập nhật hồ sơ và gửi lại cùng giảng viên, hoặc chọn giảng viên khác.
                                 {% elif t and t.status == 'waiting_for_members' %}
                                 Đang chờ các thành viên trong nhóm xác nhận tham gia đề tài.
                                 {% else %}
@@ -1946,7 +1933,7 @@
                         </div>
                         <h4 class="fw-bold text-dark mb-2">Chưa đăng ký đề tài NCKH</h4>
                         <p class="text-muted small mx-auto mb-4" style="max-width: 480px; line-height: 1.6;">
-                            Bạn hoặc nhóm của bạn hiện chưa gửi hồ sơ đăng ký đề tài Nghiên cứu Khoa học. Hãy đăng ký đề tài, chọn Giảng viên hướng dẫn để bắt đầu quá trình nghiên cứu và theo dõi tiến độ (Timeline & Milestone).
+                            Bạn hoặc nhóm của bạn hiện chưa gửi hồ sơ đăng ký đề tài Nghiên cứu Khoa học. Hãy đăng ký đề tài, chọn Giảng viên hướng dẫn để bắt đầu quá trình nghiên cứu và theo dõi tiến độ .
                         </p>
                         <button class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm"
                             onclick="switchTab('s-register', document.querySelector('a[href*=\'s-register\']'))">
@@ -1998,7 +1985,7 @@
                             {% else %}
                                 Đề tài đã được Giảng viên hướng dẫn thông qua và hiện đang chờ Hội đồng / Ban chủ nhiệm Khoa thẩm định phê duyệt chính thức.
                             {% endif %}
-                            Kế hoạch nghiên cứu và các mốc thực hiện (Timeline & Milestone) sẽ được kích hoạt ngay khi đề tài có quyết định giao chính thức.
+                            Kế hoạch nghiên cứu và các mốc thực hiện  sẽ được kích hoạt ngay khi đề tài có quyết định giao chính thức.
                         </p>
                         <div class="d-flex gap-2">
                             <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="switchTab('s-reports', document.querySelector('a[href*=\'s-reports\']'))">
@@ -2047,7 +2034,7 @@
                 {% set has_outline = active_topic.submissions | selectattr('type', 'equalto', 'outline') | list | length > 0 if active_topic.submissions else false %}
                 {% set outline_approved = active_topic.submissions | selectattr('type', 'equalto', 'outline') | selectattr('status', 'equalto', 'approved') | list | length > 0 if active_topic.submissions else false %}
                 {% set base_pct = 40 if outline_approved else (30 if has_outline else 20) %}
-                {% set pct = ((completed_count / total_ms * 100) | round | int) if total_ms > 0 else base_pct %}
+                {% set pct = active_topic.display_progress | default(base_pct) %}
                 <div class="card border-0 shadow-sm rounded-4 p-5 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold small">
@@ -2064,26 +2051,26 @@
                     <h3 class="fw-bold mb-4" style="line-height: 1.4;">{{ active_topic.title }}</h3>
 
                     <h6 class="fw-bold text-muted text-uppercase mb-4 small">
-                        <i class="fa-solid fa-diagram-project me-2"></i> TIMELINE & MILESTONE
+                        <i class="fa-solid fa-diagram-project me-2"></i> TIẾN ĐỘ NGHIÊN CỨU
                     </h6>
 
                     {% if total_ms > 0 %}
                     <div class="timeline-container ps-2">
                         {% for ms in topic_ms %}
-                        <div class="timeline-item {% if ms.status == 'completed' %}active{% elif ms.status == 'in_progress' %}current{% endif %}">
+                        <div class="timeline-item {% if ms.display_percentage | default(0) >= 100 %}active{% elif ms.display_percentage | default(0) > 0 %}current{% endif %}">
                             <div class="timeline-dot"></div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="fw-bold {% if ms.status == 'completed' %}text-dark{% elif ms.status == 'in_progress' %}text-primary{% else %}text-muted{% endif %}">
+                                    <div class="fw-bold {% if ms.display_percentage | default(0) >= 100 %}text-dark{% elif ms.display_percentage | default(0) > 0 %}text-primary{% else %}text-muted{% endif %}">
                                         {{ ms.name }}
                                     </div>
                                     <small class="{% if ms.status == 'in_progress' %}text-primary fw-bold{% else %}text-muted{% endif %}">
                                         {{ ms.deadline.strftime('%d/%m/%Y') if ms.deadline else 'Chưa có hạn' }}
                                     </small>
                                 </div>
-                                {% if ms.status == 'completed' %}
+                                {% if ms.display_percentage | default(0) >= 100 %}
                                     <i class="fa-solid fa-circle-check text-success fs-5"></i>
-                                {% elif ms.status == 'in_progress' %}
+                                {% elif ms.display_percentage | default(0) > 0 %}
                                     <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
                                 {% else %}
                                     <i class="fa-regular fa-circle text-muted fs-6"></i>
@@ -2245,7 +2232,7 @@
                                     </div>
                                     <h6 class="fw-bold text-dark mb-1">Chưa có Nhóm thảo luận chung</h6>
                                     <p class="small text-muted mb-3" style="line-height: 1.5; font-size: 12px;">
-                                        Đề tài hiện đang trong quá trình thẩm định. Nhóm trao đổi chung chỉ được kích hoạt sau khi Đề tài được <strong>Khoa phê duyệt chính thức</strong>.
+                                        {% if my_topics %}Đề tài đang chờ xét duyệt. Nhóm trao đổi chung sẽ mở sau khi Khoa phê duyệt.{% else %}Bạn chưa đăng ký đề tài. Hãy đăng ký đề tài để tạo nhóm trao đổi nghiên cứu. Bạn vẫn có thể nhắn tin riêng.{% endif %}
                                     </p>
                                     <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs"
                                         onclick="{% if current_group and current_group.mentor %}startPrivateChat({{ current_group.mentor.id }}, {{ (current_group.mentor.full_name | escape)|tojson|forceescape }}){% else %}document.getElementById('private-tab')?.click(){% endif %}"
@@ -2397,9 +2384,6 @@
                                                 <img src="https://cdn-icons-png.flaticon.com/512/4694/4694793.png"
                                                     class="img-fluid sticker-item hover-scale cursor-pointer"
                                                     data-url="https://cdn-icons-png.flaticon.com/512/4694/4694793.png">
-                                                <img src="https://cdn-icons-png.flaticon.com/512/4694/4694808.png"
-                                                    class="img-fluid sticker-item hover-scale cursor-pointer"
-                                                    data-url="https://cdn-icons-png.flaticon.com/512/4694/4694808.png">
                                                 <img src="https://cdn-icons-png.flaticon.com/512/4694/4694833.png"
                                                     class="img-fluid sticker-item hover-scale cursor-pointer"
                                                     data-url="https://cdn-icons-png.flaticon.com/512/4694/4694833.png">
@@ -3223,6 +3207,7 @@
             faculty: {{ (m.faculty or 'Khoa CNTT') | tojson }},
             email: {{ (m.email or '') | tojson }},
             bio: {{ ((m.bio | striptags) or '') | tojson }},
+            research_interests: {{ m.directory_research_interests | tojson }},
             current_load: {{ m.current_load }},
             current_quota: {{ m.current_quota }},
             topics: [
@@ -3711,7 +3696,7 @@
 
         // 3. Hiển thị chi tiết giảng viên trong s-mentors-detail
         if (typeof showStudentMentorDetail === 'function') {
-            showStudentMentorDetail(name, faculty, '', '', '', bio, '', '');
+            showStudentMentorDetail(id);
         }
 
         // 4. Cuộn mượt lên đầu trang
@@ -4256,7 +4241,8 @@
     };
 
     window.filterStudentMentors = function() {
-        const query = (document.getElementById('studentMentorSearch')?.value || '').toLowerCase().trim();
+        const normalizeSearch = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
+        const query = normalizeSearch(document.getElementById('studentMentorSearch')?.value);
         const fieldKey = (document.getElementById('studentMentorField')?.value || 'all').trim();
         const kws = (fieldKey !== 'all' && RESEARCH_FIELD_KEYWORDS[fieldKey]) ? RESEARCH_FIELD_KEYWORDS[fieldKey] : null;
         const items = document.querySelectorAll('.mentor-item');
@@ -4267,7 +4253,7 @@
             const bio = (item.getAttribute('data-bio') || item.getAttribute('data-field') || '').toLowerCase();
             const cardText = (item.textContent || '').toLowerCase();
 
-            const matchQuery = !query || name.includes(query) || bio.includes(query) || cardText.includes(query);
+            const matchQuery = !query || normalizeSearch(`${name} ${bio} ${cardText}`).includes(query);
             let matchField = true;
             if (kws) {
                 matchField = kws.some(kw => bio.includes(kw) || cardText.includes(kw));
@@ -4293,167 +4279,41 @@
         }
     };
 
-    const MENTOR_PROFILES = {};
-    if (typeof window.allMentorsList !== 'undefined' && window.allMentorsList.length > 0) {
-        window.allMentorsList.forEach(m => {
-            const clean = (m.name || '').replace(/^(TS\.|ThS\.|PGS\.\s*TS\.|PGS\.)\s*/i, '').trim();
-            const parts = clean.split(' ');
-            const av = parts.length >= 2 ? (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase() : clean.substring(0, 2).toUpperCase();
-            const bioParts = (m.bio || 'Công nghệ thông tin').split(',');
-            const tag = bioParts[0].trim();
-            const tList = m.topics || [];
-            const isFull = Number(m.current_load || 0) >= Number(m.current_quota || 5);
-
-            let icon = 'fa-graduation-cap';
-            const bLow = (m.bio || '').toLowerCase();
-            if (bLow.includes('trí tuệ nhân tạo') || bLow.includes('ai') || bLow.includes('thị giác') || bLow.includes('llm')) {
-                icon = 'fa-brain';
-            } else if (bLow.includes('an toàn') || bLow.includes('bảo mật') || bLow.includes('mật mã')) {
-                icon = 'fa-shield-halved';
-            } else if (bLow.includes('phần mềm') || bLow.includes('web') || bLow.includes('react')) {
-                icon = 'fa-code';
-            } else if (bLow.includes('nhúng') || bLow.includes('iot')) {
-                icon = 'fa-microchip';
-            } else if (bLow.includes('dữ liệu') || bLow.includes('data')) {
-                icon = 'fa-database';
-            }
-
-            MENTOR_PROFILES[m.name] = {
-                name: m.name,
-                dept: m.faculty || 'Khoa Công nghệ thông tin',
-                tag: tag,
-                icon: icon,
-                avatar: av,
-                load: `${m.current_load || 0}/${m.current_quota || 5} nhóm`,
-                status: isFull ? 'Đã đủ chỉ tiêu' : 'Đang nhận thêm',
-                bio: m.bio || 'Giảng viên giàu kinh nghiệm hướng dẫn nghiên cứu khoa học sinh viên tại Khoa Công nghệ thông tin.',
-                projects: tList.map(t => ({
-                    title: t.title,
-                    year: t.academic_year || 'Chưa cập nhật năm',
-                    desc: t.desc || `Lĩnh vực: ${t.field}`,
-                    badges: [{ text: t.field || "Khoa CNTT", bg: "primary", icon: "fa-book" }]
-                }))
-            };
-        });
-    }
-
-    function showStudentMentorDetail(name, dept, load, status, avatar, bio, tag, icon) {
-        const list = document.getElementById('s-mentors-list');
+    function showStudentMentorDetail(mentorId) {
+        const mentor = (window.allMentorsList || []).find(item => Number(item.id) === Number(mentorId));
+        if (!mentor) return window.showToast?.('Không tìm thấy hồ sơ giảng viên. Vui lòng tải lại danh sách.', 'warning');
+        window.currentDetailMentorId = mentor.id;
+        document.getElementById('detailMentorProfileLink').href='/profile/'+mentor.id;
+        document.getElementById('s-mentors-list')?.classList.add('d-none');
         const detail = document.getElementById('s-mentors-detail');
-        if (list) list.classList.add('d-none');
-        if (detail) detail.classList.remove('d-none');
-
-        const backListBtn = document.getElementById('btnBackToMentorList');
-        const backRegBtn = document.getElementById('btnBackToRegisterFromMentorDetail');
-        if (window.lastMentorDetailSource === 'register') {
-            // Mở từ mục Đăng ký Đề tài -> Chỉ hiển thị nút "Quay lại Đăng ký Đề tài", ẩn nút "Quay lại danh sách"
-            if (backListBtn) backListBtn.classList.add('d-none');
-            if (backRegBtn) backRegBtn.classList.remove('d-none');
-        } else {
-            // Mở từ mục Tìm giảng viên hướng dẫn -> Chỉ hiển thị nút "Quay lại danh sách", ẩn nút "Quay lại Đăng ký Đề tài"
-            if (backListBtn) backListBtn.classList.remove('d-none');
-            if (backRegBtn) backRegBtn.classList.add('d-none');
-        }
-
-        let profile = (typeof MENTOR_PROFILES !== 'undefined' && MENTOR_PROFILES[name]) ? MENTOR_PROFILES[name] : {};
-        if (!profile.name && typeof MENTOR_PROFILES !== 'undefined') {
-            const cleanName = (name || '').toLowerCase()
-                .replace(/^(ts\.|ths\.|pgs\.\s*ts\.|pgs\.|kts\.|gs\.\s*ts\.|gs\.|gv\.|thầy|cô)\s*/i, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-            for (let k in MENTOR_PROFILES) {
-                const cleanK = k.toLowerCase()
-                    .replace(/^(ts\.|ths\.|pgs\.\s*ts\.|pgs\.|kts\.|gs\.\s*ts\.|gs\.|gv\.|thầy|cô)\s*/i, '')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-                if (cleanK === cleanName || cleanK.includes(cleanName) || cleanName.includes(cleanK)) {
-                    profile = MENTOR_PROFILES[k];
-                    break;
-                }
-            }
-        }
-
-        const finalName = profile.name || name || 'Giảng viên Hướng dẫn';
-        const finalDept = profile.dept || dept || 'Khoa Công nghệ Thông tin';
-        const finalLoad = profile.load || load || '2/5 nhóm';
-        const finalStatus = profile.status || status || 'Đang nhận thêm';
-        let finalAvatar = profile.avatar || avatar;
-        if (!finalAvatar && finalName) {
-            const parts = finalName.trim().split(' ');
-            finalAvatar = parts.length >= 2 ? (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase() : finalName.substring(0, 2).toUpperCase();
-        }
-        const finalBio = profile.bio || bio || 'Giảng viên tận tâm, nhiều năm kinh nghiệm nghiên cứu khoa học và hướng dẫn sinh viên đạt giải thưởng các cấp.';
-        const finalTag = profile.tag || tag || (finalDept ? finalDept.replace('Khoa ', '') : 'Lĩnh vực nghiên cứu');
-        const finalIcon = profile.icon || icon || 'fa-graduation-cap';
-        let realProjects = [];
-        if (window.allMentorsList) {
-            const foundM = window.allMentorsList.find(m => {
-                if (!m || !m.name) return false;
-                const mName = m.name.toLowerCase().trim();
-                const fName = finalName.toLowerCase().trim();
-                return mName === fName || mName.includes(fName) || fName.includes(mName);
-            });
-            if (foundM && foundM.topics && foundM.topics.length > 0) {
-                realProjects = foundM.topics.map(t => ({
-                    title: t.title,
-                    year: t.academic_year || 'Chưa cập nhật năm',
-                    desc: t.desc || `Lĩnh vực: ${t.field}`,
-                    badges: [{ text: t.field || "Khoa CNTT", bg: "primary", icon: "fa-book" }]
-                }));
-            }
-        }
-        const projects = (realProjects.length > 0) ? realProjects : ((profile.projects && profile.projects.length > 0) ? profile.projects : [
-            {
-                title: `Nghiên cứu ứng dụng công nghệ trong lĩnh vực ${finalTag}`,
-                year: t.academic_year || 'Chưa cập nhật năm',
-                desc: "Đề tài nghiên cứu khoa học sinh viên Khoa Công nghệ thông tin theo QĐ 1440/QĐ-ĐHM.",
-                badges: [{ text: "Đề tài phê duyệt", bg: "primary", icon: "fa-award" }]
-            }
-        ]);
-
-        document.getElementById('detailMentorName').textContent = finalName;
-        document.getElementById('detailMentorDept').textContent = finalDept;
-        document.getElementById('detailMentorLoad').textContent = finalLoad;
-        document.getElementById('detailMentorStatus').textContent = finalStatus;
-        document.getElementById('detailMentorAvatar').textContent = finalAvatar;
-        document.getElementById('detailMentorBio').textContent = finalBio;
-        document.getElementById('detailMentorTag').textContent = finalTag;
-
-        // Render portfolio projects
-        const projCountEl = document.getElementById('detailMentorProjectsCount');
-        if (projCountEl) projCountEl.textContent = `${projects.length} đề tài tiêu biểu`;
-
-        const projContainer = document.getElementById('detailMentorProjectsContainer');
-        if (projContainer) {
-            projContainer.innerHTML = projects.map(p => {
-                const badgesHtml = (p.badges || []).map(b => {
-                    const bgClass = b.bg === 'warning' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' :
-                        b.bg === 'danger' ? 'bg-danger-subtle text-danger border-danger-subtle' :
-                            b.bg === 'success' ? 'bg-success-subtle text-success border-success-subtle' :
-                                'bg-primary-subtle text-primary border-primary-subtle';
-                    return `<span class="badge ${bgClass} border rounded-pill px-2.5 py-1 small fw-medium">${b.text}</span>`;
-                }).join('');
-
-                return `
-                <div class="p-4 bg-white border rounded-4 hover-shadow transition">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h6 class="fw-bold text-primary mb-1">
-                            ${uiText(p.title)}
-                        </h6>
-                        <span class="badge bg-light text-secondary rounded px-2 py-1">${uiText(p.year)}</span>
-                    </div>
-                    <p class="text-muted small mb-3">
-                        ${p.desc}
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        ${badgesHtml}
-                    </div>
-                </div>
-            `;
-            }).join('');
-        }
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        detail?.classList.remove('d-none');
+        if (detail) detail.dataset.mentorId = mentor.id;
+        const fromRegister = window.lastMentorDetailSource === 'register';
+        document.getElementById('btnBackToMentorList')?.classList.toggle('d-none', fromRegister);
+        document.getElementById('btnBackToRegisterFromMentorDetail')?.classList.toggle('d-none', !fromRegister);
+        const words = mentor.name.replace(/^(PGS\.\s*TS\.|PGS\.TS\.|ThS\.|TS\.|GS\.)\s*/i, '').trim().split(/\s+/);
+        const initials = words.slice(-2).map(word => word[0]).join('').toUpperCase();
+        const interests = mentor.research_interests || [];
+        const full = Number(mentor.current_load) >= Number(mentor.current_quota);
+        const values = {
+            detailMentorName: mentor.name,
+            detailMentorDept: interests[0] || 'Chưa cập nhật hướng nghiên cứu',
+            detailMentorLoad: `${mentor.current_load}/${mentor.current_quota} nhóm`,
+            detailMentorStatus: full ? 'Đã đủ chỉ tiêu' : 'Đang nhận nhóm',
+            detailMentorAvatar: initials,
+            detailMentorBio: mentor.bio || 'Chưa cập nhật giới thiệu chuyên môn.',
+            detailMentorTag: interests.join(' · ') || 'Chưa cập nhật hướng nghiên cứu'
+        };
+        for (const [id, value] of Object.entries(values)) document.getElementById(id).textContent = value;
+        const projects = mentor.topics || [];
+        document.getElementById('detailMentorProjectsCount').textContent = `${projects.length} đề tài đã duyệt`;
+        document.getElementById('detailMentorProjectsContainer').innerHTML = projects.length ? projects.map(project => `
+            <article class="p-3 bg-white border rounded-3">
+                <div class="d-flex flex-wrap justify-content-between gap-2"><h6 class="fw-bold text-primary">${uiText(project.title)}</h6><span class="small text-muted">${uiText(project.academic_year || '')}</span></div>
+                <div class="rich-text small text-muted">${window.uiRichText(project.desc || '')}</div>
+                <span class="badge bg-light text-dark mt-2">${uiText(project.field || 'Chưa cập nhật lĩnh vực')}</span>
+            </article>`).join('') : '<p class="text-muted p-3 mb-0">Chưa có đề tài hướng dẫn được phê duyệt.</p>';
+        window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
     function hideStudentMentorDetail() {
@@ -4990,7 +4850,7 @@
             let noteText = 'Hồ sơ đã nộp thành công và đang được Giảng viên hướng dẫn xem xét.';
             if (topic.status === 'faculty_pending') noteText = 'Giảng viên hướng dẫn đã đồng ý phê duyệt. Đang chờ Hội đồng Khoa/Viện ra quyết định cuối cùng.';
             else if (topic.status === 'approved') noteText = 'Đề tài đã được Khoa/Viện phê duyệt thành công. Bạn có thể bắt đầu nghiên cứu.';
-            else if (topic.status === 'rejected') noteText = 'Đề tài bị Giảng viên từ chối hướng dẫn. Bạn có thể bấm "Chọn Giảng viên khác" bên dưới để tiếp tục gửi phê duyệt.';
+            else if (topic.status === 'rejected') noteText = 'Giảng viên đã từ chối hướng dẫn. Bạn có thể cập nhật hồ sơ và gửi lại cùng giảng viên, hoặc chọn giảng viên khác.';
             else if (topic.status === 'waiting_for_members') {
                 if (topic.has_rejected_members) {
                     noteText = 'Đang tạm ngưng gửi GVHD do có thành viên từ chối tham gia nhóm. Vui lòng chọn hướng xử lý bên trên.';

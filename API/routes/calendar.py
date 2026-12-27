@@ -95,6 +95,17 @@ def get_events():
             'status': 'milestone'
         })
 
+    from models import Council, CouncilMember
+    from datetime import datetime, timedelta, time
+    for council in Council.query.filter(Council.meeting_date.isnot(None)).all():
+        council_topics=[topic for topic in council.topics if topic_access(topic)]
+        member=CouncilMember.query.filter_by(council_id=council.id,mentor_id=session['user_id']).first()
+        if role() not in ('faculty','admin') and not member and not council_topics:
+            continue
+        start=datetime.combine(council.meeting_date,council.meeting_time or time(8))
+        result.append(dict(id=f'council_{council.id}',title=f'Hội đồng: {council.name}',
+            description=f'Địa điểm: {council.location or "Chưa xác định"}. '+', '.join(topic.title for topic in council_topics),
+            start=start.isoformat(),end=(start+timedelta(hours=1)).isoformat(),status='council',read_only=True))
     return jsonify(result), 200
 
 

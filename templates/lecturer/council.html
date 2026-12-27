@@ -68,7 +68,7 @@
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <div class="fw-bold text-dark text-truncate-2" style="font-size: 13px;">{{ t.title }}</div>
                                     <span class="badge {% if t.defense_status == 'passed' %}bg-success{% elif t.defense_status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %} ms-2 shrink-0">
-                                        {% if t.defense_status == 'passed' %}ĐẠT{% elif t.defense_status == 'failed' %}KHÔNG ĐẠT{% else %}CHỜ CHẤM{% endif %}
+                                        {% if t.defense_status == 'passed' %}ĐẠT{% elif t.defense_status == 'failed' %}KHÔNG ĐẠT{% elif my_evaluations.get(t.id) %}ĐÃ NỘP PHIẾU{% else %}CHỜ CHẤM{% endif %}
                                     </span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
@@ -226,23 +226,49 @@ if (!currentRubricCriteria || currentRubricCriteria.length === 0) {
     ];
 }
 
-function openGradeModal(councilId, topicId, topicTitle, groupName) {
+let gradeLoadRevision=0;
+async function openGradeModal(councilId, topicId, topicTitle, groupName) {
+    const revision=++gradeLoadRevision;
     document.getElementById('gradeCouncilId').value = councilId;
     document.getElementById('gradeTopicId').value = topicId;
     document.getElementById('gradeTopicTitle').textContent = topicTitle;
     document.getElementById('gradeGroupName').textContent = groupName || 'Chưa gán nhóm';
     document.getElementById('gradeComments').value = '';
 
+    renderGradeCriteria(currentRubricCriteria);
+
+    recalcTotalScore();
+
+    const modal = new bootstrap.Modal(document.getElementById('modalGradeRubric'));
+    modal.show();
+    const submit=document.getElementById('btnSubmitGrade');submit.disabled=true;
+    try {
+        const response=await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`);
+        const data=await response.json();if(!response.ok)throw Error(data.error || 'Không tải được phiếu chấm đã lưu.');
+        if(revision!==gradeLoadRevision)return;
+        const saved=data.evaluations.find(item=>Number(item.evaluator_id)==={{ session.get('user_id',0) }});
+        if(saved){
+            if(Array.isArray(saved.rubric_criteria) && saved.rubric_criteria.length)renderGradeCriteria(saved.rubric_criteria);
+            document.getElementById('gradeComments').value=saved.comments || '';
+            document.getElementById('gradeRubricId').value=saved.rubric_id || document.getElementById('gradeRubricId').value;
+            document.querySelectorAll('.rubric-score-input').forEach(input=>{input.value=saved.criteria_scores[input.dataset.critId] ?? '';});
+            recalcTotalScore();
+        }
+        submit.disabled=false;
+    } catch(error) { Swal.fire('Không thể tải phiếu chấm',error.message,'error'); }
+}
+
+function renderGradeCriteria(criteria) {
     const container = document.getElementById('rubricGradingForm');
     container.innerHTML = '';
 
-    currentRubricCriteria.forEach((c, idx) => {
+    criteria.forEach((c, idx) => {
         const item = document.createElement('div');
         item.className = 'border rounded-3 p-3 bg-white shadow-xs';
         item.innerHTML = `
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <div class="fw-bold text-dark" style="font-size: 13px;">
-                    <span class="badge bg-secondary me-1">${idx + 1}</span> ${c.name}
+                    <span class="badge bg-secondary me-1">${idx + 1}</span> ${uiText(c.name)}
                     <small class="text-primary fw-semibold ms-1">(${c.weight}%)</small>
                 </div>
                 <div class="d-flex align-items-center gap-1">
@@ -256,15 +282,11 @@ function openGradeModal(councilId, topicId, topicTitle, groupName) {
                     <span class="small text-muted fw-bold">/ ${c.max_score}đ</span>
                 </div>
             </div>
-            <div class="small text-muted">${c.desc || ''}</div>
+            <div class="small text-muted">${uiText(c.desc || '')}</div>
         `;
         container.appendChild(item);
     });
 
-    recalcTotalScore();
-
-    const modal = new bootstrap.Modal(document.getElementById('modalGradeRubric'));
-    modal.show();
 }
 
 function recalcTotalScore() {
@@ -357,7 +379,7 @@ async function viewCouncilGrades(councilId, topicId, topicTitle) {
                     `;
                 }).join('');
                 const avg = (sum / data.evaluations.length).toFixed(1);
-                document.getElementById('viewGradesAvg').textContent = `${avg} / 10 điểm`;
+                document.getElementById('viewGradesAvg').textContent = `${data.is_provisional ? 'Điểm tạm tính: ' : ''}${avg} / 10 · ${data.submitted_count}/${data.required_count} phiếu`;
             }
         } else {
             tbody.innerHTML = '<tr><td colspan="2" class="text-center text-danger">Lỗi tải dữ liệu</td></tr>';

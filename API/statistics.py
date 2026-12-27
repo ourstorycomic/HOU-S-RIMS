@@ -172,6 +172,8 @@ def calculate_chi2(df, col1, col2):
     
     try:
         chi2, p, dof, expected = stats.chi2_contingency(crosstab)
+        sparse=int((expected < 5).sum())
+        notes=[f'{sparse}/{expected.size} ô có tần số kỳ vọng dưới 5. P-value tiệm cận có thể không chính xác; cân nhắc phép kiểm định chính xác hoặc mô phỏng phù hợp.'] if sparse else []
         
         # Chuyển đổi crosstab sang list of dicts để dễ hiển thị
         matrix = []
@@ -190,6 +192,8 @@ def calculate_chi2(df, col1, col2):
             "matrix": matrix,
             "col1": col1,
             "col2": col2
+            ,"warnings": notes, "n": int(len(data)), "dropped_rows": int(len(df)-len(data)),
+            "expected_min": float(expected.min()), "expected_below_five": sparse
         }
     except Exception as e:
         return {"error": f"Lỗi tính toán Chi-Square: {str(e)}"}
@@ -214,18 +218,20 @@ def calculate_anova(df, group_col, value_col):
     
     for name, group in data.groupby(group_col):
         vals = group[value_col].values
-        if len(vals) >= 2:
+        if len(vals) >= 1:
             groups.append(vals)
             labels.append(str(name))
             group_stats.append({
                 "group": str(name),
                 "n": int(len(vals)),
                 "mean": float(round(np.mean(vals), 3)),
-                "std": float(round(np.std(vals, ddof=1), 3))
+                "std": float(round(np.std(vals, ddof=1), 3)) if len(vals)>1 else None
             })
             
     if len(groups) < 2:
         return {"error": "Cần ít nhất 2 nhóm có dữ liệu để chạy ANOVA."}
+    if not any(len(group)>1 for group in groups):
+        return {"error": "Mỗi nhóm chỉ có một quan sát; không đủ dữ liệu để ước lượng phương sai trong nhóm."}
         
     try:
         f_val, p_val = stats.f_oneway(*groups)
@@ -236,6 +242,8 @@ def calculate_anova(df, group_col, value_col):
             "group_stats": group_stats,
             "group_col": group_col,
             "value_col": value_col
+            ,"n": int(len(data)), "dropped_rows": int(len(df)-len(data)),
+            "warnings": [f'Nhóm {row["group"]} có một quan sát; vẫn được đưa vào ANOVA, không ước lượng được độ lệch chuẩn riêng của nhóm.' for row in group_stats if row['n']==1]
         }
     except Exception as e:
         return {"error": f"Lỗi tính toán ANOVA: {str(e)}"}
@@ -266,4 +274,7 @@ def calculate_descriptive_detailed(df, cols):
                 })
         except: continue
         
-    return {"stats": results}
+    if not results:
+        return {"error":"Các cột đã chọn không có giá trị số để tính thống kê mô tả. Hãy chọn cột số."}
+    skipped=[col for col in cols if col not in {row['column'] for row in results}]
+    return {"stats": results,"warnings":[f'Không tính cột {col}: không có giá trị số.' for col in skipped]}

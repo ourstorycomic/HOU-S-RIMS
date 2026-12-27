@@ -13,6 +13,13 @@ let showPct = false;
 let lastStatsType = null;
 let lastStatsData = null;
 
+let datasetRevision=0;
+function resetAnalysisResults(){
+    datasetRevision++;lastStatsType=null;lastStatsData=null;lastUsedCols=[];selectedMultiCols.clear();
+    if(els.plotArea)els.plotArea.innerHTML='<div class="p-4 text-muted">Dữ liệu đã thay đổi. Chọn biến và chạy phân tích mới.</div>';
+    if(els.messages)els.messages.replaceChildren();
+    document.getElementById('chatBox')?.classList.add('d-none');
+}
 // Hàm lấy Element an toàn (tránh lỗi null)
 const getEl = (id) => document.getElementById(id);
 
@@ -60,7 +67,7 @@ document.addEventListener('change', function (e) {
         showPct = e.target.checked;
         if (datasetId && lastUsedCols && lastUsedCols.length > 0) {
             // Vẽ lại biểu đồ hiện tại với chế độ mới
-            const activeChartType = window.tempChartType || 'column';
+            const activeChartType = tempChartType || 'column';
             // Nếu đang ở trong modal chọn cột thì không vẽ ngay, 
             // chỉ vẽ khi đã có dữ liệu và loại biểu đồ được xác định
             if (activeChartType !== 'selection') {
@@ -96,6 +103,7 @@ if (els.fileInput) {
             const data = await res.json();
             if (data.error) throw new Error(data.error);
 
+            resetAnalysisResults();
             datasetId = data.dataset_id;
             currentCols = data.columns || [];
             lastRowCount = data.row_count || 0;
@@ -110,7 +118,7 @@ if (els.fileInput) {
             els.fileStatus.innerHTML = `<i class="fa-solid fa-file-excel"></i> <strong>${data.original_filename}</strong>`;
             els.uploadText.innerText = "Đổi file khác";
 
-            if (confirm("Tải thành công. Có muốn làm sạch dữ liệu không?")) openCleanModal();
+            window.showToast?.('Đã tải dữ liệu. Chọn biến để phân tích, hoặc mở Làm sạch dữ liệu.','success');
         } catch (err) {
             alert("Lỗi: " + err.message);
             els.uploadText.innerText = "Tải file Excel";
@@ -232,7 +240,11 @@ async function setType(type) {
 }
 
 async function drawPlot(type, cols) {
+    const revision=datasetRevision;
+    tempChartType=type;
+    lastStatsData=null;lastStatsType=null;
     if (!cols || cols.length === 0) return;
+    lastUsedCols=[...cols];
 
     // Biểu đồ cần nhiều cột để so sánh
     const multiColTypes = ['grouped', 'stacked', 'stacked_h'];
@@ -272,11 +284,12 @@ async function drawPlot(type, cols) {
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
+        if(revision!==datasetRevision)return;
         if (data.images && data.images.length) {
             document.getElementById('plotArea').innerHTML =
                 `<img src="${data.images[0]}" class="fade-in" style="max-width:100%;height:auto;">`;
             if (document.getElementById('autoAnalyze')?.checked) {
-                if (document.getElementById('chatBox')?.classList.contains('d-none')) toggleChat();
+                // Keep automatic suggestions in the assistant panel until the user opens it.
                 sendPrompt(`Phân tích tóm tắt cho dữ liệu: ${cols.slice(0, 3).join(', ')}${cols.length > 3 ? '...' : ''}`);
             }
         } else {
@@ -395,6 +408,7 @@ async function runClean() {
         const d = await res.json();
         if (d.error) throw new Error(d.error);
 
+        resetAnalysisResults();
         // Đóng modal ngay sau khi thành công
         const cleanModalEl = document.getElementById('cleanModal');
         const cleanModal = bootstrap.Modal.getInstance(cleanModalEl) || window.currentCleanModal;
@@ -456,21 +470,15 @@ async function exportReport() {
 
     try {
         let analysis2 = "Chưa có nhận xét mô tả.";
-        let analysis3 = "Phương pháp thống kê chuẩn tắc.";
+        let analysis3 = "Chưa có thông tin về cách thu thập và chọn mẫu.";
         let analysis4 = "Chưa có phân tích chi tiết.";
         let analysis5 = "Chưa có kết luận cụ thể.";
         
         // TỰ ĐỘNG: Tạo nhận xét đa tầng từ AI
         const statsSummary = lastStatsData ? JSON.stringify(lastStatsData) : "Thống kê mô tả tổng quát";
-        const prompt = `Hãy viết báo cáo NCKH chuyên nghiệp và CỰC KỲ CHI TIẾT cho dữ liệu sau: ${statsSummary}.
-        Danh sách các biến phân tích: ${lastUsedCols.join(', ')}.
-        
-        Yêu cầu trả về cấu trúc sau, mỗi phần viết ít nhất 3-5 đoạn văn dài (không thêm lời dẫn):
-        [MÔ TẢ CHI TIẾT]: (Viết nhận xét cực kỳ sâu cho từng biến số: ${lastUsedCols.join(', ')}. Phân tích ý nghĩa của các con số cao/thấp nhất)
-        [PHƯƠNG PHÁP]: (Mô tả chi tiết phương pháp luận, cỡ mẫu, cách thu thập và làm sạch dữ liệu)
-        [CHUYÊN SÂU]: (Biện luận khoa học, so sánh các biến, phân tích nguyên nhân và các yếu tố ảnh hưởng)
-        [KÌ VỌNG & KẾT LUẬN]: (Viết ít nhất 500 từ về Kết luận, Kiến nghị thực tiễn cho Khoa/Trường, và hướng phát triển đề tài)
-         Văn phong học thuật cao cấp, chuyên nghiệp.`;
+        const prompt = `Viết nhận xét ngắn, chỉ dựa trên số liệu ${statsSummary}. Biến: ${lastUsedCols.join(', ')}.
+        Giữ bốn nhãn: [MÔ TẢ CHI TIẾT], [PHƯƠNG PHÁP], [CHUYÊN SÂU], [KÌ VỌNG & KẾT LUẬN].
+        Chưa biết cách thu thập thì ghi chưa có thông tin. Không suy từ ID duy nhất/phân bố đều ra chọn mẫu ngẫu nhiên, thiết kế bao phủ hoặc tính đại diện. Không suy quan hệ nhân quả. Nêu giới hạn và điều kiện kiểm định; không thêm nhận định thiếu bằng chứng.`;
 
         try {
             const aiRes = await fetch('/api/assistant', {
@@ -491,7 +499,7 @@ async function exportReport() {
                 analysis3 = part345.split('[CHUYÊN SÂU]')[0].trim();
                 const part45 = part345.split('[CHUYÊN SÂU]')[1] || "";
                 analysis4 = part45.split('[KÌ VỌNG & KẾT LUẬN]')[0].trim();
-                analysis5 = part45.split('[KÌ VỌNG & KẾT LUẬN]')[1] || "Báo cáo xác nhận tính khoa học của bộ dữ liệu.";
+                analysis5 = part45.split('[KÌ VỌNG & KẾT LUẬN]')[1] || "Cần kiểm chứng nhận xét bằng thông tin thu thập và thiết kế nghiên cứu.";
             }
         } catch (aiErr) {
             console.error("AI Multi-Stage Analysis Error:", aiErr);
@@ -534,6 +542,8 @@ async function exportReport() {
 
 // --- SPSS STATISTICS ---
 async function runStatistics(type, cols) {
+    const revision=datasetRevision;
+    lastUsedCols=[...cols];
     const plotArea = document.getElementById('plotArea');
     plotArea.innerHTML = `<div class="p-5 text-center"><div class="spinner-border text-primary"></div><p class="mt-2 small">Đang chạy thuật toán thống kê...</p></div>`;
 
@@ -552,17 +562,18 @@ async function runStatistics(type, cols) {
         const data = await res.json();
         if (data.error) throw new Error(data.error);
 
+        if(revision!==datasetRevision)return;
         lastStatsType = type;
         lastStatsData = data;
         renderStatsResult(type, data);
 
         // Tự động kích hoạt AI phân tích cho các chỉ số thống kê
         if (document.getElementById('autoAnalyze')?.checked) {
-            if (document.getElementById('chatBox')?.classList.contains('d-none')) toggleChat();
+            // Keep automatic suggestions in the assistant panel until the user opens it.
             
             let promptText = `Hãy phân tích kết quả ${type} cho tôi.`;
-            if (type === 'chi2') promptText = `Hãy phân tích kết quả kiểm định Chi-Square giữa ${data.col1} và ${data.col2} với P-value = ${data.p_value}.`;
-            if (type === 'anova') promptText = `Hãy phân tích kết quả ANOVA cho biến ${data.value_col} theo nhóm ${data.group_col} với Sig = ${data.p_value}.`;
+            if (type === 'chi2') promptText = `Hãy phân tích kết quả kiểm định Chi-Square giữa ${data.col1} và ${data.col2} với P-value = ${Number(data.p_value)<0.0001?'<0,0001':Number(data.p_value).toFixed(4)}.`;
+            if (type === 'anova') promptText = `Hãy phân tích kết quả ANOVA cho biến ${data.value_col} theo nhóm ${data.group_col} với Sig = ${Number(data.p_value)<0.0001?'<0,0001':Number(data.p_value).toFixed(4)}.`;
             if (type === 'descriptive') promptText = `Hãy phân tích tóm tắt các chỉ số thống kê mô tả vừa thực hiện.`;
             if (type === 'reliability') promptText = `Hãy phân tích độ tin cậy Cronbach's Alpha = ${data.alpha} của các thang đo.`;
             
@@ -612,7 +623,7 @@ function renderStatsResult(type, data) {
             <div class="small text-muted">Chi-square val:</div><div class="h4 fw-bold">${data.chi2}</div>
         </div></div>
         <div class="col-md-4"><div class="card p-2 border-0 bg-white shadow-sm text-center">
-            <div class="small text-muted">P-value (Sig):</div><div class="h4 fw-bold ${data.p_value < 0.05 ? 'text-danger' : ''}">${data.p_value}</div>
+            <div class="small text-muted">P-value (Sig):</div><div class="h4 fw-bold ${data.p_value < 0.05 ? 'text-danger' : ''}">${Number(data.p_value)<0.0001?'<0,0001':Number(data.p_value).toFixed(4)}</div>
         </div></div>
         <div class="col-md-4"><div class="card p-2 border-0 bg-white shadow-sm text-center">
             <div class="small text-muted">Kết luận:</div><div class="small fw-bold">${data.sig}</div>
@@ -627,7 +638,7 @@ function renderStatsResult(type, data) {
             <div class="small text-muted">F-statistic:</div><div class="h4 fw-bold">${data.f_statistic}</div>
         </div></div>
         <div class="col-md-6"><div class="card p-2 border-0 bg-white shadow-sm text-center">
-            <div class="small text-muted">P-value (Sig):</div><div class="h4 fw-bold ${data.p_value < 0.05 ? 'text-danger' : ''}">${data.p_value}</div>
+            <div class="small text-muted">P-value (Sig):</div><div class="h4 fw-bold ${data.p_value < 0.05 ? 'text-danger' : ''}">${Number(data.p_value)<0.0001?'<0,0001':Number(data.p_value).toFixed(4)}</div>
         </div></div></div>
         <table class="table table-sm table-striped small bg-white">
             <thead class="bg-light text-dark fw-bold"><tr><th>Nhóm</th><th>N</th><th>Trung bình</th><th>Độ lệch chuẩn</th></tr></thead>
@@ -641,6 +652,8 @@ function renderStatsResult(type, data) {
         </table></div>`;
     }
 
+    if(data.warnings?.length)html += '<div class="alert alert-warning mt-3">'+data.warnings.map(note=>`<p class="mb-1">${uiText(note)}</p>`).join('')+'</div>';
+    if(data.dropped_rows)html += `<p class="small text-muted">Đã loại ${data.dropped_rows} dòng thiếu dữ liệu; phân tích trên ${data.n} dòng.</p>`;
     html += `</div>`;
     plotArea.innerHTML = html;
 }

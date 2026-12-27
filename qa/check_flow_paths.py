@@ -248,16 +248,14 @@ def profile_provenance_flow():
         'issuer':'QA University','source_urls':['https://example.edu/one','https://example.edu/two'],
         'files':(io.BytesIO(qa_pdf_bytes()),'proof.pdf')}).json
     eid=item['verification']['evidence_id']
-    send(1,'POST',f'/api/profile/evidence/{eid}/request')
-    send(10,'POST',f'/api/profile/evidence/{eid}/review',json={'decision':'verified','method':'document_comparison',
-        'reference':'QA source register','reason':'QA content matches the original document'})
+    send(1,'POST',f'/api/profile/evidence/{eid}/request',(410,))
+    send(10,'POST',f'/api/profile/evidence/{eid}/review',(410,),json={})
     send(1,'PUT',f'/api/profile/achievements/{item["id"]}',json={'description':'QA revised achievement details'})
-    from profile_evidence import status_for
-    assert status_for(1,'achievement',item['id'])['status']!='verified'
+    attachment=send(1,'GET','/api/profile/1').json['achievements'][0]['attachment']
+    assert attachment['files'] and attachment['source_urls']==['https://example.edu/one','https://example.edu/two']
     page=send(1,'GET','/api/profile/1/portfolio?preview=1')
     assert 'QA revised achievement details' in page.text
-    denied(3,'POST',f'/api/profile/evidence/{eid}/review',json={'decision':'verified','method':'document_comparison',
-        'reference':'QA source','reason':'QA attempted unauthorized verification'})
+    send(3,'POST',f'/api/profile/evidence/{eid}/review',(410,),json={})
 
 
 def chat_membership_flow():

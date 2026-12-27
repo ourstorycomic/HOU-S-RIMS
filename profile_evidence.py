@@ -80,6 +80,17 @@ def status_for(user_id,kind,item_id=None):
         'scoring_eligible':bool(row and row.is_current and row.status=='verified' and row.scoring_eligible and row.rule_reference),
         'rule_reference':row.rule_reference if row and row.scoring_eligible else None}
 
+def normalized_source_urls(value, fallback=None):
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            value = [value]
+    if not isinstance(value, list):
+        value = [value] if isinstance(value, str) else []
+    return list(dict.fromkeys(item for item in [*value, fallback] if isinstance(item, str) and item.strip()))
+
+
 def serialize(row,private=False):
     from html_safety import clean_html
     claim = json.loads(row.claim_json)
@@ -92,7 +103,7 @@ def serialize(row,private=False):
         scoring_eligible=bool(row.is_current and row.status=='verified' and row.scoring_eligible and row.rule_reference))
     if private:
         result.update(reference_code=row.reference_code,source_url=row.source_url,review_note=row.review_note,review_method=row.review_method,
-            source_urls=row.source_urls or ([row.source_url] if row.source_url else []),
+            source_urls=normalized_source_urls(row.source_urls, row.source_url),
             review_reference=row.review_reference,rule_reference=row.rule_reference,
             files=[dict(id=file.id,name=file.original_name,mime_type=file.mime_type,size=file.size_bytes,url=f'/api/profile/evidence/files/{file.id}') for file in row.files],
             history=[dict(action=review.action,actor=review.actor.full_name,time=timestamp(review.created_at),reason=review.reason,method=review.method,reference=review.reference) for review in row.reviews])
@@ -221,7 +232,7 @@ def attach(owner,kind,item_id,data,files,*,links=None):
         if gpa is None:
             raise ValueError('Hãy nhập GPA tích lũy ghi trên bảng điểm.')
     if len(files)>5:raise ValueError('Mỗi mục tối đa 5 ảnh/PDF minh chứng.')
-    if not files and not links and not (issuer and reference):raise ValueError('Cần ảnh/PDF, link tra cứu hoặc đơn vị cấp kèm mã chứng nhận.')
+    if not files and not links and not issuer and not reference:raise ValueError('Chưa có tài liệu hoặc thông tin nguồn để lưu.')
     prepared=[prepare_file(file) for file in files]
     if sum(len(item[1]) for item in prepared)>25*1024*1024:raise ValueError('Tổng minh chứng cho một mục tối đa 25 MB.')
     User.query.filter_by(id=owner.id).populate_existing().with_for_update().first()
@@ -229,6 +240,14 @@ def attach(owner,kind,item_id,data,files,*,links=None):
         owner.gpa = gpa
     snapshot=claim_snapshot(kind,item_id,owner)
     previous=ProfileEvidence.query.filter_by(user_id=owner.id,kind=kind,item_id=item_id).order_by(ProfileEvidence.version.desc()).first()
+    if previous and previous.is_current and not files:
+        previous.issuer=issuer
+        previous.reference_code=reference or None
+        previous.source_url=links[0] if links else None
+        previous.source_urls=links or None
+        previous.claim_json=json.dumps(snapshot,ensure_ascii=False)
+        previous.scoring_eligible=False
+        return previous,[]
     version=previous.version+1 if previous else 1
     invalidate(owner.id,kind,item_id,'Minh chứng được thay thế bằng phiên bản mới.')
     row=ProfileEvidence(user_id=owner.id,kind=kind,item_id=item_id,version=version,issuer=issuer,reference_code=reference or None,
@@ -300,7 +319,7 @@ def save_portfolio(kind,item_id=None,remove=False):
     User.query.filter_by(id=owner.id).populate_existing().with_for_update().first()
     item=db.session.get(model,item_id) if item_id else None
     if item_id and (not item or item.student_id!=owner.id):abort(404)
-    data=request.form if request.mimetype=='multipart/form-data' else (request.get_json(silent=True) or {})
+    data=(request.get_json(silent=True) or {}) if request.is_json else request.form
     if any(key in data for key in ('status','verified','verification_status','scoring_eligible','points','research_points')):raise ValueError('Trạng thái xác minh và điểm chính thức do hệ thống quản lý.')
     paths=[]
     try:
@@ -337,17 +356,19 @@ def save_portfolio(kind,item_id=None,remove=False):
                 values['achieved_on'] = None
         created=item is None
         if created:item=model(student_id=owner.id);db.session.add(item)
-        elif any(getattr(item,key)!=value for key,value in values.items()):invalidate(owner.id,kind,item.id)
         for key,value in values.items():setattr(item,key,value)
         db.session.flush()
         files=request.files.getlist('files')+request.files.getlist('file')
         links = evidence_links(data)
-        has_evidence=any(file.filename for file in files) or links or (data.get('issuer') and data.get('reference_code'))
-        if not has_evidence and (data.get('issuer') or data.get('reference_code')):raise ValueError('Thông tin nguồn cần kèm ảnh/PDF, link tra cứu hoặc cả đơn vị cấp và mã chứng nhận.')
+        has_evidence=any(file.filename for file in files) or links or data.get('issuer') or data.get('reference_code')
         if has_evidence:row,paths=attach(owner,kind,item.id,data,files,links=links)
+        else:
+            row=current_evidence(owner.id,kind,item.id)
+            if row:
+                row.claim_json=json.dumps(claim_snapshot(kind,item.id,owner),ensure_ascii=False)
         audit('save_portfolio','user',owner.id,{'kind':kind,'item_id':item.id,'has_evidence':bool(has_evidence)})
         db.session.commit()
-        return jsonify(id=item.id,message='Đã lưu hồ sơ. Thông tin hiển thị ngay với nhãn xác minh tương ứng.',verification=status_for(owner.id,kind,item.id)),201 if created else 200
+        return jsonify(id=item.id,message='Đã lưu hồ sơ.',verification=status_for(owner.id,kind,item.id)),201 if created else 200
     except Exception:
         for path in paths:discard_upload(path)
         db.session.rollback();raise

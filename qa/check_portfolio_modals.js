@@ -54,7 +54,7 @@ async function check(owns) {
         editor = new Element({ id: 'portfolioEditor' }, root);
         new Element({ id: 'portfolioEditorTitle' }, editor);
         form = new Element({ 'data-portfolio-form': '' }, editor);
-        form.elements = Object.fromEntries(['kind', 'item_id', 'files'].map(name => [name, new Element({ name }, form)]));
+        form.elements = Object.fromEntries(['kind', 'item_id', 'files', 'issuer', 'reference_code'].map(name => [name, new Element({ name }, form)]));
         for (const key of ['data-evidence-previews', 'data-claim-fields', 'data-portfolio-delete', 'data-existing-proof',
             'data-evidence-selection', 'data-confirm-delete', 'data-evidence-source', 'data-evidence-summary',
             'data-evidence-metadata', 'data-transcript-upload-label', 'data-source-add', 'data-delete-confirm',

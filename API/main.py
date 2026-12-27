@@ -43,7 +43,7 @@ def get_col_mapping(col):
         k_clean = re.sub(r'[\[\]\n\r\t]', ' ', k.lower()).strip()
         k_clean = re.sub(r'\s+', ' ', k_clean)
         # Check if one is contained in other (fuzzy)
-        if col_clean == k_clean or col_clean in k_clean or k_clean in col_clean:
+        if col_clean == k_clean:
             return _SURVEY_MAP[k]
             
     return {}
@@ -115,6 +115,10 @@ def truncate_label(text, limit=28):
     return s[:limit] + "..." if len(s) > limit else s
 
 def sort_values_smart(index):
+    try:
+        return sorted(index, key=lambda value: float(str(value).replace(',', '.')))
+    except (ValueError,TypeError):
+        pass
     norm_idx = [_normalize(str(v)) for v in index]
     scores = []
     for nv in norm_idx:
@@ -186,8 +190,9 @@ def plot_column(df, cols, show_pct=False):
         
         for bar, v in zip(bars, display_values):
             label = f"{v:.1f}%" if show_pct else str(int(v))
-            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + (0.5 if show_pct else 0.3),
-                    label, ha='center', va='bottom', fontweight='bold', fontsize=10)
+            ax.annotate(label,(bar.get_x()+bar.get_width()/2,bar.get_height()),
+                        xytext=(0,4),textcoords='offset points',ha='center',va='bottom',fontweight='bold',fontsize=10)
+        ax.margins(y=.18)
         add_mapping_legend(fig, ax, legend_lines)
     else:
         counts_list = {}
@@ -499,94 +504,39 @@ def plot_stacked_h(df, cols, show_pct=False):
 
 # 8. DUONG
 def plot_line(df, cols, show_pct=False):
-    palette = sns.color_palette(PALETTE_MULTI, len(cols))
-    fig, ax = plt.subplots(figsize=(12, 6.5))
-    for i, col in enumerate(cols):
-        counts = get_value_counts(df[col], top_n=10)
-        total = counts.sum() if show_pct and counts.sum() > 0 else 1
-        vals = (counts.values / total * 100) if show_pct else counts.values
-        labels = [truncate_label(l, 20) for l in counts.index]
-        ax.plot(labels, vals, marker='o', linewidth=2.5,
-                color=palette[i], label=truncate_label(col, 28))
-    ax.set_ylabel("Tỉ lệ (%)" if show_pct else "Số lượng", fontsize=11)
-    ax.set_title("Biểu đồ Xu hướng / Đường", fontweight='bold', pad=20)
-    ax.set_xticklabels(ax.get_xticklabels(), rotation=30, ha='right', fontsize=9)
-    if len(cols) > 0:
-        ax.legend(bbox_to_anchor=(1.02, 1), loc='upper left', frameon=False, fontsize=9)
-    
-    # GHI CHÚ MAPPING (CHÚ GIẢI)
-    maps = [get_col_mapping(c) for c in cols]
-    is_same_map = all(m == maps[0] for m in maps) if maps else True
-    all_legend_lines = []
-    if is_same_map and maps[0]:
-        # Lấy nhãn từ tất cả giá trị xuất hiện trong các cột
-        all_indices = []
-        for col in cols:
-            all_indices.extend(list(df[col].dropna().unique()))
-        all_indices = list(set(all_indices))
-        _, legend_lines = apply_col_mapping(all_indices, maps[0])
-        add_mapping_legend(fig, ax, legend_lines)
-    else:
-        for i, c in enumerate(cols):
-            if maps[i]:
-                indices = list(df[c].dropna().unique())
-                _, lines = apply_col_mapping(indices, maps[i])
-                if lines:
-                    all_legend_lines.append(f"--- {truncate_label(c, 20)} ---")
-                    all_legend_lines.extend(lines)
-        if all_legend_lines:
-            add_mapping_legend(fig, ax, all_legend_lines, title="Bảng tra cứu đa biến")
-
-    plt.tight_layout()
+    counts={col:get_value_counts(df[col],top_n=10) for col in cols}
+    values=sort_values_smart(list(dict.fromkeys(value for series in counts.values() for value in series.index)))
+    fig,ax=plt.subplots(figsize=(12,6.5))
+    palette=sns.color_palette(PALETTE_MULTI,len(cols))
+    for index,col in enumerate(cols):
+        series=counts[col].reindex(values,fill_value=0)
+        total=series.sum() or 1
+        y=series.values/total*100 if show_pct else series.values
+        ax.plot(range(len(values)),y,marker='o',linewidth=2,color=palette[index],label=truncate_label(col,28))
+    ax.set_xticks(range(len(values)),[truncate_label(value,20) for value in values],rotation=30,ha='right',fontsize=9)
+    ax.set_ylabel('Tỉ lệ (%)' if show_pct else 'Tần suất')
+    ax.set_title('Phân bố tần suất theo giá trị (biểu đồ đường)',fontweight='bold',pad=20)
+    ax.legend(bbox_to_anchor=(1.02,1),loc='upper left',frameon=False,fontsize=9)
+    fig.text(.1,.01,'Đây là phân bố giá trị; không thể hiện xu hướng theo thời gian.',fontsize=9)
+    plt.tight_layout(rect=(0,.03,1,1))
     return fig
 
-# 9. MIEN
-def plot_area(df, cols, show_pct=False):
-    palette = sns.color_palette(PALETTE_MULTI, len(cols))
-    fig, ax = plt.subplots(figsize=(12, 6.5))
-    all_vals = []
-    counts_dict = {}
-    for col in cols:
-        vc = get_value_counts(df[col], top_n=10)
-        counts_dict[col] = vc
-        for v in vc.index:
-            if v not in all_vals: all_vals.append(v)
-    x = range(len(all_vals))
-    labels = [truncate_label(str(v), 20) for v in all_vals]
-    for i, col in enumerate(cols):
-        counts = counts_dict[col]
-        total = counts.sum() if show_pct and counts.sum() > 0 else 1
-        y = [(counts.get(v, 0) / total * 100) if show_pct else counts.get(v, 0) for v in all_vals]
-        ax.fill_between(x, y, alpha=0.3, color=palette[i])
-        ax.plot(x, y, marker='o', linewidth=2, color=palette[i], label=truncate_label(col, 28))
-    ax.set_xticks(list(x))
-    ax.set_xticklabels(labels, rotation=30, ha='right', fontsize=9)
-    ax.set_ylabel("Tỉ lệ (%)" if show_pct else "Số lượng", fontsize=11)
-    ax.set_title("Biểu đồ Miền (Area Chart)", fontweight='bold', pad=20)
-    if len(cols) > 0:
-        ax.legend(bbox_to_anchor=(1.02, 1), loc='upper left', frameon=False, fontsize=9)
-    
-    # GHI CHÚ MAPPING (CHÚ GIẢI)
-    maps = [get_col_mapping(c) for c in cols]
-    is_same_map = all(m == maps[0] for m in maps) if maps else True
-    all_legend_lines = []
-    if is_same_map and maps[0]:
-        all_indices = []
-        for col in cols: all_indices.extend(list(df[col].dropna().unique()))
-        all_indices = list(set(all_indices))
-        _, legend_lines = apply_col_mapping(all_indices, maps[0])
-        add_mapping_legend(fig, ax, legend_lines)
-    else:
-        for i, c in enumerate(cols):
-            if maps[i]:
-                indices = list(df[c].dropna().unique())
-                _, lines = apply_col_mapping(indices, maps[i])
-                if lines:
-                    all_legend_lines.append(f"--- {truncate_label(c, 20)} ---")
-                    all_legend_lines.extend(lines)
-        if all_legend_lines:
-            add_mapping_legend(fig, ax, all_legend_lines, title="Bảng tra cứu đa biến")
 
+def plot_area(df, cols, show_pct=False):
+    # Do not connect unrelated categories belonging to different variables.
+    fig,axes=plt.subplots(len(cols),1,figsize=(12,max(5,4*len(cols))),squeeze=False)
+    for col,ax in zip(cols,axes[:,0]):
+        counts=get_value_counts(df[col],top_n=10);total=counts.sum() or 1
+        y=counts.values/total*100 if show_pct else counts.values
+        numeric=pd.to_numeric(pd.Index(counts.index),errors='coerce')
+        if not pd.isna(numeric).any():
+            ax.fill_between(numeric,y,alpha=.25);ax.plot(numeric,y,marker='o')
+            ax.set_xlabel('Giá trị')
+        else:
+            ax.bar(range(len(counts)),y)
+            ax.set_xticks(range(len(counts)),[truncate_label(value,25) for value in counts.index],rotation=20,ha='right')
+            ax.set_xlabel('Danh mục riêng của biến (dùng cột thay cho miền)')
+        ax.set_title('Phân bố: '+truncate_label(col,60));ax.set_ylabel('Tỉ lệ (%)' if show_pct else 'Tần suất')
     plt.tight_layout()
     return fig
 

@@ -855,16 +855,20 @@ async function renderCalendar() {
 }
 
 // UPDATE TOPIC (Faculty)
-function openEditTopicModal(id, title, desc, mentorId, batchId, status) {
+function openEditTopicModal(id, title, desc, mentorId, batchId, status, batchName = '') {
     document.getElementById('editTopicId').value = id;
     document.getElementById('editTopicTitle').value = title;
     document.getElementById('editTopicDesc').value = desc;
+    document.getElementById('editTopicDescDisplay').innerHTML = window.uiRichText(desc || '<p>Chưa có mô tả.</p>');
+    document.getElementById('editTopicReason').value = '';
     if (mentorId) {
         document.getElementById('editTopicMentor').value = mentorId;
     } else {
         document.getElementById('editTopicMentor').value = '';
     }
     if (batchId) {
+        const batches = document.getElementById('editTopicBatch');
+        if (!Array.from(batches.options).some(option=>option.value===String(batchId))) batches.add(new Option(batchName || `Đợt #${batchId}`, batchId));
         document.getElementById('editTopicBatch').value = batchId;
     } else {
         document.getElementById('editTopicBatch').value = '';
@@ -879,10 +883,6 @@ function openEditTopicModal(id, title, desc, mentorId, batchId, status) {
 
 async function submitEditTopic() {
     const id = document.getElementById('editTopicId').value;
-    const title = document.getElementById('editTopicTitle').value;
-    const desc = document.getElementById('editTopicDesc').value;
-    const mentorId = document.getElementById('editTopicMentor').value;
-    const batchId = document.getElementById('editTopicBatch').value;
     const status = document.getElementById('editTopicStatus').value;
 
     try {
@@ -892,11 +892,8 @@ async function submitEditTopic() {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                title: title,
-                description: desc,
-                mentor_id: mentorId || null,
-                batch_id: batchId || null,
-                status: status || null
+                status: status || null,
+                reason: document.getElementById('editTopicReason').value.trim()
             })
         });
         const data = await resp.json();
@@ -1003,7 +1000,9 @@ async function deletePortfolioItem(type, id) {
     } catch (e) { console.error(e); }
 }
 
+let publicProfileRevision=0;
 async function viewPublicProfile(userId) {
+    const revision=++publicProfileRevision;
     const modal = new bootstrap.Modal(document.getElementById('modalPublicProfile'));
     modal.show();
     
@@ -1022,7 +1021,9 @@ async function viewPublicProfile(userId) {
         
         const fragment = await fetch(`/api/profile/${userId}/portfolio?preview=1`);
         if (!fragment.ok) throw new Error('Không thể tải Portfolio');
-        content.innerHTML = `<div class="mb-4"><h4 class="fw-bold">${uiText(data.full_name)}</h4><p class="small text-muted">${uiText(data.student_id || data.username)} · ${uiText(data.email)}</p><div class="rich-text">${data.bio || ''}</div><a class="btn btn-outline-primary btn-sm" href="/profile/${Number(data.id)}">Mở Portfolio đầy đủ</a></div>` + await fragment.text();
+        const portfolio=await fragment.text();
+        if(revision!==publicProfileRevision)return;
+        content.innerHTML = `<div class="mb-4"><h4 class="fw-bold">${uiText(data.full_name)}</h4><p class="small text-muted">${uiText(data.student_id || data.username)} · ${uiText(data.email)}</p><div class="rich-text">${data.bio || ''}</div><a class="btn btn-outline-primary btn-sm" href="/profile/${Number(data.id)}">Mở Portfolio đầy đủ</a></div>` + portfolio;
 
     } catch (e) {
         content.innerHTML = `<div class="text-center text-danger py-4"><i class="fa-solid fa-triangle-exclamation mb-2 fs-2"></i><br>${e.message}</div>`;

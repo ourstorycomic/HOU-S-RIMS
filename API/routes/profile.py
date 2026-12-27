@@ -39,6 +39,12 @@ def get_profile(user_id):
     skills = [{'id': s.id, 'name': s.name,'verification':status_for(user.id,'skill',s.id)} for s in Skill.query.filter_by(student_id=user.id).all()]
     achievements = [{'id': a.id, 'name': a.name, 'year': a.year, 'achieved_on': a.achieved_on.isoformat() if a.achieved_on else None, 'description': a.description,'verification':status_for(user.id,'achievement',a.id)} for a in Achievement.query.filter_by(student_id=user.id).all()]
     experiences = [{'id': e.id, 'project_name': e.project_name, 'role': e.role, 'duration': e.duration, 'description': e.description,'verification':status_for(user.id,'experience',e.id)} for e in Experience.query.filter_by(student_id=user.id).all()]
+    from profile_evidence import private_access, current_evidence, serialize
+    if private_access(user):
+        for kind, entries in (('skill',skills),('achievement',achievements),('experience',experiences)):
+            for entry in entries:
+                attachment=current_evidence(user.id,kind,entry['id'])
+                entry['attachment']=serialize(attachment,True) if attachment else None
     
     return jsonify({
         'id': user.id,
@@ -143,7 +149,6 @@ def update_profile(user_id):
             avatar_bytes = avatar_png(avatar.read(5 * 1024 * 1024 + 1))
         except ValueError as exc:
             return jsonify(error=str(exc)),400
-    from profile_evidence import invalidate
     avatar_path = None
     try:
         if avatar_bytes is not None:
@@ -156,10 +161,6 @@ def update_profile(user_id):
         if settings:
             save_settings(user.id, settings)
         audit('update_profile','user',user.id,{'fields':list(values)+list(settings)})
-        if values.get('full_name',user.full_name)!=user.full_name:
-            invalidate(user.id, reason='Họ tên trong hồ sơ đã thay đổi.')
-        elif 'gpa' in values and values['gpa']!=user.gpa:
-            invalidate(user.id, 'transcript', reason='GPA tự khai đã thay đổi.')
         for key,value in values.items():
             setattr(user,key,value)
         db.session.commit()

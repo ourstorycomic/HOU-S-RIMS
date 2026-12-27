@@ -7,6 +7,36 @@ from business_rules import save_settings,audit
 from faculty_scope import account_unit
 
 accounts_bp=Blueprint('accounts',__name__,url_prefix='/api/accounts')
+
+@accounts_bp.post('/import-students')
+def import_students():
+    if session.get('role') not in ('faculty','admin'):abort(403)
+    from student_import import parse_students
+    from sqlalchemy import func
+    from secrets import token_urlsafe
+    try:
+        records,errors=parse_students(request.files.get('file'))
+    except ValueError as exc:return jsonify(error=str(exc)),400
+    identifiers=[row['student_id'].lower() for row in records];emails=[row['email'] for row in records]
+    existing=User.query.filter((func.lower(User.username).in_(identifiers))|(func.lower(User.student_id).in_(identifiers))|(func.lower(User.email).in_(emails))).all()
+    used_ids={str(value).lower() for user in existing for value in (user.username,user.student_id) if value};used_emails={user.email.lower() for user in existing if user.email}
+    for index,row in enumerate(records,2):
+        if row['student_id'].lower() in used_ids or row['email'] in used_emails:errors.append(f'Dòng {index}: MSSV hoặc email đã có tài khoản. Không ghi đè hồ sơ cũ.')
+    public=[{key:value for key,value in row.items() if key!='password'} for row in records]
+    if errors:return jsonify(error='Kiểm tra lại dữ liệu trước khi nhập.',errors=errors[:30],rows=public),400
+    if request.form.get('confirm')!='1':return jsonify(rows=public,count=len(records),ready=True)
+    credentials=[]
+    try:
+        for row in records:
+            password=row.pop('password','') or 'HOU-'+token_urlsafe(14)
+            username=row['student_id'].lower()
+            db.session.add(User(username=username,password_hash=generate_password_hash(password),role='student',**row))
+            credentials.append(dict(username=username,full_name=row['full_name'],password=password))
+        db.session.flush();audit('import_students','user',session['user_id'],{'count':len(records)});db.session.commit()
+    except IntegrityError:
+        db.session.rollback();return jsonify(error='Danh sách vừa thay đổi. Kiểm tra lại tệp; chưa có tài khoản nào được tạo.'),409
+    return jsonify(message=f'Đã tạo {len(records)} tài khoản CNTT.',count=len(records),credentials=credentials),201
+
 @accounts_bp.route('',methods=['POST'])
 def create():
     if session.get('role') not in ('faculty','admin'):abort(403)

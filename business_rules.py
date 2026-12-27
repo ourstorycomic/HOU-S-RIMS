@@ -247,6 +247,17 @@ def finite_score(value, maximum):
         raise ValueError(f'Điểm phải từ 0 đến {maximum}.')
     return score
 
+def milestone_progress(milestone):
+    from models import Progress, SubmissionRoundTarget
+    from submission_rounds import published, completed, latest_submission
+    targets=[target for target in SubmissionRoundTarget.query.filter_by(milestone_id=milestone.id).all()
+             if published(target.round) and target.round.lifecycle_status not in ('cancelled',)]
+    if targets:
+        return round(100*sum(completed(latest_submission(target.round_id,target.topic_id)) for target in targets)/len(targets))
+    row=Progress.query.filter_by(milestone_id=milestone.id).order_by(Progress.updated_at.desc(),Progress.id.desc()).first()
+    return row.percentage if row else 0
+
+
 def topic_progress(topic):
     """Workflow completion is distinct from acceptance quality and approval count."""
     from models import Submission,Progress,Milestone
@@ -260,8 +271,7 @@ def topic_progress(topic):
     if milestones:
         values=[]
         for m in milestones:
-            p=Progress.query.filter_by(milestone_id=m.id).order_by(Progress.updated_at.desc(),Progress.id.desc()).first()
-            values.append(p.percentage if p else 0)
+            values.append(milestone_progress(m))
         score+=round(sum(values)/len(values)*0.3)
     score+=20 if approved('final') else 0
     score+=10 if topic.defense_status in ('passed','failed') else 0

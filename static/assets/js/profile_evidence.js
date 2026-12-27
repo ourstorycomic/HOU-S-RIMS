@@ -23,12 +23,12 @@
             if (!url) return '';
             return `<div class="evidence-file-card"><strong>${esc(file.name)}</strong> <span class="text-muted small">(${Math.ceil(file.size / 1024)} KB)</span>${file.mime_type === 'image/png' ? `<img src="${url}" alt="Minh chứng: ${esc(file.name)}" loading="lazy">` : '<p class="small text-muted mt-2 mb-2">Tài liệu PDF</p>'}<div class="d-flex flex-wrap gap-3 mt-2"><a href="${url}" target="_blank" rel="noopener noreferrer">Mở tệp gốc</a><a href="${url}?download=1">Tải xuống</a></div></div>`;
         }).join('');
-        const history = (row.history || []).map(event => `<li><strong>${esc(actions[event.action] || event.action)}</strong><div class="text-muted small">${esc(event.actor)} · ${esc(event.time)}</div><p>${esc(event.reason)}</p>${event.method ? `<p class="small">Cách đối chiếu: ${esc(methods[event.method] || event.method)}</p>` : ''}${event.reference ? `<p class="small">Căn cứ: ${esc(event.reference)}</p>` : ''}</li>`).join('');
-        const links = (row.source_urls || (row.source_url ? [row.source_url] : [])).flatMap(value => {
+        const urls = Array.isArray(row.source_urls) ? row.source_urls : row.source_url ? [row.source_url] : [];
+        const links = urls.flatMap(value => {
             try {
                 const url = new URL(value);
                 if (url.protocol === 'https:') return [`<li><a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(value)}</a></li>`];
-            } catch (_) { /* The record has no usable URL. */ }
+            } catch (_) {}
             return [];
         });
         const achievementDate = claim.achieved_on ? claim.achieved_on.split('-').reverse().join('/') : claim.year;
@@ -36,7 +36,7 @@
         return `
             <h4 class="fs-6 mb-2">${esc(claim.name || claim.project_name || titles[row.kind])}</h4>
             ${claim.description ? `<div class="rich-text small mb-3">${claim.description}</div>` : ''}
-            <div class="mb-3">${badge(row)}${!row.is_current ? '<span class="small text-danger ms-2">Phiên bản hết hiệu lực</span>' : ''}</div>
+
             <dl class="evidence-detail-source">
                 <dt>Chủ hồ sơ</dt><dd>${esc(row.owner_name)}</dd>
                 ${row.kind === 'transcript' && claim.gpa != null ? `<dt>GPA tích lũy</dt><dd>${esc(claim.gpa)}/4</dd>` : ''}
@@ -45,13 +45,9 @@
                 ${row.reference_code ? `<dt>Mã chứng nhận</dt><dd>${esc(row.reference_code)}</dd>` : ''}
                 ${links.length ? `<dt>Đường dẫn tra cứu</dt><dd><ul class="list-unstyled mb-0">${links.join('')}</ul></dd>` : ''}
                 <dt>Phiên bản</dt><dd>${esc(row.version)} · ${esc(row.submitted_at)}</dd>
-                ${row.reviewer_name ? `<dt>Người xác minh</dt><dd>${esc(row.reviewer_name)} · ${esc(row.reviewed_at)}</dd>` : ''}
-                ${row.review_note ? `<dt>Kết quả đối chiếu</dt><dd>${esc(row.review_note)}</dd>` : ''}
-                ${row.scoring_eligible ? `<dt>Điều kiện xét điểm</dt><dd>${esc(row.rule_reference)}</dd>` : ''}
             </dl>
             <div class="evidence-file-list">${files || '<p class="small text-muted">Phiên bản này sử dụng thông tin nguồn, không đính kèm tệp.</p>'}</div>
-            <h4 class="fs-6 mt-4">Lịch sử xác minh</h4>
-            <ol class="evidence-history">${history}</ol>`;
+            `;
     }
     window.ProfileEvidence = {api, badge, detail:evidenceDetail, escape:esc, titles};
     const root = document.querySelector('[data-profile-owner]');
@@ -190,7 +186,21 @@
             form.querySelector('[type=submit]').textContent = isTranscript ? 'Lưu bảng điểm' : 'Lưu mục';
             const proof = form.querySelector('[data-existing-proof]');
             proof.hidden = !item.verification?.evidence_id;
-            proof.textContent = proof.hidden ? '' : `${item.verification.label}. Thay nội dung hoặc minh chứng sẽ hủy hiệu lực xác minh của phiên bản hiện tại.`;
+            proof.textContent = proof.hidden ? '' : 'Tài liệu hiện tại được giữ lại nếu bạn không chọn tệp mới.';
+            const attachment = item.attachment || {};
+            form.elements.issuer.value = attachment.issuer || '';
+            form.elements.reference_code.value = attachment.reference_code || '';
+            const links = Array.isArray(attachment.source_urls) ? attachment.source_urls : [];
+            for (let index=0; index<Math.max(1,links.length); index++) {
+                const row = index === 0 ? sourceLinks.firstElementChild : sourceLinks.firstElementChild.cloneNode(true);
+                row.querySelector('input').value = links[index] || '';
+                if (index) sourceLinks.append(row);
+            }
+            updateSourceLinks();
+            if (attachment.files?.length) {
+                proof.hidden=false;
+                proof.innerHTML = '<p class="mb-1">Tệp hiện tại (giữ lại nếu không chọn tệp mới):</p>' + attachment.files.map(file=>`<a class="d-block" href="/api/profile/evidence/files/${Number(file.id)}" target="_blank" rel="noopener">${esc(file.name)}</a>`).join('');
+            }
             openDialog(editor, trigger);
         } finally {
             trigger.disabled = false;
@@ -206,29 +216,6 @@
             const row = data.items.find(item => String(item.id) === String(id));
             if (!row) throw new Error('Không tìm thấy minh chứng.');
             body.innerHTML = evidenceDetail(row);
-            if (owns && row.is_current && row.status !== 'verified') {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'btn btn-outline-primary mt-3';
-                button.textContent = row.review_requested ? 'Đã đề nghị xác minh' : 'Đề nghị xác minh';
-                button.disabled = row.review_requested;
-                const status = document.createElement('p');
-                status.className = 'small mt-2';
-                status.setAttribute('role', 'status');
-                button.addEventListener('click', async () => {
-                    button.disabled = true;
-                    status.textContent = '';
-                    try {
-                        const result = await api(`/api/profile/evidence/${row.id}/request`, {method: 'POST'});
-                        button.textContent = 'Đã đề nghị xác minh';
-                        status.textContent = result.message;
-                    } catch (error) {
-                        button.disabled = false;
-                        status.textContent = error.message;
-                    }
-                });
-                body.append(button, status);
-            }
             const older = data.items.filter(item => item.kind === row.kind && item.item_id === row.item_id && item.id !== row.id);
             if (older.length) {
                 const history = document.createElement('details');
