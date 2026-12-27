@@ -78,12 +78,12 @@
                                     {% endif %}
                                 </div>
                                 
-                                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
                                     <button class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" onclick="viewCouncilGrades({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }})">
-                                        <i class="fa-solid fa-chart-simple me-1"></i> Xem điểm HĐ
+                                        <i class="fa-solid fa-chart-simple me-1"></i> Xem điểm
                                     </button>
                                     <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" onclick="openGradeModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.group.name if t.group else '')|tojson|forceescape }})">
-                                        <i class="fa-solid fa-pen-nib me-1"></i> Vào chấm điểm (Rubric)
+                                        <i class="fa-solid fa-pen-nib me-1"></i> Chấm điểm
                                     </button>
                                 </div>
                             </div>

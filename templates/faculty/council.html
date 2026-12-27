@@ -2,20 +2,20 @@
 
 {% block faculty_content %}
 <div id="view-f-council" class="fade-in">
-    <div class="d-flex gap-4 align-items-start">
-        <div style="flex: 1; min-width: 0;">
+    <div class="council-workspace">
+        <div class="council-main">
             <div class="card border-0 shadow-sm rounded-4 p-4">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
+                <div class="council-toolbar mb-4">
                     <div>
                         <h5 class="fw-bold text-primary mb-1"><i class="fa-solid fa-gavel me-2"></i> QUẢN LÝ HỘI ĐỒNG ĐÁNH GIÁ & NGHIỆM THU</h5>
                         <small class="text-muted">Thành lập hội đồng, phân nhóm theo lĩnh vực, chấm điểm và tải lên biên bản</small>
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="council-toolbar-actions">
                         <button class="btn btn-outline-primary fw-bold rounded-pill px-3 shadow-xs" onclick="openAutoGroupModal()">
-                            <i class="fa-solid fa-list-check me-1"></i> TỰ ĐỘNG CHIA HỘI ĐỒNG
+                            <i class="fa-solid fa-list-check me-1"></i> Tự động chia hội đồng
                         </button>
                         <button class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAddCouncil">
-                            <i class="fa-solid fa-plus me-2"></i> THÀNH LẬP HỘI ĐỒNG
+                            <i class="fa-solid fa-plus me-2"></i> Thành lập hội đồng
                         </button>
                     </div>
                 </div>
@@ -23,7 +23,7 @@
                 {% if councils %}
                     {% for c in councils %}
                     <div class="card border shadow-sm mb-4 rounded-4 overflow-hidden">
-                        <div class="p-3 bg-white d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 border-bottom" data-bs-toggle="collapse" href="#councilCollapse{{ c.id }}" role="button" style="cursor: pointer;">
+                        <div class="p-3 bg-white council-card-header border-bottom" data-bs-toggle="collapse" href="#councilCollapse{{ c.id }}" role="button" style="cursor: pointer;">
                             <div>
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-3 py-1">HỘI ĐỒNG #{{ c.id }}</span>
@@ -35,9 +35,9 @@
                                     {% if c.location %}| <i class="fa-solid fa-location-dot me-1"></i> {{ c.location }}{% endif %}
                                 </small>
                             </div>
-                            <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto justify-content-start justify-content-md-end">
+                            <div class="council-card-actions">
                                 <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="event.stopPropagation(); openUploadMinutesModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, {{ (c.minute_file_url or '')|tojson|forceescape }});" title="Upload Biên bản cứng">
-                                    <i class="fa-solid fa-file-arrow-up me-1"></i> {% if c.minute_file_url %}Biên bản cứng (Đã có){% else %}Upload Biên bản scan{% endif %}
+                                    <i class="fa-solid fa-file-arrow-up me-1"></i> {% if c.minute_file_url %}Biên bản đã nộp{% else %}Tải biên bản{% endif %}
                                 </button>
                                 <button class="btn btn-sm btn-outline-primary rounded-circle border-0" onclick="event.stopPropagation(); editCouncil({{ c.id }});" title="Sửa"><i class="fa-solid fa-pen"></i></button>
                                 <button class="btn btn-sm btn-outline-danger rounded-circle border-0 ms-1" onclick="event.stopPropagation(); deleteCouncil({{ c.id }});" title="Xóa"><i class="fa-solid fa-trash"></i></button>
@@ -60,15 +60,15 @@
                                             <div class="pt-2 border-top">
                                                 <div class="small fw-bold text-muted mb-1"><i class="fa-solid fa-file-shield text-success me-1"></i> Biên bản nghiệm thu cứng:</div>
                                                 {% if c.minute_file_url %}
-                                                    <div class="d-flex align-items-center justify-content-between bg-success-subtle border border-success-subtle p-2 rounded-3">
-                                                        <span class="small text-success fw-bold text-truncate me-2"><i class="fa-solid fa-check-circle me-1"></i> Đã nộp file scan biên bản</span>
+                                                    <div class="council-file-row bg-success-subtle border border-success-subtle p-2 rounded-3">
+                                                        <span class="council-file-caption small text-success fw-bold"><i class="fa-solid fa-check-circle me-1"></i> Đã nộp bản scan biên bản</span>
                                                         <a href="{{ url_for('static', filename=c.minute_file_url) }}" target="_blank" class="btn btn-xs btn-success rounded-pill px-2 py-1 fw-bold text-white text-decoration-none">
                                                             <i class="fa-solid fa-eye me-1"></i> Xem file
                                                         </a>
                                                     </div>
                                                 {% else %}
-                                                    <div class="d-flex align-items-center justify-content-between bg-warning-subtle border border-warning-subtle p-2 rounded-3">
-                                                        <span class="small text-warning-emphasis fw-semibold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Chưa upload bản cứng scan</span>
+                                                    <div class="council-file-row bg-warning-subtle border border-warning-subtle p-2 rounded-3">
+                                                        <span class="council-file-caption small text-warning-emphasis fw-semibold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Chưa có bản scan biên bản</span>
                                                         <button class="btn btn-xs btn-warning rounded-pill px-2 py-1 fw-bold" onclick="openUploadMinutesModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, '');">
                                                             <i class="fa-solid fa-upload me-1"></i> Tải lên
                                                         </button>
@@ -80,9 +80,9 @@
                                             <div class="pt-2 border-top mt-2">
                                                 <div class="small fw-bold text-muted mb-1"><i class="fa-solid fa-stamp text-primary me-1"></i> Quyết định thành lập Hội đồng:</div>
                                                 {% if c.decision_file_url %}
-                                                    <div class="d-flex align-items-center justify-content-between bg-primary-subtle border border-primary-subtle p-2 rounded-3">
-                                                        <span class="small text-primary fw-bold text-truncate me-2"><i class="fa-solid fa-file-pdf me-1"></i> Đã có Quyết định ({{ c.decision_number or 'QĐ' }})</span>
-                                                        <div class="d-flex gap-1">
+                                                    <div class="council-file-row bg-primary-subtle border border-primary-subtle p-2 rounded-3">
+                                                        <span class="council-file-caption small text-primary fw-bold"><i class="fa-solid fa-file-pdf me-1"></i> Đã có Quyết định ({{ c.decision_number or 'QĐ' }})</span>
+                                                        <div class="council-file-actions">
                                                             <a href="{{ url_for('static', filename=c.decision_file_url) }}" target="_blank" class="btn btn-xs btn-primary rounded-pill px-2 py-1 fw-bold text-white text-decoration-none">
                                                                 <i class="fa-solid fa-eye me-1"></i> Xem file
                                                             </a>
@@ -92,8 +92,8 @@
                                                         </div>
                                                     </div>
                                                 {% else %}
-                                                    <div class="d-flex align-items-center justify-content-between bg-light border p-2 rounded-3">
-                                                        <span class="small text-muted fw-semibold"><i class="fa-solid fa-file-circle-question me-1"></i> Chưa upload file Quyết định</span>
+                                                    <div class="council-file-row bg-light border p-2 rounded-3">
+                                                        <span class="council-file-caption small text-muted fw-semibold"><i class="fa-solid fa-file-circle-question me-1"></i> Chưa có tệp quyết định</span>
                                                         <button class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 fw-bold" onclick="openUploadDecisionModal({{ c.id }}, {{ (c.name)|tojson|forceescape }}, '');">
                                                             <i class="fa-solid fa-upload me-1"></i> Tải lên
                                                         </button>
@@ -107,7 +107,7 @@
                                             <ul class="list-group list-group-flush small">
                                                 {% if c.members %}
                                                     {% for m in c.members %}
-                                                    <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between align-items-center">
+                                                    <li class="council-member-row list-group-item bg-transparent px-0 py-2 d-flex justify-content-between align-items-center">
                                                         <div>
                                                             <span class="badge {% if m.role == 'president' %}bg-danger{% elif m.role == 'secretary' %}bg-warning text-dark{% else %}bg-primary{% endif %} me-2">
                                                                 {% if m.role == 'president' %}Chủ tịch{% elif m.role == 'secretary' %}Thư ký{% else %}Ủy viên{% endif %}
@@ -135,8 +135,8 @@
                                                 <div class="space-y-3">
                                                     {% for t in c.topics %}
                                                     <div class="border rounded-3 p-3 mb-2 bg-light">
-                                                        <div class="d-flex justify-content-between align-items-start mb-2">
-                                                            <div class="flex-grow-1 me-2">
+                                                        <div class="council-topic-header mb-2">
+                                                            <div class="council-topic-copy">
                                                                 <div class="d-flex align-items-center gap-2 mb-1">
                                                                     {% if t.field %}
                                                                     <span class="badge bg-secondary-subtle text-secondary border fw-semibold" style="font-size: 11px;">
@@ -155,26 +155,26 @@
                                                             <!-- Trạng thái Đạt / Không đạt -->
                                                             <div class="text-end shrink-0">
                                                                 {% if t.defense_status == 'passed' %}
-                                                                    <span class="badge bg-success text-white px-3 py-1.5 fw-bold rounded-pill">
+                                                                    <span class="council-result-badge bg-success text-white">
                                                                         <i class="fa-solid fa-check me-1"></i> ĐẠT
                                                                     </span>
                                                                     <div class="small text-success fw-bold mt-1">Điểm: {{ t.defense_score or 'N/A' }}</div>
                                                                 {% elif t.defense_status == 'failed' %}
-                                                                    <span class="badge bg-danger text-white px-3 py-1.5 fw-bold rounded-pill">
+                                                                    <span class="council-result-badge bg-danger text-white">
                                                                         <i class="fa-solid fa-xmark me-1"></i> KHÔNG ĐẠT
                                                                     </span>
                                                                     <div class="small text-danger fw-bold mt-1">Điểm: {{ t.defense_score or 'N/A' }}</div>
                                                                 {% else %}
-                                                                    <span class="badge bg-warning text-dark px-3 py-1.5 fw-bold rounded-pill">
-                                                                        <i class="fa-solid fa-hourglass-half me-1"></i> ĐANG CHỜ KẾT QUẢ
+                                                                    <span class="council-result-badge bg-warning text-dark">
+                                                                        <i class="fa-solid fa-hourglass-half me-1"></i> Chờ kết quả
                                                                     </span>
                                                                 {% endif %}
                                                             </div>
                                                         </div>
 
-                                                        <div class="d-flex justify-content-end align-items-center gap-2 pt-2 border-top">
+                                                        <div class="council-topic-actions d-flex justify-content-end align-items-center gap-2 pt-2 border-top">
                                                             <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="openUpdateTopicResultModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.defense_status or 'pending')|tojson|forceescape }}, {{ (t.defense_score or '')|tojson|forceescape }})">
-                                                                <i class="fa-solid fa-stamp me-1"></i> Cập nhật kết luận Đạt/Không đạt
+                                                                <i class="fa-solid fa-stamp me-1"></i> Cập nhật kết quả
                                                             </button>
                                                         </div>
                                                     </div>
@@ -200,7 +200,7 @@
         </div>
         
         <!-- SIDEBAR PHẢI: QUY TRÌNH HỘI ĐỒNG -->
-        <div style="width: 340px; flex-shrink: 0; position: sticky; top: 20px; align-self: flex-start;">
+        <div class="council-help">
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                 <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-list-check me-2"></i> QUY TRÌNH HỘI ĐỒNG NCKH</h6>
                 <div class="space-y-3 small">

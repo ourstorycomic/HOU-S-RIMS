@@ -927,7 +927,7 @@ function checkBatchExpiration(selectElement) {
     } else {
         btnSubmit.disabled = false;
         btnSubmit.classList.remove('opacity-50');
-        btnSubmit.innerHTML = 'GỬI HỒ SƠ ĐĂNG KÝ PHÊ DUYỆT';
+        btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Gửi đăng ký';
     }
     
     if (guidanceLink && selectedOption) {

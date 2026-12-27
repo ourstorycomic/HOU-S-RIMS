@@ -1328,7 +1328,7 @@
                                     <button class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1.5 fw-bold shadow-xs d-inline-flex align-items-center gap-1.5" type="button"
                                         onclick="switchTab('s-members', document.querySelector('a[href*=\'s-members\']'))" title="Tìm và chọn thêm thành viên từ danh sách sinh viên">
                                         <i class="fa-solid fa-user-plus"></i>
-                                        <span>Tìm thêm thành viên</span>
+                                        <span>Tìm thành viên</span>
                                     </button>
                                 </div>
                                 <p class="text-muted small mb-3">
@@ -1550,7 +1550,7 @@
                                     <button type="button"
                                         class="btn btn-primary rounded-pill btn-sm px-3 py-2 fw-bold shadow-sm"
                                         onclick="openMentorPickerModal()" style="background-color: #0284c7;">
-                                        <i class="fa-solid fa-magnifying-glass me-1"></i> Tìm & Chọn Mentor từ Danh sách
+                                        <i class="fa-solid fa-magnifying-glass me-1"></i> Chọn giảng viên
                                     </button>
                                 </div>
 
@@ -1608,8 +1608,7 @@
                             style="background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); border: none;"
                             {% if not batches or registration_errors.get(batches[0].id) %}disabled{% endif %}
                             onclick="handleSubmitTopicRegistration()">
-                            <i class="fa-solid fa-paper-plane me-2"></i> GỬI HỒ SƠ ĐĂNG KÝ PHÊ DUYỆT (GỬI YÊU CẦU ĐẾN
-                            MENTOR)
+                            <i class="fa-solid fa-paper-plane me-2"></i> Gửi đăng ký
                         </button>
                         <div class="text-center text-muted mt-2" style="font-size: 11px;">
                             <i class="fa-solid fa-shield-halved me-1"></i> Hồ sơ sẽ được gửi đến Giảng viên để xét duyệt
@@ -2139,7 +2138,7 @@
                     <button class="btn btn-primary w-100 rounded-pill fw-bold small py-2 shadow-sm"
                         style="background-color: #0284c7;"
                         onclick="openPrivateChatWithUser({{ group_mentor.id }}, {{ (group_mentor.full_name | escape)|tojson|forceescape }})">
-                        <i class="fa-solid fa-comment-dots me-1"></i> Trao đổi cá nhân với Mentor
+                        <i class="fa-solid fa-comment-dots me-1"></i> Nhắn giảng viên
                     </button>
                     {% else %}
                     <button class="btn btn-outline-primary w-100 rounded-pill fw-bold small py-2 shadow-sm"
