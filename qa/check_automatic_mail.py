@@ -97,6 +97,32 @@ def connection_check_never_sends():
         assert client(uid).post('/api/notifications/delivery-status',json={}).status_code in (401,403)
 
 
+def batch_opening_uses_automatic_worker():
+    import mail_jobs
+    from business_rules import now_local
+    from sqlalchemy import func
+    expected=User.query.filter(func.lower(User.role).in_(['student','lecturer']),User.email.isnot(None)).count()
+    old=OutgoingEmail(recipient='legacy@example.invalid',subject='QA old batch',payload_json='{"content":"old"}')
+    db.session.add(old);db.session.commit()
+    start=now_local()+timedelta(days=1);year=start.year+1
+    with patch('email_utils.send_email_async',REAL_SEND_EMAIL_ASYNC),patch('email_utils.request_mail_delivery') as wake:
+        response=client(20).post('/api/batches',json={'name':'QA automatic batch email','academic_year':f'{year}-{year+1}',
+            'start_date':start.strftime('%Y-%m-%d'),'end_date':(start+timedelta(days=60)).strftime('%Y-%m-%d')})
+        assert response.status_code==201,response.json
+        wake.assert_called_once()
+    assert email_utils.automatic_outbox().count()==expected
+    sent=[]
+    def transport(recipient,subject,**payload):
+        sent.append(recipient);assert 'Mở đợt NCKH' in subject;return True
+    with patch.dict(os.environ,{'VERCEL_ENV':'production','MAIL_USERNAME':'qa@example.invalid','MAIL_PASSWORD':'qa-only'}),\
+            patch('email_utils.send_notification_email',side_effect=transport),patch('email_utils.request_mail_delivery'):
+        while email_utils.automatic_outbox().filter_by(status='pending').count():
+            assert mail_jobs.deliver()['delivered']>0
+        assert mail_jobs.deliver()['delivered']==0
+    assert len(sent)==expected and len(set(sent))==expected
+    db.session.refresh(old);assert old.status=='pending' and old.attempts==0
+
+
 def queued_route():
     email_utils.send_email_async('qa@example.invalid','QA queued','body');return {'ok':True}
 
@@ -123,6 +149,7 @@ if __name__=='__main__':
             ('private schedule is registered and disabled in preview',worker_registration_and_nonproduction),
             ('scheduler outage preserves committed mail',sdk_handoff_failure_preserves_mail),
             ('bounded processing drains multiple batches without repeats',worker_continuation_and_idempotence),
+            ('creating a batch delivers every new announcement without touching legacy',batch_opening_uses_automatic_worker),
             ('connection check authenticates without sending and enforces roles',connection_check_never_sends)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

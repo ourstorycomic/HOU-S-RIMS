@@ -67,7 +67,13 @@ def every_round_and_latest_version():
 def scope_and_campaign_lifecycle():
     outsiders()
     rid=make();reviewed(rid)
-    make(actor=30,name='QA Đợt thuộc Khoa khác')
+    expect(req(client(30),'POST','/api/submission-rounds',json=payload()),[403])
+    # Imported legacy records remain isolated; new outside-faculty campaigns are forbidden.
+    legacy=SubmissionRound(name='QA legacy outside scope',batch_id=1,report_type='progress',
+        faculty='OTHER',created_by_id=30,status='published',
+        opens_at=now_local()-timedelta(hours=1),deadline=now_local()+timedelta(days=5))
+    db.session.add(legacy);db.session.flush()
+    db.session.add(SubmissionRoundTarget(round_id=legacy.id,topic_id=3));db.session.commit()
     make(False,name='QA Bản nháp')
     scheduled=make(False,name='QA Chưa công bố',opens_at=(now_local()+timedelta(hours=2)).isoformat())
     expect(req(client(20),'POST',f'/api/submission-rounds/{scheduled}/publish',json={'publication_at':(now_local()+timedelta(hours=1)).isoformat()}),[200])

@@ -108,7 +108,10 @@ def closed_rounds_keep_history_readable():
 
 def roundwide_scope_and_latest_per_group():
     outsiders();db.session.get(Topic,2).status='approved';db.session.commit()
-    rid=make(actor=21,topic_ids=[1,2,3])
+    rid=make(actor=21,topic_ids=[1,2])
+    # Imported school-wide history still enforces each reviewer’s ownership.
+    db.session.get(SubmissionRound,rid).faculty=None
+    db.session.add(SubmissionRoundTarget(round_id=rid,topic_id=3));db.session.commit()
     mentor_ready(rid);mentor_ready(rid,uid=3,mentor=11,topic=2)
     view=bench(f'round:{rid}',topic_id=None)
     assert {row['topic_id'] for row in view['pending']}=={1,2} and view['counts']['total_groups']==2
