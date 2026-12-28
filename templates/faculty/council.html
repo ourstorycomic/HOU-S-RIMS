@@ -41,7 +41,7 @@
                                 <i class="fa-solid fa-chevron-down text-muted ms-2"></i>
                             </div>
                         </div>
-                        
+                        {% include 'components/council_schedule_warning.html' %}
                         <div class="collapse show" id="councilCollapse{{ c.id }}">
                             <div class="card-body bg-light-subtle p-4">
                                 <div class="row g-4">
@@ -200,14 +200,14 @@
         <div class="council-help">
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                 <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-list-check me-2"></i> QUY TRÌNH HỘI ĐỒNG NCKH</h6>
-                <div class="space-y-3 small">
+                <div class="council-workflow small">
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">1</div>
                         <div><strong>Gom nhóm theo lĩnh vực:</strong> Phân loại đề tài theo hướng nghiên cứu và gán vào Hội đồng tương ứng.</div>
                     </div>
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">2</div>
-                        <div><strong>Chấm điểm độc lập:</strong> Các thành viên HĐ đăng nhập vào tài khoản giảng viên để chấm theo Rubric.</div>
+                        <div><strong>Chấm điểm độc lập:</strong> Đến ngày họp, các thành viên HĐ đăng nhập tài khoản giảng viên để chấm theo Rubric.</div>
                     </div>
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">3</div>
@@ -388,6 +388,7 @@
                 </div>
                 
                 <input type="hidden" id="councilPresident">
+                <p class="small text-muted">Mỗi giảng viên chỉ tham gia một hội đồng trong ngày, kể cả các phiên khác giờ.</p>
                 <input type="hidden" id="councilSecretary">
                 <input type="hidden" id="councilMembers">
 
@@ -513,6 +514,7 @@
 
 <script>
 window.COUNCILS_DATA = {};
+window.COUNCIL_BOOKINGS = {{ council_bookings|tojson }};
 {% if councils %}
     {% for c in councils %}
         window.COUNCILS_DATA[{{ c.id }}] = {
@@ -539,6 +541,11 @@ function addCouncilMember(role, badgeClass) {
     const val = picker.value;
     const name = picker.options[picker.selectedIndex]?.dataset?.name;
     if (!val || !name) return;
+    if (getCouncilBusyMentorIds().has(Number(val))) {
+        Swal.fire('Trùng ngày hội đồng', `${name} đã có hội đồng trong ngày đã chọn. Mỗi giảng viên chỉ được tham gia một hội đồng mỗi ngày.`, 'warning');
+        picker.value = '';
+        return;
+    }
 
     // Kiểm tra giảng viên hướng dẫn bị loại trừ
     const isBlockEnabled = document.getElementById('blockSupervisorCheck')?.checked ?? true;
@@ -706,10 +713,16 @@ function getBlockedMentorIds() {
     return { ids: blockedIds, names: blockedNames };
 }
 
+function getCouncilBusyMentorIds() {
+    const day = document.getElementById('councilDate').value;
+    return new Set(window.COUNCIL_BOOKINGS.filter(row=>row.date===day && row.council_id!==_editingCouncilId).map(row=>row.mentor_id));
+}
+document.getElementById('councilDate').addEventListener('change',()=>updateCouncilEligibleMentors());
 function updateCouncilEligibleMentors() {
     const isBlockEnabled = document.getElementById('blockSupervisorCheck')?.checked ?? true;
     const { ids: blockedIds, names: blockedNames } = getBlockedMentorIds();
     const count = blockedIds.size;
+    const busyIds = getCouncilBusyMentorIds();
 
     // 1. Cập nhật badge hiển thị số lượng GVHD bị loại trừ
     const badge = document.getElementById('blockedMentorsCountBadge');
@@ -742,7 +755,11 @@ function updateCouncilEligibleMentors() {
             const baseName = opt.getAttribute('data-base-name') || opt.getAttribute('data-name') || opt.textContent;
             const faculty = opt.getAttribute('data-faculty') || 'CNTT';
 
-            if (isBlockEnabled && blockedIds.has(optVal)) {
+            if (busyIds.has(optVal)) {
+                opt.disabled = true;
+                opt.textContent = `${baseName} (Đã có hội đồng trong ngày)`;
+                opt.classList.add('text-danger');
+            } else if (isBlockEnabled && blockedIds.has(optVal)) {
                 opt.disabled = true;
                 opt.textContent = `🚫 ${baseName} (GVHD đề tài - Bị loại trừ)`;
                 opt.classList.add('text-danger');
@@ -1015,7 +1032,7 @@ document.getElementById('modalAddCouncil').addEventListener('hidden.bs.modal', (
 async function deleteCouncil(id) {
     const result = await Swal.fire({
         title: 'Xác nhận xóa Hội đồng?',
-        text: 'Hội đồng sẽ bị xóa và các nhóm đề tài sẽ được giải phóng để xếp lại Hội đồng mới.',
+        text: 'Hủy phân công hội đồng để xếp lại lịch. Báo cáo, slide, phiên bản đã nộp và kết quả duyệt của nhóm được giữ nguyên, không cần nộp lại.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
@@ -1030,7 +1047,7 @@ async function deleteCouncil(id) {
             await Swal.fire({
                 icon: 'success',
                 title: 'Đã xóa!',
-                text: 'Hội đồng đã được xóa và các nhóm đề tài đã được giải phóng.',
+                text: data.message,
                 timer: 1200,
                 showConfirmButton: false
             });

@@ -158,7 +158,16 @@ def workbench(user, key, topic_id=None):
                 sub.faculty_reviewed_at, 'Quyết định được lưu trên hồ sơ trước khi có nhật ký chi tiết.'))
     history.sort(key=lambda row: (row['reviewed_at'] or '', row['id']), reverse=True)
     pending.sort(key=lambda row: (row['submitted_at_vn'] or '', row['id']))
-    return dict(selection=config, pending=pending, history=history, waiting=waiting,
+    # Reuse the same form for a new note on the latest reviewed version. Historical
+    # versions and cancelled/archived campaigns remain read-only.
+    editable = [submission_row(sub) for sub in latest.values() if sub and sub.status == 'approved'
+                and sub.faculty_status in ('approved', 'revision_required') and review_allowed(sub, round)]
+    editable_ids = {row['id'] for row in editable}
+    shown_edit_actions = set()
+    for row in history:
+        row['can_edit'] = row['is_latest'] and row['submission_id'] in editable_ids and row['submission_id'] not in shown_edit_actions
+        shown_edit_actions.add(row['submission_id'])
+    return dict(selection=config, pending=pending, editable=editable, history=history, waiting=waiting,
                 counts=dict(pending=len(pending), history=len(history), total_groups=len(topics), **counts))
 
 

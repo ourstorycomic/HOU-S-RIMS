@@ -9,19 +9,29 @@
         host.append(summary);
         if(pages<=1)return;
         const controls=document.createElement('div');controls.className='pagination-controls';
-        function button(label,target,disabled=false,current=false){
+        function button(label,target,disabled=false,current=false,ariaLabel=''){
             const node=document.createElement('button');node.type='button';node.textContent=label;
             node.disabled=disabled;node.className='pagination-button';
             if(current)node.setAttribute('aria-current','page');
+            node.setAttribute('aria-label',ariaLabel||`Trang ${target}`);
             node.onclick=()=>onPage(target);controls.append(node);
         }
-        button('Trước',page-1,page<=1);
+        button('‹',page-1,page<=1,false,'Trang trước');
         const visible=new Set([1,pages,page-1,page,page+1]);let previous=0;
         for(const number of [...visible].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b)){
             if(previous && number>previous+1){const dots=document.createElement('span');dots.textContent='…';controls.append(dots);}
             button(String(number),number,false,number===page);previous=number;
         }
-        button('Sau',page+1,page>=pages);host.append(controls);
+        button('›',page+1,page>=pages,false,'Trang sau');host.append(controls);
+    }
+    function mount(container=document){
+        container.querySelectorAll('[data-portal-pagination]').forEach(host=>render(host,{
+            page:Number(host.dataset.page),pages:Number(host.dataset.pages),total:Number(host.dataset.total),perPage:Number(host.dataset.perPage)||12,
+            onPage:page=>{
+                if(host.dataset.queryParam){const url=new URL(location.href);url.searchParams.set(host.dataset.queryParam,page);location.assign(url);}
+                else host.dispatchEvent(new CustomEvent('portal-page',{bubbles:true,detail:{page}}));
+            }
+        }));
     }
     const states=new WeakMap();
     function elements(container,selector,perPage=12,reset=false){
@@ -37,6 +47,7 @@
         render(state.nav,{page:state.page,pages,total:items.length,perPage,onPage:page=>{state.page=page;elements(container,selector,perPage);container.scrollTop=0;}});
     }
     function init(){
+        mount();
         const mentors=document.getElementById('studentMentorsContainer');
         if(mentors){
             elements(mentors,'.mentor-item');let timer;
@@ -49,5 +60,5 @@
             new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>elements(table,'tbody > tr',12,true),0);}).observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden']});
         });
     }
-    window.PortalPagination={render,elements};document.addEventListener('DOMContentLoaded',init);
+    window.PortalPagination={render,elements,mount};document.addEventListener('DOMContentLoaded',init);
 })();

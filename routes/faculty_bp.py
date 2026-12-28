@@ -1,9 +1,33 @@
 from flask import Blueprint, render_template, session, redirect, url_for
-from models import db, User, Batch, Group, Topic, TopicRegistration, Council, GroupMember, Notification, Milestone, Progress, Submission
+from models import db, User, Batch, Group, Topic, TopicRegistration, Council, CouncilMember, GroupMember, Notification, Milestone, Progress, Submission
 from datetime import datetime
 from sqlalchemy import func
+from collections import Counter
+import json
 
 faculty_bp = Blueprint('faculty', __name__, url_prefix='/faculty')
+
+
+def department_distribution(topics):
+    """Count declared departments, without treating a research direction as a department."""
+    from models import UserSettings
+    from faculty_scope import normalize_department
+    ids = {topic.mentor_id for topic in topics if topic.mentor_id}
+    settings = {row.user_id: json.loads(row.values_json or '{}') for row in
+                UserSettings.query.filter(UserSettings.user_id.in_(ids)).all()} if ids else {}
+    counts = Counter()
+    for topic in topics:
+        if not topic.mentor:
+            label = 'Chưa phân công GVHD'
+        else:
+            declared = settings.get(topic.mentor_id, {}).get('department') or topic.mentor.faculty
+            try:
+                label = normalize_department(declared)
+            except ValueError:
+                label = 'Chưa cập nhật bộ môn'
+        counts[label] += 1
+    return [dict(label=label, count=count, percent=round(count / len(topics) * 100, 1))
+            for label, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))]
 
 @faculty_bp.before_request
 def require_faculty():
@@ -63,7 +87,8 @@ def index():
 @faculty_bp.route('/dashboard')
 def dashboard():
     current_year = get_effective_academic_year()
-    topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
+    topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden',
+        Topic.status.in_(['faculty_pending', 'approved', 'rejected'])).all()
     groups = Group.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
     mentors = User.query.filter(func.lower(User.role) == 'lecturer').all()
     students = User.query.filter(User.role.ilike('student')).all()
@@ -82,7 +107,9 @@ def dashboard():
         'total_students': len(students),
         'total_submissions': Submission.query.join(Topic).join(Batch).filter(Batch.academic_year==current_year,Batch.status!='hidden').count()
     }
-    return render_template('faculty/dashboard.html', stats=stats, topics=topics, recent_submissions=recent_submissions)
+    from submission_rounds import TYPE_LABELS
+    return render_template('faculty/dashboard.html', stats=stats, topics=topics, recent_submissions=recent_submissions,
+                           department_distribution=department_distribution(topics), report_type_labels=TYPE_LABELS)
 
 @faculty_bp.route('/batches')
 def batches():
@@ -201,8 +228,10 @@ def council():
         Topic.status == 'approved'
     ).all()
     eligibility_by_topic = {topic.id: topic.council_report_readiness() for topic in topics}
+    from council_service import schedule_overview
+    bookings, conflicts = schedule_overview(councils)
     return render_template('faculty/council.html', councils=councils, mentors=mentors, active_batch=active_batch,
-                           topics=topics, eligibility_by_topic=eligibility_by_topic)
+                           topics=topics, eligibility_by_topic=eligibility_by_topic, council_bookings=bookings, council_conflicts=conflicts)
 
 @faculty_bp.route('/rubric')
 def rubric():
@@ -214,8 +243,9 @@ def rubric():
 @faculty_bp.route('/stats')
 def stats_page():
     current_year = get_effective_academic_year()
-    all_topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').all()
-    return render_template('faculty/stats.html', topics=all_topics)
+    all_topics = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden',
+        Topic.status.in_(['faculty_pending', 'approved', 'rejected'])).all()
+    return render_template('faculty/stats.html', topics=all_topics, department_distribution=department_distribution(all_topics))
 
 @faculty_bp.route('/set-academic-year', methods=['POST'])
 def set_academic_year():

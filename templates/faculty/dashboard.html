@@ -9,9 +9,9 @@
                 </div>
 
                 <div class="row g-4">
-                    <div class="col-md-7">
+                    <div class="col-12 col-xl-8">
                         <div class="card border-0 shadow-sm p-4 h-100 rounded-4">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                                 <div>
                                     <h6 class="fw-bold mb-1 text-dark">
                                         <i class="fa-solid fa-file-circle-check text-success me-2"></i>Báo cáo & Đề cương Đạt yêu cầu
@@ -25,7 +25,7 @@
 
                             {% if recent_submissions and recent_submissions|length > 0 %}
                             <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
-                                <table class="table table-hover align-middle mb-0 small">
+                                <table class="table table-hover align-middle mb-0 small faculty-dashboard-reports">
                                     <thead class="bg-light text-muted fw-bold">
                                         <tr>
                                             <th class="ps-2">TỆP BÁO CÁO</th>
@@ -39,7 +39,7 @@
                                         <tr>
                                             <td class="ps-2">
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <div class="bg-primary-subtle text-primary rounded-3 p-2 text-center" style="width: 34px; height: 34px;">
+                                                    <div class="bg-primary-subtle text-primary rounded-3 p-2 text-center report-file-icon" style="width: 34px; height: 34px;">
                                                         <i class="fa-solid fa-file-lines"></i>
                                                     </div>
                                                     <div>
@@ -48,10 +48,7 @@
                                                         </div>
                                                         <div class="text-muted" style="font-size: 11px;">
                                                             <span class="badge bg-light text-dark border me-1">v{{ s.version }}</span>
-                                                            {% if s.type == 'outline' %}Đề cương chi tiết
-                                                            {% elif s.type == 'progress' %}Báo cáo tiến độ
-                                                            {% elif s.type == 'final' %}Báo cáo tổng kết
-                                                            {% else %}Slide & Phụ lục{% endif %}
+                                                            {{ report_type_labels.get(s.type, s.type) }}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -61,7 +58,7 @@
                                                     {{ s.topic.title if s.topic else 'Chưa gán' }}
                                                 </div>
                                                 <div class="text-muted" style="font-size: 11px;">
-                                                    <i class="fa-solid fa-user-graduate me-1"></i>{{ s.uploader.full_name if s.uploader else 'Sinh viên' }}
+                                                    <i class="fa-solid fa-users me-1"></i>{{ s.topic.group.name if s.topic and s.topic.group else 'Chưa có nhóm' }}
                                                 </div>
                                             </td>
                                             <td>
@@ -79,8 +76,8 @@
                                                 </span>
                                                 {% endif %}
                                                 {% if s.feedback %}
-                                                <div class="text-muted mt-1 text-truncate" style="max-width: 160px; font-size: 11px;" title="{{ s.feedback }}">
-                                                    <i class="fa-regular fa-comment-dots me-1 text-primary"></i>{{ s.feedback.split('---')[-1].strip() }}
+                                                <div class="text-muted mt-1 text-truncate" style="max-width: 160px; font-size: 11px;" title="{{ s.feedback | striptags }}">
+                                                    <i class="fa-regular fa-comment-dots me-1 text-primary"></i>{{ s.feedback.split('---')[-1].strip() | striptags }}
                                                 </div>
                                                 {% endif %}
                                             </td>
@@ -105,14 +102,8 @@
                             {% endif %}
                         </div>
                     </div>
-                    <div class="col-md-5">
-                        <div class="card border-0 shadow-sm p-4 h-100 rounded-4 d-flex align-items-center justify-content-center">
-                            <div class="text-center text-muted">
-                                <i class="fa-solid fa-chart-pie fa-3x mb-3 text-primary-subtle"></i>
-                                <p class="small fw-bold mb-2">Biểu đồ phân bố đề tài theo bộ môn</p>
-                                <div class="small">Chưa có đủ dữ liệu</div>
-                            </div>
-                        </div>
+                    <div class="col-12 col-xl-4">
+                        {% include 'components/topic_distribution.html' %}
                     </div>
                 </div>
         </div>

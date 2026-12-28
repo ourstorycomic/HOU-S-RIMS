@@ -1,0 +1,15 @@
+<section class="card border-0 shadow-sm p-4 h-100 rounded-4" aria-labelledby="department-chart-title">
+    <h2 class="h6 fw-bold mb-2" id="department-chart-title"><i class="fa-solid fa-chart-bar text-primary me-2" aria-hidden="true"></i>Đề tài theo bộ môn GVHD</h2>
+    <p class="small text-muted mb-4">{{ current_academic_year }} · {{ topics|length }} đề tài</p>
+    <div class="faculty-topic-distribution" data-department-chart>
+    {% for item in department_distribution %}
+        <div data-department="{{ item.label }}" data-count="{{ item.count }}">
+            <header class="small"><span>{{ item.label }}</span><strong>{{ item.count }} <span class="text-muted fw-normal">({{ item.percent }}%)</span></strong></header>
+            <div class="progress"><div class="progress-bar bg-primary" role="progressbar" style="width:{{ item.percent }}%" aria-label="{{ item.label }}" aria-valuenow="{{ item.count }}" aria-valuemin="0" aria-valuemax="{{ topics|length }}"></div></div>
+        </div>
+    {% else %}
+        <p class="small text-muted text-center py-4">Chưa có đề tài trong năm học đang xem.</p>
+    {% endfor %}
+    </div>
+    {% if department_distribution %}<p class="small text-muted mt-4 mb-0">Đề tài chưa có bộ môn được thống kê riêng, vẫn được tính vào tổng số.</p>{% endif %}
+</section>

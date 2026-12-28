@@ -24,14 +24,20 @@ def create_council():
 @evaluation_bp.route('/councils/<int:council_id>', methods=['DELETE'])
 def delete_council(council_id):
     try:
-        council = Council.query.get_or_404(council_id)
+        council = Council.query.filter_by(id=council_id).with_for_update().first_or_404()
         if Evaluation.query.filter_by(council_id=council.id).first():
             return jsonify(error='Hội đồng có phiếu chấm; không thể xóa lịch sử nghiệm thu.'),409
         from business_rules import audit
-        audit('delete_council','council',council.id)
-        
-        # Free topics
-        Topic.query.filter_by(council_id=council.id).update({'council_id': None, 'presentation_time': None})
+        topics = Topic.query.filter_by(council_id=council.id).order_by(Topic.id).with_for_update().all()
+        if any(topic.defense_status in ('passed', 'failed') for topic in topics):
+            return jsonify(error='Hội đồng đã công bố kết quả; không thể xóa lịch sử nghiệm thu.'),409
+        audit('delete_council','council',council.id,{'topic_ids':[topic.id for topic in topics],
+              'preserved_submission_ids':[sub.id for topic in topics for sub in topic.submissions]})
+        # Council cancellation only releases the appointment. Documents, round links,
+        # review decisions, versions and group membership belong to the topic.
+        for topic in topics:
+            topic.council = None
+            topic.presentation_time = None
         
         # Notify lecturers before deletion
         from email_utils import send_email_async
@@ -52,7 +58,8 @@ def delete_council(council_id):
         Evaluation.query.filter_by(council_id=council.id).delete()
         db.session.delete(council)
         db.session.commit()
-        return jsonify({'message': 'Deleted successfully'})
+        return jsonify(message='Đã hủy hội đồng. Báo cáo, slide và các nhận xét đã duyệt được giữ nguyên.',
+                       topic_ids=[topic.id for topic in topics])
     except Exception as e:
         from api_errors import classify_error
         classify_error(e)
@@ -428,7 +435,7 @@ def auto_group_topics():
     busy=set()
     if meeting:
         busy={row.mentor_id for row in CouncilMember.query.join(Council).filter(
-            Council.meeting_date==meeting.date(),db.or_(Council.meeting_time==meeting.time(),Council.meeting_time.is_(None))).all()}
+            Council.meeting_date==meeting.date()).all()}
     groups={}
     for topic in topics:groups.setdefault(topic.field or 'Liên ngành CNTT',[]).append(topic)
     plans=[];loads={user.id:0 for user in lecturers};allocated=set()
@@ -438,7 +445,7 @@ def auto_group_topics():
         for offset in range(0,len(items),maximum):
             chunk=items[offset:offset+maximum];blocked={topic.mentor_id for topic in chunk}
             candidates=[user for user in lecturers if user.id not in blocked | busy and (not meeting or user.id not in allocated)]
-            if len(candidates)<3:return jsonify(error='Không đủ 3 giảng viên độc lập với GVHD và còn trống cùng giờ. Hãy chọn phiên khác hoặc tạo từng hội đồng.'),409
+            if len(candidates)<3:return jsonify(error='Không đủ 3 giảng viên độc lập với GVHD và chưa tham gia hội đồng nào trong ngày. Hãy chọn ngày khác hoặc bổ sung giảng viên.'),409
             terms=keywords(field)
             candidates.sort(key=lambda user:(loads[user.id],-sum(1 for term in terms if term in normalize(' '.join(lecturer_research_interests(user))+' '+(user.bio or ''))),user.id))
             selected=candidates[:3]

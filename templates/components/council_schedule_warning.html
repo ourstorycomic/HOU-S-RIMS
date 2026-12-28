@@ -1,0 +1,7 @@
+{% if council_conflicts.get(c.id) %}
+<div class="alert alert-warning small m-3 mb-0" role="status" data-council-conflict="{{ c.id }}">
+    <strong><i class="fa-solid fa-calendar-xmark me-1" aria-hidden="true"></i>Trùng ngày hội đồng</strong>
+    <ul class="mt-2 mb-2 ps-3">{% for conflict in council_conflicts[c.id] %}<li>{{ conflict.mentor_name }} còn được phân công trong hội đồng {% for other_id in conflict.council_ids %}#{{ other_id }}{{ ', ' if not loop.last }}{% endfor %} cùng ngày.</li>{% endfor %}</ul>
+    {% if session.get('role') in ['faculty','admin'] %}<button type="button" class="btn btn-sm btn-outline-dark" onclick="editCouncil({{ c.id }})">Sửa lịch hoặc thành viên</button>{% else %}Liên hệ Khoa để điều chỉnh phân công.{% endif %}
+</div>
+{% endif %}

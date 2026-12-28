@@ -11,11 +11,12 @@
             const response=await fetch('/faculty/students?'+params,{signal:active.signal});
             const data=await response.json();if(!response.ok)throw Error(data.error || 'Không tải được danh sách.');
             if(controller!==active)return;
-            list.innerHTML=data.html;currentPage=data.page;
+            list.innerHTML=data.html;currentPage=data.page;window.PortalPagination?.mount(list);
         }catch(error){if(error.name!=='AbortError')window.showToast?.(error.message,'error');}
         finally{if(controller===active)list.removeAttribute('aria-busy');}
     }
     search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>load(1),220);});
+    list.addEventListener('portal-page',event=>load(event.detail.page));
     major.addEventListener('change',()=>load(1));
     const form=document.getElementById('studentEditor'),feedback=document.getElementById('studentEditorFeedback');
     const modal=bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditStudent'));

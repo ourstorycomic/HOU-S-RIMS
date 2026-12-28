@@ -3,10 +3,22 @@ from serve_browser_review import *
 from flask import got_request_exception
 import traceback
 with app.app_context():
-    from audit_system import add_council
+    from audit_system import add_council,seed_published_report
     from business_rules import now_local
     add_council()
     db.session.get(Council,1).meeting_date=now_local().date()+timedelta(days=3)
+    second=db.session.get(Topic,2);second.mentor_id=10;second.status='approved'
+    second.group.name='QA Nhóm B · hệ thống quản lý'
+    first=db.session.get(Topic,1);first.group.name='QA Nhóm A · nghiên cứu dữ liệu'
+    pending_round=seed_published_report(1,'slide')
+    pending_round.name='QA Slide để duyệt trong popup'
+    submission=Submission.query.join(RoundSubmission).filter(RoundSubmission.round_id==pending_round.id).one()
+    submission.faculty_status='pending';submission.faculty_feedback=None
+    submission.file_url='/qa/browser-report.pdf';submission.file_name='QA báo cáo tiến độ và phụ lục kiểm tra bố cục dài.pdf'
+    submission.notes='<p>QA Nội dung thảo luận dài.</p>'*90
+    submission.feedback='<p>QA Nhận xét GVHD dài.</p>'*90
+    for uid in range(130,150):
+        db.session.add(User(id=uid,username=f'qa{uid}',password_hash=PASSWORD_HASH,full_name=f'Pagination student {uid}',role='student',student_id=f'SV{uid:04d}',email=f'qa{uid}@example.test'))
     for number in range(55):db.session.add(Notification(user_id=10,content=f'QA calendar notification {number}'))
     db.session.commit()
     from zipfile import ZipFile,ZIP_STORED

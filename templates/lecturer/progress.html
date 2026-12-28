@@ -14,14 +14,16 @@
                     </div>
 
                     {% if all_mentored_topics %}
+                        <div class="mb-4 mentored-group-choice"><label for="mentored-group-choice" class="form-label small fw-semibold">Chọn nhóm cần theo dõi</label><select class="form-select" id="mentored-group-choice" onchange="const selected=document.getElementById(this.value); if(selected){document.querySelectorAll('.mentored-group').forEach(group=>group.open=group===selected);selected.scrollIntoView({block:'start',behavior:'smooth'});}">{% for t in all_mentored_topics %}<option value="mentored-group-{{ t.id }}">{{ t.group.name if t.group else 'Nhóm #' ~ t.group_id }} · #{{ t.id }} · {{ t.title }}</option>{% endfor %}</select></div>
                         {% for t in all_mentored_topics %}
                         {% set status_map = {'pending': 1, 'faculty_pending': 2, 'approved': 3} %}
                         {% set step = status_map.get(t.status, 1) %}
-                        <div class="bg-white border rounded-4 p-4 mb-3 shadow-sm">
-                            <div class="d-flex justify-content-between mb-3">
-                                <div>
-                                    <h6 class="fw-bold text-primary mb-1">{{ t.title }}</h6>
-                                    <small class="text-muted fw-bold">Nhóm ID: {{ t.group_id or 'N/A' }} | Trạng thái:
+                        <details class="mentored-group bg-white border rounded-4 mb-3 shadow-sm" name="mentored-groups" id="mentored-group-{{ t.id }}" {{ 'open' if loop.first }}>
+                            <summary>
+                                <div class="mentored-group-heading">
+                                    <h2 class="fw-bold text-primary">{{ t.group.name if t.group else 'Nhóm #' ~ t.group_id }}</h2>
+                                    <p class="text-dark fw-semibold">Đề tài #{{ t.id }} · {{ t.title }}</p>
+                                    <small class="text-muted">Trưởng nhóm: {{ t.group.leader.full_name if t.group and t.group.leader else 'Chưa cập nhật' }} · {{ t.batch.name if t.batch else '' }} ·
                                     <span class="badge {% if t.status == 'approved' %}bg-success{% elif t.status == 'faculty_pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
                                         {% if t.status == 'pending' %}Chờ GV duyệt
                                         {% elif t.status == 'faculty_pending' %}GV đã duyệt - Chờ Khoa
@@ -29,11 +31,12 @@
                                         {% else %}{{ t.status | upper }}{% endif %}
                                     </span></small>
                                 </div>
-                                <div class="text-end">
-                                    <div class="h4 fw-bold text-primary mb-0">{{ t.total_progress | default(0) }}%</div>
-                                    <div class="small text-muted fw-bold">TIẾN ĐỘ TỔNG THỂ</div>
+                                <div class="mentored-group-progress">
+                                    <strong>{{ t.total_progress | default(0) }}%</strong>
+                                    <span>Tiến độ tổng thể</span>
                                 </div>
-                            </div>
+                            </summary>
+                            <div class="mentored-group-body">
                             
                             <!-- Chu trình tiến độ thực của đề tài NCKH (5 giai đoạn) -->
                             <div class="stepper-scroll-wrapper mb-4 mt-3">
@@ -293,18 +296,18 @@
                                                     {% endif %}
 
                                                     {% if sub.notes %}
-                                                    <div class="mt-2 p-2.5 rounded-3 bg-light border small text-muted">
-                                                        <strong class="text-dark d-block mb-1"><i class="fa-solid fa-file-word text-primary me-1"></i>Ghi chú của SV:</strong>
-                                                        <div class="rich-content-display text-dark" style="font-size: 12px; line-height: 1.5;">{{ sub.notes | safe }}</div>
-                                                    </div>
+                                                    <details class="mt-2 p-2 rounded-3 bg-light border small text-muted">
+                                                        <summary class="text-dark fw-semibold"><i class="fa-solid fa-file-word text-primary me-1"></i>Ghi chú của sinh viên</summary>
+                                                        <div class="rich-content-display text-dark mt-2" style="font-size: 12px; line-height: 1.5;">{{ sub.notes | rich_text }}</div>
+                                                    </details>
                                                     {% endif %}
 
                                                     {% if sub.feedback_list %}
-                                                    <div class="mt-3 {% if not sub.is_latest %}opacity-75{% endif %}" {% if not sub.is_latest %}style="filter: grayscale(15%);"{% endif %}>
-                                                        <div class="small fw-bold {% if sub.is_latest %}text-warning-emphasis{% else %}text-muted{% endif %} mb-2 d-flex align-items-center gap-1.5">
+                                                    <details class="mt-3 {% if not sub.is_latest %}opacity-75{% endif %}" {% if not sub.is_latest %}style="filter: grayscale(15%);"{% endif %}>
+                                                        <summary class="small fw-bold {% if sub.is_latest %}text-warning-emphasis{% else %}text-muted{% endif %} mb-2">
                                                             <i class="fa-solid {% if sub.is_latest %}fa-note-sticky text-warning{% else %}fa-clock-rotate-left text-muted{% endif %}"></i>
                                                             <span>{% if sub.is_latest %}Lịch sử nhận xét của bạn:{% else %}Lịch sử nhận xét bản cũ (Đã khóa):{% endif %}</span>
-                                                        </div>
+                                                        </summary>
                                                         <div class="d-flex flex-column gap-2">
                                                             {% for fb in sub.feedback_list %}
                                                             <div class="p-2.5 rounded-3 {% if sub.is_latest %}bg-warning-subtle border border-warning-subtle{% else %}bg-light border border-secondary-subtle{% endif %} position-relative shadow-2xs">
@@ -315,13 +318,13 @@
                                                             </div>
                                                             {% endfor %}
                                                         </div>
-                                                    </div>
+                                                    </details>
                                                     {% endif %}
                                                     {% if sub.feedback_file_url %}
                                                     <div class="mt-2 p-2 rounded-3 bg-white border border-primary-subtle d-inline-flex align-items-center gap-2">
                                                         <i class="fa-solid fa-paperclip text-primary"></i>
                                                         <span class="small fw-semibold text-dark">File góp ý đã đính kèm:</span>
-                                                        <a href="{{ url_for('static', filename=sub.feedback_file_url) }}" target="_blank" class="badge bg-primary text-white text-decoration-none py-1.5 px-2">
+                                                        <a href="/api/submissions/{{ sub.id }}/feedback-file" target="_blank" class="badge bg-primary text-white text-decoration-none py-1.5 px-2">
                                                             <i class="fa-solid fa-download me-1"></i> {{ sub.feedback_file_name or 'Tải file góp ý' }}
                                                         </a>
                                                     </div>
@@ -450,7 +453,8 @@
                                 </div>
                                 {% endif %}
                             </div>
-                        </div>
+                            </div>
+                        </details>
                         {% endfor %}
                     {% else %}
                         <div class="text-center text-muted py-5">

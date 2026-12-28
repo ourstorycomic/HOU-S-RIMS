@@ -33,7 +33,7 @@
         return !!($('faculty-review-decision')?.value || editor?.textContent.trim());
     }
     function signature(view) {
-        return JSON.stringify([view.selection.state,view.pending.map(row=>row.review_token),view.history.map(row=>row.id),view.waiting]);
+        return JSON.stringify([view.selection.state,view.pending.map(row=>row.review_token),(view.editable||[]).map(row=>row.review_token),view.history.map(row=>row.id),view.waiting]);
     }
     async function load(quiet=false) {
         if(!state.key)return;
@@ -57,17 +57,18 @@
                 <a href="${esc(row.file_url)}" class="d-block mt-2">${esc(row.file_name||'Tải báo cáo')}</a>
                 ${row.additional_files.map(file=>`<a class="d-block mt-1" href="${esc(file.url)}">${esc(file.name)}</a>`).join('')}
                 ${row.legacy_note?`<p class="small text-muted mt-2 mb-0">${esc(row.legacy_note)}</p>`:''}
-            </details></article>`;
+            </details>${row.can_edit?`<button type="button" class="btn btn-sm btn-outline-primary mt-2" data-review-edit="${row.submission_id}">Cập nhật nhận xét</button>`:''}</article>`;
     }
+    function reviewRow(id) {return [...data.pending,...(data.editable||[])].find(row=>row.id===id);}
     function render() {
         const pending=data.pending.filter(matches), history=data.history.filter(matches), waiting=data.waiting.filter(matches);
-        if(!pending.some(row=>row.id===activeId))activeId=pending[0]?.id||null;
+        if(!reviewRow(activeId) || !matches(reviewRow(activeId)))activeId=pending[0]?.id||null;
         $('faculty-review-title').textContent='Duyệt '+data.selection.type_label;
         $('faculty-review-context').textContent=`${data.selection.name} · ${stateLabels[data.selection.state]||data.selection.state}${state.topicTitle?' · '+state.topicTitle:''}`;
         $('faculty-review-content').innerHTML=`<div class="faculty-review-columns">
             <section class="faculty-review-column"><header><h3>Cần Khoa phê duyệt</h3><span class="badge bg-primary">${pending.length}/${data.counts.pending}</span></header>
                 <div class="faculty-review-scroll">
-                    ${pending.length?`<div class="faculty-review-queue" aria-label="Nhóm cần phê duyệt">${pending.map(row=>`<button type="button" data-review-sub="${row.id}" aria-pressed="${row.id===activeId}"><span><strong>${esc(row.group_name)}</strong>Đề tài #${row.topic_id} · ${esc(row.topic_title)}</span><span class="badge bg-primary-subtle text-primary">v${row.version}</span></button>`).join('')}</div><div id="faculty-review-inspector"></div>`:'<div class="faculty-review-empty">Không có bản nộp mới nhất đang chờ Khoa phê duyệt trong đợt này.</div>'}
+                    ${pending.length?`<div class="faculty-review-queue" aria-label="Nhóm cần phê duyệt">${pending.map(row=>`<button type="button" data-review-sub="${row.id}" aria-pressed="${row.id===activeId}"><span><strong>${esc(row.group_name)}</strong>Đề tài #${row.topic_id} · ${esc(row.topic_title)}</span><span class="badge bg-primary-subtle text-primary">v${row.version}</span></button>`).join('')}</div>`:''}<div id="faculty-review-inspector">${!activeId?'<div class="faculty-review-empty">Không có bản nộp mới nhất đang chờ Khoa phê duyệt. Có thể chọn Cập nhật nhận xét trong lịch sử nếu đợt còn cho phép xử lý.</div>':''}</div>
                     ${waiting.length?`<details class="faculty-review-waiting" ${pending.length?'':'open'}><summary>${waiting.length} nhóm chưa sẵn sàng duyệt</summary><ul class="ps-3">${waiting.map(row=>`<li><strong>${esc(row.group_name)}</strong> · ${esc(waitLabels[row.state]||row.state)}${row.version?' (v'+row.version+')':''}</li>`).join('')}</ul></details>`:''}
                 </div></section>
             <section class="faculty-review-column faculty-review-history"><header><h3>Lịch sử duyệt</h3><span class="badge bg-success">${history.length} lần duyệt</span></header>
@@ -77,7 +78,9 @@
     }
     function mountForm() {
         editor=null;
-        const row=data.pending.find(row=>row.id===activeId), box=$('faculty-review-inspector');
+        const row=reviewRow(activeId), box=$('faculty-review-inspector');
+        $('faculty-review-save').hidden=!row;
+        $('faculty-review-save-context').textContent=row?`${row.group_name} · v${row.version} · ${data.selection.name}`:'Chọn bản nộp để lưu quyết định và nhận xét.';
         if(!row || !box)return;
         const draft=drafts.get(row.id)||{};
         box.innerHTML=`<div class="faculty-review-inspector">
@@ -90,7 +93,6 @@
                 <select class="form-select mb-3" id="faculty-review-decision" hidden><option value="">Chọn quyết định...</option><option value="approved">Phê duyệt đạt yêu cầu</option>${data.selection.state==='archived'?'':'<option value="revision_required">Yêu cầu chỉnh sửa và nộp lại</option>'}</select>
                 <label class="form-label" id="faculty-review-feedback-label">Nhận xét / nội dung cần chỉnh sửa</label><div id="faculty-review-editor" class="faculty-review-editor"></div>
                 <div id="faculty-review-deadline-wrap" class="mt-3" hidden><label class="form-label" for="faculty-review-deadline">Hạn nộp lại (tùy chọn)</label><input type="datetime-local" class="form-control" id="faculty-review-deadline" placeholder="dd/mm/yyyy HH:mm" value="${esc(draft.deadline||'')}"><small class="text-muted">Để trống: cho nhóm 7 ngày chỉnh sửa.</small></div>
-                <div class="faculty-review-submit"><small class="text-muted">Quyết định được lưu vào lịch sử của đợt.</small><button class="btn btn-primary fw-semibold" type="submit">Lưu quyết định</button></div>
             </form></div>`;
         const host=$('faculty-review-editor');
         if(window.Quill) {
@@ -127,11 +129,11 @@
     function toggleDeadline() {$('faculty-review-deadline-wrap').hidden=$('faculty-review-decision').value!=='revision_required';}
     async function submit(event) {
         event.preventDefault();if(saving)return;
-        const row=data.pending.find(row=>row.id===activeId);if(!row)return;
+        const row=reviewRow(activeId);if(!row)return;
         saveDraft();const draft=drafts.get(row.id), decision=draft.decision;
         if(!decision){message('Chọn quyết định của Khoa trước khi lưu.','warning');return;}
         if(decision==='revision_required' && !editor.textContent.trim()){message('Nhập rõ nội dung nhóm cần chỉnh sửa.','warning');editor.focus();return;}
-        const context={key:state.key,topicId:state.topicId}, button=event.target.querySelector('[type=submit]');
+        const context={key:state.key,topicId:state.topicId}, button=$('faculty-review-save');
         saving=true;button.disabled=true;button.textContent='Đang lưu...';
         ['faculty-review-round','faculty-review-search','faculty-review-refresh'].forEach(id=>$(id).disabled=true);
         try {
@@ -146,7 +148,7 @@
         } catch(failure) {
             message(failure.message,'danger');
             try {await load();}catch{} // Reconcile a stale review or a response lost after commit.
-        } finally {saving=false;['faculty-review-round','faculty-review-search','faculty-review-refresh'].forEach(id=>$(id).disabled=false);if(button.isConnected){button.disabled=false;button.textContent='Lưu quyết định';}}
+        } finally {saving=false;['faculty-review-round','faculty-review-search','faculty-review-refresh'].forEach(id=>$(id).disabled=false);button.disabled=false;button.textContent='Lưu quyết định & nhận xét';}
     }
     async function open(config={}) {
         saveDraft();clearInterval(timer);sequence++;data=null;editor=null;activeId=null;
@@ -154,6 +156,7 @@
                key:config.key||(config.roundId?'round:'+Number(config.roundId):'')};
         document.body.append(modal);bootstrap.Modal.getOrCreateInstance(modal).show();message();
         $('faculty-review-title').textContent='Duyệt báo cáo cấp Khoa';$('faculty-review-context').textContent=state.topicTitle;
+        $('faculty-review-save').hidden=true;
         $('faculty-review-search').value='';$('faculty-review-content').innerHTML='<p class="text-muted">Đang tải các đợt báo cáo...</p>';
         const params=parameters();if(state.reportType)params.set('report_type',state.reportType);
         const current=++sequence;
@@ -168,13 +171,19 @@
         timer=setInterval(()=>{if(modal.classList.contains('show') && state.key && !saving && !isDirty())load(true).catch(()=>{});},30000);
     }
     $('faculty-review-round').onchange=async event=>{if(saving)return;saveDraft();state.key=event.target.value;data=null;activeId=null;editor=null;sequence++;message();
+        $('faculty-review-save').hidden=true;
         $('faculty-review-content').innerHTML='<p class="text-muted">Đang tải biểu mẫu của đợt đã chọn...</p>';
         if(!state.key){$('faculty-review-content').innerHTML='<p class="text-muted">Chọn đợt báo cáo để bắt đầu.</p>';return;}
         try{await load();}catch(failure){message(failure.message,'danger');}
     };
     $('faculty-review-search').oninput=()=>{if(data && !saving){saveDraft();render();}};
     $('faculty-review-refresh').onclick=async()=>{if(saving)return;try{await load();message('Đã cập nhật danh sách.');}catch(failure){message(failure.message,'danger');}};
-    modal.addEventListener('click',event=>{const button=event.target.closest('[data-review-sub]');if(button && !saving){saveDraft();activeId=Number(button.dataset.reviewSub);render();}});
+    modal.addEventListener('click',event=>{const button=event.target.closest('[data-review-sub],[data-review-edit]');if(button && !saving){
+        saveDraft();activeId=Number(button.dataset.reviewSub||button.dataset.reviewEdit);
+        const row=reviewRow(activeId);
+        if(button.dataset.reviewEdit && row && !drafts.has(activeId))drafts.set(activeId,{html:'',decision:row.faculty_status,deadline:''});
+        render();$('faculty-review-inspector')?.scrollIntoView({block:'nearest'});
+    }});
     modal.addEventListener('submit',event=>{if(event.target.id==='faculty-review-form')submit(event);});
     modal.addEventListener('hidden.bs.modal',()=>{saveDraft();clearInterval(timer);sequence++;});
     document.addEventListener('faculty-report-reviewed',event=>{

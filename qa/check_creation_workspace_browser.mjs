@@ -47,7 +47,7 @@ class CDP {
     async click(selector){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing control: '+${JSON.stringify(selector)});element.click();})()`);}
     async fill(selector,value){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing input');element.value=${JSON.stringify(value)};element.dispatchEvent(new Event('input',{bubbles:true}));element.dispatchEvent(new Event('change',{bubbles:true}));})()`);}
     async attach(selector,file){const {root}=await this.call('DOM.getDocument');const {nodeId}=await this.call('DOM.querySelector',{nodeId:root.nodeId,selector});assert.ok(nodeId);await this.call('DOM.setFileInputFiles',{nodeId,files:[file]});}
-    async screenshot(name){await this.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false}).then(result=>fs.writeFile(path.join(QA,'browser-'+name+'.png'),Buffer.from(result.data,'base64')));}
+    async screenshot(name){await this.evaluate(`Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))),new Promise(resolve=>setTimeout(resolve,1200))])`);await this.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false}).then(result=>fs.writeFile(path.join(QA,'browser-'+name+'.png'),Buffer.from(result.data,'base64')));}
 }
 
 const version=await fetch('http://127.0.0.1:9227/json/version').then(response=>response.json());
@@ -101,6 +101,17 @@ async function size(page,width,height){await page.call('Emulation.setDeviceMetri
 async function inside(page,selector){const b=await page.evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,view:innerHeight};})()`);assert.ok(b.height>0 && b.bottom<=b.view+1 && b.top>=0,JSON.stringify(b));return b;}
 try{
  const lecturer=await newPage(10);
+ await test('progress distinguishes two groups and switches the existing report workspace',async()=>{
+  await size(lecturer,1440,900);await lecturer.navigate('/lecturer/progress');
+  assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group').length`),2);
+  assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group[open]').length`),1);
+  await lecturer.fill('#mentored-group-choice','mentored-group-1');
+  assert.equal(await lecturer.evaluate(`document.querySelector('.mentored-group[open]').id`),'mentored-group-1');
+  assert.ok(await lecturer.evaluate(`document.querySelector('#mentored-group-1>summary').textContent.includes('QA Nhóm A')`));
+  await lecturer.screenshot('lecturer-groups-separated-1440');
+  await size(lecturer,390,844);await lecturer.screenshot('lecturer-groups-separated-390');
+  assert.ok(await lecturer.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));
+ });
  await test('lecturer desktop conversation keeps its input inside the viewport',async()=>{
   await size(lecturer,1917,901);await lecturer.navigate('/lecturer/chat');await lecturer.until(`document.querySelector('.chat-group-item')`);await press(lecturer,'.chat-group-item');
   await lecturer.until(`document.querySelector('#chat-messages-container .chat-message, #chat-messages-container .notice-empty') && !document.querySelector('#chat-messages-container').textContent.includes('Đang tải')`);
@@ -137,6 +148,59 @@ try{
   assert.equal(groupDiagnostic.headings.some(text=>text.includes('Chưa đăng ký đề tài NCKH')),false);
  });
  const faculty=await newPage(20);
+ await test('faculty report save remains reachable with long notes on desktop and phone',async()=>{
+  await size(faculty,1440,900);await faculty.navigate('/faculty/topics');
+  await press(faculty,'[data-faculty-review-key="round:2"][data-faculty-topic="1"]');await visibleModal(faculty,'facultyReportReviewModal');
+  await faculty.until(`document.querySelector('#faculty-review-form') && document.querySelector('#faculty-review-editor .ql-editor')`);
+  await press(faculty,'#faculty-review-inspector details summary');
+  for(const [width,height] of [[1440,900],[1024,650],[390,844]]){
+   await size(faculty,width,height);await inside(faculty,'#faculty-review-save');
+   await faculty.evaluate(`document.querySelector('.faculty-review-scroll').scrollTop=10000;`);
+   await inside(faculty,'#faculty-review-save');await faculty.screenshot('faculty-review-save-reachable-'+width);
+  }
+  await press(faculty,'input[name="faculty-decision"][value="approved"]');
+  await faculty.evaluate(`Quill.find(document.querySelector('#faculty-review-editor')).setText('QA saved faculty decision from phone');`);
+  await press(faculty,'#faculty-review-save');await faculty.until(`document.querySelector('#faculty-review-message').textContent.includes('Đã lưu quyết định')`);
+  assert.ok(await faculty.evaluate(`document.querySelector('.faculty-review-history').textContent.includes('QA saved faculty decision from phone')`));
+ });
+ await test('faculty can append a note to the latest reviewed file without resubmission',async()=>{
+  await size(faculty,1440,900);await press(faculty,'[data-review-edit]');
+  await faculty.until(`document.querySelector('#faculty-review-form') && !document.querySelector('#faculty-review-save').hidden`);
+  assert.equal(await faculty.evaluate(`document.querySelector('input[name="faculty-decision"]:checked').value`),'approved');
+  await faculty.evaluate(`Quill.find(document.querySelector('#faculty-review-editor')).setText('QA extra note on the same version');`);
+  await press(faculty,'#faculty-review-save');await faculty.until(`document.querySelectorAll('.faculty-review-history-card').length===2`);
+  assert.ok(await faculty.evaluate(`document.querySelector('.faculty-review-history').textContent.includes('QA extra note on the same version')`));
+  await faculty.screenshot('faculty-review-note-history-1440');await closeModal(faculty,'facultyReportReviewModal');
+ });
+ await test('faculty students use numeric shared pagination and preserve search',async()=>{
+  await faculty.navigate('/faculty/students');await faculty.until(`document.querySelector('#facultyStudentList .pagination-button[aria-label="Trang 3"]')`);
+  await press(faculty,'#facultyStudentList .pagination-button[aria-label="Trang 2"]');await faculty.until(`document.querySelector('#facultyStudentList nav').dataset.page==='2'`);
+  await press(faculty,'#facultyStudentList .pagination-button[aria-label="Trang 3"]');await faculty.until(`document.querySelector('#facultyStudentList nav').dataset.page==='3'`);
+  await faculty.screenshot('faculty-students-numeric-pagination-1440');
+  await faculty.fill('#facultyStudentSearch','Pagination student 1');await faculty.until(`document.querySelector('#facultyStudentList nav').dataset.page==='1'`);
+  assert.ok(await faculty.evaluate(`[...document.querySelectorAll('[data-student-name]')].every(node=>node.dataset.studentName.includes('Pagination student 1'))`));
+  await size(faculty,390,844);await faculty.screenshot('faculty-students-numeric-pagination-390');
+ });
+ await test('faculty dashboard shows counted departments and readable report columns',async()=>{
+  await size(faculty,1440,900);await faculty.navigate('/faculty/dashboard');
+  assert.ok(await faculty.evaluate(`[...document.querySelectorAll('[data-department-chart] [data-count]')].reduce((total,node)=>total+Number(node.dataset.count),0)>=2`));
+  assert.ok(await faculty.evaluate(`!document.querySelector('[data-department-chart]').textContent.includes('Chưa có đủ dữ liệu')`));
+  await faculty.screenshot('faculty-dashboard-department-chart-1440');
+  await size(faculty,390,844);assert.ok(await faculty.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));await faculty.screenshot('faculty-dashboard-department-chart-390');
+ });
+ await test('council member choices exclude lecturers booked on the same day',async()=>{
+  await size(faculty,1440,900);await faculty.navigate('/faculty/council');
+  await faculty.evaluate(`document.querySelector('[data-bs-target="#modalAddCouncil"]').click()`);await visibleModal(faculty,'modalAddCouncil');
+  const booked=await faculty.evaluate(`window.COUNCIL_BOOKINGS.find(row=>row.mentor_id===11).date`);
+  await faculty.fill('#councilDate',booked);
+  assert.equal(await faculty.evaluate(`document.querySelector('#picker-president option[value="11"]').disabled`),true);
+  assert.ok(await faculty.evaluate(`document.querySelector('#picker-president option[value="11"]').textContent.includes('Đã có hội đồng trong ngày')`));
+  const free=new Date(booked+'T12:00:00Z');free.setUTCDate(free.getUTCDate()+1);
+  await faculty.fill('#councilDate',free.toISOString().slice(0,10));assert.equal(await faculty.evaluate(`document.querySelector('#picker-president option[value="11"]').disabled`),false);
+  await closeModal(faculty,'modalAddCouncil');
+  const spacing=await faculty.evaluate(`(()=>{const rows=[...document.querySelectorAll('.council-workflow>div')];return rows.every((row,index)=>{const icon=row.firstElementChild.getBoundingClientRect(),text=row.lastElementChild.getBoundingClientRect(),previous=rows[index-1]?.getBoundingClientRect();return text.left-icon.right>=8 && (!previous || row.getBoundingClientRect().top-previous.bottom>=12);});})()`);assert.ok(spacing);
+  await faculty.evaluate(`document.querySelector('.council-help').scrollIntoView({block:'center'});`);await faculty.screenshot('council-workflow-spaced-1440');
+ });
  await test('report publication sends a small JSON body with a six MB template',async()=>{
   await size(faculty,1440,900);await faculty.navigate('/faculty/report-rounds');await faculty.until(`document.querySelector('#round-new') && !document.querySelector('#round-new').disabled`);await press(faculty,'#round-new');await faculty.until(`!document.querySelector('#round-editor').classList.contains('d-none')`);
   await faculty.until(`document.querySelector('#round-batch option[value="1"]')`);await faculty.fill('#round-batch','1');

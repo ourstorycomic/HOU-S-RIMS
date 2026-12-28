@@ -4,6 +4,29 @@ from flask import abort
 from models import db, Batch, Council, CouncilMember, Topic, User, Notification
 from business_rules import now_local, audit
 
+
+def schedule_overview(councils):
+    """Use the same booking data for pickers and warnings about historical overlaps."""
+    from collections import defaultdict
+    rows = db.session.query(CouncilMember.mentor_id, User.full_name, Council.id, Council.meeting_date).join(
+        Council, Council.id == CouncilMember.council_id).join(User, User.id == CouncilMember.mentor_id).filter(
+        Council.meeting_date.isnot(None)).all()
+    by_day = defaultdict(list)
+    bookings = []
+    for mentor_id, name, council_id, day in rows:
+        by_day[(day, mentor_id)].append(council_id)
+        bookings.append(dict(council_id=council_id, mentor_id=mentor_id, date=day.isoformat(), mentor_name=name))
+    visible_ids = {council.id for council in councils}
+    conflicts = defaultdict(list)
+    for booking in bookings:
+        cid = booking['council_id']
+        if cid not in visible_ids:
+            continue
+        other_ids = sorted(set(by_day[(datetime.strptime(booking['date'], '%Y-%m-%d').date(), booking['mentor_id'])]) - {cid})
+        if other_ids:
+            conflicts[cid].append(dict(mentor_name=booking['mentor_name'], council_ids=other_ids))
+    return bookings, dict(conflicts)
+
 def validate(data, council=None):
     batch_id = data.get('batch_id') or (council.batch_id if council else None)
     batch = db.session.get(Batch, batch_id) if batch_id else None
@@ -52,20 +75,22 @@ def validate(data, council=None):
     all_ids = sum(roles.values(), [])
     if len(all_ids) != len(set(all_ids)):
         raise ValueError('Mỗi giảng viên chỉ giữ một vai trò trong hội đồng.')
-    lecturers = User.query.filter(User.id.in_(all_ids), User.role.ilike('lecturer')).with_for_update().all()
+    # Lock shared lecturers in one order so concurrent requests cannot both book a day.
+    lecturers = User.query.filter(User.id.in_(all_ids), User.role.ilike('lecturer')).order_by(User.id).with_for_update().all()
     if len(lecturers) != len(all_ids):
         raise ValueError('Thành viên hội đồng phải là giảng viên hợp lệ.')
     block = data.get('block_supervisor', True)
     block = block.strip().lower() in ('true','1','yes') if isinstance(block,str) else bool(block)
     if block and any(t.mentor_id in all_ids for t in topics):
         raise ValueError('GVHD không được nghiệm thu đề tài do mình hướng dẫn khi bật chặn.')
-    # A lecturer can serve on different councils only at different times.
-    for membership in CouncilMember.query.join(Council).filter(CouncilMember.mentor_id.in_(all_ids)).all():
+    for membership in CouncilMember.query.join(Council).filter(
+            CouncilMember.mentor_id.in_(all_ids), Council.meeting_date == meeting.date()).all():
         other = membership.council
         if council and other.id == council.id:
             continue
-        if other.meeting_date == meeting.date() and (not other.meeting_time or other.meeting_time == meeting.time()):
-            raise ValueError('Có giảng viên đã có lịch hội đồng cùng thời gian.')
+        lecturer = next(user for user in lecturers if user.id == membership.mentor_id)
+        raise ValueError(f'{lecturer.full_name} đã tham gia hội đồng "{other.name}" ngày {meeting:%d/%m/%Y}. '
+                         'Mỗi giảng viên chỉ được tham gia một hội đồng trong ngày; hãy chọn ngày hoặc giảng viên khác.')
     return dict(batch=batch,name=name,meeting=meeting,topics=topics,roles=roles,raw_topics=raw_topics)
 
 def save(data, council=None, commit=True):
@@ -84,7 +109,13 @@ def save(data, council=None, commit=True):
     for field,r in [('president','president'),('secretary','secretary'),('members','member')]:
         for mid in checked['roles'][field]:
             db.session.add(CouncilMember(council_id=council.id,mentor_id=mid,role=r))
-    Topic.query.filter_by(council_id=council.id).update({'council_id':None,'presentation_time':None},synchronize_session=False)
+    # Keep the ORM and the database consistent when retaining topics during an edit.
+    # Bulk clearing without synchronization made a retained topic silently lose its council.
+    selected_ids = {topic.id for topic in checked['topics']}
+    for previous in Topic.query.filter_by(council_id=council.id).all():
+        if previous.id not in selected_ids:
+            previous.council_id = None
+            previous.presentation_time = None
     for t in checked['topics']:
         t.council_id=council.id
         t.presentation_time=None  # One published council session, no per-group fixed times.

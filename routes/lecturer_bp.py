@@ -195,7 +195,9 @@ def council():
     active_rubric = Rubric.query.first()
     from models import Evaluation
     my_evaluations={row.topic_id:row for row in Evaluation.query.filter(Evaluation.council_id.in_(council_ids),Evaluation.evaluator_id==user_id).all()} if council_ids else {}
-    return render_template('lecturer/council.html', my_councils=my_councils, active_rubric=active_rubric,my_evaluations=my_evaluations)
+    from council_service import schedule_overview
+    _, conflicts = schedule_overview(my_councils)
+    return render_template('lecturer/council.html', my_councils=my_councils, active_rubric=active_rubric,my_evaluations=my_evaluations,council_conflicts=conflicts)
 
 
 @lecturer_bp.route('/verification')
