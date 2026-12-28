@@ -82,6 +82,10 @@ if not db_url.startswith('sqlite:'):
     app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
         'pool_pre_ping': True,
         'pool_recycle': 300,
+        # Shared transaction poolers can reuse a backend whose session defaults
+        # were changed by another client. Every application transaction writes
+        # explicitly, rather than inheriting an accidental read-only default.
+        'execution_options': {'postgresql_readonly': False},
     }
 
 # Cấu hình JWT
