@@ -72,7 +72,7 @@ def faculty_aliases():
 def validation():
     data=payload()
     for change in [dict(deadline=data['opens_at']),dict(deadline=(now_local()-timedelta(days=2)).isoformat()),
-                   dict(opens_at='0002-01-01T00:00'),dict(required='true'),dict(report_type='other'),dict(batch_id=2),
+                   dict(opens_at='0002-01-01T00:00'),dict(required='true'),dict(report_type='invalid_report_type'),dict(batch_id=2),
                    dict(review_deadline=data['opens_at']),dict(reminder_days=[0]),dict(file_requirements=[]),
                    dict(file_requirements=[dict(key='main',label='QA',required=False,extensions=['pdf'],max_mb=1)]),
                    dict(file_requirements=[dict(key='main',label='QA',required=True,extensions=['exe'],max_mb=1)])]:
