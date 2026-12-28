@@ -123,6 +123,49 @@ def batch_opening_uses_automatic_worker():
     db.session.refresh(old);assert old.status=='pending' and old.attempts==0
 
 
+def attachment_timeout_is_recorded_and_retry_can_succeed():
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(dir=QA) as folder:
+        path=Path(folder)/'guidance.pdf';path.write_bytes(qa_pdf_bytes())
+        email_utils.enqueue_mail('new@example.invalid','QA attachment','QA body',attachment_paths=[str(path)]);db.session.commit()
+        transport=MagicMock();transport.send_message.side_effect=TimeoutError('QA slow attachment')
+        with patch.dict(os.environ,{'MAIL_USERNAME':'sender@example.invalid','MAIL_PASSWORD':'qa-only'}),patch('email_utils.send_notification_email',REAL_SEND_NOTIFICATION_EMAIL),patch('email_utils.smtplib.SMTP',return_value=transport) as constructor:
+            assert email_utils.drain_outbox(automatic_only=True)==0
+            assert constructor.call_args.kwargs['timeout']==15
+            transport.sock.settimeout.assert_any_call(90)
+        row=OutgoingEmail.query.one();payload=json.loads(row.payload_json)
+        assert row.status=='pending' and payload['last_delivery_error']['kind']=='smtp_timeout'
+        row.available_at=datetime.utcnow()-timedelta(seconds=1);db.session.commit()
+        transport=MagicMock()
+        with patch.dict(os.environ,{'MAIL_USERNAME':'sender@example.invalid','MAIL_PASSWORD':'qa-only'}),patch('email_utils.send_notification_email',REAL_SEND_NOTIFICATION_EMAIL),patch('email_utils.smtplib.SMTP',return_value=transport):
+            assert email_utils.drain_outbox(automatic_only=True)==1
+        db.session.refresh(row);assert row.status=='sent' and 'last_delivery_error' not in json.loads(row.payload_json)
+        assert len(transport.send_message.call_args.args[0].get_payload())==2
+
+
+def acknowledged_message_is_not_retried_on_quit_failure():
+    transport=MagicMock();transport.quit.side_effect=OSError('QA disconnected after acceptance')
+    with patch.dict(os.environ,{'MAIL_USERNAME':'sender@example.invalid','MAIL_PASSWORD':'qa-only'}),patch('email_utils.smtplib.SMTP',return_value=transport):
+        assert REAL_SEND_NOTIFICATION_EMAIL('receiver@example.invalid','QA acknowledged','QA body')
+    transport.send_message.assert_called_once();transport.close.assert_called_once()
+
+
+def render_failure_does_not_strand_processing_mail():
+    email_utils.enqueue_mail('new@example.invalid','QA render','QA body');db.session.commit()
+    with patch.dict(os.environ,{'MAIL_USERNAME':'sender@example.invalid','MAIL_PASSWORD':'qa-only'}),patch('email_utils.send_notification_email',REAL_SEND_NOTIFICATION_EMAIL),patch('communications.email_document',side_effect=ValueError('QA template error')):
+        assert email_utils.drain_outbox(automatic_only=True)==0
+    row=OutgoingEmail.query.one();assert row.status=='pending'
+    assert json.loads(row.payload_json)['last_delivery_error']['kind']=='ValueError'
+    assert email_utils.outbox_status()['recent_failures'][0]['id']==row.id
+
+
+def worker_leaves_time_for_smtp_before_its_deadline():
+    email_utils.enqueue_mail('first@example.invalid','QA first','first');email_utils.enqueue_mail('second@example.invalid','QA second','second');db.session.commit()
+    with patch('email_utils.send_notification_email',return_value=True),patch('time.monotonic',side_effect=[0,0,151]):
+        assert email_utils.drain_outbox(limit=10,automatic_only=True)==1
+    assert OutgoingEmail.query.filter_by(status='pending').count()==1 and OutgoingEmail.query.filter_by(status='sent').count()==1
+
+
 def queued_route():
     email_utils.send_email_async('qa@example.invalid','QA queued','body');return {'ok':True}
 
@@ -150,6 +193,10 @@ if __name__=='__main__':
             ('scheduler outage preserves committed mail',sdk_handoff_failure_preserves_mail),
             ('bounded processing drains multiple batches without repeats',worker_continuation_and_idempotence),
             ('creating a batch delivers every new announcement without touching legacy',batch_opening_uses_automatic_worker),
-            ('connection check authenticates without sending and enforces roles',connection_check_never_sends)]:case(name,fn)
+            ('connection check authenticates without sending and enforces roles',connection_check_never_sends),
+            ('attachment timeout is observable and retried successfully',attachment_timeout_is_recorded_and_retry_can_succeed),
+            ('accepted SMTP messages remain sent after quit fails',acknowledged_message_is_not_retried_on_quit_failure),
+            ('render failure releases processing mail for retry',render_failure_does_not_strand_processing_mail),
+            ('worker leaves room for attachment delivery before deadline',worker_leaves_time_for_smtp_before_its_deadline)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

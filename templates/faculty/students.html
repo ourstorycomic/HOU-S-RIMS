@@ -9,7 +9,7 @@
         </div>
         <div class="row g-3 border-top mt-3 pt-2">
             <div class="col-md-8"><label class="visually-hidden" for="facultyStudentSearch">Tìm sinh viên</label><div class="input-group"><span class="input-group-text bg-white"><i class="fa-solid fa-search text-muted"></i></span><input type="search" class="form-control" id="facultyStudentSearch" value="{{ student_search }}" placeholder="Tìm tên, MSSV, email hoặc lớp..."></div></div>
-            <div class="col-md-4"><label class="visually-hidden" for="facultyStudentMajor">Chuyên ngành</label><select class="form-select" id="facultyStudentMajor"><option value="">Tất cả chuyên ngành</option>{% for major in student_majors %}<option value="{{ major }}" {{ 'selected' if major==student_major }}>{{ major }}</option>{% endfor %}</select></div>
+            <div class="col-md-4"><label class="visually-hidden" for="facultyStudentMajor">Chuyên ngành</label><select class="form-select" id="facultyStudentMajor"><option value="">Tất cả chuyên ngành</option>{% for major in student_majors %}<option value="{{ major }}" {{ 'selected' if major==student_major }}>{{ major | major_name }}</option>{% endfor %}</select></div>
         </div>
     </div>
     <div id="facultyStudentList">{% include "faculty/student_list.html" %}</div>
@@ -26,7 +26,7 @@
                 <div class="col-md-6"><label class="form-label" for="editStudentEmail">Email nhận thông báo <span class="text-danger">*</span></label><input type="email" class="form-control" id="editStudentEmail" maxlength="120" required></div>
                 <div class="col-md-6"><label class="form-label" for="editStudentPhone">Số điện thoại</label><input type="tel" class="form-control" id="editStudentPhone" maxlength="20"></div>
                 <div class="col-md-6"><label class="form-label" for="editStudentClass">Lớp</label><input class="form-control" id="editStudentClass" maxlength="50"></div>
-                <div class="col-md-6"><label class="form-label" for="editStudentMajor">Chuyên ngành</label><select class="form-select" id="editStudentMajor"><option value="">Chưa cập nhật</option>{% for major in student_majors %}<option value="{{ major }}">{{ major }}</option>{% endfor %}</select></div>
+                <div class="col-md-6"><label class="form-label" for="editStudentMajor">Chuyên ngành</label><select class="form-select" id="editStudentMajor"><option value="">Chưa cập nhật</option>{% for major in student_majors %}<option value="{{ major }}">{{ major | major_name }}</option>{% endfor %}</select></div>
                 <div class="col-md-4"><label class="form-label" for="editStudentDob">Ngày sinh</label><input type="date" class="form-control" id="editStudentDob"></div>
                 <div class="col-md-4"><label class="form-label" for="editStudentGender">Giới tính</label><select class="form-select" id="editStudentGender"><option value="">Chưa cập nhật</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></div>
                 <div class="col-md-4"><label class="form-label" for="editStudentGpa">GPA (thang 4)</label><input type="number" class="form-control" id="editStudentGpa" min="0" max="4" step="0.01"></div>

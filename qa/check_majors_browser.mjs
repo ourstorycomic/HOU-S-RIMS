@@ -88,29 +88,40 @@ async function closeModal(page,id){await page.click('#'+id+' [data-bs-dismiss=mo
 async function viewport(page,width){await page.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<576});await page.call('Emulation.setTouchEmulationEnabled',{enabled:width<576});await new Promise(resolve=>setTimeout(resolve,350));}
 async function press(page,selector){await page.call('Page.bringToFront');await page.until(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!n)return false;n.scrollIntoView({block:'center',behavior:'instant'});const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})()`,4000);await new Promise(resolve=>setTimeout(resolve,250));const point=await page.evaluate(`(()=>{const node=document.querySelector(${JSON.stringify(selector)});if(!node)throw Error('Missing: '+${JSON.stringify(selector)});node.scrollIntoView({block:'center',behavior:'instant'});const box=node.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;if(!node.contains(document.elementFromPoint(x,y)))throw Error('Covered: '+${JSON.stringify(selector)});return {x,y};})()`);await page.call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await page.call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});}
 const day=offset=>{const date=new Date();date.setDate(date.getDate()+offset);return date.toISOString().slice(0,10);};
-const expected=['Công nghệ thông tin','Công nghệ phần mềm','Mạng và an toàn hệ thống','Công nghệ đa phương tiện'];
+const expected=['Cử nhân Công nghệ thông tin','Cử nhân Công nghệ phần mềm','Kỹ sư Công nghệ phần mềm','Cử nhân Mạng và an toàn hệ thống','Kỹ sư Mạng và an toàn hệ thống','Cử nhân Công nghệ đa phương tiện'];
 try{
     const student=await newPage(1),faculty=await newPage(20);await viewport(student,1440);await student.navigate('/student/members');
-    await test('student filter always offers all four training majors',async()=>{
+    await test('student filter always offers all six distinct training programs',async()=>{
         assert.deepEqual(await student.evaluate(`Array.from(document.querySelector('#studentMemberMajor').options).slice(1).map(n=>n.value)`),expected);
         await new Promise(resolve=>setTimeout(resolve,450));await student.screenshot('major-filter-student-1440');
-        await student.fill('#studentMemberMajor','Mạng và an toàn hệ thống');await student.until(`document.querySelector('#studentMembersContainer').textContent.includes('Không')`);
-        const data=await student.evaluate(`fetch('/api/students/directory?major='+encodeURIComponent('Mạng và an toàn hệ thống')).then(r=>r.json())`);assert.equal(data.count,0);assert.deepEqual(data.majors,expected);
+        await student.fill('#studentMemberMajor','Kỹ sư Mạng và an toàn hệ thống');await student.until(`document.querySelector('#studentMembersContainer').textContent.includes('Không')`);
+        const data=await student.evaluate(`fetch('/api/students/directory?major='+encodeURIComponent('Kỹ sư Mạng và an toàn hệ thống')).then(r=>r.json())`);assert.equal(data.count,0);assert.deepEqual(data.majors,expected);
     });
     await test('student can select a major in the personal profile and keep it after reloading',async()=>{
         await student.navigate('/profile/1');await viewport(student,390);await press(student,'[data-profile-basic]');await visibleModal(student,'portfolioBasic');
         assert.deepEqual(await student.evaluate(`Array.from(document.querySelector('#portfolioMajor').options).slice(1).map(n=>n.value)`),expected);
-        await student.fill('#portfolioMajor','Mạng và an toàn hệ thống');await student.fill('#portfolioClass','QA Network Class');await student.screenshot('major-profile-selector-390');await press(student,'#portfolioBasic button[type="submit"]');
-        await student.until(`document.readyState==='complete' && !document.querySelector('#portfolioBasic.show') && document.querySelector('.portfolio-meta')?.textContent.includes('Mạng và an toàn hệ thống')`);
-        await student.navigate('/student/members');await student.fill('#studentMemberMajor','Mạng và an toàn hệ thống');await student.until(`document.querySelector('#studentMembersContainer').textContent.includes('QA student 1')`);
-        const rows=await student.evaluate(`fetch('/api/students/directory?major='+encodeURIComponent('Mạng và an toàn hệ thống')).then(r=>r.json())`);assert.equal(rows.count,1);
+        await student.fill('#portfolioMajor','Kỹ sư Mạng và an toàn hệ thống');await student.fill('#portfolioClass','QA Network Class');await student.screenshot('major-profile-selector-390');await press(student,'#portfolioBasic button[type="submit"]');
+        await student.until(`document.readyState==='complete' && !document.querySelector('#portfolioBasic.show') && document.querySelector('.portfolio-meta')?.textContent.includes('Kỹ sư Mạng và an toàn hệ thống')`);
+        await student.navigate('/student/members');await student.fill('#studentMemberMajor','Kỹ sư Mạng và an toàn hệ thống');await student.until(`document.querySelector('#studentMembersContainer').textContent.includes('QA student 1')`);
+        const rows=await student.evaluate(`fetch('/api/students/directory?major='+encodeURIComponent('Kỹ sư Mạng và an toàn hệ thống')).then(r=>r.json())`);assert.equal(rows.count,1);
         assert.deepEqual(await student.evaluate(`Array.from(document.querySelector('#studentMemberMajor').options).slice(1).map(n=>n.value)`),expected);await student.screenshot('major-filter-student-390');
+    });
+    await test('software and network qualifications save and filter independently',async()=>{
+        for(const program of expected.slice(1,5)){
+            await student.navigate('/profile/1');await press(student,'[data-profile-basic]');await visibleModal(student,'portfolioBasic');await student.fill('#portfolioMajor',program);await press(student,'#portfolioBasic button[type="submit"]');
+            await student.until(`document.readyState==='complete' && !document.querySelector('#portfolioBasic.show') && document.querySelector('.portfolio-meta')?.textContent.includes(${JSON.stringify(program)})`);
+            const profile=await student.evaluate(`fetch('/api/profile/1').then(r=>r.json())`);assert.equal(profile.major,program);
+            const response=await student.evaluate(`fetch('/api/students/directory?major='+encodeURIComponent(${JSON.stringify(program)})).then(r=>r.json())`);assert.ok(response.html.includes('QA student 1'));
+            const opposite=program.startsWith('Cử nhân ')?program.replace('Cử nhân ','Kỹ sư '):program.replace('Kỹ sư ','Cử nhân ');
+            const other=await student.evaluate(`fetch('/api/students/directory?major='+encodeURIComponent(${JSON.stringify(opposite)})).then(r=>r.json())`);assert.equal(other.html.includes('QA student 1'),false);
+        }
+        await student.navigate('/student/members');await student.fill('#studentMemberMajor','Kỹ sư Mạng và an toàn hệ thống');await student.until(`document.querySelector('#studentMembersContainer').textContent.includes('QA student 1')`);
     });
     await test('faculty directory and editor use the same complete catalog',async()=>{
         await viewport(faculty,1440);await faculty.navigate('/faculty/students');assert.deepEqual(await faculty.evaluate(`Array.from(document.querySelector('#facultyStudentMajor').options).slice(1).map(n=>n.value)`),expected);
-        await faculty.fill('#facultyStudentMajor','Mạng và an toàn hệ thống');await faculty.until(`document.querySelectorAll('.student-directory-card').length===1`);assert.equal(await faculty.evaluate(`document.querySelector('.student-directory-card').dataset.studentId`),'1');
+        await faculty.fill('#facultyStudentMajor','Kỹ sư Mạng và an toàn hệ thống');await faculty.until(`document.querySelectorAll('.student-directory-card').length===1`);assert.equal(await faculty.evaluate(`document.querySelector('.student-directory-card').dataset.studentId`),'1');
         await press(faculty,'.student-directory-card [data-bs-toggle="dropdown"]');await press(faculty,'[data-student-action="edit"]');await visibleModal(faculty,'modalEditStudent');await faculty.until(`document.querySelector('#editStudentId').value==='1' && !document.querySelector('#saveStudent').disabled`);
-        assert.equal(await faculty.evaluate(`document.querySelector('#editStudentMajor').value`),'Mạng và an toàn hệ thống');assert.deepEqual(await faculty.evaluate(`Array.from(document.querySelector('#editStudentMajor').options).slice(1).map(n=>n.value)`),expected);
+        assert.equal(await faculty.evaluate(`document.querySelector('#editStudentMajor').value`),'Kỹ sư Mạng và an toàn hệ thống');assert.deepEqual(await faculty.evaluate(`Array.from(document.querySelector('#editStudentMajor').options).slice(1).map(n=>n.value)`),expected);
         await faculty.screenshot('major-editor-faculty-1440');await closeModal(faculty,'modalEditStudent');
     });
     await test('new profile and filter controls have no horizontal overflow',async()=>{

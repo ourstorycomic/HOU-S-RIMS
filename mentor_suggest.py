@@ -92,14 +92,7 @@ def match_info(ref_dept, ref_keywords, topic_text, cand_dept, cand_bio):
     return score, same_dept, matched
 
 
-RESEARCH_FIELDS = {
-    'Công nghệ phần mềm': ('software', 'web', 'mobile', 'kiểm thử', 'saas', 'devops'),
-    'Hệ thống thông tin': ('hệ thống thông tin', 'database', 'cơ sở dữ liệu', 'gis', 'mis'),
-    'Mạng máy tính & An toàn thông tin': ('security', 'mạng máy tính', 'network', 'iot', 'nhúng'),
-    'Trí tuệ nhân tạo & Khoa học dữ liệu': ('ai', 'data', 'nlp', 'vision', 'học sâu', 'học máy'),
-    'Khoa học máy tính': ('khoa học máy tính', 'computer science', 'thuật toán', 'tối ưu'),
-    'Đồ họa đa phương tiện': ('đa phương tiện', 'multimedia', 'đồ họa', 'ui/ux', 'game', '3d'),
-}
+from research_directions import RESEARCH_FIELDS, canonical_research_field, LEGACY_DIRECTIONS
 
 
 def topic_research_field(topic):
@@ -110,7 +103,7 @@ def topic_research_field(topic):
     # Old registrations put the broad domain in field and mislabeled the chosen
     # direction in their description. Recover only known direction values.
     description = plain(getattr(topic, 'description', '') or '')
-    for direction in RESEARCH_FIELDS:
+    for direction in (*RESEARCH_FIELDS,*LEGACY_DIRECTIONS):
         if re.search(r'(?:Chuyên ngành|Hướng nghiên cứu)\s*:\s*' + re.escape(direction) + r'(?=\s*(?:Lĩnh vực|\||$))', description, re.I):
             return direction
     return ''
@@ -120,6 +113,7 @@ def research_fit(field, interests):
     """Match declared research interests; department, degree and name are excluded."""
     candidate = keywords(', '.join(interests or []))
     wanted = keywords(field)
+    field = canonical_research_field(field)
     for direction, aliases in RESEARCH_FIELDS.items():
         if normalize(direction) == normalize(field):
             for alias in aliases:

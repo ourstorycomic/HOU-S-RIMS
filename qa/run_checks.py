@@ -19,6 +19,7 @@ SUITES.append(('check_profile_calendar_alignment.py',None))
 SUITES.append(('check_directory_council.py',None))
 SUITES.append(('check_batch_guidance.py',None))
 SUITES.append(('check_majors.py',None))
+SUITES.append(('check_research_alignment.py',None))
 
 def main():
     import argparse

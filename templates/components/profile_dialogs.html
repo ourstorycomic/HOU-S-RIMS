@@ -113,7 +113,7 @@
                         {% endif %}
                     </div>
                     {% if profile_user.role == 'student' %}
-                    <div><label class="form-label" for="portfolioMajor">Chuyên ngành</label><select class="form-select" id="portfolioMajor" name="major"><option value="">Chưa cập nhật</option>{% for major in major_options([profile_user.major]) %}<option value="{{ major }}" {{ 'selected' if major==(profile_user.major | major_name) }}>{{ major }}</option>{% endfor %}</select></div>
+                    <div><label class="form-label" for="portfolioMajor">Chuyên ngành</label><select class="form-select" id="portfolioMajor" name="major"><option value="">Chưa cập nhật</option>{% for major in major_options([profile_user.major]) %}<option value="{{ major }}" {{ 'selected' if major==(profile_user.major | major_value) }}>{{ major | major_name }}</option>{% endfor %}</select></div>
                     <div><label class="form-label" for="portfolioClass">Lớp</label><input class="form-control" id="portfolioClass" name="class_name" maxlength="50" value="{{ profile_user.class_name or '' }}"></div>
                     {% endif %}
                     <div class="profile-form-wide">

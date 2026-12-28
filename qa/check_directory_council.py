@@ -13,7 +13,7 @@ def student_payload(**extra):
 
 def crud_and_privacy():
     staff=client(20);response=req(staff,'POST','/api/accounts',json=student_payload());expect(response,[201]);uid=response.json['id']
-    user=db.session.get(User,uid);assert user.class_name=='2410A08KS' and user.major=='Công nghệ phần mềm' and user.dob=='01/01/2004'
+    user=db.session.get(User,uid);assert user.class_name=='2410A08KS' and user.major=='Cử nhân Công nghệ phần mềm' and user.dob=='01/01/2004'
     owner=req(staff,'GET',f'/api/profile/{uid}');assert owner.json['management']['gpa']=='3.25'
     public=req(client(1),'GET',f'/api/profile/{uid}');assert public.json['management']=={} and 'address' not in public.json
     expect(req(staff,'PUT',f'/api/profile/{uid}',json=dict(class_name='2410B',major='Cử nhân Công nghệ thông tin',dob='02/02/2004',gpa='3.5',hometown='QA hometown',address='QA changed')),[200])

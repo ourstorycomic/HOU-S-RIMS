@@ -138,26 +138,11 @@
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small fw-bold text-muted">CHUYÊN MÔN / HƯỚNG NGHIÊN CỨU</label>
+                                <label class="form-label small fw-bold text-muted">HƯỚNG NGHIÊN CỨU</label>
                                 <select id="specialty" class="form-select bg-light" onchange="filterMentors(this.value)">
-                                    <option value="all" selected>-- Không chọn (Hiện tất cả Mentor) --</option>
-                                    <optgroup label="Các Bộ môn (Hướng nghiên cứu chính)">
-                                        <option value="CNPM">Công nghệ phần mềm</option>
-                                        <option value="HTTT">Hệ thống thông tin</option>
-                                        <option value="KHMT">Khoa học máy tính</option>
-                                        <option value="MMT">Mạng máy tính và Truyền thông</option>
-                                    </optgroup>
-                                    <optgroup label="Các Hướng nghiên cứu chuyên sâu">
-                                        <option value="AI">Trí tuệ nhân tạo (AI) & Học máy (Machine Learning)</option>
-                                        <option value="DATA">Phân tích dữ liệu lớn (Big Data)</option>
-                                        <option value="WEB_MOBILE">Lập trình Web & Ứng dụng di động</option>
-                                        <option value="SEC">An toàn thông tin & An ninh mạng</option>
-                                        <option value="IOT">Internet vạn vật (IoT) & Robotics</option>
-                                        <option value="VR_AR">Đồ họa máy tính & Thực tế ảo (VR/AR)</option>
-                                        <option value="BLOCKCHAIN">Blockchain & Ứng dụng phân tán</option>
-                                        <option value="CLOUD">Điện toán đám mây (Cloud Computing)</option>
-                                    </optgroup>
-                                </select>
+<option value="all">Tất cả hướng nghiên cứu</option>
+{% for direction in research_directions %}<option value="{{ direction }}">{{ direction }}</option>{% endfor %}
+</select>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-bold text-muted">GIẢNG VIÊN HƯỚNG DẪN</label>
@@ -165,9 +150,7 @@
                                     <select id="mentor_id" class="form-select bg-light" onchange="updateMentorProfileLink(this.value)">
                                         <option value="" selected>Chọn Mentor...</option>
                                         {% for mentor in mentors %}
-                                            {% set spec_list = ['CNPM', 'HTTT', 'KHMT', 'MMT', 'AI', 'DATA', 'WEB_MOBILE', 'SEC', 'IOT', 'VR_AR', 'BLOCKCHAIN', 'CLOUD'] %}
-                                            {% set m_spec = spec_list[mentor.id % 12] %}
-                                            <option value="{{ mentor.id }}" data-identifier="{{ mentor.username }}" data-specialty="{{ m_spec }}" class="mentor-option">
+                                            <option value="{{ mentor.id }}" data-identifier="{{ mentor.username }}" data-specialty="{{ lecturer_research_interests(mentor) | tojson | forceescape }}" class="mentor-option">
                                                 {{ mentor.full_name }}
                                             </option>
                                         {% endfor %}
@@ -222,7 +205,7 @@
         
         let hasVisible = false;
         options.forEach(opt => {
-            if (spec === 'all' || opt.getAttribute('data-specialty') === spec) {
+            if (window.researchDirectionMatches(spec,JSON.parse(opt.dataset.specialty || '[]'))) {
                 opt.style.display = '';
                 opt.hidden = false;
                 hasVisible = true;

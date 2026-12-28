@@ -607,14 +607,9 @@
                 <div class="col-md-4 col-sm-12">
                     <select id="studentMentorField" onchange="filterStudentMentors()"
                         class="form-select bg-white rounded-3 shadow-xs border py-2 fw-medium text-secondary">
-                        <option value="all" selected>-- Tất cả Hướng nghiên cứu --</option>
-                        <option value="ai_vision">Trí tuệ nhân tạo & Thị giác máy tính</option>
-                        <option value="security">An toàn thông tin & Mật mã học</option>
-                        <option value="nlp_llm">Xử lý ngôn ngữ tự nhiên & LLMs</option>
-                        <option value="se_web">Công nghệ phần mềm & Web/App</option>
-                        <option value="iot_embedded">Hệ thống nhúng & IoT</option>
-                        <option value="is_edtech">Hệ thống thông tin & Chuyển đổi số</option>
-                    </select>
+<option value="all">Tất cả hướng nghiên cứu</option>
+{% for direction in research_directions %}<option value="{{ direction }}">{{ direction }}</option>{% endfor %}
+</select>
                 </div>
             </div>
 
@@ -632,6 +627,7 @@
 
                     <div class="col-lg-6 col-12 mentor-item"
                          data-name="{{ m.full_name }}"
+                         data-research-interests="{{ m.directory_research_interests | tojson | forceescape }}"
                          data-dept="{{ (m.directory_research_interests | first) or 'Chưa cập nhật hướng nghiên cứu' }}"
                          data-field="{{ (m.bio | striptags) or 'Công nghệ thông tin' }} {{ m.full_name }}">
                         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between hover-shadow transition">
@@ -742,7 +738,7 @@
                 <select id="studentMemberMajor" onchange="filterStudentMembers()"
                     class="form-select bg-white rounded-3 shadow-xs border py-2 fw-medium text-secondary">
                     <option value="all" selected>Tất cả chuyên ngành</option>
-                    {% for major in student_majors %}<option value="{{ major }}">{{ major }}</option>{% endfor %}
+                    {% for major in student_majors %}<option value="{{ major }}">{{ major | major_name }}</option>{% endfor %}
                 </select>
             </div>
             <div class="col-md-3 col-sm-6">
@@ -1130,14 +1126,9 @@
                                 </span>
                                 <select id="registerMajorSelect" name="research_field" data-field-kind="research" class="form-select bg-light py-2.5 border-start-0"
                                     onchange="onRegisterMajorChange(this.value)">
-                                    <option value="">-- Chọn hướng nghiên cứu (Khoa CNTT) --</option>
-                                    <option value="Công nghệ phần mềm" selected>Công nghệ phần mềm</option>
-                                    <option value="Hệ thống thông tin">Hệ thống thông tin</option>
-                                    <option value="Mạng máy tính & An toàn thông tin">Mạng máy tính & An toàn thông tin</option>
-                                    <option value="Trí tuệ nhân tạo & Khoa học dữ liệu">Trí tuệ nhân tạo & Khoa học dữ liệu</option>
-                                    <option value="Khoa học máy tính">Khoa học máy tính</option>
-                                    <option value="Đồ họa đa phương tiện">Đồ họa đa phương tiện</option>
-                                </select>
+<option value="">Chọn hướng nghiên cứu</option>
+{% for direction in research_directions %}<option value="{{ direction }}" {{ 'selected' if direction=='Công nghệ phần mềm' }}>{{ direction }}</option>{% endfor %}
+</select>
                             </div>
                             <input type="hidden" id="registerFacultySelect" value="Khoa Công nghệ Thông tin">
                             <div class="form-text text-muted" style="font-size: 11px;">
@@ -2501,7 +2492,7 @@
                         <h5 class="modal-title fw-bold text-dark mb-0" id="modalSpaMentorPickerLabel">
                             Danh Sách Giảng Viên Hướng Dẫn NCKH
                         </h5>
-                        <p class="text-muted small mb-0">Lựa chọn Thầy/Cô phù hợp theo Hướng nghiên cứu & Chuyên môn Khoa CNTT</p>
+                        <p class="text-muted small mb-0">Lựa chọn giảng viên phù hợp theo hướng nghiên cứu</p>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -2525,14 +2516,9 @@
                                     class="fa-solid fa-compass"></i></span>
                             <select id="modalMentorFieldSelect" class="form-select bg-light border-start-0 fw-medium"
                                 onchange="filterMentorsInPickerModal()">
-                                <option value="">-- Tất cả Hướng nghiên cứu --</option>
-                                <option value="ai_vision">Trí tuệ nhân tạo & Thị giác máy tính</option>
-                                <option value="security">An toàn thông tin & Mật mã học</option>
-                                <option value="nlp_llm">Xử lý ngôn ngữ tự nhiên & LLMs</option>
-                                <option value="se_web">Công nghệ phần mềm & Web/App</option>
-                                <option value="iot_embedded">Hệ thống nhúng & IoT</option>
-                                <option value="is_edtech">Hệ thống thông tin & Chuyển đổi số</option>
-                            </select>
+<option value="">Tất cả hướng nghiên cứu</option>
+{% for direction in research_directions %}<option value="{{ direction }}">{{ direction }}</option>{% endfor %}
+</select>
                         </div>
                     </div>
                 </div>
@@ -2856,7 +2842,7 @@
                 en.value = draft.nameEn;
             }
 
-            // 3. Phục hồi Chuyên ngành
+            // 3. Phục hồi hướng nghiên cứu
             const major = document.getElementById('registerMajorSelect');
             if (major && (draft.researchField || draft.major)) {
                 major.value = (draft.researchField || draft.major);
@@ -3168,14 +3154,7 @@
         }
     };
 
-    const RESEARCH_FIELD_KEYWORDS = {
-        'ai_vision': ['trí tuệ nhân tạo', 'thị giác', 'học sâu', 'deep learning', 'xử lý ảnh', 'máy học', 'pose', 'thực tế ảo', 'ai'],
-        'security': ['an toàn thông tin', 'mật mã', 'giấu tin', 'bảo mật', 'mã độc', 'trojan', 'mạng máy tính', 'an ninh'],
-        'nlp_llm': ['ngôn ngữ tự nhiên', 'llm', 'mô hình ngôn ngữ', 'prompt', 'văn bản ai', 'nlp'],
-        'se_web': ['công nghệ phần mềm', 'saas', 'front-end', 'react', 'web', 'ui/ux', 'thương mại điện tử', 'kiến trúc máy tính', 'hiệu năng', 'đa phương tiện', 'phần mềm'],
-        'iot_embedded': ['hệ thống nhúng', 'iot', 'internet vạn vật', 'edge ai', 'raspberry', 'vi điều khiển'],
-        'is_edtech': ['hệ thống thông tin', 'giáo dục số', 'quản lý đào tạo', 'khuyến nghị', 'qr code', 'chuyển đổi số']
-    };
+    const RESEARCH_FIELD_KEYWORDS = window.RESEARCH_DIRECTION_KEYWORDS;
 
     window.onRegisterFacultyChange = function () {
         filterMentorsInPickerModal();
@@ -3190,7 +3169,7 @@
         const majorSelect = document.getElementById('registerMajorSelect');
         const selectedMajor = majorSelect ? majorSelect.value.trim() : '';
         const modalFieldSelect = document.getElementById('modalMentorFieldSelect');
-        if (modalFieldSelect) modalFieldSelect.value = '';
+        if (modalFieldSelect) modalFieldSelect.value = selectedMajor;
         const showAll = document.getElementById('regShowAllMentors');if (showAll) showAll.checked = false;
         filterMentorsInPickerModal();
         const modalEl = document.getElementById('modalSpaMentorPicker');
@@ -3755,7 +3734,7 @@
             const matchQuery = !query || normalizeSearch(`${name} ${bio} ${cardText}`).includes(query);
             let matchField = true;
             if (kws) {
-                matchField = kws.some(kw => bio.includes(kw) || cardText.includes(kw));
+                matchField = window.researchDirectionMatches(fieldKey, JSON.parse(item.dataset.researchInterests || '[]'));
             }
 
             if (matchQuery && matchField) {
@@ -4759,7 +4738,7 @@
             });
         }
 
-        // Khởi tạo danh sách Giảng viên gợi ý tiêu biểu theo Chuyên ngành hiện tại
+        // Khởi tạo danh sách Giảng viên gợi ý tiêu biểu theo hướng nghiên cứu hiện tại
         const majorVal = document.getElementById('registerMajorSelect')?.value || 'Công nghệ phần mềm';
         if (typeof window.updateQuickMentorsByMajor === 'function') {
             window.updateQuickMentorsByMajor(majorVal);

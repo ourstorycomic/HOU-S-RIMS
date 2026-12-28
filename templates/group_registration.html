@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>window.RESEARCH_DIRECTIONS={{ research_directions | tojson }};window.RESEARCH_DIRECTION_KEYWORDS={{ research_keywords | tojson }};window.RESEARCH_DIRECTION_ALIASES={{ research_aliases | tojson }};</script>
+    <script src="{{ url_for('static',filename='assets/js/research_directions.js') }}?v=20261228.4"></script>
     <title>Đăng ký Nhóm NCKH - HOU S-RIMS</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -507,14 +509,9 @@
                 <div class="sm:col-span-5">
                     <select id="modalFacultyFilter" onchange="filterMentorsInModal()"
                             class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                        <option value="">-- Tất cả Hướng nghiên cứu --</option>
-                        <option value="ai_vision">Trí tuệ nhân tạo & Thị giác máy tính</option>
-                        <option value="security">An toàn thông tin & Mật mã học</option>
-                        <option value="nlp_llm">Xử lý ngôn ngữ tự nhiên & LLMs</option>
-                        <option value="se_web">Công nghệ phần mềm & Web/App</option>
-                        <option value="iot_embedded">Hệ thống nhúng & IoT</option>
-                        <option value="is_edtech">Hệ thống thông tin & Chuyển đổi số</option>
-                    </select>
+<option value="">Tất cả hướng nghiên cứu</option>
+{% for direction in research_directions %}<option value="{{ direction }}">{{ direction }}</option>{% endfor %}
+</select>
                 </div>
             </div>
 
@@ -523,6 +520,7 @@
                 {% for mentor in mentors %}
                 <div class="mentor-card-item p-4 rounded-xl border border-slate-200 hover:border-primary/60 bg-white hover:shadow-md transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                      data-name="{{ mentor.full_name | lower }}"
+                     data-research-interests="{{ lecturer_research_interests(mentor) | tojson | forceescape }}"
                      data-faculty="{{ (mentor.faculty or 'Khoa CNTT') | lower }}"
                      data-bio="{{ ((mentor.bio | striptags) or '') | lower }}">
                     <div class="flex items-start gap-3.5 min-w-0">
@@ -953,7 +951,7 @@
                 const bio = el.getAttribute('data-bio') || '';
 
                 const matchesQuery = (!query || name.includes(query) || bio.includes(query) || fac.includes(query));
-                const matchesFaculty = (!faculty || fac.includes(faculty));
+                const matchesFaculty = window.researchDirectionMatches(document.getElementById('modalFacultyFilter').value,JSON.parse(el.dataset.researchInterests || '[]'));
 
                 if (matchesQuery && matchesFaculty) {
                     el.classList.remove('hidden');

@@ -112,8 +112,11 @@ app.add_template_filter(rich_text, 'rich_text')
 from email_utils import install_mail_outbox
 install_mail_outbox(app)
 
-from majors import canonical_major,major_options,IT_MAJORS
-app.jinja_env.filters['major_name']=canonical_major
+from research_directions import RESEARCH_FIELDS,LEGACY_DIRECTIONS
+app.jinja_env.globals.update(research_directions=tuple(RESEARCH_FIELDS),research_keywords=RESEARCH_FIELDS,research_aliases=LEGACY_DIRECTIONS)
+from majors import canonical_major,major_label,major_options,IT_MAJORS
+app.jinja_env.filters['major_name']=major_label
+app.jinja_env.filters['major_value']=canonical_major
 app.jinja_env.globals.update(major_options=major_options,it_majors=IT_MAJORS)
 
 from werkzeug.exceptions import HTTPException
