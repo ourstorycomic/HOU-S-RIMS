@@ -19,7 +19,7 @@ from html_safety import report_text_html
 from document_names import document_filename
 
 TYPE_LABELS = {'outline': 'Đề cương chi tiết', 'progress': 'Báo cáo tiến độ',
-               'final': 'Báo cáo tổng kết', 'slide': 'Slide & phụ lục'}
+               'final': 'Báo cáo tổng kết', 'summary':'Báo cáo tóm tắt', 'slide': 'Slide & phụ lục','other':'Hồ sơ khác'}
 EXTENSIONS = {'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip', 'txt'}
 BLOCKED_EXTENSIONS = {'exe','com','msi','msix','scr','pif','dll','sys','cpl','bat','cmd','ps1','vbs','vbe','js','jse','mjs','cjs','html','htm','xhtml','svg','php','asp','aspx','jsp'}
 MAX_REPORT_UPLOAD_MB = 45

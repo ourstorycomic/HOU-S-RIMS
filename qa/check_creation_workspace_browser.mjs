@@ -1,0 +1,170 @@
+// Real Chrome interactions against the dedicated synthetic QA server.
+// Start qa/serve_workspace_review.py, then run with:
+// node --experimental-websocket qa/check_creation_workspace_browser.mjs
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const QA=path.dirname(fileURLToPath(import.meta.url));
+const BASE='http://127.0.0.1:5056';
+const RESULTS=[];
+const ERRORS=[];
+const NETWORK_ERRORS=[];
+
+class CDP {
+    constructor(ws){this.ws=ws;this.id=0;this.waiting=new Map();this.listeners=[];
+        ws.addEventListener('message',event=>{
+            const message=JSON.parse(String(event.data));
+            if(message.id){const pending=this.waiting.get(message.id);if(!pending)return;
+                this.waiting.delete(message.id);clearTimeout(pending.timer);
+                message.error?pending.reject(new Error(message.error.message)):pending.resolve(message.result);
+            }else for(const listener of this.listeners)listener(message);
+        });
+    }
+    static async connect(url){const ws=new WebSocket(url);await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error('CDP connection timed out')),10000);
+        ws.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});
+        ws.addEventListener('error',reject,{once:true});
+    });return new CDP(ws);}
+    call(method,params={}){const id=++this.id;return new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>{this.waiting.delete(id);reject(new Error(method+' timed out'));},20000);
+        this.waiting.set(id,{resolve,reject,timer});this.ws.send(JSON.stringify({id,method,params}));
+    });}
+    async evaluate(expression){const result=await this.call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+        if(result.exceptionDetails)throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+        return result.result.value;
+    }
+    async until(expression,timeout=15000){const end=Date.now()+timeout;while(Date.now()<end){
+        try{if(await this.evaluate(`Boolean(${expression})`))return;}catch(error){if(!/context|navigat/i.test(error.message))throw error;}
+        await new Promise(resolve=>setTimeout(resolve,100));
+    }throw new Error('Timed out: '+expression);}
+    async navigate(route){await this.call('Page.navigate',{url:BASE+route});
+        this.label=route;
+        const canonical={'/student/dashboard':'/student','/student/explore':'/student','/student/result':'/student/register'};
+        const expected=route.startsWith('/chat?')?'/student/chat':canonical[route] || route.split('?')[0];
+        await this.until(`document.readyState==='complete' && (location.pathname===${JSON.stringify(expected)} || (${JSON.stringify(route)}==='/lecturer/dashboard' && location.pathname.startsWith('/profile/')))`,25000);
+    }
+    async click(selector){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing control: '+${JSON.stringify(selector)});element.click();})()`);}
+    async fill(selector,value){await this.evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});if(!element)throw Error('Missing input');element.value=${JSON.stringify(value)};element.dispatchEvent(new Event('input',{bubbles:true}));element.dispatchEvent(new Event('change',{bubbles:true}));})()`);}
+    async attach(selector,file){const {root}=await this.call('DOM.getDocument');const {nodeId}=await this.call('DOM.querySelector',{nodeId:root.nodeId,selector});assert.ok(nodeId);await this.call('DOM.setFileInputFiles',{nodeId,files:[file]});}
+    async screenshot(name){await this.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false}).then(result=>fs.writeFile(path.join(QA,'browser-'+name+'.png'),Buffer.from(result.data,'base64')));}
+}
+
+const version=await fetch('http://127.0.0.1:9227/json/version').then(response=>response.json());
+const browser=await CDP.connect(version.webSocketDebuggerUrl);
+const contexts=[];
+async function newPage(uid){
+    const context=await browser.call('Target.createBrowserContext');contexts.push(context.browserContextId);
+    const target=await browser.call('Target.createTarget',{url:'about:blank',browserContextId:context.browserContextId});
+    const page=await CDP.connect('ws://127.0.0.1:9227/devtools/page/'+target.targetId);
+    page.label='QA '+uid;
+    page.listeners.push(message=>{if(message.method==='Runtime.exceptionThrown')ERRORS.push({page:page.label,error:message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text});});
+    page.listeners.push(message=>{if(message.method==='Network.responseReceived'){
+        const response=message.params.response;
+        if(response.url.startsWith(BASE) && (response.status>=500 || response.status===404))
+            NETWORK_ERRORS.push({page:page.label,url:response.url,status:response.status});
+    }});
+    await page.call('Page.enable');await page.call('Runtime.enable');await page.call('Network.enable');
+    await page.navigate('/login');
+    await page.fill('input[name=username]','qa'+uid);await page.fill('input[name=password]','QaOnly-2026!');
+    await page.click('form button[type=submit]');
+    try {
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",10000);
+    } catch(error) {
+        // Retry only if the isolated QA login returned to the login form.
+        if(await page.evaluate('location.pathname')!=='/login')throw error;
+        await page.fill('input[name=username]','qa'+uid);
+        await page.fill('input[name=password]','QaOnly-2026!');
+        await page.click('form button[type=submit]');
+        await page.until("document.readyState==='complete' && location.pathname!='/login'",25000);
+    }
+    return page;
+}
+async function test(name,operation){try{await operation();RESULTS.push({name,status:'PASS'});}catch(error){RESULTS.push({name,status:'FAIL',error:error.message});}
+    console.log(JSON.stringify(RESULTS.at(-1)));}
+async function visibleModal(page,id){await page.until(`document.querySelector('#${id}.show') && document.querySelector('#${id}').getBoundingClientRect().height>0`);
+    await page.until(`(()=>{const node=document.querySelector('#${id} .modal-header');const box=node.getBoundingClientRect();return node.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));})()`);}
+async function closeModal(page,id){await page.click('#'+id+' [data-bs-dismiss=modal]');await page.until(`!document.querySelector('#${id}.show') && !document.querySelector('.modal-backdrop')`);}
+
+async function viewport(page,width){await page.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<576});await page.call('Emulation.setTouchEmulationEnabled',{enabled:width<576});await new Promise(resolve=>setTimeout(resolve,350));}
+async function press(page,selector){await page.call('Page.bringToFront');await page.until(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!n)return false;n.scrollIntoView({block:'center',behavior:'instant'});const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})()`,4000);await new Promise(resolve=>setTimeout(resolve,250));const point=await page.evaluate(`(()=>{const node=document.querySelector(${JSON.stringify(selector)});if(!node)throw Error('Missing: '+${JSON.stringify(selector)});node.scrollIntoView({block:'center',behavior:'instant'});const box=node.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;if(!node.contains(document.elementFromPoint(x,y)))throw Error('Covered: '+${JSON.stringify(selector)});return {x,y};})()`);await page.call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await page.call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});}
+const day=offset=>{const date=new Date();date.setDate(date.getDate()+offset);return date.toISOString().slice(0,10);};
+async function openCreate(page){await press(page,'[data-bs-target="#modalCreateBatch"]');await visibleModal(page,'modalCreateBatch');}
+async function closePopup(page){await press(page,'.swal2-confirm');await page.until(`!document.querySelector('.swal2-popup')`);}
+async function batchFields(page,prefix,name,offset=1){
+    const year=new Date().getFullYear()+offset;
+    await page.fill('#'+prefix+'BatchName',name);await page.fill('#'+prefix+'BatchYear',year+'-'+(year+1));
+    const start='01/09/'+year,end='31/08/'+(year+1);
+    await page.fill('#'+prefix+'BatchStartDisplay',start);await page.fill('#'+prefix+'BatchEndDisplay',end);
+}
+async function size(page,width,height){await page.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<576});await new Promise(resolve=>setTimeout(resolve,350));}
+async function inside(page,selector){const b=await page.evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,view:innerHeight};})()`);assert.ok(b.height>0 && b.bottom<=b.view+1 && b.top>=0,JSON.stringify(b));return b;}
+try{
+ const lecturer=await newPage(10);
+ await test('lecturer desktop conversation keeps its input inside the viewport',async()=>{
+  await size(lecturer,1917,901);await lecturer.navigate('/lecturer/chat');await lecturer.until(`document.querySelector('.chat-group-item')`);await press(lecturer,'.chat-group-item');
+  await lecturer.until(`document.querySelector('#chat-messages-container .chat-message, #chat-messages-container .notice-empty') && !document.querySelector('#chat-messages-container').textContent.includes('Đang tải')`);
+  await inside(lecturer,'#chat-send-btn');assert.equal(await lecturer.evaluate(`getComputedStyle(document.querySelector('#chat-back-button')).display`),'none');
+  await lecturer.fill('#chat-input-field','QA visible lecturer composer');await press(lecturer,'#chat-send-btn');await lecturer.until(`document.querySelector('#chat-messages-container').textContent.includes('QA visible lecturer composer')`);
+  await lecturer.screenshot('lecturer-chat-contained-1917');
+ });
+ await test('short desktop and phone chat retain separate layouts',async()=>{
+  await size(lecturer,1024,650);await inside(lecturer,'#chat-send-btn');await size(lecturer,390,844);await inside(lecturer,'#chat-send-btn');
+  assert.notEqual(await lecturer.evaluate(`getComputedStyle(document.querySelector('#chat-back-button')).display`),'none');await lecturer.screenshot('lecturer-chat-contained-390');
+ });
+ await test('lecturer calendar, centered badge and chat shortcut stay contained',async()=>{
+  await size(lecturer,1917,901);await lecturer.navigate('/lecturer/calendar');await lecturer.until(`document.querySelector('.fc-daygrid')`);await inside(lecturer,'.calendar-board');
+  const centered=await lecturer.evaluate(`(()=>{const e=document.querySelector('.calendar-notification-count');const r=e.getBoundingClientRect();const range=document.createRange();range.selectNodeContents(e);const t=range.getBoundingClientRect();return {x:Math.abs(t.x+t.width/2-r.x-r.width/2),y:Math.abs(t.y+t.height/2-r.y-r.height/2)};})()`);assert.ok(centered.x<2 && centered.y<2,JSON.stringify(centered));
+  assert.equal(await lecturer.evaluate(`document.querySelectorAll('#view-l-calendar button[onclick="ResearchSchedule.open()"]').length`),1);
+  await lecturer.screenshot('lecturer-calendar-contained-1917');await size(lecturer,1024,650);await inside(lecturer,'.calendar-board');
+  await press(lecturer,'.calendar-help a');await lecturer.until(`location.pathname==='/lecturer/chat'`);
+ });
+ await test('one schedule entry opens the same form for meetings and reminders',async()=>{
+  await size(lecturer,390,844);await lecturer.navigate('/lecturer/calendar');await lecturer.until(`document.querySelector('.fc-daygrid')`);
+  await press(lecturer,'#view-l-calendar button[onclick="ResearchSchedule.open()"]');await visibleModal(lecturer,'modalScheduleMeeting');
+  assert.equal(await lecturer.evaluate(`document.querySelector('#researchScheduleTitle').textContent.trim()`),'Đặt lịch');await lecturer.fill('#scheduleKind','reminder');assert.equal(await lecturer.evaluate(`document.querySelector('[data-schedule-end]').hidden`),true);
+  await lecturer.fill('#scheduleKind','meeting');assert.equal(await lecturer.evaluate(`document.querySelector('[data-schedule-end]').hidden`),false);await closeModal(lecturer,'modalScheduleMeeting');
+ });
+ const student=await newPage(5);
+ await test('group tab updates a newly registered topic without a page reload',async()=>{
+  await size(student,1440,900);await student.navigate('/student/group');assert.ok(await student.evaluate(`document.querySelector('#view-s-group').textContent.includes('Chưa đăng ký')`));
+  await student.evaluate(`window.qaPageIdentity='preserved';`);
+  const result=await student.evaluate(`(async()=>{const r=await fetch('/api/topics/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'QA newly submitted group topic',batch_id:1,mentor_id:10,members:[5],research_field:'Công nghệ phần mềm',confirm_research_mismatch:true})});return {status:r.status,body:await r.json()};})()`);assert.equal(result.status,201,JSON.stringify(result));
+  await student.evaluate(`switchTab('s-group')`);await student.until(`document.querySelector('#view-s-group h3')?.textContent.includes('QA newly submitted group topic')`);assert.equal(await student.evaluate(`window.qaPageIdentity`),'preserved');
+  await student.screenshot('student-group-refreshed-after-register');
+  const groupDiagnostic=await student.evaluate(`({text:document.querySelector('#view-s-group').textContent.slice(0,4000),children:[...document.querySelector('#view-s-group').children].map(n=>({tag:n.tagName,id:n.id})),headings:[...document.querySelectorAll('#view-s-group h3,#view-s-group h4')].map(n=>n.textContent)})`);
+  await fs.writeFile(path.join(QA,'group-view-browser-diagnostic.json'),JSON.stringify(groupDiagnostic,null,2));
+  assert.equal(groupDiagnostic.headings.some(text=>text.includes('Chưa đăng ký đề tài NCKH')),false);
+ });
+ const faculty=await newPage(20);
+ await test('report publication sends a small JSON body with a six MB template',async()=>{
+  await size(faculty,1440,900);await faculty.navigate('/faculty/report-rounds');await faculty.until(`document.querySelector('#round-new') && !document.querySelector('#round-new').disabled`);await press(faculty,'#round-new');await faculty.until(`!document.querySelector('#round-editor').classList.contains('d-none')`);
+  await faculty.until(`document.querySelector('#round-batch option[value="1"]')`);await faculty.fill('#round-batch','1');
+  await faculty.until(`document.querySelector('#round-save') && !document.querySelector('#round-save').disabled && document.querySelector('#round-topic-options input')`);
+  await faculty.fill('#round-name','QA direct template browser');await faculty.fill('#round-contact','QA office');
+  await faculty.fill('#round-opens',day(1).split('-').reverse().join('/')+' 08:30');await faculty.fill('#round-deadline',day(6).split('-').reverse().join('/')+' 17:30');
+  await faculty.evaluate(`Quill.find(document.querySelector('#round-description-editor')).setText('QA publication description');Quill.find(document.querySelector('#round-content-editor')).setText('QA expected report content');`);
+  if(!await faculty.evaluate(`document.querySelector('#round-topic-options input:checked')!==null`))await press(faculty,'#round-select-all');await faculty.attach('#round-report-templates',path.join(QA,'workspace-template-large.docx'));
+  await faculty.evaluate(`window.qaIssueBodySize=0;const original=window.fetch;window.fetch=(url,options)=>{if(String(url).endsWith('/api/submission-rounds/issue')){if(options.body instanceof FormData)return Promise.resolve(new Response('too large',{status:413}));window.qaIssueBodySize=options.body.length;}return original(url,options);};`);
+  await press(faculty,'#round-save');
+  await fs.writeFile(path.join(QA,'report-form-browser-diagnostic.json'),JSON.stringify(await faculty.evaluate(`({invalid:[...document.querySelector('#round-form').elements].filter(e=>e.willValidate && !e.validity.valid).map(e=>({id:e.id,value:e.value})),error:document.querySelector('#round-form-error').textContent,selected:document.querySelectorAll('#round-topic-options input:checked').length,disabled:document.querySelector('#round-save').disabled})`),null,2));
+  await faculty.until(`document.querySelector('.swal2-confirm')`);await press(faculty,'.swal2-confirm');await faculty.until(`!document.querySelector('#round-detail').classList.contains('d-none') && document.querySelector('#round-detail').textContent.includes('QA direct template browser')`,30000);
+  assert.ok(await faculty.evaluate(`window.qaIssueBodySize>0 && window.qaIssueBodySize<12000`));await faculty.screenshot('report-round-direct-template-success');
+ });
+ await test('summary and custom document types remain separate faculty choices',async()=>{
+  await press(faculty,'#round-new');await faculty.until(`!document.querySelector('#round-editor').classList.contains('d-none')`);
+  await faculty.fill('#round-type','summary');assert.equal(await faculty.evaluate(`document.querySelector('#round-type').selectedOptions[0].textContent`),'Báo cáo tóm tắt');
+  await faculty.fill('#round-type','other');assert.ok(await faculty.evaluate(`document.querySelector('#round-type').selectedOptions[0].textContent.includes('Hồ sơ khác')`));
+  await faculty.screenshot('report-round-custom-type');
+ });
+ const evaluator=await newPage(11);
+ await test('future council scores are locked in both the page and API',async()=>{
+  await size(evaluator,1440,900);await evaluator.navigate('/lecturer/council');
+  assert.ok(await evaluator.evaluate(`[...document.querySelectorAll('#view-l-council button')].some(button=>button.disabled && button.textContent.includes('Chấm điểm'))`));
+  assert.ok(await evaluator.evaluate(`document.querySelector('[data-grading-locked]').textContent.includes('Chưa đến ngày chấm')`));
+  const response=await evaluator.evaluate(`(async()=>{const r=await fetch('/api/councils/1/topics/1/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rubric_id:1,criteria_scores:{'1':8}})});return {status:r.status,body:await r.json()};})()`);
+  assert.equal(response.status,409);assert.equal(response.body.code,'COUNCIL_GRADING_NOT_OPEN');await evaluator.screenshot('council-grading-locked-until-meeting');
+ });
+ await test('no runtime exceptions or unexpected HTTP errors',async()=>{assert.deepEqual(ERRORS,[]);assert.deepEqual(NETWORK_ERRORS,[]);});
+}catch(error){RESULTS.push({name:'browser harness completed',status:'FAIL',error:error.stack});console.log(error.stack);}
+finally{for(const context of contexts)await browser.call('Target.disposeBrowserContext',{browserContextId:context}).catch(()=>{});const summary={PASS:RESULTS.filter(r=>r.status==='PASS').length,FAIL:RESULTS.filter(r=>r.status==='FAIL').length};await fs.writeFile(path.join(QA,'creation-workspace-browser-results.json'),JSON.stringify({summary,cases:RESULTS,exceptions:ERRORS,network_errors:NETWORK_ERRORS},null,2));console.log(JSON.stringify({summary}));await browser.call('Browser.close').catch(()=>{});process.exit(summary.FAIL?1:0);}

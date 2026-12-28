@@ -1,9 +1,7 @@
-from upload_store import write_upload, discard_upload
+from upload_store import write_upload
 from flask import Blueprint, request, jsonify, session
 from models import db, Batch
 from datetime import datetime
-from uuid import uuid4
-from pathlib import Path
 from academic_year import current_academic_year
 from business_rules import academic_year_error
 
@@ -112,10 +110,9 @@ def create_batch():
         msg = f"Năm học {academic_year} đã có đợt NCKH '{existing_batch.name}' đang có hiệu lực. Theo quy định, mỗi năm học chỉ được triển khai 1 đợt NCKH duy nhất. Vui lòng xóa hoặc kết thúc đợt hiện tại trước khi triển khai đợt mới cho năm học này."
         return jsonify({'error': msg}), 400
         
-    import os
-    from werkzeug.utils import secure_filename
     
     doc_paths = []
+    saved_guidance = None
     try:
         batch_name = (data.get('name') or '').strip()
         if not batch_name or not 3<=len(batch_name)<=100:
@@ -135,28 +132,10 @@ def create_batch():
         except ValueError as error:
             return jsonify(error=str(error)), 400
             
-        doc_filenames = []
-        doc_paths = []
-        files = request.files.getlist('guidance_doc')
-        is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
-        if is_serverless:
-            upload_dir = str(__import__('storage').upload_directory('batches'))
-        else:
-            upload_dir = str(__import__('storage').upload_directory('batches'))
-        try:
-            os.makedirs(upload_dir, exist_ok=True)
-        except Exception:
-            pass
-        
-        from batch_uploads import prepared_guidance
-        from pathlib import Path
-        prepared,staged_paths = prepared_guidance(data)
-        for original,safe_name,raw in prepared:
-            filename = uuid4().hex+'_'+safe_name
-            doc_path = os.path.join(upload_dir,filename)
-            write_upload(doc_path, raw)
-            doc_filenames.append(filename)
-            doc_paths.append(doc_path)
+        from batch_uploads import save_guidance
+        saved_guidance=save_guidance(data)
+        doc_filenames=[path.name for path in saved_guidance.paths]
+        doc_paths=[str(path) for path in saved_guidance.paths]
                 
         doc_filename_str = '|'.join(doc_filenames) if doc_filenames else ''
         
@@ -175,9 +154,8 @@ def create_batch():
         db.session.flush()
         
         from models import User, Notification
-        from email_utils import send_email_async as send_notification_email
         from sqlalchemy import func
-        users = User.query.filter(func.lower(User.role).in_(['student', 'lecturer'])).all()
+        users = db.session.execute(db.select(User.id,User.email).where(func.lower(User.role).in_(['student', 'lecturer']))).all()
         
         b_start_str = start_date.strftime('%d/%m/%Y') if start_date else 'Chưa công bố'
         b_submit_str = submission_deadline.strftime('%d/%m/%Y') if submission_deadline else 'Chưa công bố'
@@ -214,12 +192,14 @@ def create_batch():
                              category='batch_open',reference={'batch_id':new_batch.id})
 
         db.session.commit()
-        for path in staged_paths:
-            discard_upload(path)
         session['academic_year']=new_batch.academic_year
+        from flask import g
+        defer_mail=request.headers.get('Prefer')=='respond-async'
+        g.mail_delivery_deferred=defer_mail
         
         return jsonify({
             'message': 'Batch created successfully',
+            'mail_dispatch_deferred':defer_mail,
             'batch': {
                 'id': new_batch.id,
                 'academic_year':new_batch.academic_year,
@@ -230,13 +210,11 @@ def create_batch():
         }), 201
     except ValueError as error:
         db.session.rollback()
-        for path in doc_paths:
-            discard_upload(path)
+        if saved_guidance:saved_guidance.rollback()
         return jsonify(error=str(error)),400
     except Exception as e:
         db.session.rollback()
-        for path in doc_paths:
-            discard_upload(path)
+        if saved_guidance:saved_guidance.rollback()
         from api_errors import classify_error
         classify_error(e)
 
@@ -273,8 +251,6 @@ def update_batch(batch_id):
         year_error=academic_year_error(new_academic_year, existing=batch.academic_year)
         if year_error:return jsonify(error=year_error),400
     
-    import os
-    from werkzeug.utils import secure_filename
     
     if 'name' in data:
         name = (data.get('name') or '').strip()
@@ -313,38 +289,16 @@ def update_batch(batch_id):
         return jsonify(error='Năm học đã có một đợt NCKH đang mở.'),409
     batch.type='NCKH'
         
-    saved_paths = []
+    saved_guidance = None
     try:
-        from batch_uploads import prepared_guidance
-        prepared,staged_paths = prepared_guidance(data)
-        if prepared:
-            doc_filenames = []
-            is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
-            if is_serverless:
-                upload_dir = str(__import__('storage').upload_directory('batches'))
-            else:
-                upload_dir = str(__import__('storage').upload_directory('batches'))
-            try:
-                os.makedirs(upload_dir, exist_ok=True)
-            except Exception:
-                pass
-            for original,safe_name,raw in prepared:
-                filename = uuid4().hex+'_'+safe_name
-                doc_path = os.path.join(upload_dir,filename)
-                write_upload(doc_path, raw)
-                doc_filenames.append(filename)
-                saved_paths.append(Path(doc_path))
-            if doc_filenames:
-                # Replace the guidance document list when new files are supplied.
-                batch.guidance_doc = '|'.join(doc_filenames)
+        from batch_uploads import save_guidance
+        saved_guidance=save_guidance(data)
+        if saved_guidance.paths:batch.guidance_doc='|'.join(path.name for path in saved_guidance.paths)
             
         db.session.commit()
-        for path in staged_paths:
-            discard_upload(path)
     except Exception:
         db.session.rollback()
-        for path in saved_paths:
-            discard_upload(path)
+        if saved_guidance:saved_guidance.rollback()
         raise
     return jsonify({'message': 'Batch updated successfully'}), 200
 

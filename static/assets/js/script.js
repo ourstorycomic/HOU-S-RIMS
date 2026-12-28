@@ -290,6 +290,7 @@ function switchTab(tabName, element, pushHistory = true) {
         if (tabName === 's-register' && typeof checkAndLoadMyTopic === 'function') {
             checkAndLoadMyTopic();
         }
+        if(tabName==='s-group')window.refreshStudentGroupView?.();
         if (tabName === 's-calendar' && typeof window.loadStudentCalendarEvents === 'function') {
             window.loadStudentCalendarEvents();
         }
@@ -833,11 +834,14 @@ function fitCalendarPanels() {
     document.querySelectorAll('.calendar-page').forEach(page=>{
         if(page.classList.contains('hidden'))return;
         const top=page.getBoundingClientRect().top;
-        page.style.setProperty('--calendar-available-height',Math.max(300,innerHeight-Math.max(0,top)-20)+'px');
+        const viewport=window.visualViewport;
+        page.style.setProperty('--calendar-available-height',Math.max(240,(viewport?.height || innerHeight)+(viewport?.offsetTop || 0)-Math.max(0,top)-20)+'px');
     });
 }
 document.addEventListener('DOMContentLoaded',fitCalendarPanels);
 window.addEventListener('resize',fitCalendarPanels,{passive:true});
+window.visualViewport?.addEventListener('resize',fitCalendarPanels,{passive:true});
+document.fonts?.ready.then(fitCalendarPanels);
 
 // Lắng nghe sự kiện di chuyển con trỏ hoặc bôi đen văn bản để đổi trạng thái nút active
 function syncWordEditor(editor) {

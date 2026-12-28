@@ -1,5 +1,23 @@
 // Portal actions and synchronization with the application API.
 const portalEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let groupViewRefresh=null;
+window.refreshStudentGroupView=function(){
+    if(groupViewRefresh)return groupViewRefresh;
+    const existing=document.getElementById('view-s-group');if(!existing)return Promise.resolve();
+    existing.setAttribute('aria-busy','true');
+    groupViewRefresh=(async()=>{
+        try{
+            const response=await fetch('/student/group',{cache:'no-store'});
+            if(!response.ok || !new URL(response.url,location.href).pathname.endsWith('/group'))throw Error('Không tải được hồ sơ nhóm.');
+            const page=new DOMParser().parseFromString(await response.text(),'text/html');
+            const updated=page.getElementById('view-s-group');if(!updated)throw Error('Không tải được hồ sơ nhóm.');
+            updated.classList.toggle('hidden',existing.classList.contains('hidden'));
+            existing.replaceWith(document.importNode(updated,true));
+        }catch(error){window.showToast?.(error.message,'error');}
+        finally{existing.removeAttribute('aria-busy');groupViewRefresh=null;}
+    })();
+    return groupViewRefresh;
+};
 async function portalRequest(url, data, method='POST') {
     const response = await fetch(url, {method,headers:data instanceof FormData?{}:{'Content-Type':'application/json'},body:data instanceof FormData?data:JSON.stringify(data)});
     const result = await response.json();

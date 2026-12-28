@@ -177,6 +177,20 @@ def deleted_batch_open_mail_is_never_delivered():
     row=OutgoingEmail.query.one();assert row.status=='cancelled' and row.attempts==0
 
 
+def browser_can_dispatch_committed_batch_mail_without_blocking_creation():
+    from business_rules import now_local
+    start=now_local()+timedelta(days=1);year=start.year+1
+    with patch('email_utils.request_mail_delivery',return_value=True) as wake:
+        response=client(20).post('/api/batches',headers={'Prefer':'respond-async'},json={'name':'QA nonblocking announcement','academic_year':f'{year}-{year+1}',
+            'start_date':start.strftime('%Y-%m-%d'),'end_date':(start+timedelta(days=60)).strftime('%Y-%m-%d')})
+        assert response.status_code==201 and response.json['mail_dispatch_deferred'] is True,response.json
+        wake.assert_not_called();assert email_utils.automatic_outbox().count()>0
+        with patch('email_utils.check_smtp_connection') as connection:
+            response=client(20).post('/api/notifications/delivery-status',json={'dispatch_only':True})
+            assert response.status_code==202
+            connection.assert_not_called();wake.assert_called_once()
+
+
 def queued_route():
     email_utils.send_email_async('qa@example.invalid','QA queued','body');return {'ok':True}
 
@@ -209,6 +223,7 @@ if __name__=='__main__':
             ('accepted SMTP messages remain sent after quit fails',acknowledged_message_is_not_retried_on_quit_failure),
             ('render failure releases processing mail for retry',render_failure_does_not_strand_processing_mail),
             ('worker leaves room for attachment delivery before deadline',worker_leaves_time_for_smtp_before_its_deadline),
-            ('deleted batch announcements are canceled before SMTP',deleted_batch_open_mail_is_never_delivered)]:case(name,fn)
+            ('deleted batch announcements are canceled before SMTP',deleted_batch_open_mail_is_never_delivered),
+            ('browser dispatch follows committed creation without SMTP in the request',browser_can_dispatch_committed_batch_mail_without_blocking_creation)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

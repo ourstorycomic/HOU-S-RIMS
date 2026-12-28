@@ -109,6 +109,7 @@ def get_my_topic():
             Topic.batch_id == active_batch_id
         ).order_by(Topic.id.desc()).first()
         
+    if topic:registration_state['group_id']=topic.group_id
     if not topic:
         act_group = groups[0] if groups else None
         if act_group:

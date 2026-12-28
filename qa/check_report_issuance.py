@@ -54,12 +54,12 @@ def custom_formats_and_limits():
 
 
 def failure_rolls_back_all():
-    import API.routes.submission_rounds as routes
-    original=routes.save_file;saved=[]
-    def remember(file,namespace):
-        name,path=original(file,namespace);saved.append(path);return name,path
+    import upload_store
+    original=upload_store.write_upload;saved=[]
+    def remember(path,raw):
+        original(path,raw);saved.append(path);return path
     data=payload(description='',file_requirements=rules())
-    with patch.object(routes,'save_file',side_effect=remember):
+    with patch.object(upload_store,'write_upload',side_effect=remember):
         response=req(client(20),'POST','/api/submission-rounds/issue',data={'config':json.dumps(data),
             'report_templates':(io.BytesIO(qa_pdf_bytes()),'guide.pdf')})
     expect(response,[400])

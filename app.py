@@ -21,6 +21,16 @@ from academic_year import current_academic_year
 is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
 
 app = Flask(__name__)
+from functools import lru_cache
+@lru_cache(maxsize=128)
+def asset_version(filename):
+    import hashlib
+    from pathlib import Path
+    root=Path(app.static_folder).resolve();path=(root/filename).resolve()
+    if not path.is_relative_to(root):raise ValueError('Invalid static asset')
+    try:return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    except OSError:return os.getenv('VERCEL_GIT_COMMIT_SHA','20261229.4')
+app.jinja_env.globals['asset_version']=asset_version
 app.jinja_env.globals['current_academic_year'] = current_academic_year
 import json
 def decode_json(value):

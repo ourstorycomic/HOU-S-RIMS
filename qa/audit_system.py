@@ -71,7 +71,8 @@ def eligible_council_request(**changes):
 
 def add_council():
     seed_published_report()
-    c=Council(id=1,name='QA Council seeded',batch_id=1,meeting_date=(datetime.now()+timedelta(days=30)).date())
+    from business_rules import now_local
+    c=Council(id=1,name='QA Council seeded',batch_id=1,meeting_date=now_local().date())
     db.session.add(c);db.session.commit()
     db.session.get(Topic,1).council_id=1
     db.session.add_all([CouncilMember(council_id=1,mentor_id=11,role='president'),CouncilMember(council_id=1,mentor_id=12,role='secretary'),CouncilMember(council_id=1,mentor_id=13,role='member')])

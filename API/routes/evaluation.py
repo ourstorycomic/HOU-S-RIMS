@@ -190,6 +190,7 @@ def update_topic_result(council_id, topic_id):
     council=Council.query.get_or_404(council_id)
     topic=Topic.query.filter_by(id=topic_id).with_for_update().first_or_404()
     if topic.council_id!=council.id:return jsonify(error='Đề tài không thuộc hội đồng.'),400
+    if council.grading_error:return jsonify(error=council.grading_error,code='COUNCIL_GRADING_NOT_OPEN'),409
     data=request.get_json(silent=True) or {}
     status=data.get('defense_status')
     if status not in ('passed','failed','pending'):return jsonify(error='Trạng thái không hợp lệ.'),400
@@ -279,6 +280,7 @@ def grade_topic(council_id, topic_id):
         return jsonify(error='Đề tài không thuộc hội đồng.'),400
     if not CouncilMember.query.filter_by(council_id=council.id,mentor_id=uid).first():
         return jsonify(error='Chỉ thành viên hội đồng được ghi phiếu chấm độc lập.'),403
+    if council.grading_error:return jsonify(error=council.grading_error,code='COUNCIL_GRADING_NOT_OPEN'),409
     if topic.defense_status in ('passed','failed'):
         return jsonify(error='Kết quả đã chốt. Khoa cần mở lại trước khi chỉnh điểm.'),409
     db.session.expire(topic,['submissions','milestones'])
@@ -349,7 +351,9 @@ def get_topic_evaluations(council_id, topic_id):
         })
     required=CouncilMember.query.filter_by(council_id=council_id).count()
     submitted=Evaluation.query.filter_by(council_id=council_id,topic_id=topic_id).count()
-    return jsonify({'evaluations': results,'submitted_count':submitted,'required_count':required,'is_provisional':submitted<required}), 200
+    council=Council.query.get_or_404(council_id)
+    return jsonify({'evaluations': results,'submitted_count':submitted,'required_count':required,'is_provisional':submitted<required,
+        'grading_open':not bool(council.grading_error),'grading_error':council.grading_error}), 200
 
 
 # UPLOAD QUYẾT ĐỊNH THÀNH LẬP HỘI ĐỒNG

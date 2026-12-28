@@ -261,6 +261,13 @@ def milestone_progress(milestone):
     return row.percentage if row else 0
 
 
+def council_grading_error(council, at=None):
+    if not council.meeting_date:return 'Hội đồng chưa có ngày chấm. Khoa cần cập nhật lịch trước khi mở chấm điểm.'
+    if (at or now_local()).date()<council.meeting_date:
+        return f'Chưa đến ngày chấm. Hội đồng mở chấm từ ngày {council.meeting_date:%d/%m/%Y} (giờ Việt Nam).'
+    return None
+
+
 def topic_progress(topic):
     """Workflow completion is distinct from acceptance quality and approval count."""
     from models import Submission,Progress,Milestone

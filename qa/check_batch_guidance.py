@@ -113,11 +113,43 @@ def supabase_lease_exposes_only_object_scoped_upload_url():
                 expect(req(client(20),'PUT','/api/batches/guidance-uploads/content?ticket='+lease['ticket'],data=b'ignored',content_type='application/octet-stream'),[404])
         finally:app.config['UPLOAD_BACKEND']=previous
 
+
+def remote_promotion_never_uploads_the_file_a_second_time():
+    with upload_root() as root:
+        raw=docx_bytes(1024);staff=client(20);lease=issue(staff,raw);expect(send(staff,lease,raw),[200])
+        source=next(root.glob('batch-staging/20/*')).relative_to(root).as_posix()
+        objects={source:raw};calls=[];previous=app.config.get('UPLOAD_BACKEND');bucket=app.config.get('SUPABASE_STORAGE_BUCKET')
+        app.config.update(UPLOAD_BACKEND='supabase',SUPABASE_STORAGE_BUCKET='qa-private')
+        def remote(method,key,data=None,**kwargs):
+            calls.append((method,key))
+            if method=='POST' and key=='move/':
+                move=json.loads(data);assert move['bucketId']=='qa-private'
+                objects[move['destinationKey']]=objects.pop(move['sourceKey']);return b'{}'
+            if method=='GET':return objects[key]
+            raise AssertionError('Unexpected retransmission: '+method+' '+key)
+        try:
+            with patch('upload_store._request',side_effect=remote):
+                response=req(staff,'POST','/api/batches',json=batch_payload(guidance_uploads=[lease['ticket']]));expect(response,[201])
+            assert [method for method,key in calls]==['POST','GET'] and calls[0][1]=='move/'
+            batch=db.session.get(Batch,response.json['batch']['id']);assert objects['batches/'+batch.guidance_doc]==raw
+        finally:app.config.update(UPLOAD_BACKEND=previous,SUPABASE_STORAGE_BUCKET=bucket)
+
+
+def later_staging_overwrite_cannot_change_the_validated_document():
+    from upload_store import move_upload as actual_move
+    with upload_root() as root:
+        raw=docx_bytes(1024);staff=client(20);lease=issue(staff,raw);expect(send(staff,lease,raw),[200])
+        def reupload(source,destination):
+            actual_move(source,destination);Path(source).write_bytes(b'modified after promotion')
+        with patch('upload_store.move_upload',side_effect=reupload):
+            response=req(staff,'POST','/api/batches',json=batch_payload(guidance_uploads=[lease['ticket']]));expect(response,[201])
+        batch=db.session.get(Batch,response.json['batch']['id']);assert (root/'batches'/batch.guidance_doc).read_bytes()==raw
+
 if __name__=='__main__':
     import time
     with app.app_context():
         from scripts.migrate_schema import migrate
         migrate(db.engine,db.metadata,apply=True)
-        for fn in (large_create_and_download,large_update_replaces_only_after_validation,leases_are_private_expiring_and_integrity_checked,failures_preserve_the_batch_and_staging_for_retry,invalid_metadata_and_mixed_attachments_are_bounded,cancellation_cleans_only_the_owners_stage,supabase_lease_exposes_only_object_scoped_upload_url):case(fn.__name__,fn)
+        for fn in (large_create_and_download,large_update_replaces_only_after_validation,leases_are_private_expiring_and_integrity_checked,failures_preserve_the_batch_and_staging_for_retry,invalid_metadata_and_mixed_attachments_are_bounded,cancellation_cleans_only_the_owners_stage,supabase_lease_exposes_only_object_scoped_upload_url,remote_promotion_never_uploads_the_file_a_second_time,later_staging_overwrite_cannot_change_the_validated_document):case(fn.__name__,fn)
     failures=[{key:row.get(key) for key in ('name','error','trace')} for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

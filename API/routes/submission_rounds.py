@@ -56,26 +56,21 @@ def save_round_form(user, round=None, *, issue=False):
             raise ValueError('Thông tin biểu mẫu hoặc danh sách mẫu báo cáo không hợp lệ.')
     else:
         raise ValueError('Cần gửi thông tin biểu mẫu đợt nộp.')
-    files = request.files.getlist('report_templates')
-    if len(files) > 8:
-        raise ValueError('Mỗi lần lưu đính kèm tối đa 8 mẫu báo cáo.')
-    sizes = [validate_file(file, DOCUMENT_RULE) for file in files]
-    if sum(sizes) > 45 * 1024 * 1024:
-        raise ValueError('Tổng tệp mẫu báo cáo tối đa 45 MB.')
-    saved = []
+    uploads=data.pop('template_uploads',[])
+    saved = None
     try:
+        from batch_uploads import save_guidance
+        saved=save_guidance({'guidance_uploads':uploads},purpose='report_round',file_field='report_templates')
         if round is None:
             round = create_round(user, data)
         else:
             update_round(user, round, data, notify=False)
-        for file, size in zip(files, sizes):
-            name, path = save_file(file, 'report-rounds')
-            saved.append(path)
-            db.session.add(SubmissionRoundDocument(round=round, kind='template', original_name=file.filename,
-                storage_name=name, size_bytes=size, revision=round.revision))
-        if files:
+        for document in saved.documents:
+            db.session.add(SubmissionRoundDocument(round=round, kind='template', original_name=document['original_name'],
+                storage_name=document['path'].name, size_bytes=document['size'], revision=round.revision))
+        if saved.paths:
             audit('attach_report_templates', 'submission_round', round.id,
-                  {'count': len(files), 'revision': round.revision, 'reason': data.get('reason', '')})
+                  {'count': len(saved.paths), 'revision': round.revision, 'reason': data.get('reason', '')})
         db.session.flush()
         if issue and round.status == 'draft':
             publish_round(user, round)
@@ -84,8 +79,7 @@ def save_round_form(user, round=None, *, issue=False):
         db.session.commit()
     except Exception:
         db.session.rollback()
-        for path in saved:
-            discard_upload(path)
+        if saved:saved.rollback()
         raise
     return round
 
@@ -96,7 +90,9 @@ def save_and_issue(id=None):
     user = staff()
     round = get_round(id, True) if id is not None else None
     round = save_round_form(user, round, issue=True)
-    return jsonify(round=round_dict(round, user), message='Đã lưu và ban hành. Thông báo đã tạo, email được đưa vào hàng đợi.'), 200 if id is not None else 201
+    from flask import g
+    g.mail_delivery_deferred=request.headers.get('Prefer')=='respond-async'
+    return jsonify(round=round_dict(round, user),mail_dispatch_deferred=g.mail_delivery_deferred, message='Đã lưu và ban hành. Thông báo đã tạo, email được đưa vào hàng đợi.'), 200 if id is not None else 201
 
 
 @submission_rounds_bp.route('/options')
@@ -378,28 +374,23 @@ def upload_document(id):
     round = get_round(id, True)
     if round.status in ('archived', 'cancelled'):
         raise ValueError('Đợt đã hủy / lưu trữ không nhận tài liệu mới.')
-    kind = request.form.get('kind')
-    reason = (request.form.get('reason') or '').strip()
+    data=(request.get_json(silent=True) or {}) if request.is_json else request.form
+    kind = data.get('kind')
+    reason = (data.get('reason') or '').strip()
     if kind not in DOCUMENT_KINDS:
         raise ValueError('Chọn loại tài liệu hướng dẫn.')
     if round.status == 'published' and len(reason) < 5:
         raise ValueError('Cần lý do khi bổ sung tài liệu sau công bố.')
-    files = request.files.getlist('files')
-    if not files or len(files) > 8:
-        raise ValueError('Chọn từ 1 đến 8 tệp hướng dẫn mỗi lần.')
-    rule = DOCUMENT_RULE
-    sizes = [validate_file(file, rule) for file in files]
-    if sum(sizes) > 45 * 1024 * 1024:
-        raise ValueError('Tổng tệp mỗi lần tải tối đa 45 MB.')
-    saved = []
+    saved = None
     try:
+        from batch_uploads import save_guidance
+        saved=save_guidance({'guidance_uploads':data.get('template_uploads',[])},purpose='report_round',file_field='files')
+        if not saved.paths:raise ValueError('Chọn từ 1 đến 8 tệp hướng dẫn mỗi lần.')
         if round.status == 'published':
             round.revision += 1
-        for file, size in zip(files, sizes):
-            name, path = save_file(file, 'report-rounds')
-            saved.append(path)
-            db.session.add(SubmissionRoundDocument(round=round, kind=kind, original_name=file.filename,
-                storage_name=name, size_bytes=size, revision=round.revision))
+        for document in saved.documents:
+            db.session.add(SubmissionRoundDocument(round=round, kind=kind, original_name=document['original_name'],
+                storage_name=document['path'].name, size_bytes=document['size'], revision=round.revision))
         audit('add_round_documents', 'submission_round', id, {'revision': round.revision, 'reason': reason})
         db.session.flush()
         if published(round):
@@ -407,8 +398,7 @@ def upload_document(id):
         db.session.commit()
     except Exception:
         db.session.rollback()
-        for path in saved:
-            discard_upload(path)
+        if saved:saved.rollback()
         raise
     return jsonify(message='Đã thêm tài liệu hướng dẫn.', round=round_dict(round, current_user())), 201
 

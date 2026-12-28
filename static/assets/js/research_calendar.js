@@ -4,7 +4,7 @@ window.loadResearchCalendar = function () {
     if (!window._researchCalendarLoading) {
         window._researchCalendarLoading = new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js';
+            script.src = window.RESEARCH_CALENDAR_ASSET || '/static/assets/vendor/fullcalendar/index.global.min.js';
             script.onload = resolve;
             script.onerror = () => {
                 script.remove(); window._researchCalendarLoading = null;

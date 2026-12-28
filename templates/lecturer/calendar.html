@@ -22,10 +22,7 @@
                                 <h5 class="fw-bold mb-0 text-primary"><i class="fa-regular fa-calendar-check me-2"></i> LỊCH TRÌNH & SỰ KIỆN</h5>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <button class="btn btn-primary fw-bold btn-sm rounded-pill px-3 shadow-sm" onclick="ResearchSchedule.open()">
-                                        <i class="fa-solid fa-plus me-1"></i> Đặt lịch họp
-                                    </button>
-                                    <button class="btn btn-light border text-muted fw-bold btn-sm rounded-pill px-3" onclick="ResearchSchedule.open({kind:'reminder'})">
-                                        <i class="fa-regular fa-flag me-1"></i> Tạo nhắc hẹn
+                                        <i class="fa-solid fa-plus me-1"></i> Đặt lịch
                                     </button>
                                 </div>
                             </div>
@@ -40,7 +37,7 @@
                             <h6 class="fw-bold mb-4 d-flex justify-content-between align-items-center">
                                 <span><i class="fa-regular fa-bell me-2 text-primary"></i> Thông báo</span>
                                 {% if notifications and notifications|length > 0 %}
-                                <span class="badge bg-danger rounded-circle small" style="width: 24px; height: 24px; line-height: 18px;">{{ notifications|length }}</span>
+                                <span class="calendar-notification-count">{{ notifications|length }}</span>
                                 {% endif %}
                             </h6>
 
@@ -54,17 +51,18 @@
 
                             <button class="btn btn-outline-secondary rounded-pill w-100 fw-bold btn-sm py-2 mt-2" onclick="showAllNotifications()">Xem tất cả thông báo</button>
                         </div>
-
-
-
+                        <div class="card border-0 shadow-sm rounded-4 p-3 calendar-help">
+                            <span class="small text-muted">Trao đổi nhanh với nhóm về lịch hẹn.</span>
+                            <a class="btn btn-outline-primary btn-sm mt-2" href="{{ url_for('lecturer.chat') }}"><i class="fa-regular fa-comments me-1" aria-hidden="true"></i> Mở hộp chat</a>
+                        </div>
                     </div>
                 </div>
         </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-<script src="{{ url_for('static', filename='assets/js/research_calendar.js') }}?v=20261226.10"></script>
+<script src="{{ url_for('static',filename='assets/vendor/fullcalendar/index.global.min.js') }}?v={{ asset_version('assets/vendor/fullcalendar/index.global.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/research_calendar.js') }}?v={{ asset_version('assets/js/research_calendar.js') }}"></script>
 <script>
 window.currentUserId = {{ current_user.id if current_user else 'null' }};
 

@@ -101,6 +101,10 @@ def progress():
             t.progress_status = latest_progress.status if latest_progress else 'none'
             t.final_status = latest_final.status if latest_final else 'none'
             t.slide_status = latest_slide.status if latest_slide else 'none'
+            from research_progress import reporting_state
+            t.reporting_state=reporting_state(t)
+            for kind in ('outline','progress','final','slide'):
+                setattr(t,kind+'_status',t.reporting_state[kind]['status'])
             
             evaluations = Evaluation.query.filter_by(topic_id=t.id).all()
             t.is_evaluated = len(evaluations) > 0

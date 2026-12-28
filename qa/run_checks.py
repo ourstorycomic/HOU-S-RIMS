@@ -20,6 +20,11 @@ SUITES.append(('check_directory_council.py',None))
 SUITES.append(('check_batch_guidance.py',None))
 SUITES.append(('check_majors.py',None))
 SUITES.append(('check_research_alignment.py',None))
+SUITES.append(('check_workspace_polish.py',None))
+SUITES.append(('check_report_direct_uploads.py',None))
+SUITES.append(('check_reporting_stages.py',None))
+SUITES.append(('check_additional_report_types.py',None))
+SUITES.append(('check_council_grading_dates.py',None))
 
 def main():
     import argparse

@@ -113,6 +113,7 @@ def grade_roundtrip_and_privacy():
         from flask import g
         g.user=db.session.get(User,20)
         council=save(council_payload())
+    council.meeting_date=now_local().date();db.session.commit()
     response=req(client(11),'POST',f'/api/councils/{council.id}/topics/1/grade',json={'rubric_id':1,'criteria_scores':{'1':7.5},'total_score':7.5,'comments':'QA preserved comment'})
     expect(response,[200])
     response=req(client(11),'GET',f'/api/councils/{council.id}/topics/1/evaluations');expect(response,[200])

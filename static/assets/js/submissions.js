@@ -22,9 +22,19 @@ const SUBMISSION_TYPE_CONFIG = {
     'final': {
         title: 'Nộp Báo cáo tổng kết & Nghiệm thu',
         badge: 'Báo cáo tổng kết',
-        desc: 'Báo cáo toàn văn hoàn chỉnh kết quả NCKH, bản tóm tắt kết quả nghiên cứu và sản phẩm ứng dụng sẵn sàng nghiệm thu.',
+        desc: 'Báo cáo toàn văn hoàn chỉnh kết quả NCKH và sản phẩm ứng dụng sẵn sàng nghiệm thu.',
         icon: 'fa-solid fa-award',
         color: '#10b981'
+    },
+    'summary': {
+        title:'Nộp Báo cáo tóm tắt',badge:'Báo cáo tóm tắt',
+        desc:'Nộp bản tóm tắt theo nội dung, biểu mẫu và thời hạn của đợt Khoa đã ban hành.',
+        icon:'fa-solid fa-file-lines',color:'#0891b2'
+    },
+    'other': {
+        title:'Nộp hồ sơ khác theo yêu cầu của Khoa',badge:'Hồ sơ khác',
+        desc:'Chọn đợt đã được Khoa mở và kiểm tra nội dung, định dạng tệp cần nộp trong đợt đó.',
+        icon:'fa-solid fa-folder-open',color:'#64748b'
     },
     'slide': {
         title: 'Nộp Slide thuyết trình bảo vệ',
@@ -477,7 +487,7 @@ async function renderSubmissionHistory(topicId, filterType = null, page = 1) {
                             ${sub.faculty_reviewed_at ? `<small class="text-muted" style="font-size: 10px;">${sub.faculty_reviewed_at}</small>` : ''}
                         </div>
                         <div class="p-2 rounded-2 bg-danger-subtle text-danger-emphasis border border-danger-subtle small" style="white-space: pre-wrap; font-size: 11.5px; line-height: 1.4;">
-                            ${cleanFeedback || 'Khoa yêu cầu nhóm chỉnh sửa và bổ sung thêm nội dung báo cáo.'}
+                            ${uiRichText(cleanFeedback || 'Khoa yêu cầu nhóm chỉnh sửa và bổ sung thêm nội dung báo cáo.')}
                         </div>
                     </div>` : '')}
                 </div>

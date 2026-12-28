@@ -82,10 +82,11 @@
                                     <button class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" onclick="viewCouncilGrades({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }})">
                                         <i class="fa-solid fa-chart-simple me-1"></i> Xem điểm
                                     </button>
-                                    <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" onclick="openGradeModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.group.name if t.group else '')|tojson|forceescape }})">
+                                    <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" {% if c.grading_error %}disabled title="{{ c.grading_error }}"{% else %}onclick="openGradeModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.group.name if t.group else '')|tojson|forceescape }})"{% endif %}>
                                         <i class="fa-solid fa-pen-nib me-1"></i> Chấm điểm
                                     </button>
                                 </div>
+                                {% if c.grading_error %}<p class="small text-muted mt-2 mb-0" data-grading-locked>{{ c.grading_error }}</p>{% endif %}
                             </div>
                             {% endfor %}
                         </div>
@@ -245,6 +246,7 @@ async function openGradeModal(councilId, topicId, topicTitle, groupName) {
     try {
         const response=await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`);
         const data=await response.json();if(!response.ok)throw Error(data.error || 'Không tải được phiếu chấm đã lưu.');
+        if(data.grading_open===false){modal.hide();throw Error(data.grading_error || 'Chưa đến ngày chấm.');}
         if(revision!==gradeLoadRevision)return;
         const saved=data.evaluations.find(item=>Number(item.evaluator_id)==={{ session.get('user_id',0) }});
         if(saved){

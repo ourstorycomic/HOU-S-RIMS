@@ -164,6 +164,9 @@ def student_page(tab_name='explore'):
                     Topic.batch_id == active_batch_id
                 ).order_by(Topic.id.desc()).all()
 
+        if my_topics:
+            active_group=next((group for group in my_groups if group.id==my_topics[0].group_id),active_group)
+
         pending_invitations = GroupMember.query.join(Group).filter(
             GroupMember.student_id == current_user.id,
             Group.leader_id != current_user.id,

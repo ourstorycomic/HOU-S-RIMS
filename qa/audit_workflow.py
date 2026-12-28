@@ -19,6 +19,8 @@ def lifecycle():
         r=req(s,'POST','/api/submissions/upload',data={'topic_id':str(tid),'type':typ,'round_id':str(round.id),'file':(io.BytesIO(qa_pdf_bytes()),f'qa_e2e_{typ}.pdf')});expect(r,[201]);sid=r.json['submission']['id']
         expect(req(m,'POST',f'/api/submissions/{sid}/review',json={'status':'approved','feedback':'QA meets requirement'}),[200]);expect(req(f,'POST',f'/api/submissions/{sid}/faculty-review',json={'faculty_status':'approved'}),[200]);STEPS.append(typ+' uploaded and approved at both levels')
     r=req(f,'POST','/api/councils',json=council_payload(topics=[tid]));expect(r,[201]);cid=r.json['id'];STEPS.append('council created')
+    from business_rules import now_local
+    db.session.get(Council,cid).meeting_date=now_local().date();db.session.commit();STEPS.append('council grading day reached')
     for uid,score in [(11,8),(12,7),(13,9)]:expect(req(client(uid),'POST',f'/api/councils/{cid}/topics/{tid}/grade',json={'rubric_id':1,'criteria_scores':{'1':score},'total_score':score}),[200])
     assert db.session.get(Topic,tid).defense_score==8;STEPS.append('three independent grades average to 8')
     assert db.session.get(Topic,tid).defense_status=='pending'

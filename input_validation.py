@@ -333,7 +333,7 @@ SCHEMAS.update({
     'submissions_api.upload_file':{'topic_id':identifier('Đề tài'),'milestone_id':identifier('Mốc báo cáo',optional=True),
         'round_id':identifier('Đợt nộp',optional=True),
         'notes':text('Ghi chú',5000,rich=True),'external_link':text('Link bổ trợ',500),
-        'type':enum('Loại báo cáo',('outline','progress','final','slide'))},
+        'type':enum('Loại báo cáo',('outline','progress','final','summary','slide','other'))},
     'submissions_api.review_submission':{'feedback':text('Nhận xét',5000,rich=True),
         'status':enum('Trạng thái',('approved','submitted','revision_required'))},
     'submissions_api.add_feedback':{'feedback':text('Nhận xét',5000,required=True,rich=True),

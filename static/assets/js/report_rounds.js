@@ -85,9 +85,9 @@
         return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
     };
     async function api(path = '', data, method = 'GET') {
-        const response = await fetch('/api/submission-rounds' + path, {method, ...(data === undefined ? {} : {headers: data instanceof FormData ? {} : {'Content-Type':'application/json'}, body: data instanceof FormData ? data : JSON.stringify(data)})});
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || result.message || 'Không xử lý được yêu cầu.');
+        const response = await fetch('/api/submission-rounds' + path, {method, ...(data === undefined ? {} : {headers: data instanceof FormData ? {'Prefer':'respond-async'} : {'Content-Type':'application/json','Prefer':'respond-async'}, body: data instanceof FormData ? data : JSON.stringify(data)})});
+        const result = await BatchGuidance.responseData(response);
+        if(result.mail_dispatch_deferred)BatchGuidance.dispatchMail();
         return result;
     }
     function error(box, message = '') { box.textContent = message; box.classList.toggle('d-none', !message); }
@@ -98,7 +98,7 @@
         buttons.forEach(([button]) => { button.disabled = true; });
         try { await callback(); error($('round-page-error')); }
         catch (failure) { error($('round-page-error'), failure.message); }
-        finally { buttons.forEach(([button, disabled]) => { button.disabled = disabled; }); busy = false; }
+        finally { buttons.forEach(([button, disabled]) => { button.disabled = disabled; }); busy = false; if($('reportUploadStatus'))$('reportUploadStatus').textContent=''; }
     }
     const formatOptions = ['pdf','docx','doc','pptx','ppt','xlsx','xls','zip','txt'];
     function addRequirement(item = {}) {
@@ -178,7 +178,7 @@
         if (!round) {
             fields.faculty.value = options.faculty || '';
             fields.report_type.value = new URLSearchParams(location.search).get('new') || 'progress';
-            if (!['outline','progress','final','slide'].includes(fields.report_type.value)) fields.report_type.value = 'progress';
+            if (!['outline','progress','final','summary','slide','other'].includes(fields.report_type.value)) fields.report_type.value = 'progress';
         }
         for (const name of ['opens_at','deadline','review_deadline']) fields[name].value = format(round?.[name] || (name === 'opens_at' ? nowISO() : ''));
         for (const name of ['required','allow_late','allow_resubmission']) fields[name].checked = round ? round[name] : name !== 'allow_late';
@@ -281,11 +281,8 @@
                     text:`${data.name}. Áp dụng cho ${count} đề tài. Hệ thống sẽ lưu và gửi thông báo tài khoản, email đến sinh viên và GVHD của các nhóm đã chọn.`,
                     icon:'question',showCancelButton:true,confirmButtonText:'Xác nhận ban hành',cancelButtonText:'Kiểm tra lại',focusCancel:true});
                 if (!answer.isConfirmed) return;
-                let payload = data;
-                if (templates.length) {
-                    payload = new FormData(); payload.append('config', JSON.stringify(data));
-                    templates.forEach(file=>payload.append('report_templates',file));
-                }
+                const payload = {...data};
+                if(templates.length)payload.template_uploads=await BatchGuidance.uploadFiles(templates,'report',{purpose:'report_round'});
                 const result = await api(editing ? '/' + editing.id + '/issue' : '/issue', payload, editing ? 'PUT' : 'POST');
                 error($('round-form-error')); $('round-editor').classList.add('d-none');
                 await refresh(); await showDetail(result.round.id);
@@ -357,7 +354,11 @@
     });
     root.addEventListener('change', event=>{if(event.target.id==='round-target-filter')$('round-detail').querySelectorAll('[data-target-status]').forEach(row=>row.hidden=!!event.target.value && row.dataset.targetStatus!==event.target.value);});
     root.addEventListener('submit', event=>{
-        if(event.target.id==='round-document-form') {event.preventDefault();const data=new FormData(event.target);act(async()=>{await api('/'+selectedDetail.round.id+'/documents',data,'POST');await showDetail(selectedDetail.round.id);});}
+        if(event.target.id==='round-document-form') {event.preventDefault();const data=new FormData(event.target);act(async()=>{
+            const files=data.getAll('files').filter(file=>file instanceof File && file.size);
+            const template_uploads=await BatchGuidance.uploadFiles(files,'report',{purpose:'report_round'});
+            await api('/'+selectedDetail.round.id+'/documents',{kind:data.get('kind'),reason:data.get('reason'),template_uploads},'POST');await showDetail(selectedDetail.round.id);
+        });}
 
     });
     let reviewedRound=null;

@@ -19,12 +19,13 @@
 .submission-round-compact{display:flex;align-items:center;padding:.7rem 1rem;background:#fff;border-radius:10px}
 .submission-round-compact .submission-round-choice[hidden]{display:none}.submission-round-compact .submission-round-meta{flex:1;min-width:0}
 .submission-round-compact .submission-round-choice{max-width:320px}.submission-round-compact .submission-round-detail{grid-row:auto}
-.chat-workspace{height:var(--chat-available-height,calc(100dvh - 120px))!important;min-height:280px!important;position:relative;padding:0!important}
+.chat-workspace{height:var(--chat-available-height,calc(100dvh - 130px))!important;min-height:0!important;max-height:var(--chat-available-height,calc(100dvh - 130px));position:relative;padding:0!important;flex-shrink:0}
 .chat-layout{flex-wrap:nowrap;min-height:0}.chat-conversations{width:320px!important;flex:0 0 320px;max-width:36%;min-width:0;min-height:0;overflow:hidden}
 .chat-conversations>.tab-content{min-height:0;overflow-y:auto;flex:1}.chat-conversations>.tab-content>.tab-pane{height:100%}
 .chat-workspace #main-chat-area{width:auto!important;flex:1;min-width:0;min-height:0}
 .chat-workspace:not(.is-conversation-open) #main-chat-area>div:last-child{visibility:hidden;pointer-events:none}
 .chat-back-button{display:none}
+@media(min-width:992px){.chat-workspace .chat-back-button{display:none!important}}
 @media(max-width:991.98px){.chat-conversations{width:100%!important;max-width:none;flex:1}.chat-workspace:not(.is-conversation-open) #main-chat-area{display:none!important}.chat-workspace.is-conversation-open .chat-conversations{display:none!important}.chat-back-button{display:inline-block}}
 .chat-workspace #main-chat-area>div:not(#chat-messages-container){flex-shrink:0}.chat-workspace #chat-messages-container{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .chat-back-button{white-space:nowrap;margin-right:.5rem;flex-shrink:0}.chat-workspace #chat-header-avatar{flex-shrink:0}
@@ -53,6 +54,7 @@
 .calendar-collapse-chevron{transition:transform .15s}.calendar-notifications-toggle[aria-expanded=false] .calendar-collapse-chevron{transform:rotate(-90deg)}
 .calendar-notifications-list{display:block;max-height:280px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .calendar-notifications-list>.notice-cards{flex:none;overflow:visible}.calendar-notifications-list:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.calendar-notification-count{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:26px;height:26px;padding:0 5px;border-radius:999px;line-height:1;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;background:#dc3545;text-align:center;vertical-align:middle}
 .calendar-aside>.card{flex-shrink:0}.calendar-help{font-size:.85rem}.calendar-board{min-height:0;min-width:0}
 .calendar-grid-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .calendar-board>div:not(.calendar-grid-scroll){flex-shrink:0}

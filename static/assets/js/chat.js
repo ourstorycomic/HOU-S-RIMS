@@ -21,7 +21,8 @@ const CHAT_POLL_HIDDEN_MS = 15000;
 function fitChatWorkspace(){
     const workspace=document.querySelector('.chat-workspace');
     if(!workspace || workspace.closest('.hidden'))return;
-    workspace.style.setProperty('--chat-available-height',Math.max(280,innerHeight-Math.max(0,workspace.getBoundingClientRect().top)-16)+'px');
+    const viewport=window.visualViewport;
+    workspace.style.setProperty('--chat-available-height',Math.max(180,(viewport?.height || innerHeight)+(viewport?.offsetTop || 0)-Math.max(0,workspace.getBoundingClientRect().top)-16)+'px');
 }
 function openChatConversation(){
     document.querySelector('.chat-workspace')?.classList.add('is-conversation-open');
@@ -33,6 +34,8 @@ window.showChatConversationList=function(){
     fetchPrivateConversations();window.syncNotificationsLive?.(true);fitChatWorkspace();
 };
 window.addEventListener('resize',fitChatWorkspace,{passive:true});
+window.visualViewport?.addEventListener('resize',fitChatWorkspace,{passive:true});
+document.fonts?.ready.then(fitChatWorkspace);
 document.addEventListener('click', event=>{
     const media=event.target.closest?.('.chat-message-media');
     if(!media || media.tagName!=='IMG')return;

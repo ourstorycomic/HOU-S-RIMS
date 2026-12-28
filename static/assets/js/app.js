@@ -1317,21 +1317,15 @@ async function submitCreateBatch() {
 
         const res = await fetch('/api/batches', {
             method: 'POST',
+            headers: {'Prefer':'respond-async'},
             body: formData
         });
         const data = await BatchGuidance.responseData(res);
         if (res.ok) {
-            if (year) {
-                try {
-                    await fetch('/faculty/set-academic-year', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({year: year})
-                    });
-                } catch (e) {
-                    console.error('Error updating academic year:', e);
-                }
-            }
+            if(data.mail_dispatch_deferred)fetch('/api/notifications/delivery-status',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({dispatch_only:true}),keepalive:true
+            }).catch(()=>{});
             Swal.fire('Thành công', 'Đã tạo đợt mới thành công.', 'success').then(() => location.reload());
         } else {
             Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại', 'error');

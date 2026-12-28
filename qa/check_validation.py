@@ -68,7 +68,8 @@ def setup_council():
     seed_published_report()
     with app.test_request_context():
         session['user_id'] = 20
-        save(council_payload())
+        council=save(council_payload())
+        council.meeting_date=now_local().date();db.session.commit()
 
 
 def setup_announced_report():

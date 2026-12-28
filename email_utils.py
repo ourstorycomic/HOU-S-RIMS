@@ -223,7 +223,8 @@ def install_mail_outbox(app):
             db.session.rollback()
             for payload in pending:enqueue_mail(*payload)
             db.session.commit()
-        if response.status_code<400 and (direct or any(not simulated_recipient(payload[0]) for payload in pending)):request_mail_delivery()
+        deferred=g.pop('mail_delivery_deferred',False)
+        if not deferred and response.status_code<400 and (direct or any(not simulated_recipient(payload[0]) for payload in pending)):request_mail_delivery()
         return response
 
 def drain_outbox(limit=50, *, category=None,automatic_only=False):

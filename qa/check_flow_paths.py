@@ -53,7 +53,10 @@ def council():
         version=1, configuration_revision=round.revision,
         requirements_snapshot_json=round.file_requirements_json))
     db.session.commit()
-    return send(20,'POST','/api/councils',(201,),json=council_payload()).json['id']
+    cid=send(20,'POST','/api/councils',(201,),json=council_payload()).json['id']
+    from business_rules import now_local
+    db.session.get(Council,cid).meeting_date=now_local().date();db.session.commit()
+    return cid
 
 
 def grades(cid,scores=(8,7,9)):
@@ -99,6 +102,8 @@ def full_lifecycle():
         send(10,'POST',f'/api/submissions/{sub}/review',json={'status':'approved'})
         send(20,'POST',f'/api/submissions/{sub}/faculty-review',json={'faculty_status':'approved'})
     cid=send(20,'POST','/api/councils',(201,),json=council_payload(topics=[tid])).json['id']
+    from business_rules import now_local
+    db.session.get(Council,cid).meeting_date=now_local().date();db.session.commit()
     for uid,score in ((11,8),(12,7),(13,9)):
         send(uid,'POST',f'/api/councils/{cid}/topics/{tid}/grade',json={'rubric_id':1,'criteria_scores':{'1':score}})
     send(20,'POST',f'/api/councils/{cid}/topics/{tid}/result',json={'defense_status':'passed'})

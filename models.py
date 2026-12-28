@@ -535,6 +535,11 @@ class Council(db.Model):
     topics = db.relationship('Topic', backref='council', lazy=True)
     members = db.relationship('CouncilMember', backref='council', lazy=True)
 
+    @property
+    def grading_error(self):
+        from business_rules import council_grading_error
+        return council_grading_error(self)
+
 class CouncilMember(db.Model):
     __tablename__ = 'council_members'
     __table_args__ = (db.UniqueConstraint('council_id', 'mentor_id', name='uq_council_member'),)

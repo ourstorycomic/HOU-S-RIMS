@@ -11,6 +11,8 @@ def delivery_status():
         return jsonify(error='Bạn không có quyền xem trạng thái gửi email.'),403
     if request.method=='POST':
         from email_utils import check_smtp_connection,request_mail_delivery
+        if (request.get_json(silent=True) or {}).get('dispatch_only') is True:
+            return jsonify(worker_requested=request_mail_delivery()),202
         result=check_smtp_connection()
         result['worker_requested']=request_mail_delivery() if result['connected'] else False
         if not result['worker_requested']:

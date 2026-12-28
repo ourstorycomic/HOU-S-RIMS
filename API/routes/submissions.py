@@ -24,12 +24,7 @@ try:
 except Exception:
     pass
 
-TYPE_LABELS = {
-    'outline': 'Đề cương nghiên cứu chi tiết',
-    'progress': 'Báo cáo tiến độ',
-    'final': 'Báo cáo tổng kết đề tài',
-    'slide': 'Slide thuyết trình bảo vệ'
-}
+from submission_rounds import TYPE_LABELS
 
 @submissions_bp.route('/upload', methods=['POST'])
 def upload_file():
@@ -74,6 +69,8 @@ def upload_file():
         from business_rules import now_local
         if sub_type not in TYPE_LABELS:
             return jsonify(error='Loại bài nộp không hợp lệ.'), 400
+        if sub_type in ('summary','other'):
+            return jsonify(error='Cần chọn đợt nộp đã được Khoa ban hành trước khi gửi hồ sơ.'),409
         if topic.status != 'approved':
             return jsonify(error='Đề tài phải được Khoa phê duyệt trước khi nộp báo cáo.'), 400
         from business_rules import require_ungraded_topic

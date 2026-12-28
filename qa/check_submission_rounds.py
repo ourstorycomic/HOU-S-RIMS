@@ -168,13 +168,13 @@ def rich_report_guidance():
 
 
 def template_save_rollback():
-    import API.routes.submission_rounds as routes
-    original=routes.save_file
+    import upload_store
+    original=upload_store.write_upload
     saved=[]
-    def fail_second(file,namespace):
+    def fail_second(path,raw):
         if saved:raise OSError('QA simulated storage failure')
-        name,path=original(file,namespace);saved.append(path);return name,path
-    with patch.object(routes,'save_file',side_effect=fail_second),patch.object(app.logger,'error'):
+        original(path,raw);saved.append(path);return path
+    with patch.object(upload_store,'write_upload',side_effect=fail_second),patch.object(app.logger,'error'):
         response=req(client(20),'POST','/api/submission-rounds',data={'config':json.dumps(payload()),
             'report_templates':[(io.BytesIO(qa_pdf_bytes()),'first.pdf'),(io.BytesIO(qa_pdf_bytes()),'second.pdf')]})
     expect(response,[500])

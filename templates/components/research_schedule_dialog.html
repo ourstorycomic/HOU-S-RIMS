@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="researchScheduleTitle"><i class="fa-regular fa-calendar-check me-2" aria-hidden="true"></i>Tạo lịch hẹn</h5>
+                <h5 class="modal-title" id="researchScheduleTitle"><i class="fa-regular fa-calendar-check me-2" aria-hidden="true"></i>Đặt lịch</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
@@ -10,7 +10,7 @@
                     <div class="mb-3">
                         <label for="scheduleKind" class="form-label">Loại lịch</label>
                         <select id="scheduleKind" class="form-select" onchange="ResearchSchedule.updateKind()">
-                            <option value="meeting">Cuộc họp</option>
+                            <option value="meeting">Lịch hẹn / cuộc họp</option>
                             {% if session.get('role') == 'lecturer' %}<option value="reminder">Nhắc hẹn</option>{% endif %}
                         </select>
                     </div>
