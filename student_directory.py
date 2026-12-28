@@ -1,4 +1,5 @@
 """Bulk queries for the student directory; query count does not grow per student."""
+from majors import canonical_major
 from collections import defaultdict
 from sqlalchemy import func
 from models import db, User, Skill, Group, GroupMember, Topic, Batch
@@ -37,7 +38,7 @@ def directory_rows(batch_id):
         gid = student_groups.get(user.id)
         count = len(members[gid]) if gid else 0
         status = 'full' if count >= 5 else 'open' if gid else 'seeking'
-        result.append(dict(user=user, major=user.major or 'Chưa cập nhật', skills=skills[user.id],
+        result.append(dict(user=user, major=canonical_major(user.major) or 'Chưa cập nhật', skills=skills[user.id],
             has_group=bool(gid), group_status=status, group_member_count=count,
             group_status_label='Đã đủ nhóm' if status == 'full' else f'Nhóm còn chỗ ({count}/5)' if gid else 'Đang tìm nhóm'))
     return result

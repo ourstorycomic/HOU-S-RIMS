@@ -10,7 +10,7 @@
             <div>
                 <p class="portfolio-eyebrow">{{ 'Giảng viên' if profile_user.role == 'lecturer' else 'Hồ sơ năng lực' if profile_user.role == 'student' else 'Hồ sơ cá nhân' }}</p>
                 <h2>{{ profile_user.full_name }}</h2>
-                <p class="portfolio-meta mb-1">{% if profile_user.student_id %}{{ profile_user.student_id }}{% endif %}{% if profile_user.major %} · {{ profile_user.major }}{% endif %}</p>
+                <p class="portfolio-meta mb-1">{% if profile_user.student_id %}{{ profile_user.student_id }}{% endif %}{% if profile_user.major %} · {{ profile_user.major | major_name }}{% endif %}</p>
                 <p class="portfolio-meta mb-0">{{ profile_user.email }}{% if profile_user.role == 'lecturer' and profile_user.phone %} · {{ profile_user.phone }}{% endif %}</p>
             </div>
         </div>

@@ -122,7 +122,7 @@ try{
     });
     await test('add student persists class major contact and opens the canonical profile',async()=>{
         await press(faculty,'#addStudent');await visibleModal(faculty,'modalEditStudent');
-        for(const [suffix,value] of Object.entries({Code:'ITDIRECTORYBROWSER',Name:'QA Directory Browser',Email:'dir-browser@example.invalid',Class:'QAClass',Major:'Cử nhân Công nghệ phần mềm',Phone:'0987654321',Dob:'2004-01-01',Gender:'Nam',Gpa:'3.25',Password:'QaDirectoryBrowser-2026!'}))await faculty.fill('#editStudent'+suffix,value);
+        for(const [suffix,value] of Object.entries({Code:'ITDIRECTORYBROWSER',Name:'QA Directory Browser',Email:'dir-browser@example.invalid',Class:'QAClass',Major:'Công nghệ phần mềm',Phone:'0987654321',Dob:'2004-01-01',Gender:'Nam',Gpa:'3.25',Password:'QaDirectoryBrowser-2026!'}))await faculty.fill('#editStudent'+suffix,value);
         await press(faculty,'#saveStudent');await faculty.until(`!document.querySelector('#modalEditStudent.show')`);
         await faculty.fill('#facultyStudentSearch','ITDIRECTORYBROWSER');await faculty.until(`document.querySelectorAll('.student-directory-card').length===1 && document.querySelector('.student-directory-card').textContent.includes('QAClass')`);
         const uid=await faculty.evaluate(`document.querySelector('.student-directory-card').dataset.studentId`);
@@ -132,7 +132,7 @@ try{
         await faculty.until(`document.querySelector('#facultyStudentList').textContent.includes('Không có kết quả phù hợp')`);
     });
     await test('directory uses two columns on tablet and filters majors independently',async()=>{
-        await viewport(faculty,1024);await faculty.navigate('/faculty/students');await faculty.fill('#facultyStudentMajor','Kỹ thuật phần mềm');await faculty.until(`document.querySelectorAll('.student-directory-card').length===20`);
+        await viewport(faculty,1024);await faculty.navigate('/faculty/students');await faculty.fill('#facultyStudentMajor','Công nghệ phần mềm');await faculty.until(`document.querySelectorAll('.student-directory-card').length===20`);
         const geometry=await faculty.evaluate(`[...document.querySelectorAll('.student-directory-card')].slice(0,3).map(n=>({y:n.getBoundingClientRect().y,w:n.getBoundingClientRect().width}))`);assert.equal(geometry[0].y,geometry[1].y);assert.ok(geometry[2].y>geometry[1].y);
         assert.ok(await faculty.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));await faculty.screenshot('student-directory-1024');
     });

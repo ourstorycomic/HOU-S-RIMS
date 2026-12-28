@@ -67,7 +67,7 @@
 {% block faculty_content %}{% endblock %}
 </div>
 <div class="modal fade" id="modalCreateBatch" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold">Thiết lập Đợt NCKH Mới</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body p-4">
@@ -96,15 +96,15 @@
                         <div id="createBatchDescEditor" style="height: 150px; background: white; border-bottom-left-radius: 0.375rem; border-bottom-right-radius: 0.375rem;"></div>
                         <input type="hidden" id="createBatchDesc">
                     </div>
-                    <div class="mb-0"><label class="form-label">Văn bản hướng dẫn (PDF/DOC)</label><input type="file" id="createBatchDoc" class="form-control" multiple></div>
+                    <div class="mb-0"><label class="form-label">Văn bản hướng dẫn (PDF, DOCX, XLSX, PPTX)</label><input type="file" id="createBatchDoc" class="form-control" accept=".pdf,.docx,.xlsx,.pptx" multiple aria-describedby="createBatchDocHelp createBatchUploadStatus"><small id="createBatchDocHelp" class="text-muted d-block mt-1">Tối đa 5 tệp, 25 MB/tệp; tổng 45 MB.</small><div id="createBatchUploadStatus" class="small mt-2" role="status" aria-live="polite"></div></div>
                 </div>
-                <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy bỏ</button><button class="btn btn-primary fw-bold px-4" onclick="submitCreateBatch()">Lưu & Ban hành</button></div>
+                <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy bỏ</button><button class="btn btn-primary fw-bold px-4" data-batch-submit="Lưu & Ban hành" onclick="submitCreateBatch()">Lưu & Ban hành</button></div>
             </div>
         </div>
     </div>
 
     <div class="modal fade" id="modalEditBatch" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold">Chỉnh sửa Đợt NCKH</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
                 <div class="modal-body p-4">
@@ -131,12 +131,12 @@
                         <input type="hidden" id="editBatchDesc">
                     </div>
                     <div class="mb-0">
-                        <label class="form-label">Văn bản hướng dẫn (PDF/DOC) (Tùy chọn)</label>
-                        <input type="file" id="editBatchDoc" class="form-control" multiple>
+                        <label class="form-label">Văn bản hướng dẫn (PDF, DOCX, XLSX, PPTX) (Tùy chọn)</label>
+                        <input type="file" id="editBatchDoc" class="form-control" accept=".pdf,.docx,.xlsx,.pptx" multiple aria-describedby="editBatchDocHelp editBatchUploadStatus"><small id="editBatchDocHelp" class="text-muted d-block mt-1">Tối đa 5 tệp, 25 MB/tệp; tổng 45 MB.</small><div id="editBatchUploadStatus" class="small mt-2" role="status" aria-live="polite"></div>
                         <small id="editBatchDocCurrent" class="text-muted d-block mt-1"></small>
                     </div>
                 </div>
-                <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy bỏ</button><button class="btn btn-primary fw-bold px-4" onclick="submitEditBatch()">Cập nhật</button></div>
+                <div class="modal-footer border-0 px-4 pb-4"><button class="btn btn-light fw-bold" data-bs-dismiss="modal">Hủy bỏ</button><button class="btn btn-primary fw-bold px-4" data-batch-submit="Cập nhật" onclick="submitEditBatch()">Cập nhật</button></div>
             </div>
         </div>
     </div>

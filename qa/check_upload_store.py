@@ -162,6 +162,18 @@ class UploadStoreTests(unittest.TestCase):
             store.configure_uploads(app, True)
             self.assertEqual(app.config['UPLOAD_BACKEND'], 'supabase')
 
+    def test_signed_upload_is_scoped_and_never_upserts(self):
+        with patch.object(self.backend,'open',return_value=Response(b'{"url":"/object/upload/sign/test-private/batch-staging/20/file?token=upload-only"}')):
+            url=store.signed_upload_url(self.root/'batch-staging/20/file')
+        self.assertEqual(url,'https://qa-project.supabase.co/storage/v1/object/upload/sign/test-private/batch-staging/20/file?token=upload-only')
+        with patch.object(store,'_request',return_value=b'{"url":"https://attacker.example/upload?token=bad"}'):
+            with self.assertRaises(ServiceUnavailable):store.signed_upload_url(self.root/'batch-staging/20/file')
+
+    def test_staged_read_is_bounded_by_the_claimed_size(self):
+        self.backend.files['batch-staging/20/file']=b'abcdef'
+        self.assertEqual(store.read_staged_upload(self.root/'batch-staging/20/file',6),b'abcdef')
+        with self.assertRaises(ServiceUnavailable):store.read_staged_upload(self.root/'batch-staging/20/file',3)
+
     def test_redirects_cannot_forward_backend_secret(self):
         self.assertIsNone(store._NoRedirect().redirect_request(None, None, 302, '', {}, 'https://attacker.example'))
 

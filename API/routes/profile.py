@@ -1,3 +1,4 @@
+from majors import canonical_major
 from flask import Blueprint, request, jsonify, session, render_template, abort
 from models import User, db
 
@@ -60,7 +61,7 @@ def get_profile(user_id):
         'gender': user.gender,
         'role': user.role,
         'student_id': user.student_id,
-        'major': user.major,
+        'major': canonical_major(user.major),
         'management': management,
         'transcript_verification':status_for(user.id,'transcript'),
         'official_records':official_records(user.id),
@@ -102,6 +103,8 @@ def update_profile(user_id):
         if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',values['email']):return jsonify(error='Email không hợp lệ.'),400
         if User.query.filter(func.lower(User.email)==values['email'],User.id!=user.id).first():return jsonify(error='Email đã được sử dụng.'),409
     if values.get('phone') and not re.fullmatch(r'[+0-9 ()-]{8,20}',values['phone']):return jsonify(error='Số điện thoại không hợp lệ.'),400
+    if 'major' in values:
+        values['major']=canonical_major(values['major'])
     if 'gender' in values and values['gender'] not in ('','Nam','Nữ','Khác'):return jsonify(error='Giới tính không hợp lệ.'),400
     if 'dob' in data:
         dob=str(data['dob'] or '').strip()

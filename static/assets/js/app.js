@@ -517,6 +517,10 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editBatchStart').value = this.dataset.start || '';
             document.getElementById('editBatchEnd').value = endDate;
             document.getElementById('editBatchSubmitDeadline').value = deadline === endDate ? '' : deadline;
+            // Bootstrap's delegated modal handler can run before this click handler.
+            // Populate the visible date fields after assigning the stored ISO dates.
+            syncBatchDateDisplay(document.getElementById('editBatchStart'), true);
+            syncBatchDateDisplay(document.getElementById('editBatchEnd'), true);
             validateBatchDateFields('editBatch');
             
             const year = this.getAttribute('data-year');
@@ -1297,6 +1301,8 @@ async function submitCreateBatch() {
     if (!dates) return;
     const { startDate, endDate, submitDeadline } = dates;
     
+    if (BatchGuidance.isBusy('create')) return;
+    BatchGuidance.setBusy('create',true);
     try {
         const formData = new FormData();
         formData.append('name', name);
@@ -1307,18 +1313,13 @@ async function submitCreateBatch() {
         formData.append('end_date', endDate);
         formData.append('description', desc);
         
-        const fileInput = document.getElementById('createBatchDoc');
-        if (fileInput.files.length > 0) {
-            for (let i = 0; i < fileInput.files.length; i++) {
-                formData.append('guidance_doc', fileInput.files[i]);
-            }
-        }
-        
+        await BatchGuidance.attach(formData,document.getElementById('createBatchDoc'),'create');
+
         const res = await fetch('/api/batches', {
             method: 'POST',
             body: formData
         });
-        const data = await res.json();
+        const data = await BatchGuidance.responseData(res);
         if (res.ok) {
             if (year) {
                 try {
@@ -1336,8 +1337,9 @@ async function submitCreateBatch() {
             Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại', 'error');
         }
     } catch (e) {
-        console.error(e);
-        Swal.fire('Lỗi kết nối', 'Không thể kết nối đến máy chủ', 'error');
+        BatchGuidance.fail('create',e);
+    } finally {
+        BatchGuidance.setBusy('create',false);
     }
 }
 
@@ -1361,6 +1363,8 @@ async function submitEditBatch() {
     if (!dates) return;
     const { startDate, endDate, submitDeadline } = dates;
     
+    if (BatchGuidance.isBusy('edit')) return;
+    BatchGuidance.setBusy('edit',true);
     try {
         const formData = new FormData();
         formData.append('name', name);
@@ -1372,18 +1376,13 @@ async function submitEditBatch() {
         formData.append('status', status);
         formData.append('description', desc);
         
-        const fileInput = document.getElementById('editBatchDoc');
-        if (fileInput && fileInput.files && fileInput.files.length > 0) {
-            for (let i = 0; i < fileInput.files.length; i++) {
-                formData.append('guidance_doc', fileInput.files[i]);
-            }
-        }
-        
+        await BatchGuidance.attach(formData,document.getElementById('editBatchDoc'),'edit');
+
         const res = await fetch(`/api/batches/${id}`, {
             method: 'PUT',
             body: formData
         });
-        const data = await res.json();
+        const data = await BatchGuidance.responseData(res);
         if (res.ok) {
             sessionStorage.setItem('active_admin_tab', 'batches');
             window.location.hash = '#batches';
@@ -1399,8 +1398,9 @@ async function submitEditBatch() {
             Swal.fire('Lỗi', data.error || 'Cập nhật đợt thất bại', 'error');
         }
     } catch (e) {
-        console.error(e);
-        Swal.fire('Lỗi kết nối', 'Không thể kết nối đến máy chủ', 'error');
+        BatchGuidance.fail('edit',e);
+    } finally {
+        BatchGuidance.setBusy('edit',false);
     }
 }
 

@@ -112,6 +112,10 @@
                         <input class="form-control" id="portfolioSpecialty" value="{{ lecturer_research_interests(profile_user) | first or 'Chưa cập nhật' }}" readonly>
                         {% endif %}
                     </div>
+                    {% if profile_user.role == 'student' %}
+                    <div><label class="form-label" for="portfolioMajor">Chuyên ngành</label><select class="form-select" id="portfolioMajor" name="major"><option value="">Chưa cập nhật</option>{% for major in major_options([profile_user.major]) %}<option value="{{ major }}" {{ 'selected' if major==(profile_user.major | major_name) }}>{{ major }}</option>{% endfor %}</select></div>
+                    <div><label class="form-label" for="portfolioClass">Lớp</label><input class="form-control" id="portfolioClass" name="class_name" maxlength="50" value="{{ profile_user.class_name or '' }}"></div>
+                    {% endif %}
                     <div class="profile-form-wide">
                         <label class="form-label" for="portfolioBio">{{ 'Giới thiệu chuyên môn' if profile_user.role == 'lecturer' else 'Giới thiệu bản thân' }}</label>
                         <textarea class="form-control" id="portfolioBio" name="bio" rows="3" maxlength="5000" data-rich-text>{{ profile_user.bio or '' }}</textarea>

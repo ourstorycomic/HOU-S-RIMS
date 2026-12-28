@@ -1,6 +1,7 @@
 # routes/web.py
 from flask import Blueprint, render_template, session, redirect, url_for, request
 from models import db, User, Topic, Group, GroupMember, Batch, Notification, Skill, Achievement, Experience
+from majors import canonical_major,major_options
 
 web_bp = Blueprint('web', __name__)
 
@@ -13,13 +14,13 @@ def student_directory():
         abort(403)
     batch = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
     rows = directory_rows(batch.id if batch else None)
-    majors=sorted({row['major'] for row in rows})
+    majors=major_options(row['user'].major for row in rows)
     normalize = lambda text: ''.join(c for c in unicodedata.normalize('NFD', str(text).lower().replace('đ','d')) if not unicodedata.combining(c))
     query = normalize(request.args.get('q', '')[:200]).strip()
     major, status = request.args.get('major', 'all'), request.args.get('status', 'all')
     rows = [row for row in rows if (not query or query in normalize(' '.join([
         row['user'].full_name or '', row['user'].student_id or '', *row['skills']])))
-        and (major == 'all' or row['major'] == major) and (status == 'all' or row['group_status'] == status)]
+        and (major == 'all' or row['major'] == canonical_major(major)) and (status == 'all' or row['group_status'] == status)]
     invitations = GroupMember.query.join(Group).filter(Group.leader_id == session['user_id'],
         Group.batch_id == (batch.id if batch else None), GroupMember.status.in_(['pending','invited'])).all()
     total=len(rows)
@@ -231,7 +232,7 @@ def student_page(tab_name='explore'):
                            experiences=experiences,
                            students_list=students_list,
                            student_directory_count=len(all_student_rows),
-                           student_majors=sorted({row['major'] for row in all_student_rows}),
+                           student_majors=major_options(row['user'].major for row in all_student_rows),
                            explore_topics=explore_topics,
                            explore_fields=explore_fields,
                            explore_mentors=explore_mentors,

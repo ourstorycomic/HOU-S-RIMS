@@ -171,11 +171,13 @@ def students():
     from sqlalchemy import or_
     query=User.query.filter(User.role.ilike('student'))
     search=request.args.get('q','').strip()[:200]
-    major=request.args.get('major','').strip()[:100]
-    majors=[row[0] for row in db.session.query(User.major).filter(
+    from majors import canonical_major,major_options
+    major=canonical_major(request.args.get('major','').strip()[:100])
+    stored_majors=[row[0] for row in db.session.query(User.major).filter(
         User.role.ilike('student'),User.major.isnot(None),User.major!='').distinct().order_by(User.major).all()]
+    majors=major_options(stored_majors)
     if major:
-        query=query.filter(User.major==major)
+        query=query.filter(User.major.in_([value for value in stored_majors if canonical_major(value)==major]))
     if search:
         term='%'+search.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
         query=query.filter(or_(*[column.ilike(term,escape='\\') for column in (User.full_name,User.student_id,User.email,User.major,User.class_name)]))

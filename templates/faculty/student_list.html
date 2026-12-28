@@ -11,7 +11,7 @@
                 <div class="flex-grow-1" style="min-width:0"><a class="fw-bold text-dark text-decoration-none d-block text-break" href="/profile/{{ s.id }}">{{ s.full_name }}</a><div class="small text-primary mt-1">{{ s.student_id or 'Chưa có MSSV' }}</div></div>
                 <div class="dropdown"><button class="btn btn-sm btn-light" data-bs-toggle="dropdown" aria-label="Thao tác với {{ s.full_name }}"><i class="fa-solid fa-ellipsis-vertical"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-student-action="edit"><i class="fa-solid fa-pen me-2"></i>Sửa thông tin</button></li><li><button class="dropdown-item text-danger" data-student-action="delete"><i class="fa-solid fa-trash me-2"></i>Xóa tài khoản</button></li></ul></div>
             </div>
-            <div class="small mb-2"><span class="text-muted">Chuyên ngành</span><div class="fw-semibold text-break">{{ s.major or 'Chưa cập nhật' }}</div></div>
+            <div class="small mb-2"><span class="text-muted">Chuyên ngành</span><div class="fw-semibold text-break">{{ (s.major | major_name) or 'Chưa cập nhật' }}</div></div>
             <div class="small mb-2"><span class="text-muted">Lớp: </span>{{ s.class_name or 'Chưa cập nhật' }}</div>
             <a class="small text-muted text-decoration-none text-break mb-2" href="mailto:{{ s.email }}"><i class="fa-regular fa-envelope me-1"></i>{{ s.email or 'Chưa cập nhật email' }}</a>
             <div class="small text-muted mb-3"><i class="fa-solid fa-phone me-1"></i>{{ s.phone or 'Chưa cập nhật số điện thoại' }}</div>

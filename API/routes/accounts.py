@@ -1,3 +1,4 @@
+from majors import canonical_major
 import re
 from flask import Blueprint,request,jsonify,session,abort
 from werkzeug.security import generate_password_hash
@@ -68,7 +69,7 @@ def create():
         for key,limit in (('major',100),('class_name',50),('hometown',100),('address',255)):
             value=str(d.get(key) or '').strip()
             if len(value)>limit:return jsonify(error=f'Trường {key} quá dài.'),400
-            setattr(user,key,value)
+            setattr(user,key,canonical_major(value) if key=='major' else value)
         if not student_id or len(student_id)>50:return jsonify(error='Vui lòng nhập mã sinh viên hợp lệ.'),400
         if user.phone and not re.fullmatch(r'[+0-9 ()-]{8,20}',str(d.get('phone'))):return jsonify(error='Số điện thoại không hợp lệ.'),400
         if user.gender not in ('','Nam','Nữ','Khác'):return jsonify(error='Giới tính không hợp lệ.'),400

@@ -43,6 +43,7 @@
             Object.entries(fieldMap).forEach(([key,suffix])=>{
                 let value=values[key] ?? '';
                 if(key==='dob' && value){const parts=value.split('/');value=parts.length===3?parts.reverse().join('-'):'';}
+                if(key==='major' && value && !Array.from(input(suffix).options).some(option=>option.value===value))input(suffix).add(new Option(value,value));
                 input(suffix).value=value;
             });save.disabled=false;
         }catch(error){if(version===editorVersion)errorMessage(error.message);}
@@ -59,7 +60,7 @@
             const data=await response.json();if(!response.ok)throw Error(data.error || 'Không thể lưu sinh viên.');
             if(payload.major && !Array.from(major.options).some(option=>option.value===payload.major)){
                 major.add(new Option(payload.major,payload.major));
-                document.getElementById('studentMajorOptions').append(new Option(payload.major,payload.major));
+                input('Major').add(new Option(payload.major,payload.major));
             }
             modal.hide();await load();window.showToast?.(create?'Đã tạo tài khoản sinh viên.':'Đã lưu thông tin sinh viên.','success');
         }catch(error){errorMessage(error.message);}

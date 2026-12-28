@@ -1,4 +1,5 @@
 """Preview and validate internal student imports before creating any account."""
+from majors import canonical_major
 import csv
 import io
 import re
@@ -49,5 +50,6 @@ def parse_students(upload):
         if record.get('password') and not 12<=len(record['password'])<=256:errors.append(f'Dòng {line}: Mật khẩu từ 12 đến 256 ký tự.')
         if len(record.get('major',''))>100 or len(record.get('class_name',''))>50:errors.append(f'Dòng {line}: Chuyên ngành hoặc lớp quá dài.')
         ids.add(sid.casefold());emails.add(email)
+        record['major']=canonical_major(record.get('major'))
         record['faculty']=FACULTY_NAME;records.append(record)
     return records,errors

@@ -59,18 +59,20 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _request(method, suffix, data=None, *, content_type=None, missing_ok=False):
+def _request(method, suffix, data=None, *, content_type=None, missing_ok=False, max_bytes=128 * 1024 * 1024):
     secret = current_app.config['SUPABASE_STORAGE_KEY']
     headers = {'apikey': secret}
     if secret.startswith('eyJ'):
         headers['Authorization'] = 'Bearer ' + secret
     if content_type:
         headers['Content-Type'] = content_type
-    if method == 'POST' and not suffix.startswith('list/'):
+    if method == 'POST' and not suffix.startswith(('list/', 'upload/sign/')):
         headers['x-upsert'] = 'true'
     bucket = quote(current_app.config['SUPABASE_STORAGE_BUCKET'], safe='')
     if suffix.startswith('list/'):
         endpoint = 'list/' + bucket
+    elif suffix.startswith('upload/sign/'):
+        endpoint = 'upload/sign/' + bucket + '/' + quote(suffix[len('upload/sign/'):], safe='/')
     elif method == 'DELETE':
         endpoint = bucket
     else:
@@ -80,7 +82,7 @@ def _request(method, suffix, data=None, *, content_type=None, missing_ok=False):
     try:
         with build_opener(_NoRedirect()).open(request, timeout=25) as response:
             # Bound remote responses, including corrupt/incorrectly configured objects.
-            limit = 128 * 1024 * 1024
+            limit = max_bytes
             raw = response.read(limit + 1)
             if len(raw) > limit:
                 raise ServiceUnavailable('Tệp trong kho lưu trữ vượt giới hạn xử lý.')
@@ -100,6 +102,38 @@ def _request(method, suffix, data=None, *, content_type=None, missing_ok=False):
     except (URLError, OSError, TimeoutError):
         current_app.logger.warning('Upload storage %s could not connect', method)
     raise ServiceUnavailable('Kho tài liệu tạm thời không phản hồi. Vui lòng thử lại.') from None
+
+
+def signed_upload_url(path):
+    """Issue an upload-only URL for one opaque object; never expose the storage key."""
+    key = _key(path)
+    raw = _request('POST', 'upload/sign/' + key, b'{}', content_type='application/json', max_bytes=16384)
+    try:
+        from urllib.parse import urljoin
+        url = urljoin(current_app.config['SUPABASE_URL'] + '/storage/v1/', json.loads(raw)['url'].lstrip('/'))
+        parsed = urlsplit(url)
+        expected = '/storage/v1/object/upload/sign/' + quote(current_app.config['SUPABASE_STORAGE_BUCKET'], safe='') + '/' + quote(key, safe='/')
+        if (parsed.scheme != 'https' or parsed.netloc != urlsplit(current_app.config['SUPABASE_URL']).netloc
+                or parsed.path != expected or not parsed.query or parsed.fragment):
+            raise ValueError()
+        return url
+    except (ValueError, KeyError, TypeError):
+        raise ServiceUnavailable('Không thể tạo đường dẫn tải tài liệu. Vui lòng thử lại.') from None
+
+
+def read_staged_upload(path, size):
+    key = _key(path)
+    if remote_uploads():
+        raw = _request('GET', key, missing_ok=True, max_bytes=size)
+    else:
+        try:
+            with Path(path).open('rb') as stream:
+                raw = stream.read(size + 1)
+        except FileNotFoundError:
+            raw = None
+    if raw is None or len(raw) != size:
+        raise ValueError('Tài liệu chưa tải xong hoặc dung lượng đã thay đổi. Vui lòng chọn lại tệp.')
+    return raw
 
 
 def _atomic_cache(path, raw):

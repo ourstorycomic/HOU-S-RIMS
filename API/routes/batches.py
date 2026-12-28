@@ -10,6 +10,37 @@ from business_rules import academic_year_error
 batches_bp = Blueprint('batches', __name__, url_prefix='/api/batches')
 
 
+@batches_bp.post('/guidance-uploads')
+def create_guidance_upload():
+    from batch_uploads import issue_upload
+    return jsonify(issue_upload(request.get_json(silent=True) or {})),201
+
+
+@batches_bp.delete('/guidance-uploads')
+def discard_guidance_upload():
+    from batch_uploads import decode_ticket,staging_path
+    from upload_store import delete_upload
+    data=decode_ticket((request.get_json(silent=True) or {}).get('ticket',''))
+    delete_upload(staging_path(data))
+    return jsonify(message='Đã hủy tài liệu tạm.'),200
+
+
+@batches_bp.put('/guidance-uploads/content')
+def receive_guidance_upload():
+    # A local-development adapter. Production bytes go directly to private Storage.
+    from flask import abort
+    from batch_uploads import decode_ticket,staging_path
+    from upload_store import remote_uploads
+    import hashlib
+    if remote_uploads():abort(404)
+    data=decode_ticket(request.args.get('ticket',''))
+    if request.content_length!=data['size']:raise ValueError('Dung lượng tài liệu đã thay đổi.')
+    raw=request.get_data()
+    if hashlib.sha256(raw).hexdigest()!=data['sha256']:raise ValueError('Nội dung tài liệu đã thay đổi.')
+    write_upload(staging_path(data),raw)
+    return jsonify(message='Đã tải tài liệu.'),200
+
+
 def parse_batch_date(value, label):
     if value is None or value == '':
         raise ValueError(f'Vui lòng chọn {label}.')
@@ -117,10 +148,9 @@ def create_batch():
         except Exception:
             pass
         
-        from storage import prepare_upload
+        from batch_uploads import prepared_guidance
         from pathlib import Path
-        prepared = [prepare_upload(file,{'.pdf','.docx','.xlsx','.pptx'})
-                    for file in files if file and file.filename]
+        prepared,staged_paths = prepared_guidance(data)
         for original,safe_name,raw in prepared:
             filename = uuid4().hex+'_'+safe_name
             doc_path = os.path.join(upload_dir,filename)
@@ -183,6 +213,8 @@ def create_batch():
                 send_email_async(user.email,'[HOU S-RIMS] Mở đợt NCKH',content,attachment_paths=doc_paths)
 
         db.session.commit()
+        for path in staged_paths:
+            discard_upload(path)
         session['academic_year']=new_batch.academic_year
         
         return jsonify({
@@ -282,8 +314,9 @@ def update_batch(batch_id):
         
     saved_paths = []
     try:
-        files = request.files.getlist('guidance_doc')
-        if files and any(f.filename for f in files):
+        from batch_uploads import prepared_guidance
+        prepared,staged_paths = prepared_guidance(data)
+        if prepared:
             doc_filenames = []
             is_serverless = bool(os.getenv('VERCEL') or os.getenv('AWS_LAMBDA_FUNCTION_NAME') or os.getenv('LAMBDA_TASK_ROOT'))
             if is_serverless:
@@ -294,10 +327,6 @@ def update_batch(batch_id):
                 os.makedirs(upload_dir, exist_ok=True)
             except Exception:
                 pass
-            from storage import prepare_upload
-            from pathlib import Path
-            prepared = [prepare_upload(file,{'.pdf','.docx','.xlsx','.pptx'})
-                        for file in files if file and file.filename]
             for original,safe_name,raw in prepared:
                 filename = uuid4().hex+'_'+safe_name
                 doc_path = os.path.join(upload_dir,filename)
@@ -309,6 +338,8 @@ def update_batch(batch_id):
                 batch.guidance_doc = '|'.join(doc_filenames)
             
         db.session.commit()
+        for path in staged_paths:
+            discard_upload(path)
     except Exception:
         db.session.rollback()
         for path in saved_paths:

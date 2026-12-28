@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const guidanceSource = fs.readFileSync(path.join(__dirname, '../static/assets/js/batch_guidance.js'), 'utf8');
+function loadGuidance(context) { vm.runInContext(guidanceSource, context); context.BatchGuidance=context.window.BatchGuidance; }
 const source = fs.readFileSync(path.join(__dirname, '../static/assets/js/app.js'), 'utf8');
 const start = source.indexOf('function batchToday(');
 const end = source.indexOf('\nasync function deleteBatch(', start);
@@ -41,7 +43,7 @@ function makeField(value) {
         reportValidity() { return !this.validationMessage; },
         setAttribute(name, value) { this[name] = value; },
         removeAttribute(name) { delete this[name]; },
-        focus() {},
+        focus() {}, querySelectorAll() { return []; }, querySelector() { return null; },
         addEventListener(name, handler) { (this.listeners[name] ??= []).push(handler); },
         emit(name) { for (const handler of this.listeners[name] ?? []) handler.call(this); },
         dispatchEvent(event) { this.emit(event.type); return true; },
@@ -67,11 +69,12 @@ function loadApp(fields) {
         async fetch(url, options) {
             const isBatch = url.startsWith('/api/batches');
             if (isBatch) calls.push({ url, options });
-            return { ok: isBatch, async json() { return {}; } };
+            return { ok: isBatch, async json() { return {}; }, async text() { return "{}"; } };
         }
     };
     vm.createContext(context);
     vm.runInContext(source, context);
+    loadGuidance(context);
     for (const handler of ready) handler();
     return { context, calls };
 }
@@ -233,11 +236,12 @@ async function run() {
             Swal: { async fire(...args) { alerts.push(args); } },
             async fetch(url, options) {
                 calls.push({ url, options });
-                return { ok: true, async json() { return {}; } };
+                return { ok: true, async json() { return {}; }, async text() { return "{}"; } };
             }
         };
         vm.createContext(context);
         vm.runInContext(handlers, context);
+        loadGuidance(context);
         await vm.runInContext(scenario.mode === 'create' ? 'submitCreateBatch()' : 'submitEditBatch()', context);
         const request = calls.find(call => call.url.startsWith('/api/batches'));
         if (scenario.blocked) {

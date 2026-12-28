@@ -108,6 +108,10 @@ app.add_template_filter(rich_text, 'rich_text')
 from email_utils import install_mail_outbox
 install_mail_outbox(app)
 
+from majors import canonical_major,major_options,IT_MAJORS
+app.jinja_env.filters['major_name']=canonical_major
+app.jinja_env.globals.update(major_options=major_options,it_majors=IT_MAJORS)
+
 from werkzeug.exceptions import HTTPException
 @app.errorhandler(HTTPException)
 def http_error(error):
