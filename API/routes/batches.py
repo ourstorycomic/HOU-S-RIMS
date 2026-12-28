@@ -206,11 +206,12 @@ def create_batch():
             notif = Notification(user_id=u.id, content=notif_content)
             db.session.add(notif)
             
-        from email_utils import send_email_async
+        from email_utils import enqueue_mail
         for user in users:
             if user.email:
                 content=f"Đợt {new_batch.name} ({new_batch.academic_year}) đã mở. Bắt đầu: {b_start_str}; hạn nộp: {b_submit_str}; kết thúc: {b_end_str}."
-                send_email_async(user.email,'[HOU S-RIMS] Mở đợt NCKH',content,attachment_paths=doc_paths)
+                enqueue_mail(user.email,'[HOU S-RIMS] Mở đợt NCKH',content,attachment_paths=doc_paths,
+                             category='batch_open',reference={'batch_id':new_batch.id})
 
         db.session.commit()
         for path in staged_paths:
@@ -356,6 +357,12 @@ def cascade_delete_batch_data(batch_id):
     import json
     report_round_ids=[row.id for row in SubmissionRound.query.filter_by(batch_id=batch_id).with_for_update().all()]
     suppressed=0
+    for mail in OutgoingEmail.query.filter(OutgoingEmail.status.in_(('pending','failed')),
+            OutgoingEmail.payload_json.contains('"batch_open"')).with_for_update().all():
+        try:payload=json.loads(mail.payload_json)
+        except (TypeError,ValueError):continue
+        if isinstance(payload,dict) and payload.get('category')=='batch_open' and payload.get('reference')=={'batch_id':batch_id}:
+            mail.status='cancelled';mail.updated_at=datetime.utcnow();suppressed+=1
     if report_round_ids:
         # Cancel only this batch's queued report mail before removing its campaign records.
         for mail in OutgoingEmail.query.filter(OutgoingEmail.status.in_(('pending','failed')),

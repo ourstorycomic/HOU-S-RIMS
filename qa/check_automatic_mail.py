@@ -111,6 +111,9 @@ def batch_opening_uses_automatic_worker():
         assert response.status_code==201,response.json
         wake.assert_called_once()
     assert email_utils.automatic_outbox().count()==expected
+    for queued in email_utils.automatic_outbox().all():
+        payload=json.loads(queued.payload_json)
+        assert payload['category']=='batch_open' and payload['reference']=={'batch_id':response.json['batch']['id']}
     sent=[]
     def transport(recipient,subject,**payload):
         sent.append(recipient);assert 'Mở đợt NCKH' in subject;return True
@@ -166,6 +169,14 @@ def worker_leaves_time_for_smtp_before_its_deadline():
     assert OutgoingEmail.query.filter_by(status='pending').count()==1 and OutgoingEmail.query.filter_by(status='sent').count()==1
 
 
+def deleted_batch_open_mail_is_never_delivered():
+    email_utils.enqueue_mail('new@example.invalid','QA deleted batch','new',category='batch_open',reference={'batch_id':99999});db.session.commit()
+    with patch('email_utils.send_notification_email') as transport:
+        assert email_utils.drain_outbox(automatic_only=True)==0
+        transport.assert_not_called()
+    row=OutgoingEmail.query.one();assert row.status=='cancelled' and row.attempts==0
+
+
 def queued_route():
     email_utils.send_email_async('qa@example.invalid','QA queued','body');return {'ok':True}
 
@@ -197,6 +208,7 @@ if __name__=='__main__':
             ('attachment timeout is observable and retried successfully',attachment_timeout_is_recorded_and_retry_can_succeed),
             ('accepted SMTP messages remain sent after quit fails',acknowledged_message_is_not_retried_on_quit_failure),
             ('render failure releases processing mail for retry',render_failure_does_not_strand_processing_mail),
-            ('worker leaves room for attachment delivery before deadline',worker_leaves_time_for_smtp_before_its_deadline)]:case(name,fn)
+            ('worker leaves room for attachment delivery before deadline',worker_leaves_time_for_smtp_before_its_deadline),
+            ('deleted batch announcements are canceled before SMTP',deleted_batch_open_mail_is_never_delivered)]:case(name,fn)
     failures=[row for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

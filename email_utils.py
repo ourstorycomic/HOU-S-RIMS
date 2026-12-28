@@ -247,10 +247,15 @@ def drain_outbox(limit=50, *, category=None,automatic_only=False):
         if time.monotonic()-started>=90:break
         row=scoped().filter(OutgoingEmail.status=='pending',OutgoingEmail.available_at<=datetime.utcnow()).order_by(OutgoingEmail.id).with_for_update(skip_locked=True).first()
         if not row:break
+        stored_payload=json.loads(row.payload_json)
+        if stored_payload.get('category')=='batch_open':
+            from models import Batch
+            reference=stored_payload.get('reference') or {}
+            if not isinstance(reference,dict) or db.session.get(Batch,reference.get('batch_id')) is None:
+                row.status='cancelled';row.updated_at=datetime.utcnow();db.session.commit();continue
         if simulated_recipient(row.recipient):
             row.status='cancelled';row.updated_at=datetime.utcnow();db.session.commit();continue
         row.status='processing';row.attempts+=1;row.updated_at=datetime.utcnow();db.session.commit()
-        stored_payload=json.loads(row.payload_json)
         payload={key:value for key,value in stored_payload.items() if key not in ('category','reference','automatic_delivery','last_delivery_error')}
         g.pop('mail_transport_error',None)
         success=send_notification_email(row.recipient,row.subject,**payload)

@@ -125,6 +125,17 @@ def rollback_every_related_change():
     expect(remove(),[200])
 
 
+def cancel_only_owned_opening_mail():
+    rows=[]
+    for batch_id,status in ((1,'pending'),(1,'failed'),(1,'sent'),(2,'pending')):
+        row=OutgoingEmail(recipient='qa@example.invalid',subject='QA batch opening',status=status,
+            payload_json=json.dumps({'category':'batch_open','reference':{'batch_id':batch_id},'automatic_delivery':1}))
+        db.session.add(row);rows.append(row)
+    db.session.commit();ids=[row.id for row in rows]
+    expect(remove(),[200]);db.session.expire_all()
+    assert [db.session.get(OutgoingEmail,key).status for key in ids]==['cancelled','cancelled','sent','pending']
+
+
 def permissions_and_empty_batch():
     for uid in (None,1,10):expect(remove(2,uid),[401 if uid is None else 403])
     assert db.session.get(Batch,2) is not None
@@ -166,6 +177,7 @@ if __name__=='__main__':
             ('draft campaign without topics',draft_without_topics),
             ('all report and legacy dependencies',delete_all_linked_data),
             ('other batch and private data preserved',preserve_other_batch_and_mail),
+            ('only unsent opening mail of the deleted batch is canceled',cancel_only_owned_opening_mail),
             ('atomic rollback and retry',rollback_every_related_change),
             ('shared topic cleanup with report links',direct_topic_cleanup_with_report_links),
             ('repeated deletion and stale-page synchronization',repeated_delete_and_stale_pages)]:case(name,fn)
