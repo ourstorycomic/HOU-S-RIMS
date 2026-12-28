@@ -71,6 +71,8 @@ def _request(method, suffix, data=None, *, content_type=None, missing_ok=False, 
     bucket = quote(current_app.config['SUPABASE_STORAGE_BUCKET'], safe='')
     if suffix.startswith('list/'):
         endpoint = 'list/' + bucket
+    elif suffix in ('move/',):
+        endpoint = suffix.rstrip('/')
     elif suffix.startswith('upload/sign/'):
         endpoint = 'upload/sign/' + bucket + '/' + quote(suffix[len('upload/sign/'):], safe='/')
     elif method == 'DELETE':
@@ -181,6 +183,19 @@ def delete_upload(path):
     if remote_uploads():
         _request('DELETE', '', json.dumps({'prefixes': [key]}).encode(), content_type='application/json', missing_ok=True)
     path.unlink(missing_ok=True)
+
+
+def move_upload(source, destination):
+    """Promote a private object without retransmitting its bytes through the app."""
+    source=Path(source);destination=Path(destination)
+    source_key=_key(source);destination_key=_key(destination)
+    if remote_uploads():
+        payload=dict(bucketId=current_app.config['SUPABASE_STORAGE_BUCKET'],sourceKey=source_key,destinationKey=destination_key)
+        _request('POST','move/',json.dumps(payload).encode(),content_type='application/json')
+        source.unlink(missing_ok=True)
+    else:
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        source.rename(destination)
 
 
 def discard_upload(path):
