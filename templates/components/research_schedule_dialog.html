@@ -15,8 +15,17 @@
                         </select>
                     </div>
                     <div class="mb-3">
+                        {% if session.get('role') == 'lecturer' %}
+                        <fieldset data-meeting-groups>
+                            <legend class="form-label fs-6">Nhóm nhận lịch <span class="text-danger">*</span></legend>
+                            <label class="d-flex align-items-center gap-2"><input type="checkbox" id="meetingAllGroups"> Tất cả nhóm</label>
+                            <div class="border rounded mt-2 p-2 overflow-auto" style="max-height: 11rem" id="meetingGroupOptions"></div>
+                        </fieldset>
+                        {% endif %}
+                        <div data-single-topic>
                         <label for="meetingTopicId" class="form-label">Đề tài <span class="text-danger">*</span></label>
                         <select id="meetingTopicId" class="form-select" required><option value="">Chọn đề tài</option></select>
+                        </div>
                         <p class="small text-muted mt-2 mb-0" data-schedule-topics-status role="status"></p>
                     </div>
                     <div class="mb-3">

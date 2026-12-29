@@ -159,13 +159,13 @@ def scheduling_topics():
     query = Topic.query.join(Batch).options(joinedload(Topic.mentor)).filter(
         Batch.status == 'active', Topic.status == 'approved', Topic.mentor_id.isnot(None))
     if role() == 'lecturer':
-        query = query.filter(Topic.mentor_id == session['user_id'])
+        query = query.filter(Topic.mentor_id == session['user_id'], Topic.group_id.isnot(None))
     elif role() == 'student':
         query = query.join(GroupMember, GroupMember.group_id == Topic.group_id).filter(
             GroupMember.student_id == session['user_id'], GroupMember.status.in_(['accepted','joined']))
     else:
         return jsonify(error='Không có quyền tạo lịch cho đề tài.'), 403
-    return jsonify([dict(id=topic.id, label=f'ĐT-{topic.id} · {topic.title} · {topic.mentor.full_name}')
+    return jsonify([dict(id=topic.id, group_name=topic.group.name if topic.group else '', label=f'ĐT-{topic.id} · {topic.title} · {topic.mentor.full_name}')
         for topic in query.order_by(Topic.id.desc()).all()])
 
 
@@ -211,8 +211,8 @@ def create_event():
     except (ValueError, TypeError):
         topic_id = None
 
-    from models import Topic, Group, GroupMember, Notification, User
-    if not topic_id:
+    from models import Topic, Group, GroupMember, User
+    if not topic_id and 'topic_ids' not in data:
         lead_topic = Topic.query.join(Group).filter(Group.leader_id == user_id).order_by(Topic.id.desc()).first()
         if lead_topic:
             topic_id = lead_topic.id
@@ -227,92 +227,105 @@ def create_event():
     if topic_id:
         require_topic(topic_id)
 
-    # Chống spam / trùng lặp (nếu sinh viên nhấp đúp hoặc gửi cùng 1 lịch hẹn)
-    existing_dup = Meeting.query.filter_by(
-        organizer_id=user_id,
-        topic_id=topic_id,
-        title=data['title'].strip(),
-        description=(data.get('description') or '').strip(),
-        start_time=start,
-        end_time=end,
-        status='pending'
-    ).first()
-    if existing_dup:
-        return jsonify({'message': 'Yêu cầu lịch hẹn này đã được gửi trước đó.', 'meeting_id': existing_dup.id}), 200
+    from models import Batch
+    from security import role
+    from calendar_workflow import prepare_files, discard_files
+    selected = [topic_id]
+    if 'topic_ids' in data:
+        from input_validation import validate_field, collection, identifier
+        if role() != 'lecturer':
+            return jsonify(error='Chỉ giảng viên được đặt lịch cho nhiều nhóm.'), 403
+        values = data.get('topic_ids') if request.is_json else data.getlist('topic_ids')
+        validate_field(values, collection('Nhóm nhận lịch', identifier('Đề tài'), minimum=1))
+        selected = sorted({int(v) for v in values})
+        allowed = Topic.query.join(Batch).filter(Topic.id.in_(selected), Topic.mentor_id == user_id,
+            Topic.status == 'approved', Batch.status == 'active', Topic.group_id.isnot(None)).all()
+        if len(allowed) != len(selected):
+            return jsonify(error='Có nhóm không còn thuộc danh sách được đặt lịch.'), 403
 
-    # Serialize reservations for the same supervisor and student before testing overlap.
-    topic = db.session.get(Topic, topic_id) if topic_id else None
-    participants = sorted({user_id, topic.mentor_id if topic else None} - {None})
+    topics = [db.session.get(Topic, key) if key else None for key in selected]
+    participants = {user_id} | {t.mentor_id for t in topics if t and t.mentor_id}
     User.query.filter(User.id.in_(participants)).order_by(User.id).with_for_update().all()
-    conflict = _has_conflict(user_id, topic, start, end)
-    warning = ('Khung giờ này trùng lịch của nhóm hoặc giảng viên. Lịch hẹn vẫn được gửi; '
-               'hãy trao đổi để thống nhất thời gian phù hợp.') if conflict else None
-
-    from calendar_workflow import prepare_files, save_files, discard_files
-    prepared = prepare_files()
+    existing = {m.topic_id: m.id for m in Meeting.query.filter_by(
+        organizer_id=user_id, title=data['title'].strip(), description=(data.get('description') or '').strip(),
+        start_time=start, end_time=end, status='pending').filter(
+            Meeting.topic_id.is_(None) if selected == [None] else Meeting.topic_id.in_(selected)).all()}
+    pending = [t for t in topics if (t.id if t else None) not in existing]
+    conflict = any(_has_conflict(user_id, t, start, end) for t in pending)
+    warning = 'Khung giờ này trùng lịch của nhóm hoặc giảng viên. Lịch hẹn vẫn được gửi.' if conflict else None
+    prepared = prepare_files() if pending else []
     written = []
     try:
-        new_meeting = Meeting(
-            title=data['title'].strip(),
-            description=data.get('description', '').strip(),
-            start_time=start,
-            end_time=end,
-            organizer_id=user_id,
-            topic_id=topic_id,
-            status='pending'
-        )
-        db.session.add(new_meeting)
-        db.session.flush()
-        save_files(new_meeting, prepared, written)
-
-        # Gửi thông báo đến người nhận tương ứng
-        if topic_id:
-            topic = Topic.query.get(topic_id)
-            actor = User.query.get(user_id)
-            actor_name = actor.full_name if actor else session.get('full_name', 'Người dùng')
-            start_str = start.strftime('%H:%M %d/%m/%Y')
-            end_str = end.strftime('%H:%M %d/%m/%Y')
-
-            # Nếu Giảng viên / Khoa tạo lịch -> Gửi thông báo đến toàn bộ sinh viên trong nhóm đề tài
-            if (session.get('role') or '').lower() in ('lecturer', 'faculty') or (topic and user_id == topic.mentor_id):
-                if topic and topic.group:
-                    notif_content = (
-                        f"Giảng viên {actor_name} đã đề xuất lịch họp: '{data['title'].strip()}' "
-                        f"({start_str} - {end_str}) cho đề tài '{topic.title}'. "
-                        f"Vui lòng vào mục Lịch & Thông báo để xác nhận hoặc phản hồi."
-                    )
-                    notified_users = set()
-                    if topic.group.leader_id and topic.group.leader_id != user_id:
-                        db.session.add(Notification(user_id=topic.group.leader_id, content=notif_content))
-                        notified_users.add(topic.group.leader_id)
-                    from models import GroupMember
-                    members = GroupMember.query.filter_by(group_id=topic.group_id, status='accepted').all()
-                    for m in members:
-                        if m.student_id != user_id and m.student_id not in notified_users:
-                            db.session.add(Notification(user_id=m.student_id, content=notif_content))
-                            notified_users.add(m.student_id)
-
-            # Nếu Sinh viên tạo lịch -> Gửi thông báo đến GVHD
-            elif topic and topic.mentor_id:
-                notif_content = (
-                    f"Sinh viên {actor_name} đã gửi yêu cầu lịch hẹn: '{data['title'].strip()}' "
-                    f"({start_str} - {end_str}) cho đề tài '{topic.title}'. "
-                    f"Vui lòng vào mục Lịch & Sự kiện để phê duyệt."
-                )
-                db.session.add(Notification(
-                    user_id=topic.mentor_id,
-                    content=notif_content
-                ))
-
+        for topic in pending:
+            key = topic.id if topic else None
+            existing[key] = _save_group_meeting(data, user_id, key, start, end, prepared, written)
         db.session.commit()
-        return jsonify({'message': 'Meeting created successfully', 'meeting_id': new_meeting.id,
-                        'warning': warning}), 201
+        ids = [existing[key] for key in selected]
+        return jsonify(message='Đã gửi lịch hẹn.', meeting_id=ids[0], meeting_ids=ids, warning=warning), 201 if pending else 200
     except Exception as e:
         from api_errors import classify_error
         db.session.rollback()
         discard_files(written)
         classify_error(e)
-        return jsonify({'error': str(e)}), 500
+        raise
+
+
+def _save_group_meeting(data, user_id, topic_id, start, end, prepared, written):
+    from models import Topic, User, Notification
+    from calendar_workflow import save_files
+    new_meeting = Meeting(
+        title=data['title'].strip(),
+        description=data.get('description', '').strip(),
+        start_time=start,
+        end_time=end,
+        organizer_id=user_id,
+        topic_id=topic_id,
+        status='pending'
+    )
+    db.session.add(new_meeting)
+    db.session.flush()
+    save_files(new_meeting, prepared, written)
+
+    # Gửi thông báo đến người nhận tương ứng
+    if topic_id:
+        topic = Topic.query.get(topic_id)
+        actor = User.query.get(user_id)
+        actor_name = actor.full_name if actor else session.get('full_name', 'Người dùng')
+        start_str = start.strftime('%H:%M %d/%m/%Y')
+        end_str = end.strftime('%H:%M %d/%m/%Y')
+
+        # Nếu Giảng viên / Khoa tạo lịch -> Gửi thông báo đến toàn bộ sinh viên trong nhóm đề tài
+        if (session.get('role') or '').lower() in ('lecturer', 'faculty') or (topic and user_id == topic.mentor_id):
+            if topic and topic.group:
+                notif_content = (
+                    f"Giảng viên {actor_name} đã đề xuất lịch họp: '{data['title'].strip()}' "
+                    f"({start_str} - {end_str}) cho đề tài '{topic.title}'. "
+                    f"Vui lòng vào mục Lịch & Thông báo để xác nhận hoặc phản hồi."
+                )
+                notified_users = set()
+                if topic.group.leader_id and topic.group.leader_id != user_id:
+                    db.session.add(Notification(user_id=topic.group.leader_id, content=notif_content))
+                    notified_users.add(topic.group.leader_id)
+                from models import GroupMember
+                members = GroupMember.query.filter(GroupMember.group_id == topic.group_id, GroupMember.status.in_(('accepted','joined'))).all()
+                for m in members:
+                    if m.student_id != user_id and m.student_id not in notified_users:
+                        db.session.add(Notification(user_id=m.student_id, content=notif_content))
+                        notified_users.add(m.student_id)
+
+        # Nếu Sinh viên tạo lịch -> Gửi thông báo đến GVHD
+        elif topic and topic.mentor_id:
+            notif_content = (
+                f"Sinh viên {actor_name} đã gửi yêu cầu lịch hẹn: '{data['title'].strip()}' "
+                f"({start_str} - {end_str}) cho đề tài '{topic.title}'. "
+                f"Vui lòng vào mục Lịch & Sự kiện để phê duyệt."
+            )
+            db.session.add(Notification(
+                user_id=topic.mentor_id,
+                content=notif_content
+            ))
+
+    return new_meeting.id
 
 
 @calendar_bp.route('/events/<int:meeting_id>', methods=['DELETE'])

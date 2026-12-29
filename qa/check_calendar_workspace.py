@@ -44,6 +44,29 @@ def warnings_and_time_validation():
     expect(req(client(1), 'GET', '/api/calendar/conflicts', query_string={**query, 'topic_id':'no'}), [400])
 
 
+def multi_group_meeting():
+    data = payload()
+    del data['topic_id']
+    endpoint = '/api/calendar/events'
+    expect(req(client(10), 'POST', endpoint, data={**data, 'topic_ids':['1','2']}), [403])
+    assert Meeting.query.count() == 0
+    db.session.add(Group(id=3,name='QA second group',batch_id=1,mentor_id=10,leader_id=5))
+    db.session.flush()
+    db.session.add(Topic(id=3,title='Second project',batch_id=1,mentor_id=10,group_id=3,status='approved'))
+    db.session.commit()
+    data['topic_ids'] = ['1','3','1']
+    expect(req(client(1), 'POST', endpoint, data=data), [403])
+    response = req(client(10), 'POST', endpoint, data={**data,'files':(io.BytesIO(b'QA'), 'agenda.txt')})
+    expect(response,[201])
+    first, second = response.json['meeting_ids']
+    assert not response.json['warning'] and MeetingAttachment.query.count() == 2
+    assert Notification.query.filter_by(user_id=5).filter(Notification.content.contains(data['title'])).first()
+    expect(req(client(10), 'POST', endpoint, data=data), [200])
+    assert Meeting.query.count() == 2
+    expect(req(client(1), 'PUT', f'{endpoint}/{first}/status', json={'status':'approved'}), [200])
+    assert db.session.get(Meeting,second).status == 'pending'
+
+
 def optional_files_and_rich_history():
     mid = create()
     expect(req(client(10), 'PUT', f'/api/calendar/events/{mid}/status', json=dict(status='rejected', reason='<p><em>Bận lịch dạy</em></p>')), [200])
@@ -174,6 +197,7 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         for name, fn in [('overlap warns but submits; adjacent and invalid times', warnings_and_time_validation),
+                         ('multi-group invitations and independent replies', multi_group_meeting),
                          ('rich rejection and optional files survive reload with private downloads', optional_files_and_rich_history),
                          ('meeting files and student acceptance without file', create_with_files),
                          ('bad reasons, files and failed storage roll back', invalid_feedback_is_atomic),
