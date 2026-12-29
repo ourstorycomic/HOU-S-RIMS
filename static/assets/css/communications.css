@@ -62,6 +62,15 @@
 .faculty-topic-reports[open] .faculty-report-toggle-hide{display:inline}
 .faculty-topic-reports:not([open])>.faculty-report-list{display:none}
 .faculty-topic-reports>.faculty-report-list{margin-top:10px}
+.faculty-report-attention{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid #fed7aa;border-left:3px solid #f59e0b;border-radius:9px;background:#fff7ed;color:#9a3412;line-height:1.5}
+.faculty-report-pending-count{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:30px;height:30px;padding:0 7px;border-radius:8px;background:#b45309;color:#fff;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.faculty-report-attention-copy{min-width:0;overflow-wrap:anywhere}
+.faculty-report-attention strong{display:block;font-size:12px;font-weight:700}
+.faculty-report-attention small{display:block;margin-top:2px;font-size:11px;color:#9a4b18}
+.faculty-report-attention small[hidden]{display:none}
+.faculty-report-attention.is-clear{gap:8px;padding:4px 2px;border-color:transparent;background:transparent;color:#64748b}
+.faculty-report-attention.is-clear .faculty-report-pending-count{min-width:24px;height:24px;padding:0 5px;background:#edf2f7;color:#64748b;font-size:12px;font-weight:600}
+.faculty-report-attention.is-clear strong{font-size:11px;font-weight:500}
 .faculty-topics-table .faculty-report-button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;width:100%;min-width:0;border:1px solid #e2e8f0;border-radius:8px;padding:11px 12px;background:#fff;color:#334155;text-align:left;transition:border-color .15s,background .15s}
 .faculty-topics-table .faculty-report-button:hover,.faculty-topics-table .faculty-report-button:focus-visible{background:#f8faff;border-color:#93b4f6;outline:2px solid transparent}
 .faculty-report-document{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}

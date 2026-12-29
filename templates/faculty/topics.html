@@ -55,7 +55,7 @@
                                         </td>
                                         <td>
                                             {% if t.report_review_entries %}
-                                            <div class="faculty-report-summary" aria-label="Tổng hợp duyệt báo cáo"><span>Chờ Khoa: <strong data-faculty-summary="awaiting_faculty">{{ t.report_review_counts['awaiting_faculty'] }}</strong></span><span>Đã duyệt: <strong data-faculty-summary="approved">{{ t.report_review_counts['approved'] }}</strong></span><span>Cần sửa: <strong data-faculty-summary="revision_required">{{ t.report_review_counts['revision_required'] }}</strong></span></div>
+                                            <div class="faculty-report-summary" aria-label="Tổng hợp duyệt báo cáo"><span>Đã duyệt: <strong data-faculty-summary="approved">{{ t.report_review_counts['approved'] }}</strong></span><span>Cần sửa: <strong data-faculty-summary="revision_required">{{ t.report_review_counts['revision_required'] }}</strong></span></div>
                                             <details class="faculty-topic-reports" id="faculty-topic-reports-{{ t.id }}">
                                                 <summary>
                                                     <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
@@ -74,6 +74,14 @@
                                                 {% endfor %}
                                             </div>
                                             </details>
+                                            {% set awaiting_count = t.report_review_counts['awaiting_faculty'] %}
+                                            <div class="faculty-report-attention {{ 'has-pending' if awaiting_count else 'is-clear' }}" data-faculty-report-attention role="status" aria-live="polite" aria-atomic="true">
+                                                <span class="faculty-report-pending-count" data-faculty-pending-count data-faculty-summary="awaiting_faculty">{{ awaiting_count }}</span>
+                                                <div class="faculty-report-attention-copy">
+                                                    <strong>Báo cáo chờ Khoa phê duyệt</strong>
+                                                    <small data-faculty-pending-hint {% if not awaiting_count %}hidden{% endif %}>Mở hồ sơ để kiểm tra và xử lý.</small>
+                                                </div>
+                                            </div>
                                             {% else %}<span class="text-muted small">Chưa nộp báo cáo</span>{% endif %}
                                         </td>
                                         <td>

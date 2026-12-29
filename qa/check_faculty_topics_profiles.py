@@ -74,6 +74,7 @@ def report_lists_start_collapsed_with_independent_topic_controls():
     empty=tree.xpath('//*[@data-faculty-topic-row="2"]')[0]
     assert 'Chưa nộp báo cáo' in empty.text_content()
     assert not empty.xpath('.//details[contains(@class,"faculty-topic-reports")]')
+    assert not empty.xpath('.//*[@data-faculty-report-attention]')
     db.session.add(Submission(topic_id=2,uploader_id=3,type='outline',file_url='/qa/example.pdf',
         file_name='QA second topic outline.pdf',version=1,status='approved',faculty_status='approved'))
     db.session.commit()
@@ -91,12 +92,45 @@ def report_lists_start_collapsed_with_independent_topic_controls():
         assert row.xpath('.//*[contains(@class,"faculty-topic-actions")]')
 
 
+def pending_report_notices_count_only_faculty_work_for_each_topic():
+    first=make(name='QA Faculty waiting A');mentor_ready(first)
+    second=make(name='QA Faculty waiting B');mentor_ready(second)
+    waiting_mentor=make(name='QA Still waiting for mentor');expect(upload(waiting_mentor),[201])
+    other=db.session.get(Topic,2);other.status='approved'
+    db.session.add(Submission(topic_id=2,uploader_id=3,type='outline',file_url='/qa/example.pdf',
+        file_name='QA other approved report.pdf',version=1,status='approved',faculty_status='approved'))
+    db.session.commit()
+
+    def notice_for(topic_id):
+        response=req(client(20),'GET','/faculty/topics');expect(response,[200])
+        row=html.fromstring(response.data).xpath(f'//*[@data-faculty-topic-row="{topic_id}"]')[0]
+        notices=row.xpath('.//*[@data-faculty-report-attention]')
+        assert len(notices)==1 and not notices[0].xpath('ancestor::details')
+        assert len(row.xpath('.//*[@data-faculty-summary="awaiting_faculty"]'))==1
+        assert not row.xpath('.//details[@open]')
+        assert notices[0].get('role')=='status' and notices[0].get('aria-live')=='polite'
+        return notices[0]
+
+    notice=notice_for(1)
+    assert notice.xpath('.//*[@data-faculty-pending-count]')[0].text=='2'
+    assert 'has-pending' in notice.get('class') and not notice.xpath('.//*[@data-faculty-pending-hint and @hidden]')
+    clear=notice_for(2)
+    assert clear.xpath('.//*[@data-faculty-pending-count]')[0].text=='0'
+    assert 'is-clear' in clear.get('class') and clear.xpath('.//*[@data-faculty-pending-hint and @hidden]')
+    decide(bench(f'round:{first}')['pending'][0])
+    assert notice_for(1).xpath('.//*[@data-faculty-pending-count]')[0].text=='1'
+    decide(bench(f'round:{second}')['pending'][0],decision='revision_required',feedback='QA cần bổ sung số liệu.')
+    clear=notice_for(1)
+    assert clear.xpath('.//*[@data-faculty-pending-count]')[0].text=='0' and 'is-clear' in clear.get('class')
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
         for fn in (archived_approved_reports_keep_their_decision,pending_mentor_and_faculty_reports_are_distinct,
                    latest_revision_replaces_the_previous_approved_badge,additional_types_retain_their_actual_labels,
                    faculty_links_reach_each_selected_lecturer_profile,
-                   report_lists_start_collapsed_with_independent_topic_controls):case(fn.__name__,fn)
+                   report_lists_start_collapsed_with_independent_topic_controls,
+                   pending_report_notices_count_only_faculty_work_for_each_topic):case(fn.__name__,fn)
     failures=[{key:row.get(key) for key in ('name','error','trace')} for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))

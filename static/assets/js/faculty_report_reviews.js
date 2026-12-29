@@ -193,9 +193,21 @@
                 button.dataset.reviewState=event.detail.decision;
                 if(badge){badge.className='faculty-report-status is-'+event.detail.decision;badge.textContent=event.detail.decision==='approved'?'Khoa đã duyệt':'Cần chỉnh sửa';}
                 const row=button.closest('[data-faculty-topic-row]');
-                if(row)row.querySelectorAll('[data-faculty-summary]').forEach(counter=>{
-                    counter.textContent=[...row.querySelectorAll('[data-review-state]')].filter(item=>item.dataset.reviewState===counter.dataset.facultySummary).length;
-                });
+                if(row){
+                    const reports=[...row.querySelectorAll('[data-review-state]')];
+                    row.querySelectorAll('[data-faculty-summary]').forEach(counter=>{
+                        const value=String(reports.filter(item=>item.dataset.reviewState===counter.dataset.facultySummary).length);
+                        if(counter.textContent!==value)counter.textContent=value;
+                    });
+                    const notice=row.querySelector('[data-faculty-report-attention]');
+                    if(notice){
+                        const pending=reports.filter(item=>item.dataset.reviewState==='awaiting_faculty').length;
+                        notice.classList.toggle('has-pending',pending>0);
+                        notice.classList.toggle('is-clear',pending===0);
+                        const hint=notice.querySelector('[data-faculty-pending-hint]');
+                        if(hint)hint.hidden=pending===0;
+                    }
+                }
             }
         });
     });
