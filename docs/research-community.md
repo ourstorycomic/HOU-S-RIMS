@@ -7,3 +7,7 @@ Shared messages and per-user read positions use `research_community_messages` an
 Before deploying, run `python scripts/migrate_research_community.py` against the intended database to preview, then add `--apply`. This creates only the two community tables, enables PostgreSQL RLS for backend-only access, and enrolls existing eligible users without changing their account, project or chat records. Re-running preserves read positions and message history.
 
 Validation: `qa/check_research_community.py`, the integrated `qa/run_checks.py`, and `qa/run_research_community_browser.py` (owned Chrome/local synthetic server; no real email or production messages).
+
+The conversation information sidebar also lists current participants for shared, project and private chats. It shows names, roles and avatars, supports Vietnamese name searches without accents, and opens each person's existing public profile in a new tab so chat drafts remain intact. Participant endpoints use the same room authorization as messages and exclude pending/declined group invitations. Community lists use current eligibility, including revocation. Late responses from previously selected conversations are discarded. No database migration is required for this sidebar addition.
+
+Participant checks: `qa/check_chat_members.py` and `qa/run_chat_members_browser.py`, including actual profile clicks, phone layout, large-list scrolling, request retry and conversation-switch races.

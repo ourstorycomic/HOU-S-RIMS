@@ -9,6 +9,71 @@ let lastMessageCount = 0;
 let lastMessageSignature = '';
 let pendingUploadFile = null;
 let chatSendInProgress = false;
+let chatMembers = [];
+let chatMembersRequest = 0;
+
+function resetChatMembers() {
+    chatMembersRequest++;
+    chatMembers = [];
+    const search = document.getElementById('sidebar-member-search');
+    if (search) search.value = '';
+    const count = document.getElementById('sidebar-member-count');
+    if (count) count.textContent = '';
+    const list = document.getElementById('sidebar-member-list');
+    if (list) list.textContent = 'Đang tải thành viên...';
+    const retry = document.getElementById('sidebar-members-retry');
+    if (retry) retry.hidden = true;
+}
+
+function renderChatMembers() {
+    const list = document.getElementById('sidebar-member-list');
+    if (!list) return;
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLocaleLowerCase('vi');
+    const query = normalize(document.getElementById('sidebar-member-search')?.value).trim();
+    const visible = chatMembers.filter(member => normalize(`${member.name} ${member.role_label}`).includes(query));
+    list.replaceChildren();
+    if (!visible.length) { list.textContent = query ? 'Không tìm thấy thành viên.' : 'Chưa có thành viên.'; return; }
+    for (const member of visible) {
+        const link = document.createElement('a');
+        link.className = 'chat-member';
+        link.href = `/profile/${Number(member.id)}`;
+        link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', `Xem hồ sơ ${member.name} (mở tab mới)`);
+        const avatar = document.createElement('span'); avatar.className = 'chat-member-avatar';
+        avatar.textContent = member.name.slice(0, 2).toLocaleUpperCase('vi');
+        if (member.avatar_url) {
+            const img = document.createElement('img'); img.src = member.avatar_url; img.alt = ''; img.loading = 'lazy';
+            img.addEventListener('error', () => img.remove(), {once: true}); avatar.append(img);
+        }
+        const info = document.createElement('span'); info.className = 'chat-member-info';
+        const name = document.createElement('span'); name.className = 'chat-member-name';
+        name.textContent = member.name + (Number(member.id) === getCurrentUserId() ? ' (Bạn)' : '');
+        const role = document.createElement('span'); role.className = 'chat-member-role'; role.textContent = member.role_label;
+        info.append(name, role); link.append(avatar, info); list.append(link);
+    }
+}
+
+async function fetchChatMembers() {
+    if (!activeChatId) return;
+    const id = activeChatId, type = activeChatType, requestId = ++chatMembersRequest;
+    const list = document.getElementById('sidebar-member-list');
+    const retry = document.getElementById('sidebar-members-retry');
+    if (!list) return;
+    list.textContent = 'Đang tải thành viên...'; if (retry) retry.hidden = true;
+    try {
+        const response = await fetch(chatEndpoint(type, id, 'members'));
+        if (!response.ok) throw Error('Không tải được danh sách thành viên.');
+        const members = await response.json();
+        if (requestId !== chatMembersRequest || activeChatId !== id || activeChatType !== type) return;
+        chatMembers = members;
+        document.getElementById('sidebar-member-count').textContent = `(${members.length})`;
+        renderChatMembers();
+    } catch (error) {
+        if (requestId !== chatMembersRequest || activeChatId !== id || activeChatType !== type) return;
+        list.textContent = 'Không tải được danh sách thành viên.';
+        if (retry) retry.hidden = false;
+    }
+}
 
 function chatEndpoint(type, id, resource) {
     if (type === 'community') return `/api/chat/community/${resource}`;
@@ -94,6 +159,7 @@ function startChatPolling(groupId) {
     activeChatId = groupId;
     window.activeChatId = groupId;
     window.activeChatType = activeChatType;
+    resetChatMembers();
     lastMessageSignature = '';
     isFetchingChat=false;
     currentSearchQuery='';
@@ -117,6 +183,7 @@ function stopChatPolling() {
     }
     activeChatId = null;
     window.activeChatId = null;
+    resetChatMembers();
 }
 
 let currentSearchQuery = '';
@@ -582,9 +649,13 @@ function initChatUI() {
         chatInfoBtn.dataset.bound='true';
         const close=document.createElement('button');close.type='button';close.className='btn-close chat-info-close';close.setAttribute('aria-label','Đóng thông tin hội thoại');
         close.onclick=()=>chatSidebar.classList.remove('active');chatSidebar.prepend(close);
-        chatInfoBtn.addEventListener('click',()=>{chatSidebar.classList.toggle('active');if(chatSidebar.classList.contains('active')&&activeChatId)fetchChatMedia();});
+        chatInfoBtn.addEventListener('click',()=>{chatSidebar.classList.toggle('active');if(chatSidebar.classList.contains('active')&&activeChatId){fetchChatMedia();fetchChatMembers();}});
         document.addEventListener('keydown',event=>{if(event.key==='Escape')chatSidebar.classList.remove('active');});
     }
+    const memberSearch=document.getElementById('sidebar-member-search');
+    if(memberSearch && !memberSearch.dataset.bound){memberSearch.dataset.bound='true';memberSearch.addEventListener('input',renderChatMembers);}
+    const memberRetry=document.getElementById('sidebar-members-retry');
+    if(memberRetry && !memberRetry.dataset.bound){memberRetry.dataset.bound='true';memberRetry.addEventListener('click',fetchChatMembers);}
 
     // User Search Autocomplete
     const userSearchInput = document.getElementById('user-search-input');

@@ -6,6 +6,45 @@ from sqlalchemy.orm import joinedload
 chat_bp = Blueprint('chat_api', __name__, url_prefix='/api/chat')
 
 
+def member_record(user, role_label=None):
+    from flask import url_for
+    labels = {'faculty': 'Khoa', 'admin': 'Quản trị', 'lecturer': 'Giảng viên', 'student': 'Sinh viên'}
+    return dict(id=user.id, name=user.full_name or user.username, role=user.role,
+                role_label=role_label or labels.get(user.role, 'Thành viên'),
+                avatar_url=url_for('static', filename=user.avatar_url) if user.avatar_url else None,
+                profile_url=url_for('view_profile', identifier=user.id))
+
+
+@chat_bp.get('/community/members')
+def community_members():
+    community_user()
+    from research_community import eligible_ids
+    ids = eligible_ids()
+    users = User.query.filter(User.id.in_(db.select(ids.c.id))).order_by(User.full_name, User.id).all()
+    return jsonify([member_record(user) for user in users])
+
+
+@chat_bp.get('/<int:group_id>/members')
+def group_members(group_id):
+    # The shared object authorization in security.py checks this group_id first.
+    from models import Group
+    group = db.session.get(Group, group_id)
+    ids = {group.leader_id, group.mentor_id}
+    ids.update(member.student_id for member in group.members if member.status in ('accepted', 'joined'))
+    users = User.query.filter(User.id.in_([uid for uid in ids if uid])).order_by(User.full_name, User.id).all()
+    return jsonify([member_record(user, 'Trưởng nhóm' if user.id == group.leader_id else
+                                  'Giảng viên hướng dẫn' if user.id == group.mentor_id else None) for user in users])
+
+
+@chat_bp.get('/private/<int:user_id>/members')
+def private_members(user_id):
+    from flask import abort
+    if not db.session.get(User, user_id):
+        abort(404)
+    users = User.query.filter(User.id.in_({session['user_id'], user_id})).order_by(User.full_name, User.id).all()
+    return jsonify([member_record(user) for user in users])
+
+
 def community_user():
     from security import current_user
     from research_community import can_access

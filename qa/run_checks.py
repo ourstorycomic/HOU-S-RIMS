@@ -30,6 +30,7 @@ SUITES.append(('check_council_grading_dates.py',None))
 SUITES.append(('check_council_workspace_integrity.py',None))
 SUITES.append(('check_faculty_topics_profiles.py',None))
 SUITES.append(('check_research_community.py',None))
+SUITES.append(('check_chat_members.py',None))
 
 def main():
     import argparse
