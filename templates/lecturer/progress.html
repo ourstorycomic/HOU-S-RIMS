@@ -472,9 +472,12 @@
                 </div>
         </div>
 
-<!-- Feedback & Review Modal -->
+{% endblock %}
+
+{% block modals %}
+{{ super() }}
 <div class="modal fade" id="modalFeedback" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header border-0 pb-0 pt-4 px-4">
                 <div class="d-flex align-items-center gap-2">
@@ -494,7 +497,7 @@
                         <div class="col-6">
                             <label class="card h-100 p-3 border rounded-3 cursor-pointer text-center status-option" 
                                    style="cursor: pointer; transition: all 0.2s;" id="label-status-approved">
-                                <input type="radio" name="reviewStatus" value="approved" class="d-none" checked>
+                                <input type="radio" name="reviewStatus" value="approved" class="form-check-input position-absolute top-0 end-0 m-2" checked>
                                 <div class="text-success mb-1 fs-4"><i class="fa-solid fa-circle-check"></i></div>
                                 <div class="fw-bold text-dark">Đạt yêu cầu</div>
                                 <div class="text-muted" style="font-size: 11.5px;">Đồng ý thông qua bài nộp</div>
@@ -503,7 +506,7 @@
                         <div class="col-6">
                             <label class="card h-100 p-3 border rounded-3 cursor-pointer text-center status-option" 
                                    style="cursor: pointer; transition: all 0.2s;" id="label-status-revision_required">
-                                <input type="radio" name="reviewStatus" value="revision_required" class="d-none">
+                                <input type="radio" name="reviewStatus" value="revision_required" class="form-check-input position-absolute top-0 end-0 m-2">
                                 <div class="text-danger mb-1 fs-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
                                 <div class="fw-bold text-dark">Cần chỉnh sửa</div>
                                 <div class="text-muted" style="font-size: 11.5px;">Yêu cầu nộp lại bản mới</div>
@@ -663,7 +666,7 @@
                         </div>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-3" id="feedbackDeadlineWrap" hidden>
                         <label class="form-label" for="feedbackRevisionDeadline">Hạn nộp lại khi yêu cầu chỉnh sửa</label>
                         <input type="datetime-local" id="feedbackRevisionDeadline" class="form-control" placeholder="dd/mm/yyyy HH:mm" autocomplete="off">
                         <small class="text-muted">Với bài nộp theo đợt: để trống sẽ cho nhóm 7 ngày để chỉnh sửa, kể cả khi đợt đã hết hạn.</small>
@@ -709,34 +712,26 @@ window.syncFeedbackTextFromEditor = function() {
     }
 }
 
-function selectStatusOption(statusValue) {
-    document.querySelectorAll('.status-option').forEach(el => {
-        el.classList.remove('border-primary', 'bg-primary-subtle', 'border-success', 'bg-success-subtle', 'border-danger', 'bg-danger-subtle');
-    });
-    const validStatus = (statusValue === 'revision_required') ? 'revision_required' : 'approved';
-    const radio = document.querySelector(`input[name="reviewStatus"][value="${validStatus}"]`);
-    if (radio) {
-        radio.checked = true;
-        const parentCard = radio.closest('.status-option');
-        if (parentCard) {
-            if (validStatus === 'approved') {
-                parentCard.classList.add('border-success', 'bg-success-subtle');
-            } else {
-                parentCard.classList.add('border-danger', 'bg-danger-subtle');
-            }
-        }
+const feedbackDialog = document.getElementById('modalFeedback');
+const reviewButton = feedbackDialog.querySelector('#btn-save-review');
+const approvalLabel = reviewButton.innerHTML;
+
+function updateReviewChoice() {
+    const revision = feedbackDialog.querySelector('[name="reviewStatus"]:checked')?.value === 'revision_required';
+    for (const card of feedbackDialog.querySelectorAll('.status-option')) {
+        const radio = card.querySelector('input');
+        const color = radio.value === 'approved' ? 'success' : 'danger';
+        card.classList.toggle('border-' + color, radio.checked);
+        card.classList.toggle('bg-' + color + '-subtle', radio.checked);
+    }
+    document.getElementById('feedbackDeadlineWrap').hidden = !revision;
+    if (!reviewButton.disabled) {
+        reviewButton.innerHTML = revision ? 'Gửi yêu cầu chỉnh sửa' : approvalLabel;
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const dialog = document.getElementById('modalFeedback');
-    if (dialog) document.body.append(dialog);
-    document.querySelectorAll('.status-option').forEach(card => {
-        card.addEventListener('click', () => {
-            const radio = card.querySelector('input[type="radio"]');
-            if (radio) selectStatusOption(radio.value);
-        });
-    });
+feedbackDialog.addEventListener('change', event => {
+    if (event.target.name === 'reviewStatus') updateReviewChoice();
 });
 
 function handleFeedbackClick(btn) {
@@ -776,7 +771,9 @@ function openFeedbackModal(subId, feedbackListJson, currentStatus, fileUrl = '',
     }
 
     // Mặc định chọn Đạt yêu cầu trừ khi trạng thái hiện tại là cần chỉnh sửa
-    selectStatusOption(currentStatus === 'revision_required' ? 'revision_required' : 'approved');
+    const initialStatus = currentStatus === 'revision_required' ? 'revision_required' : 'approved';
+    feedbackDialog.querySelector(`[name="reviewStatus"][value="${initialStatus}"]`).checked = true;
+    updateReviewChoice();
 
     const historyBox = document.getElementById('feedbackHistory');
     const historyContent = document.getElementById('feedbackHistoryContent');
@@ -803,17 +800,17 @@ function openFeedbackModal(subId, feedbackListJson, currentStatus, fileUrl = '',
         historyBox.style.display = 'none';
         historyContent.innerHTML = '';
     }
-    new bootstrap.Modal(document.getElementById('modalFeedback')).show();
+    bootstrap.Modal.getOrCreateInstance(feedbackDialog).show();
 }
 
 function saveFeedback() {
     syncFeedbackTextFromEditor();
     const subId = document.getElementById('feedbackSubId').value;
     const newNote = document.getElementById('feedbackText').value.trim();
-    const checkedStatus = document.querySelector('input[name="reviewStatus"]:checked');
-    const status = checkedStatus ? checkedStatus.value : 'approved';
+    const status = feedbackDialog.querySelector('[name="reviewStatus"]:checked')?.value;
+    if (!status) return showToast('Vui lòng chọn kết quả đánh giá.', 'warning');
 
-    if (status === 'revision_required' && !newNote) {
+    if (status === 'revision_required' && !document.getElementById('feedbackTextEditor').innerText.trim()) {
         showToast('Vui lòng nhập ý kiến / hướng dẫn cụ thể để sinh viên biết cần chỉnh sửa gì!', 'warning');
         const editor = document.getElementById('feedbackTextEditor');
         if (editor) editor.focus();
@@ -848,18 +845,12 @@ function saveFeedback() {
             setTimeout(() => window.LiveUpdates.afterMutation(), 1200);
         } else {
             showToast(data.error || data.message || 'Có lỗi xảy ra!', 'error');
-            if (saveBtn) {
-                saveBtn.disabled = false;
-                saveBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>Lưu đánh giá & Thông báo SV';
-            }
         }
     })
-    .catch(() => {
-        showToast('Lỗi kết nối server!', 'error');
-        if (saveBtn) {
-            saveBtn.disabled = false;
-            saveBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>Lưu đánh giá & Thông báo SV';
-        }
+    .catch(() => showToast('Lỗi kết nối server!', 'error'))
+    .finally(() => {
+        reviewButton.disabled = false;
+        updateReviewChoice();
     });
 }
 
