@@ -138,6 +138,9 @@ def seed():
     db.session.add(Message(sender_id=1,group_id=1,content='QA private group content',message_type='text'))
     db.session.add(Notification(user_id=1,content='QA notification'))
     db.session.commit()
+    # Historical approvals already have shared-room enrollment after migration.
+    from research_community import backfill
+    backfill(); db.session.commit()
 
 def client(uid=None):
     c = app.test_client()
