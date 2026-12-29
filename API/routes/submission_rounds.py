@@ -65,8 +65,10 @@ def save_round_form(user, round=None, *, issue=False):
             round = create_round(user, data)
         else:
             update_round(user, round, data, notify=False)
+        # Keep the inserted instances in the collection read by notice_body
+        # so a rollback also detaches them before a retry reuses their IDs.
         for document in saved.documents:
-            db.session.add(SubmissionRoundDocument(round=round, kind='template', original_name=document['original_name'],
+            round.documents.append(SubmissionRoundDocument(kind='template', original_name=document['original_name'],
                 storage_name=document['path'].name, size_bytes=document['size'], revision=round.revision))
         if saved.paths:
             audit('attach_report_templates', 'submission_round', round.id,
@@ -389,7 +391,7 @@ def upload_document(id):
         if round.status == 'published':
             round.revision += 1
         for document in saved.documents:
-            db.session.add(SubmissionRoundDocument(round=round, kind=kind, original_name=document['original_name'],
+            round.documents.append(SubmissionRoundDocument(kind=kind, original_name=document['original_name'],
                 storage_name=document['path'].name, size_bytes=document['size'], revision=round.revision))
         audit('add_round_documents', 'submission_round', id, {'revision': round.revision, 'reason': reason})
         db.session.flush()
