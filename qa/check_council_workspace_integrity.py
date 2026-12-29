@@ -156,8 +156,10 @@ def progress_separates_groups_and_reuses_the_existing_page():
     topic=db.session.get(Topic,2);topic.mentor_id=10;topic.status='approved';db.session.commit()
     response=req(client(10),'GET','/lecturer/progress');expect(response,[200]);tree=html.fromstring(response.data)
     groups=tree.xpath('//details[contains(@class,"mentored-group")]')
-    assert len(groups)==2 and len(tree.xpath('//*[@id="mentored-group-choice"]/option'))==2
-    assert len(tree.xpath('//details[contains(@class,"mentored-group") and @open]'))==1
+    assert len(groups)==2 and len(tree.xpath('//*[@id="mentored-group-choice"]/option'))==3
+    assert tree.xpath('//*[@id="mentored-group-choice"]/option[1]/@value')==['']
+    assert not tree.xpath('//details[contains(@class,"mentored-group") and @open]')
+    assert tree.xpath('//script[contains(@src,"/assets/js/lecturer_progress.js?v=")]')
     for group in groups:
         summary=group.find('summary').text_content()
         assert db.session.get(Topic,int(group.get('id').split('-')[-1])).group.name in summary

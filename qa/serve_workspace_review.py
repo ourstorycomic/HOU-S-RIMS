@@ -24,6 +24,11 @@ with app.app_context():
         item.status='submitted' if kind=='summary' else 'approved'
         item.faculty_status='pending' if kind=='summary' else 'revision_required'
         item.faculty_feedback=None if kind=='summary' else '<p>QA Cần bổ sung hồ sơ.</p>'
+    context_round=seed_published_report(1,'progress')
+    context_round.name='QA progress context regression'
+    context_sub=Submission.query.join(RoundSubmission).filter(RoundSubmission.round_id==context_round.id).one()
+    context_sub.status='submitted';context_sub.faculty_status='pending'
+    context_sub.file_name='QA progress context.pdf'
     for uid in range(130,150):
         db.session.add(User(id=uid,username=f'qa{uid}',password_hash=PASSWORD_HASH,full_name=f'Pagination student {uid}',role='student',student_id=f'SV{uid:04d}',email=f'qa{uid}@example.test'))
     for number in range(55):db.session.add(Notification(user_id=10,content=f'QA calendar notification {number}'))

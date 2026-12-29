@@ -14,11 +14,17 @@
                     </div>
 
                     {% if all_mentored_topics %}
-                        <div class="mb-4 mentored-group-choice"><label for="mentored-group-choice" class="form-label small fw-semibold">Chọn nhóm cần theo dõi</label><select class="form-select" id="mentored-group-choice" onchange="const selected=document.getElementById(this.value); if(selected){document.querySelectorAll('.mentored-group').forEach(group=>group.open=group===selected);selected.scrollIntoView({block:'start',behavior:'smooth'});}">{% for t in all_mentored_topics %}<option value="mentored-group-{{ t.id }}">{{ t.group.name if t.group else 'Nhóm #' ~ t.group_id }} · #{{ t.id }} · {{ t.title }}</option>{% endfor %}</select></div>
+                        <div class="mb-4 mentored-group-choice">
+                            <label for="mentored-group-choice" class="form-label small fw-semibold">Chọn nhóm cần theo dõi</label>
+                            <select class="form-select" id="mentored-group-choice">
+                                <option value="">Chọn nhóm cần theo dõi</option>
+                                {% for t in all_mentored_topics %}<option value="mentored-group-{{ t.id }}">{{ t.group.name if t.group else 'Nhóm #' ~ t.group_id }} · #{{ t.id }} · {{ t.title }}</option>{% endfor %}
+                            </select>
+                        </div>
                         {% for t in all_mentored_topics %}
                         {% set status_map = {'pending': 1, 'faculty_pending': 2, 'approved': 3} %}
                         {% set step = status_map.get(t.status, 1) %}
-                        <details class="mentored-group bg-white border rounded-4 mb-3 shadow-sm" name="mentored-groups" id="mentored-group-{{ t.id }}" {{ 'open' if loop.first }}>
+                        <details class="mentored-group bg-white border rounded-4 mb-3 shadow-sm" name="mentored-groups" id="mentored-group-{{ t.id }}" data-topic-id="{{ t.id }}">
                             <summary>
                                 <div class="mentored-group-heading">
                                     <h2 class="fw-bold text-primary">{{ t.group.name if t.group else 'Nhóm #' ~ t.group_id }}</h2>
@@ -678,6 +684,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{{ url_for('static', filename='assets/js/lecturer_progress.js') }}?v={{ asset_version('assets/js/lecturer_progress.js') }}"></script>
 <script>
 window.syncFeedbackTextFromEditor = function() {
     const editor = document.getElementById('feedbackTextEditor');

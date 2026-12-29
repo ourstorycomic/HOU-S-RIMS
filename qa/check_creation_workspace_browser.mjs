@@ -10,6 +10,7 @@ const BASE='http://127.0.0.1:5056';
 const RESULTS=[];
 const ERRORS=[];
 const NETWORK_ERRORS=[];
+const TEST_FILTER=process.env.HOU_QA_BROWSER_FILTER ? new RegExp(process.env.HOU_QA_BROWSER_FILTER) : null;
 
 class CDP {
     constructor(ws){this.ws=ws;this.id=0;this.waiting=new Map();this.listeners=[];
@@ -80,7 +81,7 @@ async function newPage(uid){
     }
     return page;
 }
-async function test(name,operation){try{await operation();RESULTS.push({name,status:'PASS'});}catch(error){RESULTS.push({name,status:'FAIL',error:error.message});}
+async function test(name,operation){if(TEST_FILTER && !TEST_FILTER.test(name))return;try{await operation();RESULTS.push({name,status:'PASS'});}catch(error){RESULTS.push({name,status:'FAIL',error:error.message});}
     console.log(JSON.stringify(RESULTS.at(-1)));}
 async function visibleModal(page,id){await page.until(`document.querySelector('#${id}.show') && document.querySelector('#${id}').getBoundingClientRect().height>0`);
     await page.until(`(()=>{const node=document.querySelector('#${id} .modal-header');const box=node.getBoundingClientRect();return node.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));})()`);}
@@ -104,7 +105,8 @@ try{
  await test('progress distinguishes two groups and switches the existing report workspace',async()=>{
   await size(lecturer,1440,900);await lecturer.navigate('/lecturer/progress');
   assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group').length`),2);
-  assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group[open]').length`),1);
+  assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group[open]').length`),0);
+  assert.equal(await lecturer.evaluate(`document.querySelector('#mentored-group-choice').value`),'');
   await lecturer.fill('#mentored-group-choice','mentored-group-1');
   assert.equal(await lecturer.evaluate(`document.querySelector('.mentored-group[open]').id`),'mentored-group-1');
   assert.ok(await lecturer.evaluate(`document.querySelector('#mentored-group-1>summary').textContent.includes('QA Nhóm A')`));
@@ -254,6 +256,56 @@ try{
   const response=await evaluator.evaluate(`(async()=>{const r=await fetch('/api/councils/1/topics/1/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rubric_id:1,criteria_scores:{'1':8}})});return {status:r.status,body:await r.json()};})()`);
   assert.equal(response.status,409);assert.equal(response.body.code,'COUNCIL_GRADING_NOT_OPEN');await evaluator.screenshot('council-grading-locked-until-meeting');
  });
+ await test('progress starts closed on desktop and phone; headers and selector stay synchronized',async()=>{
+  for(const width of [1440,390]){
+   await size(lecturer,width,900);await lecturer.navigate('/lecturer/progress');
+   await lecturer.until(`document.querySelectorAll('.mentored-group').length===2 && !document.querySelector('.mentored-group[open]') && document.querySelector('#mentored-group-choice').value===''`);
+   await press(lecturer,'#mentored-group-2>summary');
+   await lecturer.until(`document.querySelector('#mentored-group-2').open && document.querySelector('#mentored-group-choice').value==='mentored-group-2' && new URL(location.href).searchParams.get('topic')==='2'`);
+   await lecturer.fill('#mentored-group-choice','mentored-group-1');
+   await lecturer.until(`document.querySelectorAll('.mentored-group[open]').length===1 && document.querySelector('#mentored-group-1').open && new URL(location.href).searchParams.get('topic')==='1'`);
+   await press(lecturer,'#mentored-group-1>summary');
+   await lecturer.until(`!document.querySelector('.mentored-group[open]') && document.querySelector('#mentored-group-choice').value==='' && !new URL(location.href).searchParams.has('topic')`);
+   await lecturer.fill('#mentored-group-choice','mentored-group-2');await lecturer.fill('#mentored-group-choice','');
+   await lecturer.until(`!document.querySelector('.mentored-group[open]') && !new URL(location.href).searchParams.has('topic')`);
+   assert.ok(await lecturer.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));
+   await lecturer.screenshot('lecturer-progress-initially-closed-'+width);
+  }
+ });
+ await test('progress restores only a visible selected topic and preserves unrelated URL parameters',async()=>{
+  await lecturer.navigate('/lecturer/progress?topic=999999&qa_context=keep');
+  await lecturer.until(`location.search.includes('999999') && !document.querySelector('.mentored-group[open]') && document.querySelector('#mentored-group-choice').value===''`);
+  await lecturer.fill('#mentored-group-choice','mentored-group-1');
+  assert.equal(await lecturer.evaluate(`new URL(location.href).searchParams.get('qa_context')`),'keep');
+  await lecturer.evaluate(`window.qaProgressBeforeReload=true`);await lecturer.call('Page.reload');
+  await lecturer.until(`document.readyState==='complete' && !window.qaProgressBeforeReload && document.querySelector('#mentored-group-1')?.open && document.querySelector('#mentored-group-choice').value==='mentored-group-1'`);
+  assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group[open]').length`),1);
+  assert.ok(await lecturer.evaluate(`document.querySelector('#view-l-progress').getBoundingClientRect().height>0`));
+ });
+ await test('approving and requesting revision reload the same second topic on desktop and phone',async()=>{
+  assert.equal(await lecturer.evaluate(`document.querySelector('.mentored-group').id`),'mentored-group-2');
+  const subId=await lecturer.evaluate(`[...document.querySelectorAll('#mentored-group-1 button[data-sub-id]')].find(button=>button.closest('.list-group-item').textContent.includes('QA progress context.pdf')).dataset.subId`);
+  for(const [status,width] of [['approved',1440],['revision_required',390]]){
+   await size(lecturer,width,900);await press(lecturer,'#mentored-group-1 button[data-sub-id="'+subId+'"]');await visibleModal(lecturer,'modalFeedback');
+   await press(lecturer,'#modalFeedback .status-option:has(input[value="revision_required"])');
+   await press(lecturer,'#btn-save-review');
+   assert.ok(await lecturer.evaluate(`document.querySelector('#modalFeedback.show') && document.querySelector('#mentored-group-1').open && !document.querySelector('#btn-save-review').disabled`));
+   await press(lecturer,'#modalFeedback .status-option:has(input[value="'+status+'"])');
+   await lecturer.evaluate(`document.querySelector('#feedbackTextEditor').innerHTML='<p>QA context regression feedback.</p>';syncFeedbackTextFromEditor();window.qaProgressBeforeReview=true;`);
+   await press(lecturer,'#btn-save-review');
+   await lecturer.until(`document.readyState==='complete' && !window.qaProgressBeforeReview && document.querySelector('#mentored-group-1')?.open && document.querySelector('#mentored-group-1 button[data-sub-id="${subId}"]')?.dataset.status===${JSON.stringify(status)}`,30000);
+   assert.equal(await lecturer.evaluate(`document.querySelector('#mentored-group-choice').value`),'mentored-group-1');
+   assert.equal(await lecturer.evaluate(`new URL(location.href).searchParams.get('topic')`),'1');
+   assert.equal(await lecturer.evaluate(`document.querySelectorAll('.mentored-group[open]').length`),1);
+   await lecturer.screenshot('lecturer-progress-retained-after-'+status+'-'+width);
+  }
+ });
+ await test('entering progress again from a plain link closes all topics',async()=>{
+  await lecturer.navigate('/lecturer/progress');
+  await lecturer.until(`!location.search && !document.querySelector('.mentored-group[open]') && document.querySelector('#mentored-group-choice').value===''`);
+  await lecturer.call('Page.reload');
+  await lecturer.until(`document.readyState==='complete' && !document.querySelector('.mentored-group[open]') && document.querySelector('#mentored-group-choice').value===''`);
+ });
  await test('no runtime exceptions or unexpected HTTP errors',async()=>{assert.deepEqual(ERRORS,[]);assert.deepEqual(NETWORK_ERRORS,[]);});
 }catch(error){RESULTS.push({name:'browser harness completed',status:'FAIL',error:error.stack});console.log(error.stack);}
-finally{for(const context of contexts)await browser.call('Target.disposeBrowserContext',{browserContextId:context}).catch(()=>{});const summary={PASS:RESULTS.filter(r=>r.status==='PASS').length,FAIL:RESULTS.filter(r=>r.status==='FAIL').length};await fs.writeFile(path.join(QA,'creation-workspace-browser-results.json'),JSON.stringify({summary,cases:RESULTS,exceptions:ERRORS,network_errors:NETWORK_ERRORS},null,2));console.log(JSON.stringify({summary}));await browser.call('Browser.close').catch(()=>{});process.exit(summary.FAIL?1:0);}
+finally{for(const context of contexts)await browser.call('Target.disposeBrowserContext',{browserContextId:context}).catch(()=>{});const summary={PASS:RESULTS.filter(r=>r.status==='PASS').length,FAIL:RESULTS.filter(r=>r.status==='FAIL').length};const filter=process.env.HOU_QA_BROWSER_FILTER || null;await fs.writeFile(path.join(QA,'creation-workspace-browser-results.json'),JSON.stringify({summary,filter,cases:RESULTS,exceptions:ERRORS,network_errors:NETWORK_ERRORS},null,2));console.log(JSON.stringify({summary,filter}));await browser.call('Browser.close').catch(()=>{});process.exit(summary.FAIL?1:0);}
