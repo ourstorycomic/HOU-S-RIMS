@@ -56,6 +56,12 @@
                                         <td>
                                             {% if t.report_review_entries %}
                                             <div class="faculty-report-summary" aria-label="Tổng hợp duyệt báo cáo"><span>Chờ Khoa: <strong data-faculty-summary="awaiting_faculty">{{ t.report_review_counts['awaiting_faculty'] }}</strong></span><span>Đã duyệt: <strong data-faculty-summary="approved">{{ t.report_review_counts['approved'] }}</strong></span><span>Cần sửa: <strong data-faculty-summary="revision_required">{{ t.report_review_counts['revision_required'] }}</strong></span></div>
+                                            <details class="faculty-topic-reports" id="faculty-topic-reports-{{ t.id }}">
+                                                <summary>
+                                                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                                    <span class="faculty-report-toggle-show">Xem {{ t.report_review_entries|length }} hồ sơ</span>
+                                                    <span class="faculty-report-toggle-hide">Thu gọn hồ sơ</span>
+                                                </summary>
                                             <div class="faculty-report-list">
                                                 {% for item in t.report_review_entries %}
                                                 <button type="button" class="faculty-report-button" data-review-state="{{ item.review_state }}"
@@ -67,6 +73,7 @@
                                                 </button>
                                                 {% endfor %}
                                             </div>
+                                            </details>
                                             {% else %}<span class="text-muted small">Chưa nộp báo cáo</span>{% endif %}
                                         </td>
                                         <td>

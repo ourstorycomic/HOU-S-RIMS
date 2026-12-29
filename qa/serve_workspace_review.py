@@ -29,6 +29,9 @@ with app.app_context():
     context_sub=Submission.query.join(RoundSubmission).filter(RoundSubmission.round_id==context_round.id).one()
     context_sub.status='submitted';context_sub.faculty_status='pending'
     context_sub.file_name='QA progress context.pdf'
+    second_round=seed_published_report(2,'outline')
+    second_sub=Submission.query.join(RoundSubmission).filter(RoundSubmission.round_id==second_round.id).one()
+    second_sub.uploader_id=3
     for uid in range(130,150):
         db.session.add(User(id=uid,username=f'qa{uid}',password_hash=PASSWORD_HASH,full_name=f'Pagination student {uid}',role='student',student_id=f'SV{uid:04d}',email=f'qa{uid}@example.test'))
     for number in range(55):db.session.add(Notification(user_id=10,content=f'QA calendar notification {number}'))

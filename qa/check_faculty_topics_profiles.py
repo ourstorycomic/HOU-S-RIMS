@@ -68,11 +68,35 @@ def faculty_links_reach_each_selected_lecturer_profile():
     assert topics.xpath('//a[contains(@class,"faculty-mentor-profile") and @href="/profile/10"]')
 
 
+def report_lists_start_collapsed_with_independent_topic_controls():
+    second=db.session.get(Topic,2);second.status='approved';db.session.commit()
+    tree=html.fromstring(req(client(20),'GET','/faculty/topics').data)
+    empty=tree.xpath('//*[@data-faculty-topic-row="2"]')[0]
+    assert 'Chưa nộp báo cáo' in empty.text_content()
+    assert not empty.xpath('.//details[contains(@class,"faculty-topic-reports")]')
+    db.session.add(Submission(topic_id=2,uploader_id=3,type='outline',file_url='/qa/example.pdf',
+        file_name='QA second topic outline.pdf',version=1,status='approved',faculty_status='approved'))
+    db.session.commit()
+    tree=html.fromstring(req(client(20),'GET','/faculty/topics').data)
+    panels=tree.xpath('//details[contains(@class,"faculty-topic-reports")]')
+    assert {panel.get('id') for panel in panels}=={'faculty-topic-reports-1','faculty-topic-reports-2'}
+    assert all('open' not in panel.attrib and panel.find('summary') is not None for panel in panels)
+    for panel in panels:
+        topic_id=panel.get('id').rsplit('-',1)[1]
+        buttons=panel.xpath('.//*[@data-faculty-review-key]')
+        assert buttons and all(button.get('data-faculty-topic')==topic_id for button in buttons)
+        assert f'Xem {len(buttons)} hồ sơ' in panel.find('summary').text_content()
+        row=panel.getparent().getparent()
+        assert row.xpath('.//*[@data-faculty-summary and not(ancestor::details)]')
+        assert row.xpath('.//*[contains(@class,"faculty-topic-actions")]')
+
+
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
         for fn in (archived_approved_reports_keep_their_decision,pending_mentor_and_faculty_reports_are_distinct,
                    latest_revision_replaces_the_previous_approved_badge,additional_types_retain_their_actual_labels,
-                   faculty_links_reach_each_selected_lecturer_profile):case(fn.__name__,fn)
+                   faculty_links_reach_each_selected_lecturer_profile,
+                   report_lists_start_collapsed_with_independent_topic_controls):case(fn.__name__,fn)
     failures=[{key:row.get(key) for key in ('name','error','trace')} for row in RESULTS if row['status']!='PASS']
     print(json.dumps(dict(checks=len(RESULTS),failures=failures),ensure_ascii=False,default=str));raise SystemExit(bool(failures))
