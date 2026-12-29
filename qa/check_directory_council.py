@@ -74,7 +74,9 @@ def preview_checks_time_and_reports():
 
 def busy_lecturers_are_excluded():
     seed_published_report();add_council();topic=db.session.get(Topic,2);topic.status='approved';db.session.commit();seed_published_report(2)
-    council=db.session.get(Council,1);response=req(client(20),'POST','/api/councils/auto-group-topics',json=allocation_data(meeting_date=council.meeting_date.isoformat(),meeting_time='10:00'));expect(response,[200])
+    council=db.session.get(Council,1)
+    council.meeting_date=(now_local()+timedelta(days=2)).date();db.session.commit()
+    response=req(client(20),'POST','/api/councils/auto-group-topics',json=allocation_data(meeting_date=council.meeting_date.isoformat(),meeting_time='10:00'));expect(response,[200])
     chosen=response.json['councils'][0];ids={chosen['president']['id'],chosen['secretary']['id'],chosen['members'][0]['id']}
     assert not ids & {member.mentor_id for member in council.members} and 11 not in ids
 
