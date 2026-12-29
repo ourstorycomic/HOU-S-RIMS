@@ -1,7 +1,0 @@
-{% extends "layouts/student_layout.html" %}
-{% block student_content %}
-<div id="view-s-submit" class="fade-in">
-    {% set active_topic = topic|default(none) %}
-    {% include 'components/student_submission_workspace.html' %}
-</div>
-{% endblock %}

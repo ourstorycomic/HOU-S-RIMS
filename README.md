@@ -28,6 +28,27 @@ Nếu phát hiện dữ liệu trùng, migration dừng để người quản tr
 `INITIAL_ADMIN_PASSWORD` (tối thiểu 12 ký tự) và `INITIAL_ADMIN_EMAIL`.
 Tài khoản giảng viên/sinh viên được cấp qua chức năng quản trị hoặc đăng ký sinh viên.
 
+## Cấu trúc mã nguồn
+
+| Vị trí | Vai trò |
+|---|---|
+| `app.py`, `models.py` | Khởi động Flask, cấu hình và mô hình dữ liệu |
+| `routes/` | Các trang và API phân tích dữ liệu; đăng ký tại `routes/__init__.py` |
+| `API/routes/` | API nghiệp vụ NCKH; đăng ký tại `API/routes/__init__.py` |
+| Các mô-đun Python dùng chung ở thư mục gốc | Quy tắc nghiệp vụ, lưu trữ, gửi mail, hồ sơ và báo cáo được nhiều route sử dụng |
+| `templates/`, `static/` | Giao diện đang chạy và tài nguyên trình duyệt |
+| `scripts/` | Migration, worker và công cụ quản trị chạy thủ công |
+| `qa/` | Dữ liệu giả, bộ kiểm thử và công cụ kiểm tra giao diện |
+
+Các URL `/student/...` dùng chung `templates/student.html` và các component;
+riêng đặt lịch dùng `templates/student/book_slot.html`. Hồ sơ sinh viên và
+giảng viên dùng `templates/profile.html`; `/admin` chuyển về dashboard Khoa.
+Khi sửa giao diện, đối chiếu route đang đăng ký trước khi tạo thêm template.
+
+Khởi tạo cơ sở dữ liệu dùng `init_db.py`; nâng cấp schema dùng
+`scripts/migrate_schema.py`. Các script reset demo và nhập dữ liệu quyết định
+là công cụ quản trị tùy chọn, không phải thành phần tự chạy cùng website.
+
 ## Cấu hình
 
 | Biến môi trường | Mục đích |
