@@ -32,7 +32,9 @@ def layout_assets_have_content_versions():
 def calendar_has_one_schedule_entry_and_a_chat_shortcut():
     response=client(10).get('/lecturer/calendar');expect(response,[200]);tree=html.fromstring(response.data)
     page=tree.xpath('//*[@id="view-l-calendar"]')[0]
-    assert len(page.xpath('.//button[@onclick="ResearchSchedule.open()"]'))==1
+    assert len(page.xpath('.//*[contains(@class,"calendar-board")]//button[@onclick="ResearchSchedule.open()"]'))==1
+    assert len(page.xpath('.//*[contains(@class,"calendar-aside")]//button[@onclick="ResearchSchedule.open()"]'))==1
+    assert len(tree.xpath('//*[@id="modalScheduleMeeting"]'))==1
     assert not page.xpath('.//button[contains(@onclick,"reminder")]')
     assert page.xpath('.//a[contains(@href,"/lecturer/chat")]')
     assert tree.xpath('//*[@id="scheduleKind"]/option/@value')==['meeting','reminder']
