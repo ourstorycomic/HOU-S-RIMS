@@ -390,11 +390,11 @@ def review_submission(sub_id):
         if new_status == 'approved':
             status_label = "GVHD ĐÃ PHÊ DUYỆT (ĐẠT)"
             status_color = "success"
-            notif_header = f"🎉 {reviewer_name} đã phê duyệt {type_name}"
+            notif_header = f"{reviewer_name} đã phê duyệt {type_name}"
         else:
             status_label = "GVHD YÊU CẦU CHỈNH SỬA"
             status_color = "warning"
-            notif_header = f"⚠️ {reviewer_name} yêu cầu chỉnh sửa {type_name}"
+            notif_header = f"{reviewer_name} yêu cầu chỉnh sửa {type_name}"
 
         if topic and topic.group_id:
             group = Group.query.get(topic.group_id)
@@ -503,7 +503,7 @@ def add_feedback(sub_id):
 
     if uploader and topic:
         lecturer_name = lecturer.full_name if lecturer else "Giảng viên"
-        notif_content = f"📝 {lecturer_name} đã ghi chú bài nộp '{sub.file_name or sub.type}' trong đề tài '{topic.title}': {new_note}"
+        notif_content = f"{lecturer_name} đã ghi chú bài nộp '{sub.file_name or sub.type}' trong đề tài '{topic.title}': {new_note}"
         db.session.add(Notification(user_id=uploader.id, content=notif_content))
         db.session.flush()
 
@@ -594,7 +594,7 @@ def faculty_review_submission(sub_id):
         feedback_bg = "#eff6ff"
         feedback_border = "#3b82f6"
         feedback_header = "#1e40af"
-        notif_header = f"🎉 Khoa CNTT đã phê duyệt {type_name}"
+        notif_header = f"Khoa CNTT đã phê duyệt {type_name}"
     else:
         status_label = "KHOA YÊU CẦU CHỈNH SỬA / HOÀN THIỆN"
         status_color = "danger"
@@ -604,7 +604,7 @@ def faculty_review_submission(sub_id):
         feedback_bg = "#fffbeb"
         feedback_border = "#f59e0b"
         feedback_header = "#b45309"
-        notif_header = f"⚠️ Khoa CNTT yêu cầu chỉnh sửa {type_name}"
+        notif_header = f"Khoa CNTT yêu cầu chỉnh sửa {type_name}"
 
     # 1. Notify & Email Mentor
     mentor = User.query.get(topic.mentor_id) if (topic and topic.mentor_id) else None

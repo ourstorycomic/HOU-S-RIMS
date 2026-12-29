@@ -427,9 +427,8 @@ def retry_cases():
     def changed_appointment():
         first = client(1).post('/api/calendar/events',json=payload)
         second = client(1).post('/api/calendar/events',json=dict(payload,title='QA different meeting'))
-        assert second.status_code in (201,409),'Changed request was reported as a duplicate success'
-        if second.status_code==201:
-            assert first.json['meeting_id']!=second.json['meeting_id']
+        assert second.status_code==201 and second.json['warning'],'Overlapping meeting should be created with a warning'
+        assert first.json['meeting_id']!=second.json['meeting_id']
     def approval_retry():
         setup_meeting()
         first = client(10).put('/api/calendar/events/1/status',json={'status':'approved'})

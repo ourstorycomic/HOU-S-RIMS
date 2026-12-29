@@ -400,18 +400,18 @@ try{
     await test('calendar day list closes before opening event details',async()=>{
         await student.navigate('/student/calendar');
         const appointment=await student.evaluate(`(async()=>{const at=new Date(Date.now()+7*3600000+23*86400000);while([0,6].includes(at.getUTCDay()))at.setUTCDate(at.getUTCDate()+1);at.setUTCHours(14,0,0,0);const response=await fetch('/api/calendar/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'QA calendar detail',description:'QA meeting',topic_id:1,start_time:at.toISOString().slice(0,16),end_time:new Date(at.getTime()+30*60000).toISOString().slice(0,16)})});const data=await response.json();if(!response.ok)throw Error(JSON.stringify(data));await loadStudentCalendarEvents();const event=studentCalEvents.find(item=>item.title==='QA calendar detail');if(!event)throw Error('QA appointment missing');showStudentDayEvents(at.toISOString().slice(0,10));return event.id;})()`);
-        await student.until(`Swal.isVisible() && document.querySelector('[data-event-id="${appointment}"]')`);
-        await student.click('[data-event-id="'+appointment+'"]');
-        await visibleModal(student,'modalStudentEventDetail');
+        await visibleModal(student,'modalCalendarList');
+        await student.click('#calendarFullList [data-calendar-event="'+appointment+'"]');
+        await visibleModal(student,'modalCalendarEventDetail');
         assert.equal(await student.evaluate(`!!document.querySelector('.swal2-container')`),false);
         assert.equal(await student.evaluate(`document.querySelectorAll('.modal-backdrop').length`),1);
-        assert.equal(await student.evaluate(`document.getElementById('modalStudentEventTitle').textContent`),'QA calendar detail');
-        await closeModal(student,'modalStudentEventDetail');
+        assert.equal(await student.evaluate(`document.getElementById('calendarDetailTitle').textContent`),'QA calendar detail');
+        await closeModal(student,'modalCalendarEventDetail');
     });
     await test('desktop calendar and notifications scroll independently inside viewport',async()=>{
         await student.call('Emulation.setDeviceMetricsOverride',{width:1558,height:667,deviceScaleFactor:1,mobile:false});
         await student.navigate('/student/calendar');
-        await student.evaluate(`(()=>{const list=document.getElementById('studentCalNotifsList');for(let i=0;i<82;i++){const item=document.createElement('p');item.textContent='QA thông báo '+i;list.append(item);}fitCalendarPanels();})()`);
+        await student.evaluate(`(()=>{const list=document.querySelector('.calendar-notifications-list');for(let i=0;i<82;i++){const item=document.createElement('p');item.textContent='QA thông báo '+i;list.append(item);}fitCalendarPanels();})()`);
         const result=await student.evaluate(`(()=>{const page=document.getElementById('view-s-calendar');const aside=page.querySelector('.calendar-aside');const board=page.querySelector('.calendar-board');return {page:page.getBoundingClientRect().bottom,aside:aside.getBoundingClientRect().bottom,board:board.getBoundingClientRect().bottom,height:innerHeight,sideOverflow:getComputedStyle(aside).overflowY,noticeOverflow:getComputedStyle(page.querySelector('.calendar-notifications-list')).overflowY};})()`);
         assert.ok(result.page<=result.height+2,JSON.stringify(result));assert.ok(result.aside<=result.height+2,JSON.stringify(result));assert.ok(result.board<=result.height+2,JSON.stringify(result));
         assert.equal(result.sideOverflow,'auto');assert.equal(result.noticeOverflow,'auto');

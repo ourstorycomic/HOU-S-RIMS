@@ -45,6 +45,9 @@
 .faculty-topic-description{max-height:104px;overflow:auto;margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;line-height:1.6}
 .faculty-topics-table td:first-child{white-space:nowrap;font-size:13px}
 .faculty-mentor-profile{color:#334155;text-decoration:none;line-height:1.6;display:inline-block}.faculty-mentor-profile:hover{color:#1d4ed8;text-decoration:underline}
+
+/* Dialog titles and messages convey status; oversized stock illustrations add no action. */
+.swal2-popup .swal2-icon{display:none!important}
 .faculty-report-summary{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.5}
 .faculty-report-summary span{white-space:nowrap}.faculty-report-summary strong{color:#334155}
 .faculty-report-list{display:grid;gap:10px}

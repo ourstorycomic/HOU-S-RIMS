@@ -19,10 +19,10 @@
                     <div class="col-xl-9 col-lg-8 col-12">
                         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column calendar-board" style="min-width: 0;">
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
-                                <h5 class="fw-bold mb-0 text-primary"><i class="fa-regular fa-calendar-check me-2"></i> LỊCH TRÌNH & SỰ KIỆN</h5>
+                                <h5 class="fw-bold mb-0 text-primary">LỊCH TRÌNH & SỰ KIỆN</h5>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <button class="btn btn-primary fw-bold btn-sm rounded-pill px-3 shadow-sm" onclick="ResearchSchedule.open()">
-                                        <i class="fa-solid fa-plus me-1"></i> Đặt lịch
+                                        Đặt lịch
                                     </button>
                                 </div>
                             </div>
@@ -32,145 +32,16 @@
                     </div>
 
                     <div class="col-xl-3 col-lg-4 col-12 d-flex flex-column gap-3 calendar-aside">
-                        
-                        <div class="card border-0 shadow-sm rounded-4 p-4">
-                            <h6 class="fw-bold mb-4 d-flex justify-content-between align-items-center">
-                                <span><i class="fa-regular fa-bell me-2 text-primary"></i> Thông báo</span>
-                                {% if notifications and notifications|length > 0 %}
-                                <span class="calendar-notification-count">{{ notifications|length }}</span>
-                                {% endif %}
-                            </h6>
-
-                            <div class="calendar-notifications-list" tabindex="0" role="region" aria-label="Thông báo lịch và sự kiện">
-                            {% if notifications %}
-                                {% include 'components/notification_cards.html' %}
-                            {% else %}
-                                <div class="text-muted small text-center py-3">Không có thông báo mới</div>
-                            {% endif %}
-                            </div>
-
-                            <button class="btn btn-outline-secondary rounded-pill w-100 fw-bold btn-sm py-2 mt-2" onclick="showAllNotifications()">Xem tất cả thông báo</button>
-                        </div>
-                        <div class="card border-0 shadow-sm rounded-4 p-3 calendar-help">
-                            <span class="small text-muted">Trao đổi nhanh với nhóm về lịch hẹn.</span>
-                            <a class="btn btn-outline-primary btn-sm mt-2" href="{{ url_for('lecturer.chat') }}"><i class="fa-regular fa-comments me-1" aria-hidden="true"></i> Mở hộp chat</a>
-                        </div>
+                        {% include 'components/calendar_aside.html' %}
                     </div>
                 </div>
-        </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="{{ url_for('static',filename='assets/vendor/fullcalendar/index.global.min.js') }}?v={{ asset_version('assets/vendor/fullcalendar/index.global.min.js') }}"></script>
 <script src="{{ url_for('static', filename='assets/js/research_calendar.js') }}?v={{ asset_version('assets/js/research_calendar.js') }}"></script>
 <script>
-window.currentUserId = {{ current_user.id if current_user else 'null' }};
-
-document.addEventListener('DOMContentLoaded', function() {
-    var calendarEl = document.getElementById('calendar');
-    if (!calendarEl) return;
-    
-    var calendar = window.lecturerCalendar = createResearchCalendar(calendarEl, {
-        events: '/api/calendar/events',
-        eventDidMount(info) {
-            if (info.event.extendedProps.status !== 'pending') return;
-            const content = info.el.querySelector('.research-calendar-event');
-            if (!content) return;
-            const cancel = document.createElement('button');
-            cancel.type = 'button'; cancel.className = 'research-calendar-cancel';
-            cancel.textContent = '×'; cancel.title = 'Hủy lịch hẹn'; cancel.setAttribute('aria-label', 'Hủy lịch hẹn');
-            cancel.addEventListener('click', event => { event.stopPropagation(); revokeMeeting(info.event.id, event); });
-            content.append(cancel);
-        },
-        dateClick(info) { ResearchSchedule.open({date:info.dateStr.slice(0,10)}); },
-        eventClick: function(arg) {
-            var status = arg.event.extendedProps.status;
-            var desc = arg.event.extendedProps.description || 'Không có mô tả';
-            var title = arg.event.title;
-            var start = arg.event.start ? arg.event.start.toLocaleString('vi-VN') : '';
-            var orgId = arg.event.extendedProps.organizer_id;
-            var isMyMeeting = (window.currentUserId && orgId === window.currentUserId);
-            
-            if (status === 'pending') {
-                if (isMyMeeting) {
-                    Swal.fire({
-                        title: title + ' (Chờ SV xác nhận)',
-                        html: `<b>Thời gian:</b> ${start}<br><b>Mô tả:</b><div class="rich-text mt-2">${desc}</div><br><div class="alert alert-info small mt-2 mb-0">Lịch họp do bạn đề xuất, đang chờ sinh viên trong nhóm xác nhận tham gia.</div>`,
-                        icon: 'info',
-                        showCancelButton: true,
-                        confirmButtonText: 'Đóng',
-                        cancelButtonText: 'Hủy lịch hẹn này',
-                        cancelButtonColor: '#d33'
-                    }).then(function(result) {
-                        if (result.dismiss === Swal.DismissReason.cancel) {
-                            revokeMeeting(arg.event.id);
-                        }
-                    });
-                } else {
-                    Swal.fire({
-                        title: 'Yêu cầu đặt lịch từ Sinh viên',
-                        html: `<b>Tiêu đề:</b> ${title}<br><b>Thời gian:</b> ${start}<br><b>Mô tả:</b><div class="rich-text mt-2">${desc}</div>`,
-                        icon: 'info',
-                        showCancelButton: true,
-                        showDenyButton: true,
-                        confirmButtonText: 'Đồng ý',
-                        denyButtonText: 'Từ chối',
-                        cancelButtonText: 'Đóng'
-                    }).then(async (result) => {
-                        if (result.isConfirmed) {
-                            await fetch('/api/calendar/events/' + arg.event.id + '/status', {
-                                method: 'PUT', headers: {'Content-Type': 'application/json'},
-                                body: JSON.stringify({status: 'approved'})
-                            });
-                            Swal.fire('Thành công', 'Đã duyệt lịch họp', 'success').then(() => location.reload());
-                        } else if (result.isDenied) {
-                            await fetch('/api/calendar/events/' + arg.event.id + '/status', {
-                                method: 'PUT', headers: {'Content-Type': 'application/json'},
-                                body: JSON.stringify({status: 'rejected'})
-                            });
-                            Swal.fire('Đã từ chối', 'Đã từ chối lịch họp', 'success').then(() => location.reload());
-                        }
-                    });
-                }
-            } else {
-                Swal.fire({
-                    titleText: title,
-                    html: `<b>Thời gian:</b> ${start}<br><b>Mô tả:</b><div class="rich-text mt-2">${desc}</div>`,
-                    icon: 'info'
-                });
-            }
-        }
-    });
-});
-
-window.revokeMeeting = async function(id, e) {
-    if (e) e.stopPropagation();
-    
-    const result = await Swal.fire({
-        title: 'Xóa sự kiện?',
-        text: 'Bạn có chắc chắn muốn xóa sự kiện này?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Đồng ý xóa',
-        cancelButtonText: 'Không'
-    });
-    
-    if (result.isConfirmed) {
-        try {
-            const resp = await fetch('/api/calendar/events/' + id, { method: 'DELETE' });
-            if (resp.ok) {
-                Swal.fire('Đã xóa!', 'Sự kiện đã được xóa.', 'success');
-                setTimeout(() => location.reload(), 1000);
-            } else {
-                const data = await resp.json();
-                Swal.fire('Lỗi', data.error || 'Không thể xóa sự kiện.', 'error');
-            }
-        } catch(ex) {
-            Swal.fire('Lỗi kết nối', ex.message, 'error');
-        }
-    }
-};
+document.addEventListener('DOMContentLoaded', () => CalendarWorkspace.init('calendar'));
 </script>
 {% endblock %}

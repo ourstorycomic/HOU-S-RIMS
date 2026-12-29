@@ -61,6 +61,12 @@
 .calendar-notifications-list>.notice-cards{flex:none;overflow:visible}.calendar-notifications-list:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 .calendar-notification-count{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:26px;height:26px;padding:0 5px;border-radius:999px;line-height:1;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;background:#dc3545;text-align:center;vertical-align:middle}
 .calendar-aside>.card{flex-shrink:0}.calendar-help{font-size:.85rem}.calendar-board{min-height:0;min-width:0}
+.calendar-event-list{max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.calendar-list-item{display:block;width:100%;text-align:left;border:1px solid #dbe3ee;border-radius:12px;background:#fff;padding:14px;margin-bottom:10px;color:#1e293b;overflow-wrap:anywhere}
+.calendar-list-item:hover{border-color:#93b4f7;background:#f8faff}.calendar-list-item:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.calendar-selected-file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-size:.85rem}
+.calendar-selected-file>span{min-width:0;overflow-wrap:anywhere}.calendar-selected-file>button{flex-shrink:0}
+.calendar-attachments{display:flex;flex-direction:column;gap:8px}.calendar-file-link{overflow-wrap:anywhere}
 .calendar-grid-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .calendar-board>div:not(.calendar-grid-scroll){flex-shrink:0}
 @media(min-width:992px){

@@ -130,10 +130,12 @@ def report_text_html(value):
 def install_sanitizer():
     from sqlalchemy import event
     from sqlalchemy.orm import Session
-    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience,Meeting,Milestone,ProgressRound,Evaluation
+    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience,Meeting,MeetingResponse,Milestone,ProgressRound,Evaluation
     from models import db
     from sqlalchemy.orm.attributes import set_committed_value
     def fields_for(obj):
+        if isinstance(obj, MeetingResponse):
+            return ('reason',)
         if isinstance(obj, (Topic, Batch, Achievement, Experience, Meeting, Milestone, ProgressRound)):
             return ('description',)
         if isinstance(obj, Submission):

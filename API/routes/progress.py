@@ -107,7 +107,7 @@ def update_progress(topic_id):
 
             if milestone and topic:
                 pct = int(data['percentage'])
-                notif_msg = f"📊 {updater_name} đã cập nhật tiến độ cột mốc '{milestone.name}' lên {pct}% trong đề tài '{topic.title}'"
+                notif_msg = f"{updater_name} đã cập nhật tiến độ cột mốc '{milestone.name}' lên {pct}% trong đề tài '{topic.title}'"
 
                 recipients = []
                 # Notify students in group
@@ -132,8 +132,8 @@ def update_progress(topic_id):
 
 {updater_name} vừa cập nhật tiến độ cột mốc trong đề tài "{topic.title}":
 
-📌 Cột mốc: {milestone.name}
-📊 Tiến độ mới: {pct}%
+Cột mốc: {milestone.name}
+Tiến độ mới: {pct}%
 
 Xem chi tiết tại: {__import__('os').getenv('APP_BASE_URL','http://127.0.0.1:5000').rstrip('/')}/student/progress
 

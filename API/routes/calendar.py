@@ -7,16 +7,19 @@ from models import db, Meeting
 calendar_bp = Blueprint('calendar_api', __name__, url_prefix='/api/calendar')
 
 
-def release_linked_booking(meeting,actor_id):
+def release_linked_booking(meeting,actor_id, preserve=False):
     from models import AvailabilitySlot
     from API.routes.slots import _release,_notify
     slots=AvailabilitySlot.query.filter_by(meeting_id=meeting.id).with_for_update().all()
     for slot in slots:
         recipients={slot.lecturer_id,slot.booked_by_id}-{None,actor_id}
         detail=f'Lịch hẹn {meeting.title} lúc {meeting.start_time.strftime("%H:%M %d/%m/%Y")} đã được hủy. Khung giờ đã mở lại.'
+        if preserve:
+            slot.meeting_id = None
         _release(slot)
-        for recipient in recipients:
-            _notify(recipient,detail,'Lịch hẹn đã được hủy')
+        if not preserve:
+            for recipient in recipients:
+                _notify(recipient,detail,'Lịch hẹn đã được hủy')
     return bool(slots)
 
 LOCAL_TZ = ZoneInfo('Asia/Ho_Chi_Minh')
@@ -39,6 +42,30 @@ def _parse_dt(value):
     return None
 
 
+def _has_conflict(user_id, topic, start, end):
+    from models import Topic
+    from sqlalchemy import or_
+    participants = {user_id, topic.mentor_id if topic else None} - {None}
+    supervisor_topics = db.session.query(Topic.id).filter(Topic.mentor_id == topic.mentor_id) if topic and topic.mentor_id else []
+    return Meeting.query.filter(Meeting.status.in_(('pending', 'approved')),
+        Meeting.start_time < end, Meeting.end_time > start,
+        or_(Meeting.organizer_id.in_(participants), Meeting.topic_id == topic.id if topic else False,
+            Meeting.topic_id.in_(supervisor_topics))).first() is not None
+
+
+@calendar_bp.route('/conflicts', methods=['GET'])
+def check_conflicts():
+    from security import require_topic
+    from input_validation import validate_field, identifier
+    topic_id = request.args.get('topic_id')
+    validate_field(topic_id, identifier('Đề tài'))
+    topic = require_topic(int(topic_id))
+    start, end = _parse_dt(request.args.get('start_time')), _parse_dt(request.args.get('end_time'))
+    if not start or not end or end <= start:
+        return jsonify(error='Khoảng thời gian không hợp lệ.'), 400
+    return jsonify(conflict=_has_conflict(session['user_id'], topic, start, end))
+
+
 @calendar_bp.route('/events', methods=['GET'])
 def get_events():
     """
@@ -56,7 +83,11 @@ def get_events():
         description: List of events
     """
     from models import Milestone, User
-    meetings = Meeting.query.filter(Meeting.status.in_(['approved', 'pending'])).all()
+    from sqlalchemy.orm import selectinload, joinedload
+    from models import MeetingResponse
+    from calendar_workflow import feedback_data
+    meetings = Meeting.query.options(selectinload(Meeting.attachments),
+        selectinload(Meeting.responses).joinedload(MeetingResponse.actor), joinedload(Meeting.topic)).all()
     result = []
     from security import topic_access, role
     for m in meetings:
@@ -79,7 +110,13 @@ def get_events():
             'topic_id': m.topic_id,
             'topic_title': topic_title,
             'mentor_name': mentor_name,
-            'status': m.status
+            'status': m.status,
+            'can_respond': m.status == 'pending' and m.organizer_id != session['user_id'] and (
+                role() in ('faculty', 'admin') or (m.topic and m.topic.mentor_id == session['user_id'])
+                or (role() == 'student' and organizer_role in ('lecturer', 'faculty', 'admin') and topic_access(m.topic))),
+            'can_cancel': m.status in ('pending', 'approved') and (m.organizer_id == session['user_id']
+                or role() in ('faculty', 'admin') or (m.topic and m.topic.mentor_id == session['user_id'])),
+            **feedback_data(m)
         })
 
     milestones = Milestone.query.all()
@@ -88,7 +125,7 @@ def get_events():
             continue
         result.append({
             'id': f'ms_{ms.id}',
-            'title': f'🚩 Deadline: {ms.name}',
+            'title': f'Hạn nộp: {ms.name}',
             'description': f'Cột mốc NCKH: {ms.name}',
             'start': ms.deadline.strftime('%Y-%m-%d %H:%M:%S') if ms.deadline else None,
             'end': ms.deadline.strftime('%Y-%m-%d %H:%M:%S') if ms.deadline else None,
@@ -132,7 +169,7 @@ def create_event():
     """
     Create a new event/meeting
     """
-    data = request.get_json(silent=True)
+    data = request.get_json(silent=True) if request.is_json else request.form
     if not data or 'title' not in data or 'start_time' not in data:
         return jsonify({'error': 'Missing required fields (title, start_time)'}), 400
 
@@ -202,16 +239,13 @@ def create_event():
     topic = db.session.get(Topic, topic_id) if topic_id else None
     participants = sorted({user_id, topic.mentor_id if topic else None} - {None})
     User.query.filter(User.id.in_(participants)).order_by(User.id).with_for_update().all()
-    from sqlalchemy import or_
-    supervisor_topics = db.session.query(Topic.id).filter(Topic.mentor_id == topic.mentor_id) if topic and topic.mentor_id else []
-    conflict = Meeting.query.filter(Meeting.status.in_(['pending','approved']),
-        Meeting.start_time < end, Meeting.end_time > start,
-        or_(Meeting.organizer_id.in_(participants), Meeting.topic_id == topic_id if topic_id else False,
-            Meeting.topic_id.in_(supervisor_topics))).first()
-    if conflict:
-        db.session.rollback()
-        return jsonify(error='Khung giờ này trùng lịch của nhóm hoặc giảng viên. Vui lòng chọn giờ khác.'), 409
+    conflict = _has_conflict(user_id, topic, start, end)
+    warning = ('Khung giờ này trùng lịch của nhóm hoặc giảng viên. Lịch hẹn vẫn được gửi; '
+               'hãy trao đổi để thống nhất thời gian phù hợp.') if conflict else None
 
+    from calendar_workflow import prepare_files, save_files, discard_files
+    prepared = prepare_files()
+    written = []
     try:
         new_meeting = Meeting(
             title=data['title'].strip(),
@@ -223,7 +257,8 @@ def create_event():
             status='pending'
         )
         db.session.add(new_meeting)
-        db.session.commit()
+        db.session.flush()
+        save_files(new_meeting, prepared, written)
 
         # Gửi thông báo đến người nhận tương ứng
         if topic_id:
@@ -251,7 +286,6 @@ def create_event():
                         if m.student_id != user_id and m.student_id not in notified_users:
                             db.session.add(Notification(user_id=m.student_id, content=notif_content))
                             notified_users.add(m.student_id)
-                    db.session.commit()
 
             # Nếu Sinh viên tạo lịch -> Gửi thông báo đến GVHD
             elif topic and topic.mentor_id:
@@ -264,13 +298,15 @@ def create_event():
                     user_id=topic.mentor_id,
                     content=notif_content
                 ))
-                db.session.commit()
 
-        return jsonify({'message': 'Meeting created successfully', 'meeting_id': new_meeting.id}), 201
+        db.session.commit()
+        return jsonify({'message': 'Meeting created successfully', 'meeting_id': new_meeting.id,
+                        'warning': warning}), 201
     except Exception as e:
         from api_errors import classify_error
-        classify_error(e)
         db.session.rollback()
+        discard_files(written)
+        classify_error(e)
         return jsonify({'error': str(e)}), 500
 
 
@@ -292,9 +328,13 @@ def delete_event(meeting_id):
         if meeting.organizer_id != user_id and (session.get('role') or '').lower() not in ('admin', 'faculty', 'lecturer'):
             return jsonify({'error': 'Permission denied'}), 403
 
+        from storage import upload_directory
+        from calendar_workflow import discard_files
+        files = [upload_directory('meetings') / file.storage_name for file in meeting.attachments]
         if not release_linked_booking(meeting,user_id):
             db.session.delete(meeting)
         db.session.commit()
+        discard_files(files)
         return jsonify({'message': 'Meeting deleted successfully'}), 200
     except Exception as e:
         from api_errors import classify_error
@@ -305,110 +345,95 @@ def delete_event(meeting_id):
 
 @calendar_bp.route('/events/<int:id>/status', methods=['PUT'])
 def update_event_status(id):
-    user_id = session.get('user_id')
-    user_role = (session.get('role') or '').lower()
-    if not user_id:
-        return jsonify({'error': 'Unauthorized'}), 401
-
-    meeting = Meeting.query.get(id)
+    from models import MeetingResponse, Notification, User, GroupMember
+    from calendar_workflow import prepare_files, save_files, discard_files
+    from security import role, group_access
+    from html_safety import clean_html
+    from communications import plain
+    user_id = session['user_id']
+    meeting = Meeting.query.filter_by(id=id).populate_existing().with_for_update().first()
     if not meeting:
-        return jsonify({'error': 'Meeting not found'}), 404
-
-    # Kiểm tra quyền duyệt/phản hồi
-    can_update = False
-    if user_role in ('lecturer', 'faculty', 'admin'):
-        can_update = True
-    elif user_role == 'student':
-        # Sinh viên có quyền chấp nhận / từ chối lịch do Giảng viên đề xuất cho đề tài của nhóm
-        from models import GroupMember
-        if meeting.topic and meeting.topic.group:
-            g = meeting.topic.group
-            if g.leader_id == user_id:
-                can_update = True
-            else:
-                is_mem = GroupMember.query.filter_by(group_id=g.id, student_id=user_id, status='accepted').first()
-                if is_mem:
-                    can_update = True
-        # Người tạo không thể tự duyệt lịch của chính mình
-        if meeting.organizer_id == user_id:
-            can_update = False
-
-    if not can_update:
-        return jsonify({'error': 'Bạn không có quyền phản hồi lịch hẹn này'}), 403
-
-    data = request.get_json(silent=True) or {}
+        return jsonify(error='Không tìm thấy lịch hẹn.'), 404
+    data = request.get_json(silent=True) if request.is_json else request.form
+    data = data or {}
     new_status = data.get('status')
-    if new_status not in ['approved', 'rejected', 'pending']:
-        return jsonify({'error': 'Invalid status'}), 400
-    if new_status=='rejected' and release_linked_booking(meeting,user_id):
-        db.session.commit()
-        return jsonify(message='Đã từ chối lịch hẹn và mở lại khung giờ.',status='rejected'),200
-    if new_status=='pending':
-        from models import AvailabilitySlot
-        if AvailabilitySlot.query.filter_by(meeting_id=meeting.id).first():
-            return jsonify(error='Lịch đã đặt được xác nhận; hãy hủy lịch nếu cần đổi khung giờ.'),409
-    if meeting.status == new_status:
-        return jsonify(message='Trạng thái lịch hẹn đã được cập nhật.',status=new_status),200
-
-    meeting.status = new_status
-    db.session.commit()
-
-    from models import User, Notification
-    actor_name = session.get('user_name', 'Người dùng')
-
-    # Nếu người duyệt là sinh viên -> gửi thông báo và email cho GVHD (người tổ chức)
-    if user_role == 'student':
-        status_text = "đồng ý tham gia" if new_status == 'approved' else "từ chối"
-        target_id = meeting.organizer_id or (meeting.topic.mentor_id if meeting.topic else None)
-        if target_id:
-            lecturer = User.query.get(target_id)
-            notif_content = f"Sinh viên {actor_name} đã {status_text} lịch hẹn '{meeting.title}' ({meeting.start_time.strftime('%H:%M %d/%m/%Y') if meeting.start_time else ''})."
-            db.session.add(Notification(user_id=target_id, content=notif_content))
-            db.session.commit()
-            if lecturer and lecturer.email:
-                try:
-                    from email_utils import send_email_async as send_notification_email
-                    send_notification_email(
-                        to_email=lecturer.email,
-                        subject=f"[HOU S-RIMS] Sinh viên đã {status_text} lịch hẹn",
-                        content=f"""Xin chào {lecturer.full_name},
-
-Sinh viên {actor_name} đã {status_text} lịch hẹn do Thầy/Cô đề xuất:
-- Tiêu đề: {meeting.title}
-- Thời gian: {meeting.start_time.strftime('%H:%M %d/%m/%Y') if meeting.start_time else ''}
-- Trạng thái: {status_text.upper()}
-
-Trân trọng,
-HOU S-RIMS"""
-                    )
-                except Exception as e:
-                    print(f"Email error: {e}")
-
-    # Nếu người duyệt là Giảng viên / Khoa -> gửi thông báo và email cho Sinh viên (người tạo meeting hoặc nhóm)
+    if new_status not in ('approved', 'rejected', 'cancelled', 'pending'):
+        return jsonify(error='Trạng thái lịch hẹn không hợp lệ.'), 400
+    manager = role() in ('faculty', 'admin') or (meeting.topic and meeting.topic.mentor_id == user_id)
+    if new_status == 'cancelled':
+        allowed = manager or meeting.organizer_id == user_id
     else:
-        status_text = "phê duyệt" if new_status == 'approved' else "từ chối"
-        student = User.query.get(meeting.organizer_id)
-        if student:
-            notif_content = f"Giảng viên {actor_name} đã {status_text} yêu cầu lịch hẹn '{meeting.title}' của bạn."
-            db.session.add(Notification(user_id=student.id, content=notif_content))
-            db.session.commit()
-            if student.email:
-                try:
-                    from email_utils import send_email_async as send_notification_email
-                    send_notification_email(
-                        to_email=student.email,
-                        subject=f"[HOU S-RIMS] Lịch hẹn đã được {status_text}",
-                        content=f"""Xin chào {student.full_name},
+        organizer = db.session.get(User, meeting.organizer_id)
+        allowed = meeting.organizer_id != user_id and (manager or (
+            role() == 'student' and organizer and organizer.role.lower() in ('lecturer', 'faculty', 'admin')
+            and meeting.topic and group_access(meeting.topic.group)))
+    if not allowed:
+        return jsonify(error='Bạn không có quyền phản hồi lịch hẹn này.'), 403
+    if meeting.status == new_status:
+        return jsonify(message='Trạng thái lịch hẹn đã được cập nhật.', status=new_status), 200
+    from models import AvailabilitySlot
+    rejecting_booking = new_status == 'rejected' and AvailabilitySlot.query.filter_by(meeting_id=meeting.id).first()
+    if meeting.status not in ('pending', 'approved') or (meeting.status == 'approved' and new_status != 'cancelled' and not rejecting_booking):
+        return jsonify(error='Lịch hẹn đã được xử lý. Vui lòng tải lại danh sách.'), 409
+    reason = clean_html(data.get('reason') or '').strip()
+    if new_status == 'rejected' and not plain(reason):
+        return jsonify(error='Vui lòng nhập lý do từ chối.'), 400
+    prepared = prepare_files()
+    written = []
+    try:
+        if new_status in ('rejected', 'cancelled'):
+            release_linked_booking(meeting, user_id, preserve=True)
+        elif new_status == 'pending':
+            if AvailabilitySlot.query.filter_by(meeting_id=meeting.id).first():
+                return jsonify(error='Lịch đã đặt được xác nhận; hãy hủy lịch nếu cần đổi khung giờ.'), 409
+        meeting.status = new_status
+        feedback = MeetingResponse(meeting_id=meeting.id, actor_id=user_id, status=new_status, reason=reason)
+        db.session.add(feedback)
+        db.session.flush()
+        save_files(meeting, prepared, written, response=feedback)
+        recipients = {meeting.organizer_id, meeting.topic.mentor_id if meeting.topic else None}
+        if meeting.topic and meeting.topic.group:
+            recipients.add(meeting.topic.group.leader_id)
+            recipients.update(member.student_id for member in GroupMember.query.filter_by(
+                group_id=meeting.topic.group_id).filter(GroupMember.status.in_(('accepted', 'joined'))))
+        recipients -= {None, user_id}
+        actor = db.session.get(User, user_id)
+        action = {'approved': 'chấp nhận', 'rejected': 'từ chối', 'cancelled': 'hủy', 'pending': 'cập nhật'}[new_status]
+        from html import escape
+        message = f'{actor.full_name} đã {action} lịch hẹn "{meeting.title}".'
+        # Feedback remains in the event history; notification links back to that detail.
+        notification = escape(message)
+        if reason:
+            notification += '<div>' + reason + '</div>'
+        if prepared:
+            notification += f'<p>Có {len(prepared)} tệp đính kèm trong chi tiết lịch hẹn.</p>'
+        for recipient in recipients:
+            # Use each recipient's role when generating their navigation link.
+            user = db.session.get(User, recipient)
+            target = '/lecturer/calendar' if user and user.role.lower() == 'lecturer' else '/student/calendar'
+            content = notification + f'<p><a href="{target}">Xem lịch &amp; phản hồi</a></p>'
+            db.session.add(Notification(user_id=recipient, content=content))
+        db.session.commit()
+    except Exception as error:
+        db.session.rollback()
+        discard_files(written)
+        from api_errors import classify_error
+        classify_error(error)
+    from email_utils import send_email_async
+    for recipient in recipients:
+        user = db.session.get(User, recipient)
+        if user and user.email:
+            try:
+                send_email_async(user.email, f'[HOU S-RIMS] Lịch hẹn đã được {action}',
+                    message + ('\nLý do / phản hồi: ' + plain(reason) if reason else '')
+                    + '\nVào Lịch & Thông báo để xem chi tiết và tệp đính kèm.')
+            except Exception:
+                from flask import current_app
+                current_app.logger.warning('Không gửi được email phản hồi lịch hẹn %s', meeting.id)
+    return jsonify(message='Đã lưu phản hồi lịch hẹn.', status=new_status), 200
 
-Giảng viên {actor_name} đã {status_text} yêu cầu lịch hẹn của bạn:
-- Tiêu đề: {meeting.title}
-- Thời gian: {meeting.start_time.strftime('%H:%M %d/%m/%Y') if meeting.start_time else ''}
-- Trạng thái: {status_text.upper()}
 
-Trân trọng,
-HOU S-RIMS"""
-                    )
-                except Exception as e:
-                    print(f"Email error: {e}")
-
-    return jsonify({'message': 'Status updated successfully', 'status': new_status})
+@calendar_bp.route('/attachments/<int:file_id>/download', methods=['GET'])
+def download_meeting_attachment(file_id):
+    from calendar_workflow import download_attachment
+    return download_attachment(file_id)

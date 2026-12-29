@@ -189,9 +189,9 @@ try {
         await lecturer.evaluate(`window.qaCalendarDocument='stable'`);await lecturer.click('#btnSubmitMeeting');await lecturer.until(`!document.querySelector('#modalScheduleMeeting.show')`);
         await lecturer.until(`window.lecturerCalendar?.getEvents().some(row=>row.title==='QA lecturer common meeting')`);assert.equal(await lecturer.evaluate('window.qaCalendarDocument'),'stable');
     });
-    await test('overlapping times keep the shared form open with a readable error',async()=>{
+    await test('overlapping times warn and still create the meeting',async()=>{
         await openSchedule(lecturer);await meetingFields(lecturer,'QA conflicting common meeting',future(4));await lecturer.click('#btnSubmitMeeting');
-        await lecturer.until(`document.querySelector('[data-schedule-error]').textContent.includes('trùng lịch')`);assert.ok(await lecturer.evaluate(`!!document.querySelector('#modalScheduleMeeting.show')`));await closeModal(lecturer,'modalScheduleMeeting');
+        await lecturer.until(`!document.querySelector('#modalScheduleMeeting.show')`);await lecturer.until(`window.lecturerCalendar.getEvents().some(row=>row.title==='QA conflicting common meeting')`);await lecturer.until(`Swal.isVisible()`);await lecturer.click('.swal2-confirm');
     });
     await test('reminder uses the shared form with a date and deadline time',async()=>{
         await reminderLecturer.navigate('/lecturer/calendar');await viewport(reminderLecturer,390);await openSchedule(reminderLecturer,'reminder');assert.equal(await reminderLecturer.evaluate(`document.querySelector('[data-schedule-end]').hidden`),true);

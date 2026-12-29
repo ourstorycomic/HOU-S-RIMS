@@ -1,0 +1,38 @@
+<div class="modal fade" id="modalCalendarEventDetail" tabindex="-1" aria-labelledby="calendarDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="calendarDetailTitle">Chi tiết lịch hẹn</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body" id="calendarDetailBody"></div>
+        <div class="modal-footer flex-wrap" id="calendarDetailActions"></div>
+    </div></div>
+</div>
+<div class="modal fade" id="modalCalendarResponse" tabindex="-1" aria-labelledby="calendarResponseTitle" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="calendarResponseTitle">Phản hồi lịch hẹn</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body">
+            <p class="text-muted" id="calendarResponseSummary"></p>
+            <form id="calendarResponseForm">
+                <label class="form-label fw-bold" for="calendarResponseReason" id="calendarResponseReasonLabel">Nội dung phản hồi</label>
+                <textarea id="calendarResponseReason" class="form-control" rows="4" maxlength="5000" data-rich-text placeholder="Nhập nội dung phản hồi hoặc lý do…"></textarea>
+                <div class="mt-3">
+                    <label class="form-label" for="calendarResponseFiles">Tệp đính kèm <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                    <input type="file" id="calendarResponseFiles" class="form-control" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp" aria-describedby="calendarResponseFilesHelp">
+                    <p class="form-text" id="calendarResponseFilesHelp">Tối đa 5 tệp, tổng dung lượng 3 MB. Tài liệu Office, PDF, văn bản, ZIP hoặc ảnh.</p>
+                    <div id="calendarResponseFileList" class="calendar-selected-files"></div>
+                </div>
+                <p class="text-danger small mb-0 mt-2" id="calendarResponseError" role="alert"></p>
+            </form>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy bỏ</button><button type="submit" form="calendarResponseForm" id="calendarResponseSubmit" class="btn btn-primary">Gửi phản hồi</button></div>
+    </div></div>
+</div>
+<div class="modal fade" id="modalCalendarList" tabindex="-1" aria-labelledby="calendarListTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="calendarListTitle">Danh sách lịch &amp; sự kiện</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body">
+            <label class="form-label" for="calendarListSearch">Tìm tiêu đề, đề tài hoặc người tạo</label><input type="search" id="calendarListSearch" class="form-control mb-3" placeholder="Nhập từ khóa…">
+            <label class="form-label" for="calendarListFilter">Trạng thái</label><select id="calendarListFilter" class="form-select mb-3"><option value="all">Toàn bộ lịch &amp; sự kiện</option><option value="upcoming">Sắp tới</option><option value="awaiting">Chờ tôi phản hồi</option><option value="pending">Chờ xác nhận</option><option value="approved">Đã xác nhận</option><option value="rejected">Đã từ chối</option><option value="cancelled">Đã hủy</option></select>
+            <p id="calendarListCount" class="small text-muted" role="status"></p><div id="calendarFullList"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div>
+    </div></div>
+</div>

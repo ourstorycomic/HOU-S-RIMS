@@ -680,7 +680,7 @@ def handle_invitation():
             else:
                 reason_block = f"<div class='p-2 my-2 bg-light border border-danger-subtle rounded-3 small text-danger'><strong>Lý do từ chối:</strong> <em>\"{reason}\"</em></div>" if reason else ""
                 notif_html = (
-                    f"<p>⚠️ Sinh viên <strong>{responder_name}</strong> đã <span class='text-danger fw-bold'>từ chối</span> "
+                    f"<p>Sinh viên <strong>{responder_name}</strong> đã <span class='text-danger fw-bold'>từ chối</span> "
                     f"tham gia nhóm <strong>{group_name}</strong> (Đề tài: <em>{topic_title}</em>).</p>"
                     f"{reason_block}"
                     f"<p class='small text-muted mb-2'>Hệ thống đã <strong>tạm ngưng không gửi đề tài tới Giảng viên hướng dẫn</strong>. Bạn có thể hủy đăng ký để mời thành viên khác hoặc tiếp tục gửi đề tài với số người hiện tại.</p>"
@@ -694,7 +694,7 @@ def handle_invitation():
             try:
                 from models import Message as Msg
                 reason_chat = f" Lý do: {reason}" if reason else ""
-                chat_text = f"✅ Tôi đã đồng ý tham gia nhóm **{group_name}**." if action == 'accepted' else f"❌ Tôi xin phép từ chối tham gia nhóm **{group_name}**.{reason_chat}"
+                chat_text = f"Tôi đã đồng ý tham gia nhóm **{group_name}**." if action == 'accepted' else f"Tôi xin phép từ chối tham gia nhóm **{group_name}**.{reason_chat}"
                 fb_msg = Msg(
                     sender_id=user_id,
                     receiver_id=leader_id,
@@ -811,7 +811,7 @@ def handle_invitation():
                     all_accepted_notif = Notification(
                         user_id=group.leader_id,
                         content=(
-                            f"<p>🎉 <strong>Tất cả thành viên trong nhóm đã đồng ý tham gia!</strong></p>"
+                            f"<p><strong>Tất cả thành viên trong nhóm đã đồng ý tham gia!</strong></p>"
                             f"<p>Hồ sơ đề tài <strong>{topic.title}</strong> đã được tự động chuyển tới Giảng viên hướng dẫn "
                             f"<strong>{mentor.full_name if mentor else ''}</strong> để xem xét phê duyệt.</p>"
                         )
@@ -930,7 +930,7 @@ def proceed_without_declined(topic_id):
             leader_confirm_notif = Notification(
                 user_id=user_id,
                 content=(
-                    f"<p>✅ Đã loại bỏ thành viên từ chối và gửi hồ sơ đề tài <strong>{topic.title}</strong> "
+                    f"<p>Đã loại bỏ thành viên từ chối và gửi hồ sơ đề tài <strong>{topic.title}</strong> "
                     f"tới Giảng viên hướng dẫn <strong>{mentor_name}</strong> thành công!</p>"
                 )
             )
@@ -1190,7 +1190,7 @@ def faculty_approve_topic(topic_id):
                 group_id=topic.group_id,
                 sender_id=assigned_mentor.id,
                 receiver_id=None,
-                content=f"🎉 **Đề tài đã được Khoa phê duyệt chính thức!**\nGiảng viên hướng dẫn: **{assigned_mentor.full_name}**.\nTất cả thành viên và Thầy/Cô có thể trao đổi thảo luận tại đây và cập nhật lại tên đề tài NCKH khi đã thống nhất ý tưởng.",
+                content=f"**Đề tài đã được Khoa phê duyệt chính thức!**\nGiảng viên hướng dẫn: **{assigned_mentor.full_name}**.\nTất cả thành viên và Thầy/Cô có thể trao đổi thảo luận tại đây và cập nhật lại tên đề tài NCKH khi đã thống nhất ý tưởng.",
                 message_type='text'
             )
             db.session.add(sys_msg)
@@ -1269,7 +1269,7 @@ def update_topic_title(topic_id):
             group_id=topic.group_id,
             sender_id=user_id,
             receiver_id=None,
-            content=f"📝 **{sender_name}** đã cập nhật tên đề tài nghiên cứu thành: **{new_title}**",
+            content=f"**{sender_name}** đã cập nhật tên đề tài nghiên cứu thành: **{new_title}**",
             message_type='text'
         )
         db.session.add(sys_msg)

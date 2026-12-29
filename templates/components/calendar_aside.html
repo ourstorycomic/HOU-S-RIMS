@@ -1,0 +1,43 @@
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <h6 class="fw-bold mb-0">
+            <button type="button" class="calendar-notifications-toggle" data-bs-toggle="collapse" data-bs-target="#calendarNotificationsBody" aria-expanded="true" aria-controls="calendarNotificationsBody">
+                Thông báo
+                {% if notifications %}<span class="calendar-notification-count ms-1">{{ notifications|length }}</span>{% endif %}
+                <span class="calendar-collapse-chevron" aria-hidden="true">⌄</span>
+            </button>
+        </h6>
+        <button type="button" class="btn btn-link btn-sm p-0 fw-bold text-decoration-none" onclick="showAllNotifications()">Xem tất cả</button>
+    </div>
+    <div id="calendarNotificationsBody" class="collapse show">
+        <div class="calendar-notifications-list" tabindex="0" role="region" aria-label="Thông báo lịch và sự kiện">
+            {% if notifications %}{% include 'components/notification_cards.html' %}
+            {% else %}<div class="text-center py-3 text-muted small">Chưa có thông báo mới</div>{% endif %}
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <h6 class="fw-bold mb-0">Sự kiện &amp; Lịch hẹn</h6>
+        <button type="button" class="btn btn-link btn-sm p-0 fw-bold text-decoration-none" onclick="ResearchSchedule.open()">Đặt lịch</button>
+    </div>
+    <label class="visually-hidden" for="calendarEventFilter">Lọc lịch hẹn</label>
+    <select class="form-select form-select-sm mb-3" id="calendarEventFilter">
+        <option value="upcoming">Sắp tới</option>
+        <option value="awaiting">Chờ tôi phản hồi</option>
+        <option value="pending">Tất cả lịch chờ xác nhận</option>
+        <option value="approved">Đã xác nhận</option>
+        <option value="rejected">Đã từ chối</option>
+        <option value="cancelled">Đã hủy</option>
+        <option value="all">Toàn bộ lịch &amp; sự kiện</option>
+    </select>
+    <div id="calendarEventList" class="calendar-event-list" role="region" aria-label="Danh sách lịch hẹn" tabindex="0">
+        <p class="text-muted small" role="status">Đang tải lịch hẹn…</p>
+    </div>
+    <p id="calendarEventCount" class="small text-muted mt-2 mb-2" role="status"></p>
+    <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="CalendarWorkspace.openList()">Xem danh sách đầy đủ</button>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-3 calendar-help">
+    <span class="small text-muted">Trao đổi với {{ 'nhóm' if session.get('role') == 'lecturer' else 'giảng viên' }} về lịch hẹn.</span>
+    <a class="btn btn-outline-primary btn-sm mt-2" href="/{{ 'lecturer' if session.get('role') == 'lecturer' else 'student' }}/chat">Mở hộp chat</a>
+</div>

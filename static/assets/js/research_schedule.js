@@ -2,11 +2,35 @@
     const root = () => document.getElementById('modalScheduleMeeting');
     const input = id => document.getElementById(id);
     const localDate = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-    let loading = 0, submitting = false, topicCount = 0;
+    let loading = 0, submitting = false, topicCount = 0, conflictSequence = 0, conflictTimer;
+    const files = () => CalendarFiles.picker(input('meetingFiles'), input('meetingFileList'));
+    async function checkConflict() {
+        const sequence = ++conflictSequence;
+        const warning = root().querySelector('[data-schedule-warning]');
+        warning.hidden = true;
+        if (input('scheduleKind').value !== 'meeting' || !input('meetingTopicId').value || !input('meetingDate').value || !input('meetingStartTime').value || !input('meetingEndTime').value) return;
+        const start = `${input('meetingDate').value}T${input('meetingStartTime').value}`;
+        const end = `${input('meetingDate').value}T${input('meetingEndTime').value}`;
+        if (end <= start) return;
+        try {
+            const query = new URLSearchParams({topic_id: input('meetingTopicId').value, start_time: start, end_time: end});
+            const response = await fetch('/api/calendar/conflicts?' + query);
+            const data = await response.json();
+            if (sequence !== conflictSequence || !root().classList.contains('show')) return;
+            warning.hidden = false;
+            warning.textContent = response.ok ? (data.conflict ? 'Khung giờ này trùng lịch của nhóm hoặc giảng viên. Bạn vẫn có thể gửi lịch hẹn; hãy trao đổi để thống nhất thời gian.' : '') : 'Chưa kiểm tra được trùng lịch. Bạn vẫn có thể gửi lịch hẹn.';
+            if (response.ok && !data.conflict) warning.hidden = true;
+        } catch (error) {
+            if (sequence !== conflictSequence) return;
+            warning.hidden = false; warning.textContent = 'Chưa kiểm tra được trùng lịch. Bạn vẫn có thể gửi lịch hẹn.';
+        }
+    }
     function updateKind() {
         const reminder = input('scheduleKind').value === 'reminder';
         root().querySelector('[data-schedule-end]').hidden = reminder;
         root().querySelector('[data-schedule-description]').hidden = reminder;
+        root().querySelector('[data-schedule-files]').hidden = reminder;
+        root().querySelector('[data-schedule-warning]').hidden = true;
         input('meetingEndTime').required = !reminder;
         for (const id of ['meetingStartTime','meetingEndTime']) {
             input(id).min = reminder ? '' : '07:30'; input(id).max = reminder ? '' : '17:30';
@@ -21,6 +45,8 @@
         const sequence = ++loading;
         input('formStudentScheduleMeeting').reset();
         input('meetingDesc').value = '';
+        window.RichText?.mount(input('formStudentScheduleMeeting'));
+        files().clear(); ++conflictSequence;
         input('scheduleKind').value = kind === 'reminder' && modal.dataset.scheduleRole === 'lecturer' ? 'reminder' : 'meeting';
         const tomorrow = new Date();tomorrow.setDate(tomorrow.getDate()+1);
         input('meetingDate').min = localDate(new Date());input('meetingDate').value = date || localDate(tomorrow);
@@ -37,6 +63,7 @@
             if (rows.length === 1) input('meetingTopicId').value = rows[0].id;
             status.textContent = rows.length ? '' : 'Bạn chưa có đề tài đã được phê duyệt và phân công để tạo lịch.';
             input('meetingTopicId').disabled = !rows.length;input('btnSubmitMeeting').disabled = !rows.length;
+            checkConflict();
         } catch(error) {if (sequence === loading) status.textContent = error.message;}
     }
     async function submit() {
@@ -47,22 +74,34 @@
         const start = `${input('meetingDate').value}T${input('meetingStartTime').value}`;
         const end = `${input('meetingDate').value}T${input('meetingEndTime').value}`;
         const error = root().querySelector('[data-schedule-error]');error.textContent = '';
+        const fileError = reminder ? '' : files().validate();
+        if (fileError) {error.textContent = fileError; return;}
         if (new Date(start) <= new Date()) {error.textContent = 'Thời gian phải sau thời điểm hiện tại.';return;}
         if (!reminder && new Date(end) <= new Date(start)) {error.textContent = 'Giờ kết thúc phải sau giờ bắt đầu.';return;}
         submitting = true;input('btnSubmitMeeting').disabled = true;input('btnSubmitMeeting').textContent = 'Đang gửi…';
         try {
             const topic = Number(input('meetingTopicId').value), title = input('meetingTitle').value.trim();
+            const body = new FormData();
+            for (const [key, value] of Object.entries({topic_id:topic, title, description:input('meetingDesc').value, start_time:start, end_time:end})) body.set(key, value);
+            files().get().forEach(file => body.append('files', file));
             const response = await fetch(reminder ? `/api/topics/${topic}/milestones` : '/api/calendar/events', {
-                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(reminder ?
-                    {name:title, deadline:start} : {topic_id:topic,title,description:input('meetingDesc').value,start_time:start,end_time:end})});
+                method: 'POST', ...(reminder ? {headers: {'Content-Type':'application/json'}, body: JSON.stringify({name:title, deadline:start})} : {body})});
             const data = await response.json();if (!response.ok) throw Error(data.error || 'Không thể lưu lịch.');
             bootstrap.Modal.getInstance(root()).hide();
-            window.showToast?.(reminder ? 'Đã tạo nhắc hẹn.' : 'Đã gửi lịch hẹn để xác nhận.');
-            window.lecturerCalendar?.refetchEvents();await window.loadStudentCalendarEvents?.();
+            if (data.warning) Swal.fire({title: 'Đã gửi lịch hẹn', text: data.warning, icon: 'warning', confirmButtonText: 'Đã hiểu'});
+            else window.showToast?.(reminder ? 'Đã tạo nhắc hẹn.' : 'Đã gửi lịch hẹn để xác nhận.');
+            await window.CalendarWorkspace?.refresh();
         } catch(problem) {error.textContent = problem.message;}
         finally {submitting = false;input('btnSubmitMeeting').disabled = !topicCount;updateKind();}
     }
     window.ResearchSchedule = {open, updateKind, submit};
     window.openStudentScheduleModal = date => open({date});
     window.submitStudentMeetingRequest = window.submitLecturerMeeting = submit;
+    document.addEventListener('DOMContentLoaded', () => {
+        root()?.addEventListener('change', event => {
+            if (!['meetingTopicId', 'meetingDate', 'meetingStartTime', 'meetingEndTime', 'scheduleKind'].includes(event.target.id)) return;
+            ++conflictSequence; clearTimeout(conflictTimer); conflictTimer = setTimeout(checkConflict, 200);
+        });
+        root()?.addEventListener('hidden.bs.modal', () => {++conflictSequence; clearTimeout(conflictTimer);});
+    });
 })();

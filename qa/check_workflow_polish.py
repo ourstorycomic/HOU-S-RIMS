@@ -57,9 +57,9 @@ def calendar_overlap_and_past_times():
     first=c.post('/api/calendar/events',json=payload);assert first.status_code==201,first.json
     assert c.post('/api/calendar/events',json=payload).status_code==200
     overlap={**payload,'title':'Changed title','start_time':(start+timedelta(minutes=30)).isoformat(timespec='minutes')}
-    denied=c.post('/api/calendar/events',json=overlap);assert denied.status_code==409,denied.json
+    warned=c.post('/api/calendar/events',json=overlap);assert warned.status_code==201 and warned.json['warning'],warned.json
     other=client(2).post('/api/calendar/events',json={**overlap,'title':'Other group member'})
-    assert other.status_code==409,other.json
+    assert other.status_code==201 and other.json['warning'],other.json
     adjacent={**payload,'title':'Adjacent meeting','start_time':(start+timedelta(hours=1)).isoformat(timespec='minutes'),
         'end_time':(start+timedelta(hours=2)).isoformat(timespec='minutes')}
     response=c.post('/api/calendar/events',json=adjacent);assert response.status_code==201,response.json

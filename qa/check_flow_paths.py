@@ -226,7 +226,7 @@ def delete_booked_meeting():
 
 def reject_booked_meeting():
     sid,mid=booked_slot()
-    send(10,'PUT',f'/api/calendar/events/{mid}/status',json={'status':'rejected'})
+    send(10,'PUT',f'/api/calendar/events/{mid}/status',json={'status':'rejected','reason':'Giảng viên bận lịch dạy, đề nghị nhóm đổi giờ.'})
     slot=db.session.get(AvailabilitySlot,sid)
     assert slot.status=='open' and slot.meeting_id is None,'Rejected meeting left the availability reserved'
 

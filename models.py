@@ -355,6 +355,10 @@ class Meeting(db.Model):
     organizer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     topic_id = db.Column(db.Integer, db.ForeignKey('topics.id'), nullable=True)
     status = db.Column(db.String(20), default='pending')  # pending, approved, rejected
+    attachments = db.relationship('MeetingAttachment', backref='meeting', cascade='all, delete-orphan',
+                                 order_by='MeetingAttachment.id')
+    responses = db.relationship('MeetingResponse', backref='meeting', cascade='all, delete-orphan',
+                               order_by='MeetingResponse.id')
 
     def to_dict(self):
         return {
@@ -367,6 +371,28 @@ class Meeting(db.Model):
             'topic_id': self.topic_id,
             'status': self.status
         }
+
+class MeetingResponse(db.Model):
+    __tablename__ = 'meeting_responses'
+    id = db.Column(db.Integer, primary_key=True)
+    meeting_id = db.Column(db.Integer, db.ForeignKey('meetings.id'), nullable=False, index=True)
+    actor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    status = db.Column(db.String(20), nullable=False)
+    reason = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    actor = db.relationship('User')
+    attachments = db.relationship('MeetingAttachment', backref='response')
+
+
+class MeetingAttachment(db.Model):
+    __tablename__ = 'meeting_attachments'
+    id = db.Column(db.Integer, primary_key=True)
+    meeting_id = db.Column(db.Integer, db.ForeignKey('meetings.id'), nullable=False, index=True)
+    response_id = db.Column(db.Integer, db.ForeignKey('meeting_responses.id'), nullable=True)
+    storage_name = db.Column(db.String(255), nullable=False, unique=True)
+    file_name = db.Column(db.String(255), nullable=False)
+    size = db.Column(db.Integer, nullable=False)
+
 
 class Message(db.Model):
     __tablename__ = 'messages'

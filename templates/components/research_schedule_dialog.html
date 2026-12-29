@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="researchScheduleTitle"><i class="fa-regular fa-calendar-check me-2" aria-hidden="true"></i>Đặt lịch</h5>
+                <h5 class="modal-title" id="researchScheduleTitle">Đặt lịch</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
@@ -25,7 +25,13 @@
                     </div>
                     <div class="mb-3" data-schedule-description>
                         <label for="meetingDesc" class="form-label">Nội dung trao đổi</label>
-                        <textarea id="meetingDesc" class="form-control" rows="3" data-rich-text placeholder="Nội dung hoặc câu hỏi cần trao đổi"></textarea>
+                        <textarea id="meetingDesc" class="form-control" rows="3" maxlength="5000" data-rich-text placeholder="Nội dung hoặc câu hỏi cần trao đổi"></textarea>
+                    </div>
+                    <div class="mb-3" data-schedule-files>
+                        <label for="meetingFiles" class="form-label">Tệp đính kèm <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                        <input id="meetingFiles" type="file" class="form-control" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp" aria-describedby="meetingFilesHelp">
+                        <p id="meetingFilesHelp" class="form-text">Tối đa 5 tệp, tổng dung lượng 3 MB. Tài liệu Office, PDF, văn bản, ZIP hoặc ảnh.</p>
+                        <div id="meetingFileList" class="calendar-selected-files"></div>
                     </div>
                     <div class="mb-3">
                         <label for="meetingDate" class="form-label">Ngày <span class="text-danger">*</span></label>
@@ -42,6 +48,7 @@
                         </div>
                     </div>
                     <p class="small text-muted mb-0" data-schedule-help></p>
+                    <div class="alert alert-warning small mt-3 mb-0" data-schedule-warning role="status" hidden></div>
                     <p class="small text-danger mb-0 mt-2" data-schedule-error role="alert"></p>
                 </form>
             </div>
