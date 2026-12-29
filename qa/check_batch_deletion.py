@@ -4,6 +4,7 @@ os.environ['HOU_QA_DATABASE_NAME']='batch-deletion-check.sqlite.db'
 from check_submission_rounds import *
 from API.routes.batches import cascade_delete_batch_data
 from models import AuditEvent, AvailabilitySlot, ProgressRound, RoundMilestone, MilestonePolicy
+from models import MeetingResponse, MeetingAttachment
 
 
 def remove(batch_id=1,uid=20):
@@ -44,6 +45,11 @@ def full_dependencies():
     meeting=Meeting(title='QA related meeting',organizer_id=10,topic_id=1,
         start_time=now_local()+timedelta(days=1),end_time=now_local()+timedelta(days=1,hours=1))
     db.session.add(meeting);db.session.flush()
+    reply = MeetingResponse(meeting_id=meeting.id, actor_id=1, status='rejected')
+    db.session.add(reply);db.session.flush()
+    for key, response_id in [('agenda', None), ('reply', reply.id)]:
+        db.session.add(MeetingAttachment(meeting_id=meeting.id, response_id=response_id,
+            storage_name=key, file_name=key + '.pdf', size=100))
     slot=AvailabilitySlot(lecturer_id=10,start_time=meeting.start_time,end_time=meeting.end_time,
         status='booked',group_id=1,booked_by_id=1,booked_at=now_local(),meeting_id=meeting.id)
     db.session.add(slot);db.session.commit()
@@ -61,7 +67,7 @@ def delete_all_linked_data():
     response=remove();expect(response,[200]);assert response.json['deleted_id']==1
     db.session.expire_all()
     for model in (Batch,):assert db.session.get(model,1) is None
-    for model in (Group,GroupMember,Topic,Meeting,Milestone,MilestonePolicy,Progress,
+    for model in (Group,GroupMember,Topic,Meeting,MeetingResponse,MeetingAttachment,Milestone,MilestonePolicy,Progress,
                   Council,CouncilMember,Evaluation,ProgressRound,RoundMilestone,
                   Submission,RoundSubmission,SubmissionRound,SubmissionRoundTarget,
                   SubmissionRoundDocument,SubmissionRoundNotice,SubmissionFile):

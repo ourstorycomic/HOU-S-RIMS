@@ -213,6 +213,7 @@ def select_pending_mentor(group,mentor_id,confirm_research_mismatch=False):
 
 def delete_topic_data(topic):
     from models import Submission, Progress, Milestone, Evaluation, Meeting, AvailabilitySlot, TopicRegistration
+    from models import MeetingAttachment, MeetingResponse
     for slot in AvailabilitySlot.query.join(Meeting, AvailabilitySlot.meeting_id == Meeting.id).filter(Meeting.topic_id == topic.id).all():
         slot.meeting_id = None
         slot.group_id = None
@@ -232,6 +233,9 @@ def delete_topic_data(topic):
     Progress.query.filter(Progress.milestone_id.in_(milestones)).delete(synchronize_session=False)
     Submission.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
     Evaluation.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
+    meeting_ids = db.select(Meeting.id).where(Meeting.topic_id == topic.id)
+    MeetingAttachment.query.filter(MeetingAttachment.meeting_id.in_(meeting_ids)).delete(synchronize_session=False)
+    MeetingResponse.query.filter(MeetingResponse.meeting_id.in_(meeting_ids)).delete(synchronize_session=False)
     Meeting.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
     Milestone.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
     TopicRegistration.query.filter_by(topic_id=topic.id).delete(synchronize_session=False)
