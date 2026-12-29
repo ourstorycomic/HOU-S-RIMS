@@ -1,6 +1,7 @@
 // Real Chrome interactions against the dedicated synthetic QA server.
 // Start qa/serve_workspace_review.py, then run with:
 // node --experimental-websocket qa/check_creation_workspace_browser.mjs
+// Email-file cases use qa/run_email_download_browser.py with its dedicated fixture.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -127,6 +128,7 @@ async function emailDownload(page,trigger){
  throw new Error('Expected a complete PDF download after login');
 }
 try{
+ if(process.env.HOU_QA_EMAIL_DOWNLOAD==='1'){
  await test('email download returns a fresh phone and desktop browser to the PDF after login',async()=>{
   for(const width of [390,1440]){
    const visitor=await newPage();await size(visitor,width,900);await prepareEmailDownloads(visitor);
@@ -166,6 +168,7 @@ try{
   const api=await anonymous.evaluate(`(async()=>{const response=await fetch(${JSON.stringify(target)},{headers:{Accept:'application/json'}});return {status:response.status,type:response.headers.get('Content-Type'),body:await response.json()};})()`);
   assert.equal(api.status,401);assert.ok(api.type.includes('application/json'));assert.ok(api.body.error);
  });
+ }
  const lecturer=await newPage(10);
  await test('progress distinguishes two groups and switches the existing report workspace',async()=>{
   await size(lecturer,1440,900);await lecturer.navigate('/lecturer/progress');
