@@ -37,7 +37,7 @@
                         {{ session.get('user_name', 'Sinh Viên') }}
                     </div>
                     <div class="fw-bold text-uppercase" style="font-size: 10px; color: #6366f1 !important;">
-                        {{ current_user.class_name or 'Sinh viên' }} / {{ current_user.student_id or current_user.username }}
+                        {% include 'components/student_account_subtitle.html' %}
                     </div>
                 </div>
                 <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"

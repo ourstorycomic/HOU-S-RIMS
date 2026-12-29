@@ -783,7 +783,8 @@ def sync_all():
                     phone=info.get("phone", "0816275856"),
                     role="student",
                     faculty="Khoa Công nghệ thông tin",
-                    bio=f"Sinh viên Khoa CNTT - Lớp {info.get('class', '2410A08')}"
+                    class_name=info.get('class'),
+                    bio="Sinh viên Khoa CNTT"
                 )
                 db.session.add(stu)
                 db.session.flush()
@@ -797,7 +798,8 @@ def sync_all():
                     stu.phone = info["phone"]
                 stu.role = "student"
                 stu.faculty = "Khoa Công nghệ thông tin"
-                stu.bio = f"Sinh viên Khoa CNTT - Lớp {info.get('class', '2410A08')}"
+                if info.get("class"):
+                    stu.class_name = info["class"]
                 stu.password_hash = default_pwd_hash
 
             student_user_map[msv_upper] = stu

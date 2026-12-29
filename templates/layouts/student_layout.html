@@ -45,7 +45,7 @@
                         {{ current_user.full_name if current_user else 'Sinh Viên' }}
                     </div>
                     <div class="fw-bold text-uppercase" style="font-size: 10px; color: #6366f1 !important;">
-                        {{ current_user.role if current_user else 'Student' }}
+                        {% include 'components/student_account_subtitle.html' %}
                     </div>
                 </div>
                 <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"

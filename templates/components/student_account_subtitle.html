@@ -1,0 +1,1 @@
+{{ (current_user.class_name if current_user else none) or 'Sinh viên' }}{% if current_user and (current_user.student_id or current_user.username) %} / {{ current_user.student_id or current_user.username }}{% endif %}
