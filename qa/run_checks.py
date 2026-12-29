@@ -33,6 +33,7 @@ SUITES.append(('check_research_community.py',None))
 SUITES.append(('check_chat_members.py',None))
 SUITES.append(('check_email_download_login.py',None))
 SUITES.append(('check_mentor_live_updates.py',None))
+SUITES.append(('check_council_room_rename.py',None))
 
 def main():
     import argparse

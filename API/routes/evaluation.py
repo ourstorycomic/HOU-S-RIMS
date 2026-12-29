@@ -413,7 +413,7 @@ def upload_council_decision(council_id):
 
 @evaluation_bp.route('/councils/auto-group-topics', methods=['POST'])
 def auto_group_topics():
-    from council_service import save, validate
+    from council_service import save, validate, room_key
     from mentor_suggest import normalize, keywords
     from business_rules import lecturer_research_interests
     from api_errors import classify_error
@@ -459,11 +459,16 @@ def auto_group_topics():
         return jsonify(error='Danh sách đề tài hoặc giảng viên đã thay đổi. Xem lại phương án trước khi thành lập.'),409
     try:
         payloads=[]
+        planned_rooms=set()
         if scheduled:
             for plan in plans:
                 payload=dict(plan,batch_id=batch.id,president=[plan['president']['id']],secretary=[plan['secretary']['id']],members=[member['id'] for member in plan['members']],
                     meeting_date=data['meeting_date'],meeting_time=data['meeting_time'],location=data.get('location','Phòng Hội thảo Khoa CNTT'),
                     decision_number=data.get('decision_number',''),block_supervisor=True)
+                key=room_key(payload['location'])
+                if key and key in planned_rooms:
+                    raise ValueError('Phương án đang xếp nhiều hội đồng vào cùng phòng trong một ngày. Mỗi phòng chỉ dành cho một hội đồng/ngày. Hãy chia hội đồng sang phòng hoặc ngày khác.')
+                planned_rooms.add(key)
                 validate(payload);payloads.append(payload)
         if not apply:return jsonify(councils=plans,total_topics=len(topics),total_councils=len(plans)),200
         ids=[save(payload,commit=False).id for payload in payloads]

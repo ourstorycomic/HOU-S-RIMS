@@ -62,7 +62,7 @@ def daily_conflict_manual_create_and_edit():
     seed_published_report();first=req(client(20),'POST','/api/councils',json=council_payload());expect(first,[201])
     db.session.get(Topic,2).status='approved';db.session.commit();seed_published_report(2)
     day=council_payload()['meeting_date']
-    second=dict(topics=[2],president=[12],secretary=[14],members=[15],meeting_time='16:30')
+    second=dict(topics=[2],president=[12],secretary=[14],members=[15],meeting_time='16:30',location='QA102')
     before=Council.query.count(),Notification.query.count(),len(MAIL)
     conflict=req(client(20),'POST','/api/councils',json=council_payload(**second));expect(conflict,[400])
     assert 'một hội đồng trong ngày' in conflict.json['error']
@@ -79,7 +79,7 @@ def daily_conflict_across_batches():
     batch=Batch(name='QA another active batch',academic_year='2099-2100',status='active');db.session.add(batch);db.session.flush()
     db.session.get(Topic,2).batch_id=batch.id;db.session.get(Topic,2).status='approved';db.session.commit();seed_published_report(2)
     expect(req(client(20),'POST','/api/councils',json=council_payload(batch_id=batch.id,topics=[2],
-        president=[12],secretary=[14],members=[15],meeting_time='17:00')),[400])
+        president=[12],secretary=[14],members=[15],meeting_time='17:00',location='QA other room')),[400])
 
 
 def automatic_plan_excludes_the_entire_day():

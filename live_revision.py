@@ -44,6 +44,9 @@ def install_live_revision():
         pending = session.info.pop('portal_changed', False) or any(changed(obj) for obj in (*session.new, *session.dirty, *session.deleted))
         if not pending:
             return
+        # Finish domain writes before locking the shared revision row. This
+        # keeps its lock last, after council/lecturer/room locks as well.
+        session.flush()
         if session.get_bind().dialect.name == 'postgresql':
             from sqlalchemy.dialects.postgresql import insert
         else:

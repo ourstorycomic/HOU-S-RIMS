@@ -1,8 +1,37 @@
 """The same council rules apply to manual creation, editing and automatic plans."""
 from datetime import datetime
+import re
+import unicodedata
+from sqlalchemy import text
 from flask import abort
 from models import db, Batch, Council, CouncilMember, Topic, User, Notification
 from business_rules import now_local, audit
+
+
+def room_key(location):
+    """Treat casing, Unicode variants and whitespace as the same room."""
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', str(location or '')).casefold())
+
+
+def validate_room(day, location, council=None):
+    key = room_key(location)
+    if not key:
+        return
+    # A transaction lock also protects two concurrent bookings with disjoint
+    # lecturers/topics/batches. No existing appointments are modified.
+    connection = db.session.connection()
+    if connection.dialect.name == 'postgresql':
+        db.session.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:scope, 0))'),
+                           {'scope': f'council-room:{day.isoformat()}:{key}'})
+    elif connection.dialect.name == 'sqlite' and not connection.connection.driver_connection.in_transaction:
+        connection.exec_driver_sql('BEGIN IMMEDIATE')
+    rows = db.session.query(Council.id, Council.name, Council.location).filter(Council.meeting_date == day)
+    if council:
+        rows = rows.filter(Council.id != council.id)
+    for other_id, name, booked_room in rows.all():
+        if room_key(booked_room) == key:
+            raise ValueError(f'Phòng "{str(location).strip()}" đã được xếp cho hội đồng "{name}" ngày {day:%d/%m/%Y}. '
+                             'Mỗi phòng chỉ được xếp cho một hội đồng trong ngày, kể cả khác giờ. Hãy chọn phòng hoặc ngày khác.')
 
 
 def schedule_overview(councils):
@@ -45,6 +74,10 @@ def validate(data, council=None):
         raise ValueError('Vui lòng nhập ngày và giờ họp hợp lệ.')
     if meeting <= now_local():
         raise ValueError('Thời gian họp phải ở tương lai.')
+    location = str(data.get('location', council.location if council else '') or '').strip()
+    if len(location) > 255:
+        raise ValueError('Địa điểm tối đa 255 ký tự.')
+    validate_room(meeting.date(), location, council)
     raw_topics = data.get('topics', [t.id for t in council.topics] if council else [])
     ids = [int(t.get('id') if isinstance(t, dict) else t) for t in raw_topics]
     if not ids or len(ids) != len(set(ids)):
@@ -91,7 +124,7 @@ def validate(data, council=None):
         lecturer = next(user for user in lecturers if user.id == membership.mentor_id)
         raise ValueError(f'{lecturer.full_name} đã tham gia hội đồng "{other.name}" ngày {meeting:%d/%m/%Y}. '
                          'Mỗi giảng viên chỉ được tham gia một hội đồng trong ngày; hãy chọn ngày hoặc giảng viên khác.')
-    return dict(batch=batch,name=name,meeting=meeting,topics=topics,roles=roles,raw_topics=raw_topics)
+    return dict(batch=batch,name=name,meeting=meeting,location=location,topics=topics,roles=roles,raw_topics=raw_topics)
 
 def save(data, council=None, commit=True):
     checked = validate(data,council)
@@ -99,7 +132,7 @@ def save(data, council=None, commit=True):
     council.name = checked['name']
     council.meeting_date = checked['meeting'].date()
     council.meeting_time = checked['meeting'].time()
-    council.location = str(data.get('location',council.location) or '')[:255]
+    council.location = checked['location']
     council.decision_number = str(data.get('decision_number',council.decision_number) or '')[:100]
     db.session.add(council);db.session.flush()
     for member in CouncilMember.query.filter_by(council_id=council.id).all():

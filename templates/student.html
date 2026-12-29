@@ -3575,7 +3575,9 @@
 
         const effectiveTopicId = topicId || window.currentTopicId || (document.getElementById('topicIdDisplay')?.textContent.replace('#', '').trim()) || '';
         if (tidInput) tidInput.value = effectiveTopicId;
-        if (gidInput) gidInput.value = window.activeChatId || window.currentGroupId || '';
+        const numericId=value=>/^\d+$/.test(String(value || '')) && Number.isSafeInteger(Number(value)) && Number(value)>0 ? Number(value) : 0;
+        const topicGroup=Number(window.currentMyTopic?.id)===numericId(effectiveTopicId)?numericId(window.currentMyTopic?.group_id):0;
+        if (gidInput) gidInput.value = topicGroup || numericId(window.currentGroupId) || (window.activeChatType==='group'?numericId(window.activeChatId):0) || '';
 
         const effectiveTitle = currentTitle || document.getElementById('topicTitleDisplay')?.textContent.trim() || '';
         if (titleInput) titleInput.value = (effectiveTitle && effectiveTitle !== 'Đề tài NCKH (Chưa đặt tên)') ? effectiveTitle : '';
@@ -3588,8 +3590,9 @@
     };
 
     window.submitUpdateTopicTitle = async function () {
-        const tid = document.getElementById('modalUpdateTopicId')?.value || window.currentTopicId || 0;
-        const gid = document.getElementById('modalUpdateGroupId')?.value || window.activeChatId || window.currentGroupId || 0;
+        const numericId=value=>/^\d+$/.test(String(value || '')) && Number.isSafeInteger(Number(value)) && Number(value)>0 ? Number(value) : 0;
+        const tid = numericId(document.getElementById('modalUpdateTopicId')?.value) || numericId(window.currentMyTopic?.id) || numericId(window.currentTopicId);
+        const gid = numericId(document.getElementById('modalUpdateGroupId')?.value) || numericId(window.currentMyTopic?.group_id) || numericId(window.currentGroupId) || (window.activeChatType==='group'?numericId(window.activeChatId):0);
         const title = (document.getElementById('modalUpdateTopicTitleInput')?.value || '').trim();
         const desc = (document.getElementById('modalUpdateTopicDescInput')?.value || '').trim();
 
@@ -3597,6 +3600,10 @@
             if (typeof Swal !== 'undefined') Swal.fire('Lưu ý', 'Vui lòng nhập tên đề tài chính thức!', 'warning');
             else alert('Vui lòng nhập tên đề tài chính thức!');
             document.getElementById('modalUpdateTopicTitleInput')?.focus();
+            return;
+        }
+        if (!tid && !gid) {
+            Swal.fire('Không xác định được đề tài', 'Vui lòng mở lại hồ sơ đề tài rồi thử lại.', 'warning');
             return;
         }
 
@@ -3610,22 +3617,18 @@
             const res = await fetch(`/api/topics/${tid}/update-title`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    topic_id: tid,
-                    group_id: gid,
-                    title: title,
-                    description: desc
-                })
+                body: JSON.stringify({title, description: desc, ...(!tid ? {group_id: gid} : {})})
             });
             const data = await res.json();
             if (data.success) {
                 const titleDisplay = document.getElementById('topicTitleDisplay');
                 if (titleDisplay) titleDisplay.textContent = title;
                 const descDisplay = document.getElementById('topicDescDisplay');
-                if (descDisplay && desc) descDisplay.textContent = desc;
+                if (descDisplay && desc) descDisplay.innerHTML = uiRichText(data.topic.description);
+                if (window.currentMyTopic && Number(window.currentMyTopic.id)===Number(data.topic.id))window.currentMyTopic={...window.currentMyTopic,...data.topic};
 
                 const chatHeader = document.getElementById('chat-header-name');
-                if (chatHeader) chatHeader.textContent = `Nhóm ${title}`;
+                if (chatHeader && window.activeChatType==='group' && numericId(window.activeChatId)===gid) chatHeader.textContent = `Nhóm ${title}`;
 
                 const modalEl = document.getElementById('modalUpdateTopicTitle');
                 if (modalEl) {
