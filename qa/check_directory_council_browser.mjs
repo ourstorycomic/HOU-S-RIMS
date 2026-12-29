@@ -140,9 +140,12 @@ try{
     await test('manual and automatic creation share one modal and common meeting fields',async()=>{
         assert.equal(await faculty.evaluate(`!!document.querySelector('#modalAutoGroup')`),false);
         await press(faculty,'[data-bs-target="#modalAddCouncil"]');await visibleModal(faculty,'modalAddCouncil');
-        assert.equal(await faculty.evaluate(`document.querySelector('#councilCreationMode').value`),'manual');
+        assert.equal(await faculty.evaluate(`document.querySelector('#councilManualPanel').hidden`),false);
+        assert.equal(await faculty.evaluate(`document.querySelector('#councilCreationMode')`),null);
+        await closeModal(faculty,'modalAddCouncil');
+        await press(faculty,'#openAutoCouncil');await visibleModal(faculty,'modalAddCouncil');
         await faculty.fill('#councilDate',day(30));await faculty.fill('#councilTime','10:00');await faculty.fill('#councilLocation','QA Browser Room');
-        await faculty.fill('#councilCreationMode','auto');assert.equal(await faculty.evaluate(`document.querySelector('#councilManualPanel').hidden`),true);
+        assert.equal(await faculty.evaluate(`document.querySelector('#councilManualPanel').hidden`),true);
         await press(faculty,'#btnPreviewAutoGroup');await faculty.until(`!document.querySelector('#btnApplyAutoGroup').disabled`);
         assert.ok(await faculty.evaluate(`document.querySelector('#autoGroupResultContainer').textContent.includes('1 đề tài · 1 hội đồng')`));await faculty.screenshot('council-allocation-1440');
         const structure=await faculty.evaluate(`(()=>{const content=document.querySelector('#modalAddCouncil .modal-content');return {body:content.querySelector(':scope > .modal-body')!==null,footer:content.querySelector(':scope > .modal-footer')!==null};})()`);assert.deepEqual(structure,{body:true,footer:true});
@@ -158,12 +161,18 @@ try{
     });
     await test('editing an existing council keeps manual membership and resets on close',async()=>{
         await viewport(faculty,1440);await press(faculty,'[onclick*="editCouncil(1)"]');await visibleModal(faculty,'modalAddCouncil');
-        assert.equal(await faculty.evaluate(`document.querySelector('#councilCreationModes').hidden`),true);assert.equal(await faculty.evaluate(`document.querySelector('#councilCreationMode').value`),'manual');
+        await faculty.fill('#councilFieldFilter','Công nghệ phần mềm');
+        assert.deepEqual(await faculty.evaluate(`[...document.querySelectorAll('.topic-item-card')].filter(c=>c.style.display!=='none').map(c=>c.dataset.field)`),['Công nghệ phần mềm']);
+        await press(faculty,'#clearCouncilField');
+        assert.ok(await faculty.evaluate(`document.querySelector('#cbTopic1').checked && document.querySelector('#cbTopic1').closest('.topic-item-card').style.display!=='none'`));
+        assert.equal(await faculty.evaluate(`document.querySelector('#councilManualPanel').hidden`),false);
         assert.ok(await faculty.evaluate(`document.querySelector('#tags-president').textContent.trim().length>0`));await closeModal(faculty,'modalAddCouncil');
-        await press(faculty,'[data-bs-target="#modalAddCouncil"]');await visibleModal(faculty,'modalAddCouncil');assert.equal(await faculty.evaluate(`document.querySelector('#councilCreationModes').hidden`),false);assert.equal(await faculty.evaluate(`document.querySelector('#councilName').value`),'');
+        await press(faculty,'[data-bs-target="#modalAddCouncil"]');await visibleModal(faculty,'modalAddCouncil');assert.equal(await faculty.evaluate(`document.querySelector('#councilFieldFilter').value`),'');assert.equal(await faculty.evaluate(`document.querySelector('#councilName').value`),'');
     });
     await test('confirmed allocation creates only the reviewed council and records common details',async()=>{
-        await faculty.fill('#councilDate',day(30));await faculty.fill('#councilTime','11:00');await faculty.fill('#councilLocation','QA Browser Room');await faculty.fill('#councilDecision','QA-BROWSER');await faculty.fill('#councilCreationMode','auto');await press(faculty,'#btnPreviewAutoGroup');await faculty.until(`!document.querySelector('#btnApplyAutoGroup').disabled`);
+        await closeModal(faculty,'modalAddCouncil');
+        await press(faculty,'#openAutoCouncil');await visibleModal(faculty,'modalAddCouncil');
+        await faculty.fill('#councilDate',day(30));await faculty.fill('#councilTime','11:00');await faculty.fill('#councilLocation','QA Browser Room');await faculty.fill('#councilDecision','QA-BROWSER');await press(faculty,'#btnPreviewAutoGroup');await faculty.until(`!document.querySelector('#btnApplyAutoGroup').disabled`);
         await press(faculty,'#btnApplyAutoGroup');await faculty.until(`document.querySelector('.swal2-popup')`);await press(faculty,'.swal2-confirm');await faculty.until(`document.querySelector('.swal2-title')?.textContent==='Đã thành lập hội đồng'`);await press(faculty,'.swal2-confirm');
         await faculty.until(`document.readyState==='complete' && document.querySelector('[href="#councilCollapse2"]')`);assert.ok(await faculty.evaluate(`document.querySelector('#councilCollapse2').textContent.includes('QA-BROWSER') && document.querySelector('#councilCollapse2').textContent.includes('QA Browser Room')`));
     });

@@ -1,16 +1,16 @@
 (function(){
     'use strict';
     const modal=document.getElementById('modalAddCouncil');if(!modal)return;
-    const mode=document.getElementById('councilCreationMode'),result=document.getElementById('autoGroupResultContainer');
+    const result=document.getElementById('autoGroupResultContainer');
     const preview=document.getElementById('btnPreviewAutoGroup'),apply=document.getElementById('btnApplyAutoGroup');
     let reviewed=null,revision=0,saving=false,loading=false;
     const text=value=>portalEscape(value);
     const value=id=>document.getElementById(id).value.trim();
     const payload=()=>({batch_id:Number(modal.dataset.batchId),max_topics_per_council:Number(value('autoMaxTopics')),meeting_date:value('councilDate'),meeting_time:value('councilTime'),location:value('councilLocation'),decision_number:value('councilDecision'),name_prefix:value('councilName')});
     function invalidate(){revision++;reviewed=null;apply.disabled=true;result.innerHTML='<div class="text-center text-muted py-4">Chọn ngày giờ họp rồi xem phương án phân bổ.</div>';}
-    window.setCouncilCreationMode=(selected='manual',editing=false)=>{
-        mode.value=selected;document.getElementById('councilCreationModes').hidden=editing;
-        const auto=selected==='auto';
+    modal.addEventListener('show.bs.modal', event => {
+        const auto = event.relatedTarget?.id === 'openAutoCouncil';
+        if (auto) document.getElementById('modalCouncilTitle').textContent = 'Phân bổ hội đồng tự động';
         document.getElementById('councilManualPanel').hidden=auto;
         document.getElementById('councilAutoPanel').hidden=!auto;
         document.getElementById('btnSubmitCouncil').classList.toggle('d-none',auto);
@@ -18,8 +18,7 @@
         document.getElementById('councilNameLabel').textContent=auto?'Tiền tố tên hội đồng (tùy chọn)':'Tên hội đồng';
         document.getElementById('councilName').placeholder=auto?'Mặc định: Hội đồng NCKH + hướng nghiên cứu':'VD: Hội đồng nghiệm thu - Tiểu ban AI';
         invalidate();
-    };
-    mode.addEventListener('change',()=>window.setCouncilCreationMode(mode.value));
+    });
     ['councilName','councilDate','councilTime','councilLocation','councilDecision','autoMaxTopics'].forEach(id=>{
         document.getElementById(id).addEventListener('input',invalidate);
         document.getElementById(id).addEventListener('change',invalidate);
@@ -44,14 +43,14 @@
         if(!reviewed || saving || apply.disabled)return;
         const plan=reviewed,version=revision;
         const confirmation=await Swal.fire({title:'Thành lập hội đồng?',text:`Tạo ${plan.councils.length} hội đồng theo phương án đang xem và gửi lịch cho các thành viên.`,icon:'question',showCancelButton:true,confirmButtonText:'Xác nhận thành lập',cancelButtonText:'Xem lại',focusCancel:true});
-        if(!confirmation.isConfirmed || version!==revision || mode.value!=='auto')return;
-        saving=true;apply.disabled=true;preview.disabled=true;mode.disabled=true;apply.textContent='Đang thành lập...';
+        if(!confirmation.isConfirmed || version!==revision || document.getElementById('councilAutoPanel').hidden)return;
+        saving=true;apply.disabled=true;preview.disabled=true;apply.textContent='Đang thành lập...';
         try{
             const created=await portalRequest('/api/councils/auto-group-topics',{...plan.data,expected_plan:plan.councils,apply:true});
             saving=false;bootstrap.Modal.getInstance(modal)?.hide();
             await Swal.fire({title:'Đã thành lập hội đồng',text:created.message,icon:'success'});window.LiveUpdates.afterMutation();
         }catch(error){invalidate();showError(error.message);}
-        finally{saving=false;preview.disabled=false;mode.disabled=false;apply.textContent='Thành lập theo phương án';}
+        finally{saving=false;preview.disabled=false;apply.textContent='Thành lập theo phương án';}
     };
     modal.addEventListener('hide.bs.modal',event=>{if(saving)event.preventDefault();else invalidate();});
 })();

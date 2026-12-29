@@ -14,9 +14,10 @@
                         <button class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAddCouncil">
                             <i class="fa-solid fa-plus me-2"></i> Thành lập hội đồng
                         </button>
+                        <button type="button" id="openAutoCouncil" class="btn btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modalAddCouncil">Phân bổ tự động</button>
                     </div>
                 </div>
-                
+
                 {% if councils %}
                     {% for c in councils %}
                     <div class="card border shadow-sm mb-4 rounded-4 overflow-hidden">
@@ -234,7 +235,6 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="mb-4" id="councilCreationModes"><label for="councilCreationMode" class="form-label fw-semibold">Cách thành lập</label><select id="councilCreationMode" class="form-select"><option value="manual">Tự chọn đề tài và thành viên</option><option value="auto">Tự phân bổ theo hướng nghiên cứu</option></select></div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-8">
@@ -276,14 +276,16 @@
                 <hr class="my-4">
 
                 <!-- GOM NHÓM THEO LĨNH VỰC -->
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-layer-group me-2"></i> GOM NHÓM BÁO CÁO THEO LĨNH VỰC</h6>
                         <small class="text-muted">Chỉ chọn nhóm có bản nộp mới nhất được GVHD và Khoa duyệt ở tất cả đợt báo cáo đã công bố áp dụng cho nhóm.</small>
                     </div>
-                    <!-- Bộ lọc lĩnh vực nhanh -->
-                    <div class="d-flex gap-1" id="fieldFilterTabs">
-                        <button type="button" class="btn btn-sm btn-primary active px-3 rounded-pill filter-field-btn" data-field="all">Tất cả lĩnh vực</button>
+                    <div class="d-flex gap-2 align-items-center mw-100" id="fieldFilterTabs">
+                        <button type="button" id="clearCouncilField" class="btn btn-sm btn-primary rounded-pill text-nowrap px-3" onclick="filterTopicsByField('')">Tất cả lĩnh vực</button>
+                        <select id="councilFieldFilter" aria-label="Lọc đề tài theo hướng nghiên cứu" class="form-select form-select-sm" style="min-width:0;max-width:20rem" onchange="filterTopicsByField(this.value)">
+                            <option value="">Hướng nghiên cứu</option>
+                        </select>
                     </div>
                 </div>
 
@@ -319,7 +321,7 @@
                         {% set readiness = eligibility_by_topic[t.id] %}
                         {% set eligible_tuple = (readiness.eligible, readiness.reason) %}
                         <div class="col-md-6 topic-item-card" 
-                             data-field="{{ t.field or 'Khác' }}" 
+                             data-field="{{ (t.field or '')|trim or 'Chưa phân lĩnh vực' }}"
                              data-mentor-id="{{ t.mentor_id or '' }}" 
                              data-mentor-name="{{ t.mentor.full_name if t.mentor else '' }}" 
                              data-council-id="{{ t.council_id or '' }}"
@@ -606,80 +608,39 @@ function renderTags(role, badgeClass) {
     `).join('');
 }
 
-// Gom nhóm theo lĩnh vực: khởi tạo filter tabs & quản lý hiển thị đề tài theo Hội đồng
-let _currentFieldFilter = 'all';
-
-function refreshTopicCardsVisibility() {
-    const cards = document.querySelectorAll('.topic-item-card');
-    let visibleCount = 0;
-    
-    cards.forEach(c => {
-        const cId = (c.getAttribute('data-council-id') || '').trim();
-        const field = c.getAttribute('data-field') || 'Khác';
-        const isEligible = c.getAttribute('data-eligible') === 'true';
-        
-        let eligibleForCouncil = false;
-        if (!_editingCouncilId) {
-            // Khi tạo mới: Chỉ hiển thị các đề tài chưa thuộc Hội đồng nào VÀ ĐỦ ĐIỀU KIỆN hồ sơ
-            eligibleForCouncil = (!cId || cId === 'None') && isEligible;
-        } else {
-            // Khi sửa Hội đồng: Hiển thị các đề tài của chính Hội đồng này + các đề tài chưa gán đủ điều kiện
-            eligibleForCouncil = (cId === String(_editingCouncilId)) || ((!cId || cId === 'None') && isEligible);
-        }
-        
-        const matchesField = (_currentFieldFilter === 'all' || field === _currentFieldFilter);
-        
-        if (eligibleForCouncil && matchesField) {
-            c.style.display = 'block';
-            visibleCount++;
-        } else {
-            c.style.display = 'none';
-        }
-    });
-
-    const emptyAllMsg = document.getElementById('emptyAllAssignedTopics');
-    if (emptyAllMsg) {
-        if (visibleCount === 0 && !_editingCouncilId && cards.length > 0) {
-            emptyAllMsg.style.display = 'block';
-        } else {
-            emptyAllMsg.style.display = 'none';
-        }
-    }
+function availableCouncilTopic(card) {
+    const councilId = card.dataset.councilId;
+    if (councilId && councilId !== 'None') return councilId === String(_editingCouncilId);
+    return card.dataset.eligible === 'true';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const cards = document.querySelectorAll('.topic-item-card');
+function refreshTopicCardsVisibility() {
+    const select = document.getElementById('councilFieldFilter');
+    const cards = document.querySelectorAll('#topicSelectionGrid .topic-item-card');
     const fields = new Set();
-    cards.forEach(c => {
-        const f = c.dataset.field;
-        if (f && f !== 'None') fields.add(f);
-    });
-    
-    const filterContainer = document.getElementById('fieldFilterTabs');
-    if (filterContainer && fields.size > 0) {
-        fields.forEach(field => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn btn-sm btn-outline-primary px-3 rounded-pill filter-field-btn';
-            btn.textContent = field;
-            btn.dataset.field = field;
-            btn.onclick = () => filterTopicsByField(field, btn);
-            filterContainer.appendChild(btn);
-        });
+    for (const card of cards) {
+        if (availableCouncilTopic(card)) fields.add(card.dataset.field);
     }
-    refreshTopicCardsVisibility();
-});
+    select.replaceChildren(new Option('Hướng nghiên cứu', ''));
+    for (const field of [...fields].sort((a, b) => a.localeCompare(b, 'vi'))) {
+        select.add(new Option(field, field));
+    }
+    select.disabled = fields.size === 0;
+    filterTopicsByField('');
+    const empty = document.getElementById('emptyAllAssignedTopics');
+    if (empty) empty.style.display = fields.size ? 'none' : 'block';
+}
 
-function filterTopicsByField(field, btnEl) {
-    document.querySelectorAll('.filter-field-btn').forEach(b => {
-        b.classList.remove('btn-primary', 'active');
-        b.classList.add('btn-outline-primary');
-    });
-    btnEl.classList.remove('btn-outline-primary');
-    btnEl.classList.add('btn-primary', 'active');
-
-    _currentFieldFilter = field;
-    refreshTopicCardsVisibility();
+function filterTopicsByField(field) {
+    document.getElementById('councilFieldFilter').value = field;
+    const reset = document.getElementById('clearCouncilField');
+    reset.classList.toggle('btn-primary', !field);
+    reset.classList.toggle('btn-outline-primary', Boolean(field));
+    reset.setAttribute('aria-pressed', String(!field));
+    for (const card of document.querySelectorAll('#topicSelectionGrid .topic-item-card')) {
+        const visible = availableCouncilTopic(card) && (!field || card.dataset.field === field);
+        card.style.display = visible ? 'block' : 'none';
+    }
 }
 
 function handleTopicSelectChange(topicId) {
@@ -802,7 +763,7 @@ let _editingCouncilId = null;
 let _councilSubmitting = false;
 
 async function createCouncil() {
-    if (document.getElementById('councilCreationMode').value === 'auto') return applyAutoGroupCouncils();
+    if (!document.getElementById('councilAutoPanel').hidden) return applyAutoGroupCouncils();
     if (_councilSubmitting) return;
     _councilSubmitting = true;
     const btn = document.getElementById('btnSubmitCouncil');
@@ -944,7 +905,6 @@ function editCouncil(id) {
     const data = window.COUNCILS_DATA[id];
     if (!data) return;
     _editingCouncilId = id;
-    window.setCouncilCreationMode?.('manual', true);
     
     document.getElementById('modalCouncilTitle').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i> Cập nhật Hội đồng';
     document.getElementById('councilName').value = data.name;
@@ -984,26 +944,13 @@ function editCouncil(id) {
     modal.show();
 }
 
-document.getElementById('modalAddCouncil').addEventListener('shown.bs.modal', () => {
+document.getElementById('modalAddCouncil').addEventListener('show.bs.modal', () => {
     refreshTopicCardsVisibility();
     updateCouncilEligibleMentors();
 });
 
 document.getElementById('modalAddCouncil').addEventListener('hidden.bs.modal', () => {
     _editingCouncilId = null;
-    window.setCouncilCreationMode?.('manual', false);
-    _currentFieldFilter = 'all';
-    document.querySelectorAll('.filter-field-btn').forEach(b => {
-        if (b.dataset.field === 'all') {
-            b.classList.remove('btn-outline-primary');
-            b.classList.add('btn-primary', 'active');
-        } else {
-            b.classList.remove('btn-primary', 'active');
-            b.classList.add('btn-outline-primary');
-        }
-    });
-    refreshTopicCardsVisibility();
-
     document.getElementById('modalCouncilTitle').innerHTML = '<i class="fa-solid fa-gavel me-2"></i> Thành lập Hội đồng Mới';
     document.getElementById('councilName').value = '';
     document.getElementById('councilDecision').value = '';
