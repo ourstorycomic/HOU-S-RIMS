@@ -15,6 +15,35 @@ def reviewed_report(kind, name=None):
     return rid,sid
 
 
+def grading_reloads_changed_rubric():
+    add_council()
+    base = '/api/councils/1/topics/1'
+    def criteria(maxima):
+        return [dict(id=i, name=f'QA {i}', max_score=score) for i, score in enumerate(maxima, 1)]
+
+    original = criteria([2.3, 2.4, 2.8, 1.7, 0.8])
+    revised = criteria([3, 1.7, 2.8, 1.7, 0.8])
+    for version in (original, revised):
+        expect(req(client(20), 'PUT', '/api/rubrics', json=dict(
+            id=1, name='QA rubric', total_score=10, criteria_json=version)), [200])
+        active = req(client(11), 'GET', base + '/evaluations').json['active_rubric']
+        if version == original:
+            draft = active['criteria']
+    scores = {'1':2, '2':2, '3':2, '4':1.5, '5':0.8}
+    payload = dict(rubric_id=1, criteria_scores=scores, total_score=8.3)
+    changed = req(client(11), 'POST', base + '/grade', json=dict(payload, expected_criteria=draft))
+    expect(changed, [409])
+    assert changed.json['criteria'] == active['criteria'] and not Evaluation.query.count()
+    invalid = req(client(11), 'POST', base + '/grade', json=payload)
+    expect(invalid, [400])
+    assert 'Tiêu chí 2' in invalid.json['error']
+    scores['2'] = 1.7
+    saved = req(client(11), 'POST', base + '/grade', json=dict(
+        payload, expected_criteria=active['criteria'], total_score=8))
+    expect(saved, [200])
+    assert saved.json['score'] == 8
+
+
 def report_snapshot():
     db.session.expire_all()
     return {
@@ -169,7 +198,7 @@ def progress_separates_groups_and_reuses_the_existing_page():
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
-        for fn in (cancellation_preserves_all_documents_and_readiness,edit_preserves_selected_topics_and_documents,
+        for fn in (grading_reloads_changed_rubric,cancellation_preserves_all_documents_and_readiness,edit_preserves_selected_topics_and_documents,
                    daily_conflict_manual_create_and_edit,daily_conflict_across_batches,automatic_plan_excludes_the_entire_day,
                    historical_conflicts_are_visible_without_changing_appointments,
                    reviewed_latest_version_can_receive_an_additional_note,closed_campaigns_and_old_versions_stay_read_only,

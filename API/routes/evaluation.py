@@ -266,7 +266,7 @@ def manage_rubrics():
             normalized.append(entry)
         if len(ids)!=len(set(ids)) or abs(total-10)>0.01 or abs(finite_score(data.get('total_score'),10)-total)>0.01:raise ValueError('Rubric phải có tiêu chí không trùng và tổng điểm bằng 10.')
         if any('weight' in c for c in criteria) and abs(weight-100)>0.01:raise ValueError('Tổng trọng số phải bằng 100%.')
-        rubric=db.session.get(Rubric,data['id']) if data.get('id') else None
+        rubric=Rubric.query.filter_by(id=data['id']).with_for_update().first() if data.get('id') else None
         if rubric and Evaluation.query.filter_by(rubric_id=rubric.id).first():return jsonify(error='Rubric đã có phiếu chấm; tạo rubric mới để bảo toàn lịch sử.'),409
         if not rubric:rubric=Rubric(name=name,criteria_json='[]',total_score=10);db.session.add(rubric)
         rubric.name=name;rubric.criteria_json=json.dumps(normalized,ensure_ascii=False);rubric.total_score=10
@@ -294,18 +294,27 @@ def grade_topic(council_id, topic_id):
     eligible,reason=topic.check_council_eligibility()
     if not eligible:return jsonify(error=reason),409
     data=request.get_json(silent=True) or {}
-    rubric=db.session.get(Rubric,data.get('rubric_id') or 1)
+    rubric=Rubric.query.filter_by(id=data.get('rubric_id') or 1).populate_existing().with_for_update().first()
     if not rubric:
         return jsonify(error='Rubric không tồn tại.'),400
     try:
         criteria=json.loads(rubric.criteria_json)
+        if 'expected_criteria' in data and data['expected_criteria'] != criteria:
+            return jsonify(code='RUBRIC_CHANGED', criteria=criteria,
+                error='Khoa đã cập nhật bộ tiêu chí. Vui lòng kiểm tra lại điểm trước khi lưu.'),409
         scores=data.get('criteria_scores') or {}
         if not isinstance(scores,dict):raise ValueError('Điểm tiêu chí phải là một danh sách có mã tiêu chí.')
         if not scores and len(criteria)==1 and data.get('total_score') is not None:
             scores={str(criteria[0]['id']):data['total_score']}
         expected={str(c['id']) for c in criteria}
         if set(scores)!=expected:raise ValueError('Cần nhập đầy đủ và đúng các tiêu chí của rubric.')
-        normalized={str(c['id']):finite_score(scores[str(c['id'])],float(c['max_score'])) for c in criteria}
+        normalized = {}
+        for index, criterion in enumerate(criteria, 1):
+            key = str(criterion['id'])
+            try:
+                normalized[key] = finite_score(scores[key], float(criterion['max_score']))
+            except ValueError as exc:
+                raise ValueError(f"Tiêu chí {index} ({criterion['name']}) — {exc}") from exc
         total=round(sum(normalized.values()),2)
         finite_score(total,rubric.total_score)
         if data.get('total_score') is not None and abs(finite_score(data['total_score'],rubric.total_score)-total)>0.01:
@@ -359,7 +368,9 @@ def get_topic_evaluations(council_id, topic_id):
     required=CouncilMember.query.filter_by(council_id=council_id).count()
     submitted=Evaluation.query.filter_by(council_id=council_id,topic_id=topic_id).count()
     council=Council.query.get_or_404(council_id)
-    return jsonify({'evaluations': results,'submitted_count':submitted,'required_count':required,'is_provisional':submitted<required,
+    active = Rubric.query.order_by(Rubric.id).first()
+    rubric = dict(id=active.id, criteria=json.loads(active.criteria_json)) if active else None
+    return jsonify({'evaluations': results,'active_rubric':rubric,'submitted_count':submitted,'required_count':required,'is_provisional':submitted<required,
         'grading_open':not bool(council.grading_error),'grading_error':council.grading_error}), 200
 
 

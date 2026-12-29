@@ -249,7 +249,7 @@ def council():
 @faculty_bp.route('/rubric')
 def rubric():
     from models import Rubric
-    rubrics = Rubric.query.all()
+    rubrics = Rubric.query.order_by(Rubric.id).all()
     active_rubric = rubrics[0] if rubrics else None
     return render_template('faculty/rubric.html', rubrics=rubrics, active_rubric=active_rubric)
 

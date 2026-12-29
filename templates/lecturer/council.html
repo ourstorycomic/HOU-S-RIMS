@@ -122,7 +122,7 @@
             <div class="modal-body p-4">
                 <input type="hidden" id="gradeCouncilId">
                 <input type="hidden" id="gradeTopicId">
-                <input type="hidden" id="gradeRubricId" value="{{ active_rubric.id if active_rubric else 1 }}">
+                <input type="hidden" id="gradeRubricId" value="">
 
                 <!-- Đề tài đang chấm -->
                 <div class="bg-light p-3 rounded-4 border mb-4">
@@ -207,26 +207,6 @@
 <script>
 let currentRubricCriteria = [];
 
-{% if active_rubric and active_rubric.criteria_json %}
-    try {
-        currentRubricCriteria = {{ active_rubric.criteria_json|from_json|tojson }};
-        if (typeof currentRubricCriteria === 'string') {
-            currentRubricCriteria = JSON.parse(currentRubricCriteria);
-        }
-    } catch (e) {
-        currentRubricCriteria = [];
-    }
-{% endif %}
-
-if (!currentRubricCriteria || currentRubricCriteria.length === 0) {
-    currentRubricCriteria = [
-        { id: 1, name: 'Tính cấp thiết, tổng quan & mục tiêu đề tài', weight: 20, max_score: 2.0, desc: 'Đánh giá tính cấp thiết, rõ ràng của bài toán' },
-        { id: 2, name: 'Phương pháp nghiên cứu & tính khoa học', weight: 30, max_score: 3.0, desc: 'Đánh giá mô hình lý thuyết, công nghệ' },
-        { id: 3, name: 'Sản phẩm đề tài & tính ứng dụng thực tiễn', weight: 30, max_score: 3.0, desc: 'Đánh giá sản phẩm phần mềm/hệ thống thực nghiệm' },
-        { id: 4, name: 'Kỹ năng thuyết trình & trả lời phản biện', weight: 20, max_score: 2.0, desc: 'Đánh giá độ tự tin và khả năng phản biện' }
-    ];
-}
-
 let gradeLoadRevision=0;
 async function openGradeModal(councilId, topicId, topicTitle, groupName) {
     const revision=++gradeLoadRevision;
@@ -236,31 +216,39 @@ async function openGradeModal(councilId, topicId, topicTitle, groupName) {
     document.getElementById('gradeGroupName').textContent = groupName || 'Chưa gán nhóm';
     document.getElementById('gradeComments').value = '';
 
-    renderGradeCriteria(currentRubricCriteria);
+    document.getElementById('gradeRubricId').value = '';
+    currentRubricCriteria = [];
+    document.getElementById('rubricGradingForm').textContent = 'Đang tải tiêu chí chấm điểm…';
 
     recalcTotalScore();
 
-    const modal = new bootstrap.Modal(document.getElementById('modalGradeRubric'));
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalGradeRubric'));
     modal.show();
-    const submit=document.getElementById('btnSubmitGrade');submit.disabled=true;
+    const submit = document.getElementById('btnSubmitGrade');
+    submit.disabled = true;
+    submit.textContent = 'Lưu Phiếu Chấm Điểm';
     try {
-        const response=await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`);
-        const data=await response.json();if(!response.ok)throw Error(data.error || 'Không tải được phiếu chấm đã lưu.');
-        if(data.grading_open===false){modal.hide();throw Error(data.grading_error || 'Chưa đến ngày chấm.');}
+        const response=await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`, {cache:'no-store'});
+        const data=await response.json();
         if(revision!==gradeLoadRevision)return;
+        if(!response.ok)throw Error(data.error || 'Không tải được phiếu chấm đã lưu.');
+        if(data.grading_open===false){modal.hide();throw Error(data.grading_error || 'Chưa đến ngày chấm.');}
         const saved=data.evaluations.find(item=>Number(item.evaluator_id)==={{ session.get('user_id',0) }});
-        if(saved){
-            if(Array.isArray(saved.rubric_criteria) && saved.rubric_criteria.length)renderGradeCriteria(saved.rubric_criteria);
-            document.getElementById('gradeComments').value=saved.comments || '';
-            document.getElementById('gradeRubricId').value=saved.rubric_id || document.getElementById('gradeRubricId').value;
-            document.querySelectorAll('.rubric-score-input').forEach(input=>{input.value=saved.criteria_scores[input.dataset.critId] ?? '';});
-            recalcTotalScore();
-        }
+        const rubric = saved ? {id: saved.rubric_id, criteria: saved.rubric_criteria} : data.active_rubric;
+        if (!rubric?.criteria?.length) throw Error('Chưa có bộ tiêu chí chấm điểm. Vui lòng liên hệ Khoa.');
+        document.getElementById('gradeRubricId').value = rubric.id;
+        document.getElementById('gradeComments').value = saved?.comments || '';
+        renderGradeCriteria(rubric.criteria, saved?.criteria_scores);
         submit.disabled=false;
-    } catch(error) { Swal.fire('Không thể tải phiếu chấm',error.message,'error'); }
+    } catch(error) {
+        if (revision !== gradeLoadRevision) return;
+        document.getElementById('rubricGradingForm').textContent = error.message;
+        Swal.fire({title:'Không thể tải phiếu chấm', text:error.message, icon:'error'});
+    }
 }
 
-function renderGradeCriteria(criteria) {
+function renderGradeCriteria(criteria, scores = {}) {
+    currentRubricCriteria = criteria;
     const container = document.getElementById('rubricGradingForm');
     container.innerHTML = '';
 
@@ -271,12 +259,12 @@ function renderGradeCriteria(criteria) {
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <div class="fw-bold text-dark" style="font-size: 13px;">
                     <span class="badge bg-secondary me-1">${idx + 1}</span> ${uiText(c.name)}
-                    <small class="text-primary fw-semibold ms-1">(${c.weight}%)</small>
+                    <small class="text-primary fw-semibold ms-1">(${c.weight ?? Number((c.max_score * 10).toFixed(2))}%)</small>
                 </div>
                 <div class="d-flex align-items-center gap-1">
-                    <input type="number" step="0.1" min="0" max="${c.max_score || 10}" 
+                    <input type="number" step="any" min="0" max="${c.max_score}"
                         class="form-control form-control-sm text-end fw-bold rubric-score-input" 
-                        data-crit-id="${c.id}" 
+                        data-crit-id="${uiText(String(c.id))}"
                         data-max="${c.max_score}" 
                         style="width: 80px;" 
                         placeholder="0.0" 
@@ -286,34 +274,45 @@ function renderGradeCriteria(criteria) {
             </div>
             <div class="small text-muted">${uiText(c.desc || '')}</div>
         `;
+        const input = item.querySelector('input');
+        input.value = scores[c.id] ?? '';
+        input.setAttribute('aria-label', 'Điểm tiêu chí ' + (idx + 1));
         container.appendChild(item);
     });
-
+    recalcTotalScore();
 }
 
 function recalcTotalScore() {
     let total = 0;
     document.querySelectorAll('.rubric-score-input').forEach(input => {
-        const val = parseFloat(input.value) || 0;
-        const max = parseFloat(input.dataset.max) || 10;
-        if (val > max) {
-            input.value = max;
-            total += max;
-        } else if (val < 0) {
-            input.value = 0;
-        } else {
-            total += val;
+        const invalid = !input.validity.valid;
+        input.classList.toggle('is-invalid', invalid);
+        input.setAttribute('aria-invalid', String(invalid));
+        let feedback = input.parentElement.querySelector('.grade-error');
+        if (invalid && !feedback) {
+            feedback = document.createElement('small');
+            feedback.className = 'grade-error text-danger';
+            input.parentElement.appendChild(feedback);
         }
+        if (feedback) feedback.textContent = invalid ? 'Nhập từ 0 đến ' + input.max : '';
+        total += input.valueAsNumber || 0;
     });
-    document.getElementById('gradeTotalScoreDisplay').textContent = total.toFixed(1);
+    document.getElementById('gradeTotalScoreDisplay').textContent = total.toFixed(2).replace(/(\.\d)0$/, '$1');
 }
 
 async function submitGrade() {
+    const revision = gradeLoadRevision;
     const councilId = document.getElementById('gradeCouncilId').value;
     const topicId = document.getElementById('gradeTopicId').value;
     const rubricId = document.getElementById('gradeRubricId').value;
     const comments = document.getElementById('gradeComments').value.trim();
 
+    const invalid = document.querySelector('.rubric-score-input:invalid');
+    if (invalid) {
+        invalid.focus();
+        invalid.reportValidity();
+        return;
+    }
     const criteriaScores = {};
     document.querySelectorAll('.rubric-score-input').forEach(input => {
         criteriaScores[input.dataset.critId] = parseFloat(input.value) || 0;
@@ -332,17 +331,35 @@ async function submitGrade() {
             body: JSON.stringify({
                 rubric_id: parseInt(rubricId),
                 criteria_scores: criteriaScores,
+                expected_criteria: currentRubricCriteria,
                 total_score: totalScore,
                 comments: comments
             })
         });
         const data = await res.json();
-        if (res.ok) {
+        if (revision !== gradeLoadRevision) return;
+        if (data.code === 'RUBRIC_CHANGED') {
+            const draft = {};
+            const changes = [];
+            data.criteria.forEach((criterion, index) => {
+                const previous = currentRubricCriteria.find(item => String(item.id) === String(criterion.id));
+                if (!previous || previous.name !== criterion.name) return;
+                draft[criterion.id] = criteriaScores[criterion.id];
+                if (previous.max_score !== criterion.max_score) {
+                    changes.push(`Tiêu chí ${index + 1}: ${previous.max_score} → ${criterion.max_score} điểm.`);
+                }
+            });
+            renderGradeCriteria(data.criteria, draft);
+            btn.disabled = false;
+            btn.textContent = 'Lưu Phiếu Chấm Điểm';
+            await Swal.fire('Bộ tiêu chí đã thay đổi', [data.error, ...changes].join(' '), 'warning');
+            document.querySelector('.rubric-score-input:invalid')?.focus();
+        } else if (res.ok) {
             Swal.fire('Thành công', data.message || 'Đã lưu phiếu chấm điểm thành công.', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             btn.disabled = false;
             btn.textContent = 'Lưu Phiếu Chấm Điểm';
-            Swal.fire('Lỗi', data.error || 'Có lỗi xảy ra', 'error');
+            Swal.fire({title:'Lỗi', text:data.error || 'Có lỗi xảy ra', icon:'error'});
         }
     } catch (e) {
         btn.disabled = false;
@@ -360,7 +377,7 @@ async function viewCouncilGrades(councilId, topicId, topicTitle) {
     modal.show();
 
     try {
-        const res = await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`);
+        const res = await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`, {cache:'no-store'});
         const data = await res.json();
         if (res.ok && data.evaluations) {
             if (data.evaluations.length === 0) {

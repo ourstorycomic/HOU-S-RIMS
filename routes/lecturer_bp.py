@@ -191,13 +191,11 @@ def council():
     memberships = CouncilMember.query.filter_by(mentor_id=user_id).all()
     council_ids = [m.council_id for m in memberships]
     my_councils = Council.query.filter(Council.id.in_(council_ids)).all() if council_ids else []
-    from models import Rubric
-    active_rubric = Rubric.query.first()
     from models import Evaluation
     my_evaluations={row.topic_id:row for row in Evaluation.query.filter(Evaluation.council_id.in_(council_ids),Evaluation.evaluator_id==user_id).all()} if council_ids else {}
     from council_service import schedule_overview
     _, conflicts = schedule_overview(my_councils)
-    return render_template('lecturer/council.html', my_councils=my_councils, active_rubric=active_rubric,my_evaluations=my_evaluations,council_conflicts=conflicts)
+    return render_template('lecturer/council.html', my_councils=my_councils,my_evaluations=my_evaluations,council_conflicts=conflicts)
 
 
 @lecturer_bp.route('/verification')
