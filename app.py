@@ -114,7 +114,7 @@ with app.app_context():
         def enable_foreign_keys(connection, record):
             connection.execute('PRAGMA foreign_keys=ON')
 
-from security import install_security
+from security import install_security, browser_file_navigation
 install_security(app)
 from html_safety import install_sanitizer, rich_text
 install_sanitizer()
@@ -135,6 +135,8 @@ def http_error(error):
     from flask import request, jsonify
     if request.path.startswith('/api/'):
         db.session.rollback()
+        if browser_file_navigation():
+            return error
         payload = {'error': error.description}
         if getattr(error, 'api_code', None): payload['code'] = error.api_code
         return jsonify(payload), error.code

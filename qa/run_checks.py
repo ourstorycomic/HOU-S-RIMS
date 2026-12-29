@@ -31,6 +31,7 @@ SUITES.append(('check_council_workspace_integrity.py',None))
 SUITES.append(('check_faculty_topics_profiles.py',None))
 SUITES.append(('check_research_community.py',None))
 SUITES.append(('check_chat_members.py',None))
+SUITES.append(('check_email_download_login.py',None))
 
 def main():
     import argparse

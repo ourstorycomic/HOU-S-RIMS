@@ -30,6 +30,13 @@
         {% endwith %}
 
         <form action="/login" method="POST">
+            {% if next_url %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <div class="alert alert-primary small rounded-3 mb-3" role="status">
+                <strong class="d-block mb-1">Đăng nhập để tiếp tục</strong>
+                Hệ thống sẽ đưa bạn trở lại đúng liên kết vừa mở sau khi đăng nhập.
+            </div>
+            {% endif %}
             <div class="mb-3">
                 <label class="form-label small fw-bold text-muted">TÊN ĐĂNG NHẬP / MÃ SINH VIÊN</label>
                 <div class="input-group">

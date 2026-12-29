@@ -7,11 +7,15 @@ auth_bp = Blueprint('auth', __name__)
 
 from werkzeug.security import check_password_hash
 from sqlalchemy import func, or_
+from security import safe_login_next
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
+    next_url = safe_login_next(request.form.get('next') if request.method == 'POST' else request.args.get('next'))
     # Nếu user đã đăng nhập mà truy cập lại /login (hoặc bấm nút Back trình duyệt về /login) -> tự động chuyển về trang chủ tương ứng của role
     if request.method == 'GET' and session.get('user_id'):
+        if next_url:
+            return redirect(next_url)
         role = session.get('role', '').lower()
         if role == 'student':
             return redirect(url_for('web.student_page'))
@@ -79,6 +83,8 @@ def login():
             session['role'] = user.role.lower()
             session['user_name'] = user.full_name
 
+            if next_url:
+                return redirect(next_url)
             role = user.role.lower()
             if role == 'admin':
                 return redirect(url_for('web.admin_page'))
@@ -92,7 +98,7 @@ def login():
         else:
             flash('Sai tên đăng nhập hoặc mật khẩu!')
 
-    return render_template('login.html')
+    return render_template('login.html', next_url=next_url)
 
 @auth_bp.route('/logout')
 def logout():

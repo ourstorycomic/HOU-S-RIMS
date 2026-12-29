@@ -54,10 +54,16 @@ class CDP {
 const version=await fetch('http://127.0.0.1:9227/json/version').then(response=>response.json());
 const browser=await CDP.connect(version.webSocketDebuggerUrl);
 const contexts=[];
+const emailDownloads=new Map();
+browser.listeners.push(({method,params})=>{
+ if(method==='Browser.downloadWillBegin')emailDownloads.set(params.guid,{...params,state:'started'});
+ if(method==='Browser.downloadProgress')Object.assign(emailDownloads.get(params.guid)||{},params);
+});
 async function newPage(uid){
     const context=await browser.call('Target.createBrowserContext');contexts.push(context.browserContextId);
     const target=await browser.call('Target.createTarget',{url:'about:blank',browserContextId:context.browserContextId});
     const page=await CDP.connect('ws://127.0.0.1:9227/devtools/page/'+target.targetId);
+    page.contextId=context.browserContextId;
     page.label='QA '+uid;
     page.listeners.push(message=>{if(message.method==='Runtime.exceptionThrown')ERRORS.push({page:page.label,error:message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text});});
     page.listeners.push(message=>{if(message.method==='Network.responseReceived'){
@@ -67,6 +73,7 @@ async function newPage(uid){
     }});
     await page.call('Page.enable');await page.call('Runtime.enable');await page.call('Network.enable');
     await page.navigate('/login');
+    if(uid==null)return page;
     await page.fill('input[name=username]','qa'+uid);await page.fill('input[name=password]','QaOnly-2026!');
     await page.click('form button[type=submit]');
     try {
@@ -100,7 +107,65 @@ async function batchFields(page,prefix,name,offset=1){
 }
 async function size(page,width,height){await page.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<576});await new Promise(resolve=>setTimeout(resolve,350));}
 async function inside(page,selector){const b=await page.evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,view:innerHeight};})()`);assert.ok(b.height>0 && b.bottom<=b.view+1 && b.top>=0,JSON.stringify(b));return b;}
+async function prepareEmailDownloads(page){
+ page.downloadPath=path.resolve(QA,'../scratch/email-browser-downloads',page.contextId);
+ await fs.mkdir(page.downloadPath,{recursive:true});
+ await browser.call('Browser.setDownloadBehavior',{behavior:'allowAndName',downloadPath:page.downloadPath,browserContextId:page.contextId,eventsEnabled:true});
+}
+async function emailDownload(page,trigger){
+ const previous=new Set(emailDownloads.keys());await trigger();const end=Date.now()+25000;
+ while(Date.now()<end){
+  const download=[...emailDownloads.values()].find(item=>!previous.has(item.guid) && item.state==='completed');
+  if(download){
+   assert.ok(download.suggestedFilename.toLowerCase().endsWith('.pdf'),download.suggestedFilename);
+   const actual=await fs.readFile(path.join(page.downloadPath,download.guid));
+   assert.deepEqual(actual,await fs.readFile(path.resolve(QA,'../scratch/email-download-expected.pdf')));
+   return download;
+  }
+  await new Promise(resolve=>setTimeout(resolve,100));
+ }
+ throw new Error('Expected a complete PDF download after login');
+}
 try{
+ await test('email download returns a fresh phone and desktop browser to the PDF after login',async()=>{
+  for(const width of [390,1440]){
+   const visitor=await newPage();await size(visitor,width,900);await prepareEmailDownloads(visitor);
+   await visitor.navigate('/qa/email-download-mail');
+   const target=await visitor.evaluate(`new URL(document.querySelector('a[href*="/api/submission-rounds/documents/"]').href).pathname`);
+   const before=emailDownloads.size;
+   await press(visitor,'a[href*="/api/submission-rounds/documents/"]');
+   await visitor.until(`location.pathname==='/login' && document.querySelector('input[name=next]')?.value===${JSON.stringify(target)}`);
+   assert.equal(emailDownloads.size,before);
+   assert.ok(await visitor.evaluate(`document.body.textContent.includes('Đăng nhập để tiếp tục') && document.documentElement.scrollWidth<=innerWidth+1`));
+   await visitor.screenshot('email-file-login-'+width);
+   await visitor.fill('input[name=username]','qa1');await visitor.fill('input[name=password]','wrong');
+   await press(visitor,'form button[type=submit]');
+   await visitor.until(`document.querySelector('.alert-danger') && document.querySelector('input[name=next]')?.value===${JSON.stringify(target)}`);
+   await visitor.fill('input[name=username]','qa1');await visitor.fill('input[name=password]','QaOnly-2026!');
+   const downloaded=await emailDownload(visitor,()=>press(visitor,'form button[type=submit]'));
+   assert.ok(downloaded.url.endsWith(target));
+  }
+ });
+ await test('email download stays direct for a user already signed in',async()=>{
+  const visitor=await newPage(1);await prepareEmailDownloads(visitor);await visitor.navigate('/qa/email-download-mail');
+  await emailDownload(visitor,()=>press(visitor,'a[href*="/api/submission-rounds/documents/"]'));
+  assert.equal(await visitor.evaluate('location.pathname'),'/qa/email-download-mail');
+ });
+ await test('email download denies unrelated accounts with HTML while API fetches retain JSON',async()=>{
+  const visitor=await newPage();await size(visitor,390,900);await prepareEmailDownloads(visitor);
+  await visitor.navigate('/qa/email-download-mail');const before=emailDownloads.size;
+  const target=await visitor.evaluate(`new URL(document.querySelector('a[href*="/api/submission-rounds/documents/"]').href).pathname`);
+  await press(visitor,'a[href*="/api/submission-rounds/documents/"]');
+  await visitor.until(`location.pathname==='/login' && document.querySelector('input[name=next]')`);
+  await visitor.fill('input[name=username]','qa3');await visitor.fill('input[name=password]','QaOnly-2026!');
+  await press(visitor,'form button[type=submit]');
+  await visitor.until(`document.readyState==='complete' && location.pathname===${JSON.stringify(target)} && document.querySelector('h1')?.textContent.includes('Forbidden')`);
+  assert.equal(await visitor.evaluate('document.contentType'),'text/html');assert.equal(emailDownloads.size,before);
+  await visitor.screenshot('email-file-access-denied-phone');
+  const anonymous=await newPage();
+  const api=await anonymous.evaluate(`(async()=>{const response=await fetch(${JSON.stringify(target)},{headers:{Accept:'application/json'}});return {status:response.status,type:response.headers.get('Content-Type'),body:await response.json()};})()`);
+  assert.equal(api.status,401);assert.ok(api.type.includes('application/json'));assert.ok(api.body.error);
+ });
  const lecturer=await newPage(10);
  await test('progress distinguishes two groups and switches the existing report workspace',async()=>{
   await size(lecturer,1440,900);await lecturer.navigate('/lecturer/progress');

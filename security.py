@@ -2,11 +2,56 @@
 import hmac
 import os
 import posixpath
-from urllib.parse import urlsplit
-from flask import abort, g, jsonify, request, session
+from urllib.parse import urlsplit, unquote
+from flask import abort, g, jsonify, request, session, redirect, url_for
 from models import db, User, Topic, Group, GroupMember, Submission, Council, CouncilMember, Meeting, Batch
 
 STAFF = {'faculty', 'admin'}
+
+def safe_login_next(value):
+    """Keep post-login destinations local, including after URL decoding."""
+    if not isinstance(value, str) or not value or len(value) > 2048:
+        return None
+    checked = value
+    for _ in range(5):
+        if (checked != checked.strip() or not checked.startswith('/') or checked.startswith('//')
+                or '\\' in checked or any(ord(char) < 32 or ord(char) == 127 for char in checked)):
+            return None
+        try:
+            parts = urlsplit(checked)
+        except ValueError:
+            return None
+        if parts.scheme or parts.netloc or posixpath.normpath(parts.path).rstrip('/').lower() in ('/login', '/logout'):
+            return None
+        decoded = unquote(checked)
+        if decoded == checked:
+            return value
+        checked = decoded
+    return None
+
+
+def browser_file_navigation():
+    """Identify document navigation, while API/XHR requests retain JSON errors."""
+    if request.method != 'GET':
+        return False
+    endpoint = request.endpoint or ''
+    filename = str((request.view_args or {}).get('filename', '')).replace('\\', '/')
+    private_static = (endpoint == 'static' and posixpath.normpath(filename).casefold().startswith('uploads/'))
+    private_static = private_static or request.path.casefold().startswith('/static/uploads/')
+    if endpoint != 'submission_rounds.download_document' and not private_static:
+        return False
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return False
+    html = request.accept_mimetypes['text/html']
+    if request.accept_mimetypes['application/json'] > html:
+        return False
+    mode = request.headers.get('Sec-Fetch-Mode')
+    if mode:
+        return mode == 'navigate'
+    if request.headers.get('Sec-Fetch-Dest') in ('document', 'iframe'):
+        return True
+    return html > request.accept_mimetypes['application/json']
+
 
 def current_user():
     return getattr(g, 'user', None)
@@ -82,6 +127,8 @@ def install_security(app):
             private_name = posixpath.normpath(request.path[len('/static/uploads/'):].replace('\\', '/')) if is_private else ''
         if is_private:
             if not g.user:
+                if browser_file_navigation():
+                    return redirect(url_for('auth.login', next=safe_login_next(request.full_path.rstrip('?'))))
                 abort(401)
             filename = private_name.rsplit('/',1)[-1]
             from models import Message, DocumentTemplate
@@ -136,6 +183,8 @@ def install_security(app):
                 if g.user:
                     session.update(user_id=g.user.id, role=(g.user.role or '').lower())
             if not g.user:
+                if browser_file_navigation():
+                    return redirect(url_for('auth.login', next=safe_login_next(request.full_path.rstrip('?'))))
                 return jsonify(error='Vui lòng đăng nhập.'), 401
         args = request.view_args or {}
         method = request.method
