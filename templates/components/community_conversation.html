@@ -1,0 +1,9 @@
+<div id="community-conversation" class="border-bottom" {% if not community_chat_available %}hidden{% endif %}>
+    <a href="#" class="chat-conversation chat-community-item" onclick="event.preventDefault(); updateChatHeader('NCKH chung', 'community', 'community')">
+        <span class="chat-conversation-main">
+            <span class="chat-conversation-name">NCKH chung</span>
+            <span class="chat-conversation-preview">Khoa, giảng viên và sinh viên các đề tài đã duyệt</span>
+        </span>
+        <span class="chat-unread-count" data-community-unread hidden aria-label="Tin nhắn chưa đọc">0</span>
+    </a>
+</div>

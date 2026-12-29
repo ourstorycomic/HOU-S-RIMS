@@ -43,6 +43,10 @@
     <a href="{{ url_for('faculty.students') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.students' else '' }}">
         <i class="fa-solid fa-user-graduate"></i> <span class="nav-label">Sinh viên</span>
     </a>
+    <a href="{{ url_for('faculty.chat') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.chat' else '' }}">
+        <i class="fa-regular fa-comments"></i> <span class="nav-label">Tin nhắn</span>
+        <span class="badge bg-primary rounded-pill ms-1" data-chat-unread hidden aria-label="Tin nhắn chưa đọc">0</span>
+    </a>
     <a href="{{ url_for('faculty.council') }}" class="nav-link {{ 'active-main' if request.endpoint == 'faculty.council' else '' }}">
         <i class="fa-solid fa-gavel"></i> <span class="nav-label">Hội đồng</span>
     </a>

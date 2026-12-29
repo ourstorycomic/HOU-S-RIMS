@@ -427,6 +427,25 @@ class Message(db.Model):
             'created_at': self.timestamp.strftime('%Y-%m-%d %H:%M:%S') if self.timestamp else None
         }
 
+class ResearchCommunityMember(db.Model):
+    __tablename__ = 'research_community_members'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    joined_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    last_read_message_id = db.Column(db.Integer, nullable=False, default=0)
+
+
+class ResearchCommunityMessage(db.Model):
+    __tablename__ = 'research_community_messages'
+    id = db.Column(db.Integer, primary_key=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    message_type = db.Column(db.String(20), nullable=False, default='text')
+    file_url = db.Column(db.String(255))
+    file_name = db.Column(db.String(255))
+    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    sender = db.relationship('User', foreign_keys=[sender_id])
+
+
 class Notification(db.Model):
     __tablename__ = 'notifications'
     id = db.Column(db.Integer, primary_key=True)

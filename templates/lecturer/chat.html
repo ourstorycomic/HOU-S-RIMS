@@ -25,6 +25,7 @@
                             
                             <div class="tab-content flex-grow-1 overflow-hidden d-flex flex-column">
                                 <div class="tab-pane fade {% if not target_user %}show active{% endif %} flex-grow-1 overflow-auto" id="groups-pane" role="tabpanel">
+                                    {% include 'components/community_conversation.html' %}
                                     <div class="list-group list-group-flush">
                                     {% if my_groups %}
                                         {% for g in my_groups %}
@@ -45,7 +46,7 @@
                                         </a>
                                         {% endfor %}
                                     {% else %}
-                                        <div class="text-muted small text-center p-4">Bạn chưa tham gia nhóm nào.</div>
+                                        <div class="text-muted small text-center p-4">Chưa có hội thoại riêng theo đề tài trong đợt hiện tại.</div>
                                     {% endif %}
                                     </div>
                                 </div>
@@ -73,7 +74,7 @@
                                 {% set first_topic = my_groups[0].topics[0] if (my_groups and my_groups[0].topics) else None %}
                                 {% set is_first_approved = (my_groups[0].status == 'approved') or (first_topic and first_topic.status == 'approved') if my_groups else false %}
                                 {% set first_title = first_topic.title if (first_topic and first_topic.title) else '' %}
-                                {% set first_display_name = ('Nhóm ' ~ first_title) if first_title else (my_groups[0].name if (my_groups and my_groups[0].name and not my_groups[0].name.startswith('Nhóm ID:')) else ('Nhóm ID: ' ~ my_groups[0].id)) if my_groups else 'Chưa có nhóm' %}
+                                {% set first_display_name = ('Nhóm ' ~ first_title) if first_title else (my_groups[0].name if (my_groups and my_groups[0].name and not my_groups[0].name.startswith('Nhóm ID:')) else ('Nhóm ID: ' ~ my_groups[0].id)) if my_groups else 'Chọn hội thoại' %}
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-bold" id="chat-header-avatar" style="width: 40px; height: 40px; background-color: #6366f1 !important;">{{ my_groups[0].id if my_groups else '?' }}</div>
                                     <div><div class="fw-bold" id="chat-header-name">{{ first_display_name }}</div><div class="small text-success"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Nhóm NCKH</div></div>

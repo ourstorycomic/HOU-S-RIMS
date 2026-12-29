@@ -293,6 +293,7 @@ SCHEMAS = {
     'assignment_api.reassign':{'topic_id':identifier('Đề tài'),'new_mentor_id':identifier('Giảng viên'),
         'reason':text('Lý do điều chuyển',300),'confirm_approved':boolean('Xác nhận điều chuyển')},
     'chat_api.send_message':CHAT_FIELDS,'chat_api.send_private_message':CHAT_FIELDS,
+    'chat_api.send_community_message':CHAT_FIELDS,
     'student_api.lookup_student':{'student_id':text('Mã sinh viên',50,required=True),'code':text('Mã sinh viên',50,required=True)},
     'student_api.student_profile':{'bio':PROFILE_FIELDS['bio'],'phone':PROFILE_FIELDS['phone']},
 }

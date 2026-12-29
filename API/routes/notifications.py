@@ -326,6 +326,8 @@ def sync_notifications():
         and any(t.status=='approved' for t in g.topics))],user_id)
     from models import Message
     private_unread=Message.query.filter(Message.group_id.is_(None),Message.receiver_id==user_id,Message.is_read.is_(False)).count()
+    from research_community import summary as community_summary
+    community = community_summary(db.session.get(User, user_id))
     return jsonify({
         'total_badge_count': total_badge_count,
         'batch_ids':batch_ids,
@@ -337,7 +339,8 @@ def sync_notifications():
         'notifications': [notification_record(n) for n in notifs],
         'group_data': group_data,
         'chat_groups':chat_groups,
-        'chat_unread_count':sum(group['unread_count'] for group in chat_groups)+private_unread,
+        'chat_community':community,
+        'chat_unread_count':sum(group['unread_count'] for group in chat_groups)+private_unread+(community['unread_count'] if community else 0),
         'user_role': user_role,
         'lecturer_pending_count': lecturer_pending_count,
         'faculty_pending_count': faculty_pending_count,

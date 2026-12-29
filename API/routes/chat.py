@@ -5,6 +5,78 @@ from sqlalchemy.orm import joinedload
 
 chat_bp = Blueprint('chat_api', __name__, url_prefix='/api/chat')
 
+
+def community_user():
+    from security import current_user
+    from research_community import can_access
+    from flask import abort
+    user = current_user()
+    if not can_access(user):
+        abort(403, description='Nhóm NCKH chung dành cho Khoa và các thành viên của đề tài đã được Khoa duyệt.')
+    return user
+
+
+def community_message_record(msg):
+    return dict(id=msg.id, sender_id=msg.sender_id,
+                sender_name=msg.sender.full_name if msg.sender else 'Người dùng',
+                sender_role=msg.sender.role if msg.sender else '', content=msg.content,
+                message_type=msg.message_type, file_url=msg.file_url, file_name=msg.file_name,
+                timestamp=to_vn_time(msg.timestamp))
+
+
+@chat_bp.route('/community/messages', methods=['GET'])
+def community_messages():
+    from models import ResearchCommunityMessage
+    from research_community import mark_read
+    user = community_user()
+    search = request.args.get('search', '').strip()[:200]
+    query = ResearchCommunityMessage.query.options(joinedload(ResearchCommunityMessage.sender))
+    if search:
+        query = query.filter(ResearchCommunityMessage.content.ilike(f'%{search}%'))
+    messages = query.order_by(ResearchCommunityMessage.id.asc()).all()
+    records = [community_message_record(msg) for msg in messages]
+    if messages and not search:
+        mark_read(user, messages[-1].id)
+    return jsonify(records)
+
+
+@chat_bp.route('/community/messages', methods=['POST'])
+def send_community_message():
+    from models import ResearchCommunityMessage
+    from storage import chat_payload
+    from research_community import enroll
+    user = community_user()
+    payload = chat_payload(request.get_json(silent=True))
+    enroll([user.id])
+    message = ResearchCommunityMessage(sender_id=user.id, **payload)
+    db.session.add(message)
+    db.session.commit()
+    return jsonify(message='Đã gửi', data=community_message_record(message)), 201
+
+
+@chat_bp.route('/community/upload', methods=['POST'])
+def upload_community_file():
+    community_user()
+    from storage import chat_upload, upload_directory
+    return chat_upload(str(upload_directory('chat')))
+
+
+@chat_bp.route('/community/media', methods=['GET'])
+def community_media():
+    from models import ResearchCommunityMessage
+    community_user()
+    messages = ResearchCommunityMessage.query.order_by(ResearchCommunityMessage.id.desc()).all()
+    media, files, links = [], [], []
+    for msg in messages:
+        stamp = to_vn_time(msg.timestamp, '%d/%m/%Y')
+        if msg.file_url and msg.message_type in ('image', 'video', 'sticker'):
+            media.append(dict(id=msg.id, url=msg.file_url, type=msg.message_type, timestamp=stamp))
+        elif msg.file_url and msg.message_type == 'file':
+            files.append(dict(id=msg.id, url=msg.file_url, name=msg.file_name or 'Tài liệu', timestamp=stamp))
+        for url in re.findall(r'https?://[^\s<>\"\']+', msg.content or ''):
+            links.append(dict(id=msg.id, url=url, timestamp=stamp))
+    return jsonify(images_videos=media, files=files, links=links)
+
 def to_vn_time(dt, fmt='%H:%M %d/%m/%Y'):
     """
     Chuyển đổi thời gian UTC sang múi giờ Việt Nam (UTC+7 / GMT+7)

@@ -215,7 +215,7 @@ def delete_user(user_id):
     user=User.query.get_or_404(user_id)
     if user.id==session['user_id']:return jsonify(error='Không thể tự xóa tài khoản đang dùng.'),400
     from models import UserSettings,Skill,Achievement,Experience,Notification
-    disposable={'user_settings','skills','achievements','experiences','notifications'}
+    disposable={'user_settings','skills','achievements','experiences','notifications','research_community_members'}
     for table in db.metadata.sorted_tables:
         if table.name in disposable:continue
         for column in table.columns:

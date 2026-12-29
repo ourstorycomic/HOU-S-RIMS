@@ -163,7 +163,8 @@ def inject_global_user():
     current_user = getattr(g, 'user', None)
     active_batches = Batch.query.filter_by(status='active').all() if user_id else []
     active_batch = active_batches[0] if active_batches else None
-    return dict(current_user=current_user, active_batches=active_batches, active_batch=active_batch,
+    from research_community import can_access
+    return dict(current_user=current_user, community_chat_available=can_access(current_user), active_batches=active_batches, active_batch=active_batch,
                 current_calendar_year=now_local().year)
 
 init_routes(app)

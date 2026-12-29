@@ -1499,6 +1499,7 @@ async function syncNotificationsLive(immediate = false) {
         reconcileBatchCards(data.batch_ids);
         const useNotifications=notificationRevision===(window._notificationRevision || 0) && !window.Communications?.isClearing?.();
         if (Array.isArray(data.chat_groups) && typeof syncChatGroupList === 'function') syncChatGroupList(data.chat_groups);
+        if ('chat_community' in data) window.syncCommunityConversation?.(data.chat_community);
         const chatList=document.querySelector('.chat-workspace');
         if(chatList && !chatList.closest('.hidden'))window.fetchPrivateConversations?.();
         const unread=Math.max(0,Number(data.chat_unread_count)||0);

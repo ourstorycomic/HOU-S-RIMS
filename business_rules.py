@@ -146,6 +146,8 @@ def synchronize_topic_decision(topic):
     for registration in TopicRegistration.query.filter_by(topic_id=topic.id).all():
         registration.mentor_id=topic.mentor_id
         registration.status=topic.status if topic.status!='waiting_for_members' else 'pending'
+    from research_community import enroll_topic
+    enroll_topic(topic)
 
 
 def require_ungraded_topic(topic):

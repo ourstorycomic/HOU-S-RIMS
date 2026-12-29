@@ -101,7 +101,12 @@ def install_security(app):
                 councils = Council.query.filter((Council.minute_file_url.endswith('/'+filename)) | (Council.decision_file_url.endswith('/'+filename))).all()
                 public_doc = Batch.query.filter(Batch.guidance_doc.contains(filename)).first() or DocumentTemplate.query.filter(DocumentTemplate.file_url.endswith('/'+filename)).first()
                 allowed = role() in STAFF or public_doc or any(topic_access(s.topic) for s in submissions) or any(
-                    m.sender_id==g.user.id or m.receiver_id==g.user.id or group_access(db.session.get(Group,m.group_id)) for m in messages)
+                    m.sender_id==g.user.id or m.receiver_id==g.user.id or (m.group_id and group_access(db.session.get(Group,m.group_id))) for m in messages)
+                if not allowed and namespace == 'chat':
+                    from models import ResearchCommunityMessage
+                    from research_community import can_access
+                    shared_file = ResearchCommunityMessage.query.filter_by(file_url='/static/uploads/chat/'+filename).first()
+                    allowed = bool(shared_file and can_access(g.user))
                 if not allowed and councils:
                     allowed = any(any(topic_access(t) for t in c.topics) or CouncilMember.query.filter_by(council_id=c.id,mentor_id=g.user.id).first() for c in councils)
                 if not allowed:

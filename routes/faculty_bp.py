@@ -8,6 +8,16 @@ import json
 faculty_bp = Blueprint('faculty', __name__, url_prefix='/faculty')
 
 
+@faculty_bp.route('/chat')
+def chat():
+    from flask import request, abort
+    target_id = request.args.get('target_id', type=int)
+    target = db.session.get(User, target_id) if target_id else None
+    if 'target_id' in request.args and (not target or target_id == session.get('user_id')):
+        abort(404)
+    return render_template('lecturer/chat.html', my_groups=[], target_user=target)
+
+
 def department_distribution(topics):
     """Count declared departments, without treating a research direction as a department."""
     from models import UserSettings

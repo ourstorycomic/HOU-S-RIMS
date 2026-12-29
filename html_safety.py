@@ -130,7 +130,7 @@ def report_text_html(value):
 def install_sanitizer():
     from sqlalchemy import event
     from sqlalchemy.orm import Session
-    from models import Topic,Submission,Notification,Message,User,Batch,Achievement,Experience,Meeting,MeetingResponse,Milestone,ProgressRound,Evaluation
+    from models import Topic,Submission,Notification,Message,ResearchCommunityMessage,User,Batch,Achievement,Experience,Meeting,MeetingResponse,Milestone,ProgressRound,Evaluation
     from models import db
     from sqlalchemy.orm.attributes import set_committed_value
     def fields_for(obj):
@@ -140,7 +140,7 @@ def install_sanitizer():
             return ('description',)
         if isinstance(obj, Submission):
             return ('notes', 'feedback', 'faculty_feedback')
-        if isinstance(obj, (Notification, Message)):
+        if isinstance(obj, (Notification, Message, ResearchCommunityMessage)):
             return ('content',)
         if isinstance(obj, User):
             return ('bio',)
@@ -154,7 +154,7 @@ def install_sanitizer():
             value=getattr(obj,field,None)
             if value and not (field=='feedback' and value.startswith('[')):
                 set_committed_value(obj,field,clean_html(value))
-        if isinstance(obj,Message) and obj.file_url:
+        if isinstance(obj,(Message, ResearchCommunityMessage)) and obj.file_url:
             from storage import valid_media_url
             if not valid_media_url(obj.file_url):set_committed_value(obj,'file_url',None)
         if isinstance(obj,Submission) and obj.external_link:

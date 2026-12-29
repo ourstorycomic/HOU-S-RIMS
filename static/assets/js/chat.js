@@ -10,6 +10,31 @@ let lastMessageSignature = '';
 let pendingUploadFile = null;
 let chatSendInProgress = false;
 
+function chatEndpoint(type, id, resource) {
+    if (type === 'community') return `/api/chat/community/${resource}`;
+    return type === 'group' ? `/api/chat/${id}/${resource}` : `/api/chat/private/${id}/${resource}`;
+}
+
+window.syncCommunityConversation = community => {
+    const section = document.getElementById('community-conversation');
+    if (!section) return;
+    section.hidden = !community;
+    if (!community) {
+        if (activeChatType === 'community' && activeChatId) {
+            stopChatPolling();
+            document.getElementById('chat-messages-container').textContent = 'Bạn không còn quyền tham gia nhóm NCKH chung.';
+        }
+        return;
+    }
+    const preview = section.querySelector('.chat-conversation-preview');
+    preview.textContent = community.last_message || `${community.member_count} thành viên · Khoa, giảng viên và sinh viên`;
+    const badge = section.querySelector('[data-community-unread]');
+    badge.textContent = community.unread_count;
+    badge.hidden = !community.unread_count;
+    badge.setAttribute('aria-label', `${community.unread_count} tin nhắn chưa đọc`);
+    section.querySelector('.chat-community-item').classList.toggle('is-unread', !!community.unread_count);
+};
+
 // Get current user ID embedded by Jinja in the page via meta tag
 function getCurrentUserId() {
     const meta = document.querySelector('meta[name="current-user-id"]');
@@ -103,7 +128,7 @@ async function fetchChatMessages(forceRender = false) {
 
     isFetchingChat = true;
     try {
-        const endpoint = activeChatType === "group" ? `/api/chat/${activeChatId}/messages` : `/api/chat/private/${activeChatId}/messages`;
+        const endpoint = chatEndpoint(activeChatType, activeChatId, 'messages');
         const requestedId=activeChatId,requestedType=activeChatType;
         const response = await fetch(endpoint);
         if (!response.ok) return;
@@ -151,7 +176,8 @@ function createChatMessage(message, sending = false) {
     }
     const status=sending?'Đang gửi…':message.is_read?'Đã đọc':'Đã gửi';
     // Keep body content inline in the markup: pre-wrap must not preserve template indentation.
-    element.innerHTML=`<div class="chat-message-meta">${own?'Bạn':uiText(message.sender_name)} · ${uiText(time)}</div><div class="chat-message-body">${content}${extra}</div>${own?`<div class="chat-message-status" role="status">${status}</div>`:''}`;
+    const roleLabel = activeChatType === 'community' ? ({faculty:'Khoa',admin:'Quản trị',lecturer:'Giảng viên',student:'Sinh viên'}[message.sender_role] || '') : '';
+    element.innerHTML=`<div class="chat-message-meta">${own?'Bạn':uiText(message.sender_name)}${roleLabel?' · '+roleLabel:''} · ${uiText(time)}</div><div class="chat-message-body">${content}${extra}</div>${own?`<div class="chat-message-status" role="status">${status}</div>`:''}`;
     return element;
 }
 
@@ -277,7 +303,7 @@ async function sendChatMessage(groupId) {
             const formData = new FormData();
             formData.append('file', fileToUpload);
 
-            const uploadRes = await fetch(targetType === "group" ? `/api/chat/${targetGroup}/upload` : `/api/chat/private/${targetGroup}/upload`, {
+            const uploadRes = await fetch(chatEndpoint(targetType, targetGroup, 'upload'), {
                 method: 'POST',
                 body: formData
             });
@@ -310,7 +336,7 @@ async function sendChatMessage(groupId) {
         };
         if (myUserId) payload.sender_id = myUserId;
 
-        const response = await fetch(targetType === "group" ? `/api/chat/${targetGroup}/messages` : `/api/chat/private/${targetGroup}/messages`, {
+        const response = await fetch(chatEndpoint(targetType, targetGroup, 'messages'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -488,7 +514,7 @@ function initChatUI() {
 
                 chatSendInProgress=true;
                 try {
-                    const response = await fetch(targetType === "group" ? `/api/chat/${targetId}/messages` : `/api/chat/private/${targetId}/messages`, {
+                    const response = await fetch(chatEndpoint(targetType, targetId, 'messages'), {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(sPayload)
@@ -619,12 +645,15 @@ function initChatUI() {
     if (groupsTabBtn && !groupsTabBtn.dataset.bound) {
         groupsTabBtn.dataset.bound = 'true';
         groupsTabBtn.addEventListener('shown.bs.tab', () => {
+            if (activeChatType === 'community') return;
             const activeGroup = document.querySelector('.chat-group-item.border-primary') || document.querySelector('.chat-group-item');
             if (activeGroup) {
                 const gId = activeGroup.getAttribute('data-group-id');
                 const isAppr = activeGroup.getAttribute('data-is-approved') === 'true';
                 const name = (activeGroup.querySelector('span')?.textContent || '').trim();
                 updateChatHeader(name, gId, 'group', isAppr);
+            } else if (document.getElementById('community-conversation')?.hidden === false) {
+                updateChatHeader('NCKH chung', 'community', 'community');
             }
         });
     }
@@ -643,13 +672,13 @@ function updateChatHeader(chatName, chatId, chatType="group", isApproved=null) {
     if (headerName) {
         headerName.textContent = chatName;
         if (headerName.nextElementSibling) {
-            headerName.nextElementSibling.innerHTML = chatType === 'group' 
-                ? '<i class="fa-solid fa-circle text-success" style="font-size: 8px;"></i> Nhóm NCKH' 
-                : 'Trò chuyện riêng';
+            headerName.nextElementSibling.textContent = chatType === 'community'
+                ? 'Khoa, giảng viên và sinh viên các đề tài đã duyệt'
+                : chatType === 'group' ? 'Nhóm đề tài NCKH' : 'Trò chuyện riêng';
         }
     }
     if (headerAvatar) {
-        headerAvatar.innerHTML = chatType === 'group' ? '<i class="fa-solid fa-users"></i>' : '<i class="fa-solid fa-user"></i>';
+        headerAvatar.textContent = chatType === 'community' ? 'NC' : chatType === 'group' ? 'N' : chatName.slice(0, 2).toUpperCase();
     }
     
     // Toggle "Cập nhật tên đề tài": CHỈ hiện trong nhóm khi đề tài đã được Khoa phê duyệt chính thức
@@ -673,7 +702,7 @@ function updateChatHeader(chatName, chatId, chatType="group", isApproved=null) {
     }
     
     // Switch UI tab based on type
-    const tabId = chatType === 'group' ? 'groups-tab' : 'private-tab';
+    const tabId = chatType === 'private' ? 'private-tab' : 'groups-tab';
     const tabBtn = document.getElementById(tabId);
     if(tabBtn) {
         const bsTab = new bootstrap.Tab(tabBtn);
@@ -681,8 +710,8 @@ function updateChatHeader(chatName, chatId, chatType="group", isApproved=null) {
     }
     
     // Highlight the selected item in the list
-    document.querySelectorAll('.chat-group-item, .list-group-item[data-user-id]').forEach(el => {
-        el.classList.remove('bg-light', 'border-start', 'border-primary', 'border-4', 'active');
+    document.querySelectorAll('.chat-community-item, .chat-group-item, .list-group-item[data-user-id]').forEach(el => {
+        el.classList.remove('bg-light', 'border-start', 'border-primary', 'border-4', 'active', 'is-active');
     });
     
     if (chatType === 'group') {
@@ -690,6 +719,8 @@ function updateChatHeader(chatName, chatId, chatType="group", isApproved=null) {
         if (activeItem) {
             activeItem.classList.add('bg-light', 'border-start', 'border-primary', 'border-4');
         }
+    } else if (chatType === 'community') {
+        document.querySelector('.chat-community-item')?.classList.add('is-active');
     } else {
         const activeItem = document.querySelector(`.list-group-item[data-user-id="${chatId}"]`);
         if (activeItem) {
@@ -797,7 +828,7 @@ window.openPrivateChatWithUser = function(userId, userName) {
 async function fetchChatMedia() {
     if (!activeChatId) return;
     try {
-        const endpoint = activeChatType === "group" ? `/api/chat/${activeChatId}/media` : `/api/chat/private/${activeChatId}/media`;
+        const endpoint = chatEndpoint(activeChatType, activeChatId, 'media');
         const response = await fetch(endpoint);
         if (!response.ok) return;
         const data = await response.json();
