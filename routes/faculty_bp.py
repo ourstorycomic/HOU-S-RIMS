@@ -164,7 +164,7 @@ def topics():
     }
 
     from security import current_user
-    from submission_rounds import topic_in_scope
+    from submission_rounds import topic_in_scope, TYPE_LABELS
     from faculty_report_reviews import topic_entries
     all_topics = [topic for topic in all_topics if topic_in_scope(current_user(), topic)]
     for t in all_topics:
@@ -172,8 +172,11 @@ def topics():
         t.total_submission_count = len(t.submissions)
         t.pending_submission_count = sum(entry['mentor_status'] == 'submitted' for entry in entries)
         t.report_review_entries = []
+        t.report_review_counts = Counter(entry['review_state'] for entry in entries)
+        priority = {'revision_required':0, 'awaiting_faculty':1, 'awaiting_mentor':2, 'approved':3}
+        entries.sort(key=lambda entry:(entry['read_only'], priority[entry['review_state']], -(entry['round_id'] or 0)))
         for entry in entries:
-            cfg = TYPE_CONFIG.get(entry['type'], TYPE_CONFIG['outline'])
+            cfg = TYPE_CONFIG.get(entry['type'], dict(short_label=TYPE_LABELS.get(entry['type'], entry['type']), icon='fa-file-lines'))
             t.report_review_entries.append(dict(cfg, **entry))
 
     return render_template('faculty/topics.html', topics=all_topics, mentors=mentors)

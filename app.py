@@ -201,9 +201,9 @@ def view_profile(identifier):
     elif role == 'lecturer':
         context['global_pending_topics_count'] = Topic.query.filter_by(mentor_id=user_id, status='pending').count()
         context['global_my_groups_count'] = Topic.query.filter(Topic.mentor_id == user_id, Topic.status == 'approved', Topic.group_id.isnot(None)).count()
-    elif role == 'faculty':
-        context['global_topic_count'] = Topic.query.join(Batch).filter(Batch.academic_year == current_year, Batch.status != 'hidden').count()
-        context['notifications'] = Notification.query.filter_by(user_id=user_id).order_by(Notification.is_read.asc(), Notification.created_at.desc()).all()
+    elif role in ('faculty', 'admin'):
+        from routes.faculty_bp import inject_common_data
+        context.update(inject_common_data())
     
     # Try to find by student_id first, then by username, then by ID as integer if numeric
     from sqlalchemy import or_

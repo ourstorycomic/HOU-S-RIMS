@@ -148,6 +148,29 @@ try{
   assert.equal(groupDiagnostic.headings.some(text=>text.includes('Chưa đăng ký đề tài NCKH')),false);
  });
  const faculty=await newPage(20);
+ await test('faculty report decisions and archived lifecycle stay separate with aligned actions',async()=>{
+  await size(faculty,1917,901);await faculty.navigate('/faculty/topics');
+  assert.ok(await faculty.evaluate(`document.querySelector('[data-faculty-review-key="round:1"] [data-faculty-review-badge]').textContent==='Khoa đã duyệt'`));
+  assert.ok(await faculty.evaluate(`document.querySelector('[data-faculty-review-key="round:1"]').textContent.includes('Đợt đã lưu trữ')`));
+  for(const state of ['awaiting_faculty','awaiting_mentor','revision_required','approved'])assert.ok(await faculty.evaluate(`!!document.querySelector('[data-review-state="${state}"]')`));
+  const geometry=await faculty.evaluate(`(()=>{const reports=[...document.querySelectorAll('.faculty-report-button')];const actions=[...document.querySelectorAll('.faculty-topic-actions')];return {
+   reports:reports.every(button=>{const documentBox=button.querySelector('.faculty-report-document').getBoundingClientRect(),status=button.querySelector('[data-faculty-review-badge]').getBoundingClientRect(),box=button.getBoundingClientRect();return documentBox.right<=status.left-6 && status.right<=box.right-6;}),
+   actions:actions.every(group=>{const boxes=[...group.querySelectorAll('.btn')].map(node=>node.getBoundingClientRect());return boxes.every(box=>Math.abs(box.left-boxes[0].left)<1 && Math.abs(box.width-boxes[0].width)<1 && box.height>=33);})};})()`);
+  assert.ok(geometry.reports && geometry.actions,JSON.stringify(geometry));
+  assert.ok(await faculty.evaluate(`(()=>{const table=document.querySelector('.faculty-topics-table');return Math.abs(table.getBoundingClientRect().width-table.tHead.getBoundingClientRect().width)<2 && getComputedStyle(table).display==='table';})()`));
+  await faculty.screenshot('faculty-topic-reports-clear-1917');
+  await size(faculty,1440,900);assert.ok(await faculty.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));await faculty.screenshot('faculty-topic-reports-clear-1440');
+  await size(faculty,390,844);assert.ok(await faculty.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));await faculty.screenshot('faculty-topic-reports-clear-390');
+ });
+ await test('faculty lecturer name and view-profile button open the selected canonical profile',async()=>{
+  await size(faculty,1440,900);await faculty.navigate('/faculty/lecturers');
+  await press(faculty,'[data-lecturer-profile-button="10"]');await faculty.until(`document.readyState==='complete' && location.pathname==='/profile/10' && document.title.includes('QA lecturer 10')`);
+  assert.ok(await faculty.evaluate(`document.querySelector('[data-mentor-project]')!==null`));
+  assert.ok(await faculty.evaluate(`!document.body.textContent.includes('function current_academic_year')`));
+  await faculty.screenshot('faculty-selected-lecturer-profile-10');
+  await faculty.navigate('/faculty/lecturers');await press(faculty,'[data-lecturer-profile="11"]');await faculty.until(`document.readyState==='complete' && location.pathname==='/profile/11' && document.title.includes('QA lecturer 11')`);
+  await faculty.screenshot('faculty-selected-lecturer-profile-11');
+ });
  await test('faculty report save remains reachable with long notes on desktop and phone',async()=>{
   await size(faculty,1440,900);await faculty.navigate('/faculty/topics');
   await press(faculty,'[data-faculty-review-key="round:2"][data-faculty-topic="1"]');await visibleModal(faculty,'facultyReportReviewModal');
@@ -171,6 +194,8 @@ try{
   await press(faculty,'#faculty-review-save');await faculty.until(`document.querySelectorAll('.faculty-review-history-card').length===2`);
   assert.ok(await faculty.evaluate(`document.querySelector('.faculty-review-history').textContent.includes('QA extra note on the same version')`));
   await faculty.screenshot('faculty-review-note-history-1440');await closeModal(faculty,'facultyReportReviewModal');
+  assert.equal(await faculty.evaluate(`document.querySelector('[data-faculty-review-key="round:2"]').dataset.reviewState`),'approved');
+  assert.equal(await faculty.evaluate(`document.querySelector('[data-faculty-topic-row="1"] [data-faculty-summary="awaiting_faculty"]').textContent`),'0');
  });
  await test('faculty students use numeric shared pagination and preserve search',async()=>{
   await faculty.navigate('/faculty/students');await faculty.until(`document.querySelector('#facultyStudentList .pagination-button[aria-label="Trang 3"]')`);

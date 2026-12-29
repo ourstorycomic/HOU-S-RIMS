@@ -34,10 +34,23 @@ def topic_entries(topic):
     entries = []
     for key, rows in grouped.items():
         sub = newest(rows)
+        if sub.status == 'revision_required' or sub.faculty_status == 'revision_required':
+            state, label = 'revision_required', 'Cần chỉnh sửa'
+        elif sub.status != 'approved':
+            state, label = 'awaiting_mentor', 'Chờ GVHD duyệt'
+        elif sub.faculty_status == 'approved':
+            state, label = 'approved', 'Khoa đã duyệt'
+        else:
+            state, label = 'awaiting_faculty', 'Chờ Khoa duyệt'
+        round = sub.round_link.round if sub.round_link else None
+        read_only = bool(round and not review_allowed(sub, round))
+        lifecycle = ('Đợt đã xóa' if round.is_deleted else
+                     {'archived':'Đợt đã lưu trữ', 'cancelled':'Đợt đã hủy', 'draft':'Chưa công bố'}.get(round.status, '')) if round else ''
         entries.append(dict(review_key=key, type=sub.type, round_id=sub.round_link.round_id if sub.round_link else None,
             name=sub.round_link.round.name if sub.round_link else f'{TYPE_LABELS.get(sub.type, sub.type)} · Hồ sơ trước triển khai',
             faculty_status=sub.faculty_status, mentor_status=sub.status, sub_id=sub.id,
-            read_only=bool(sub.round_link and not review_allowed(sub, sub.round_link.round))))
+            version=sub.round_link.version if sub.round_link else sub.version or 1,
+            review_state=state, review_label=label, lifecycle_label=lifecycle, read_only=read_only))
     return entries
 
 

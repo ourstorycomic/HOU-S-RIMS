@@ -2,7 +2,7 @@
 {% block title %}Portfolio · {{ profile_user.full_name }}{% endblock %}
 {% block student_content %}
 <div id="view-s-profile" class="container-fluid p-3 p-lg-4">
-    <div class="mb-3 profile-no-print"><a class="btn btn-sm btn-light border" href="{{ '/student/register' if request.args.get('from') == 'registration' and session.get('role') == 'student' else '/student/mentors' if session.get('role') == 'student' and profile_user.role|lower == 'lecturer' else '/' }}">Quay lại</a></div>
+    <div class="mb-3 profile-no-print"><a class="btn btn-sm btn-light border" href="{{ '/student/register' if request.args.get('from') == 'registration' and session.get('role') == 'student' else '/student/mentors' if session.get('role') == 'student' and profile_user.role|lower == 'lecturer' else '/faculty/lecturers' if session.get('role') in ['faculty','admin'] and profile_user.role|lower == 'lecturer' else '/faculty/students' if session.get('role') in ['faculty','admin'] and profile_user.role|lower == 'student' else '/' }}">Quay lại</a></div>
     {% if session.get('role') == 'lecturer' and session.get('user_id') == profile_user.id %}
     <nav class="d-flex flex-wrap gap-2 mb-3 profile-no-print" aria-label="Công việc hướng dẫn">
         <a class="btn btn-sm btn-outline-primary" href="{{ url_for('lecturer.approve') }}">{{ global_pending_topics_count }} đề tài chờ duyệt</a>

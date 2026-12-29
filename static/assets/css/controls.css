@@ -32,8 +32,6 @@
 .submission-action-bar .btn { min-height: 34px; padding: .4rem .75rem; }
 .submission-history-scroll .btn, .submission-actions-responsive .btn { min-width: 0; white-space: nowrap; }
 .faculty-review-toolbar > .btn { min-height: 34px; }
-.faculty-topics-table .faculty-report-button > span:not(.badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.faculty-topics-table .faculty-report-button > .badge { flex-shrink: 0; }
 .analysis-workspace { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1.25rem; }
 .analysis-tools, .analysis-results { min-width: 0; }
 @media (max-width: 767.98px) { .analysis-workspace { grid-template-columns: minmax(0, 1fr); } }

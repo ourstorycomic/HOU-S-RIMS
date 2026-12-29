@@ -17,6 +17,13 @@ with app.app_context():
     submission.file_url='/qa/browser-report.pdf';submission.file_name='QA báo cáo tiến độ và phụ lục kiểm tra bố cục dài.pdf'
     submission.notes='<p>QA Nội dung thảo luận dài.</p>'*90
     submission.feedback='<p>QA Nhận xét GVHD dài.</p>'*90
+    db.session.get(SubmissionRound,1).status='archived'
+    for kind in ('summary','other'):
+        round=seed_published_report(1,kind)
+        item=Submission.query.join(RoundSubmission).filter(RoundSubmission.round_id==round.id).one()
+        item.status='submitted' if kind=='summary' else 'approved'
+        item.faculty_status='pending' if kind=='summary' else 'revision_required'
+        item.faculty_feedback=None if kind=='summary' else '<p>QA Cần bổ sung hồ sơ.</p>'
     for uid in range(130,150):
         db.session.add(User(id=uid,username=f'qa{uid}',password_hash=PASSWORD_HASH,full_name=f'Pagination student {uid}',role='student',student_id=f'SV{uid:04d}',email=f'qa{uid}@example.test'))
     for number in range(55):db.session.add(Notification(user_id=10,content=f'QA calendar notification {number}'))

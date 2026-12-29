@@ -190,7 +190,12 @@
         document.querySelectorAll('[data-faculty-review-key]').forEach(button=>{
             if(button.dataset.facultyReviewKey===event.detail.key && Number(button.dataset.facultyTopic)===event.detail.topicId){
                 const badge=button.querySelector('[data-faculty-review-badge]');
-                if(badge){badge.className='badge ms-2 rounded-pill '+(event.detail.decision==='approved'?'bg-primary':'bg-warning text-dark');badge.textContent=event.detail.decision==='approved'?'Khoa duyệt':'Cần sửa';}
+                button.dataset.reviewState=event.detail.decision;
+                if(badge){badge.className='faculty-report-status is-'+event.detail.decision;badge.textContent=event.detail.decision==='approved'?'Khoa đã duyệt':'Cần chỉnh sửa';}
+                const row=button.closest('[data-faculty-topic-row]');
+                if(row)row.querySelectorAll('[data-faculty-summary]').forEach(counter=>{
+                    counter.textContent=[...row.querySelectorAll('[data-review-state]')].filter(item=>item.dataset.reviewState===counter.dataset.facultySummary).length;
+                });
             }
         });
     });

@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}?v=6">
-    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/communications.css') }}?v=20261227.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/communications.css') }}?v={{ asset_version('assets/css/communications.css') }}">
     
     <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/logo.png') }}">
     
@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/faculty_report_reviews.css') }}?v={{ asset_version('assets/css/faculty_report_reviews.css') }}">
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/workflow_fixes.css') }}?v={{ asset_version('assets/css/workflow_fixes.css') }}">
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/controls.css') }}?v=20261227.1">
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/controls.css') }}?v={{ asset_version('assets/css/controls.css') }}">
 </head>
 <body>
 

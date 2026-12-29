@@ -26,6 +26,7 @@ SUITES.append(('check_reporting_stages.py',None))
 SUITES.append(('check_additional_report_types.py',None))
 SUITES.append(('check_council_grading_dates.py',None))
 SUITES.append(('check_council_workspace_integrity.py',None))
+SUITES.append(('check_faculty_topics_profiles.py',None))
 
 def main():
     import argparse
