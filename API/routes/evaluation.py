@@ -190,42 +190,87 @@ def upload_council_minutes(council_id):
         'filename': unique_name
     }), 200
 
-# CHỨC NĂNG CẬP NHẬT TRẠNG THÁI ĐẠT/KHÔNG ĐẠT CHO ĐỀ TÀI TRONG HỘI ĐỒNG
+def record_result(council, topic, status, score):
+    from business_rules import audit
+    from email_utils import enqueue_mail
+    if topic.defense_status == status and topic.defense_score == score:
+        return
+    audit('publish_result', 'topic', topic.id, {'before': topic.defense_status, 'after': status, 'score': score})
+    topic.defense_status = status
+    topic.defense_score = score
+    recipients = {topic.mentor_id}
+    if topic.group:
+        recipients.add(topic.group.leader_id)
+        recipients.update(m.student_id for m in topic.group.members if m.status in ('accepted', 'joined'))
+    subject = 'Kết quả chấm hội đồng'
+    if status == 'pending':
+        message = f'{council.name} đã mở lại đánh giá đề tài “{topic.title}”. Kết quả đang chờ xác nhận.'
+    else:
+        result = 'Đạt' if status == 'passed' else 'Không đạt'
+        group = topic.group.name if topic.group else f'Đề tài #{topic.id}'
+        message = f'{council.name} · {group} · {topic.title}. Điểm trung bình: {score:.2f}/10. Kết quả: {result}.'
+    for user in User.query.filter(User.id.in_(recipients - {None})).all():
+        db.session.add(Notification(user_id=user.id, content=message))
+        if user.email:
+            enqueue_mail(user.email, '[HOU S-RIMS] ' + subject, message)
+
+
+def checked_result(council, topic):
+    from council_service import score_summary
+    from flask import abort
+    db.session.expire(topic, ['submissions', 'milestones'])
+    eligible, reason = topic.check_council_eligibility()
+    if not eligible:
+        abort(409, description=reason)
+    rows = Evaluation.query.filter_by(council_id=council.id, topic_id=topic.id).all()
+    result = score_summary(council, rows)
+    if not result['complete']:
+        abort(409, description=f'Đề tài #{topic.id} chưa đủ phiếu chấm của tất cả thành viên hội đồng.')
+    return result['average']
+
+
+@evaluation_bp.route('/councils/<int:council_id>/publish-results', methods=['POST'])
+def publish_council_results(council_id):
+    council = Council.query.filter_by(id=council_id).with_for_update().first_or_404()
+    if council.grading_error:
+        return jsonify(error=council.grading_error), 409
+    topics = Topic.query.filter_by(council_id=council_id).order_by(Topic.id).with_for_update().all()
+    pending = [topic for topic in topics if topic.defense_status not in ('passed', 'failed')]
+    if not pending:
+        return jsonify(message='Hội đồng không còn kết quả chờ công bố.', published=0)
+    scores = {str(t.id): checked_result(council, t) for t in pending}
+    data = request.get_json(silent=True) or {}
+    if scores != data.get('scores'):
+        return jsonify(error='Danh sách hoặc điểm vừa thay đổi. Vui lòng kiểm tra lại trước khi công bố.'), 409
+    for topic in pending:
+        score = scores[str(topic.id)]
+        record_result(council, topic, 'passed' if score >= 5 else 'failed', score)
+    db.session.commit()
+    return jsonify(message=f'Đã công bố và gửi thông báo cho {len(pending)} nhóm cùng giảng viên hướng dẫn.', published=len(pending))
+
+
 @evaluation_bp.route('/councils/<int:council_id>/topics/<int:topic_id>/result', methods=['POST'])
 def update_topic_result(council_id, topic_id):
-    from business_rules import audit,finite_score
-    council=Council.query.get_or_404(council_id)
-    topic=Topic.query.filter_by(id=topic_id).with_for_update().first_or_404()
-    if topic.council_id!=council.id:return jsonify(error='Đề tài không thuộc hội đồng.'),400
-    if council.grading_error:return jsonify(error=council.grading_error,code='COUNCIL_GRADING_NOT_OPEN'),409
-    data=request.get_json(silent=True) or {}
-    status=data.get('defense_status')
-    if status not in ('passed','failed','pending'):return jsonify(error='Trạng thái không hợp lệ.'),400
-    if status != 'pending':
-        db.session.expire(topic,['submissions','milestones'])
-        eligible,reason=topic.check_council_eligibility()
-        if not eligible:return jsonify(error=reason),409
-    evaluations=Evaluation.query.filter_by(council_id=council.id,topic_id=topic.id).all()
-    members={m.mentor_id for m in council.members}
-    if status!='pending' and (len(members)<3 or {e.evaluator_id for e in evaluations}!=members):
-        return jsonify(error='Chưa đủ phiếu chấm của tất cả thành viên hội đồng.'),409
-    score=round(sum(e.score for e in evaluations)/len(evaluations),2) if evaluations else None
-    if status!='pending' and ((score>=5)!=(status=='passed')):
-        return jsonify(error='Kết quả không khớp điểm trung bình (ngưỡng đạt 5/10).'),400
-    if data.get('defense_score') not in (None,'') and (score is None or abs(finite_score(data['defense_score'],10)-score)>0.01):
-        return jsonify(error='Điểm tổng kết được tính từ phiếu chấm, không được ghi đè.'),400
-    if topic.defense_status==status and topic.defense_score==score:
-        return jsonify(message='Kết quả đã được cập nhật.',defense_status=status,defense_score=score),200
-    audit('publish_result','topic',topic.id,{'before':topic.defense_status,'after':status,'score':score})
-    topic.defense_status=status;topic.defense_score=score
-    from email_utils import send_email_async
-    for m in topic.group.members if topic.group else []:
-        if m.status not in ('accepted','joined'):continue
-        message=f'Hội đồng #{council.id}: {topic.title}. Kết quả: {status}; điểm: {score if score is not None else "chưa có"}.'
-        db.session.add(Notification(user_id=m.student_id,content=message))
-        if m.student.email:send_email_async(m.student.email,'[HOU S-RIMS] Kết quả nghiệm thu',message)
+    from business_rules import finite_score
+    council = Council.query.get_or_404(council_id)
+    topic = Topic.query.filter_by(id=topic_id).with_for_update().first_or_404()
+    if topic.council_id != council.id:
+        return jsonify(error='Đề tài không thuộc hội đồng.'), 400
+    if council.grading_error:
+        return jsonify(error=council.grading_error, code='COUNCIL_GRADING_NOT_OPEN'), 409
+    data = request.get_json(silent=True) or {}
+    status = data.get('defense_status')
+    if status not in ('passed', 'failed', 'pending'):
+        return jsonify(error='Trạng thái không hợp lệ.'), 400
+    score = topic.defense_score if status == 'pending' else checked_result(council, topic)
+    if status != 'pending' and ((score >= 5) != (status == 'passed')):
+        return jsonify(error='Kết quả không khớp điểm trung bình (ngưỡng đạt 5/10).'), 400
+    if data.get('defense_score') not in (None, '') and (score is None or abs(finite_score(data['defense_score'], 10) - score) > 0.01):
+        return jsonify(error='Điểm tổng kết được tính từ phiếu chấm, không được ghi đè.'), 400
+    record_result(council, topic, status, score)
     db.session.commit()
-    return jsonify(message='Đã cập nhật kết quả.',defense_status=status,defense_score=score),200
+    return jsonify(message='Đã cập nhật kết quả.', defense_status=status, defense_score=score), 200
+
 
 # QUẢN LÝ RUBRIC CHẤM ĐIỂM
 @evaluation_bp.route('/rubrics', methods=['GET'])
@@ -341,11 +386,16 @@ def get_topic_evaluations(council_id, topic_id):
     """
     Lấy danh sách tất cả các phiếu chấm của các thành viên trong Hội đồng cho đề tài
     """
-    evals = Evaluation.query.filter_by(council_id=council_id, topic_id=topic_id).all()
-    topic=Topic.query.get_or_404(topic_id)
-    if topic.council_id != council_id:return jsonify(error='Đề tài không thuộc hội đồng.'),400
-    if session.get('role') not in ('faculty','admin') and topic.defense_status=='pending':
-        evals=[e for e in evals if e.evaluator_id==session['user_id']]
+    from council_service import score_summary
+    from html_safety import clean_html
+    council = Council.query.get_or_404(council_id)
+    if session.get('role') not in ('faculty', 'admin') and not any(m.mentor_id == session['user_id'] for m in council.members):
+        return jsonify(error='Chỉ Khoa và thành viên hội đồng được xem phiếu chấm.'), 403
+    topic = Topic.query.get_or_404(topic_id)
+    if topic.council_id != council_id:
+        return jsonify(error='Đề tài không thuộc hội đồng.'), 400
+    summary = score_summary(council, Evaluation.query.filter_by(council_id=council_id, topic_id=topic_id).all())
+    evals = summary['ballots'].values()
     results = []
     for e in evals:
         evaluator = User.query.get(e.evaluator_id) if e.evaluator_id else None
@@ -363,14 +413,14 @@ def get_topic_evaluations(council_id, topic_id):
             'criteria_scores': crit_scores,
             'rubric_id': e.rubric_id,
             'rubric_criteria': json.loads(saved_rubric.criteria_json) if saved_rubric and saved_rubric.criteria_json else [],
-            'comments': e.comments or ''
+            'comments': clean_html(e.comments or '')
         })
-    required=CouncilMember.query.filter_by(council_id=council_id).count()
-    submitted=Evaluation.query.filter_by(council_id=council_id,topic_id=topic_id).count()
-    council=Council.query.get_or_404(council_id)
+    waiting = [m.mentor.full_name for m in council.members if m.mentor_id not in summary['ballots']]
     active = Rubric.query.order_by(Rubric.id).first()
     rubric = dict(id=active.id, criteria=json.loads(active.criteria_json)) if active else None
-    return jsonify({'evaluations': results,'active_rubric':rubric,'submitted_count':submitted,'required_count':required,'is_provisional':submitted<required,
+    return jsonify({'evaluations': results,'active_rubric':rubric,'submitted_count':summary['submitted'],
+        'required_count':summary['required'], 'is_provisional':not summary['complete'],
+        'average':summary['average'], 'waiting':waiting,
         'grading_open':not bool(council.grading_error),'grading_error':council.grading_error}), 200
 
 

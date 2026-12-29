@@ -122,7 +122,7 @@ def grade_roundtrip_and_privacy():
     assert response.json['is_provisional'] and response.json['submitted_count']==1 and response.json['required_count']==3
     assert response.json['evaluations'][0]['comments']=='QA preserved comment'
     page=req(client(11),'GET','/lecturer/council');expect(page,[200]);assert 'ĐÃ NỘP PHIẾU' in page.text
-    other=req(client(12),'GET',f'/api/councils/{council.id}/topics/1/evaluations');expect(other,[200]);assert not other.json['evaluations']
+    other=req(client(12),'GET',f'/api/councils/{council.id}/topics/1/evaluations');expect(other,[200]);assert other.json['evaluations'][0]['criteria_scores']=={'1':7.5}
     calendar=req(client(1),'GET','/api/calendar/events');expect(calendar,[200])
     event=next(event for event in calendar.json if event['id']==f'council_{council.id}')
     assert event['start'].endswith('09:00:00') and event['read_only']

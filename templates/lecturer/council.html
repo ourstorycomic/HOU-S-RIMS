@@ -82,7 +82,7 @@
                                     <button class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" onclick="viewCouncilGrades({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }})">
                                         <i class="fa-solid fa-chart-simple me-1"></i> Xem điểm
                                     </button>
-                                    <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" {% if c.grading_error %}disabled title="{{ c.grading_error }}"{% else %}onclick="openGradeModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.group.name if t.group else '')|tojson|forceescape }})"{% endif %}>
+                                    <button class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold" {% if t.defense_status in ("passed","failed") %}disabled title="Khoa đã công bố kết quả"{% elif c.grading_error %}disabled title="{{ c.grading_error }}"{% else %}onclick="openGradeModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.group.name if t.group else '')|tojson|forceescape }})"{% endif %}>
                                         <i class="fa-solid fa-pen-nib me-1"></i> Chấm điểm
                                     </button>
                                 </div>
@@ -166,7 +166,7 @@
 <!-- MODAL XEM ĐIỂM TỔNG HỢP TOÀN HỘI ĐỒNG -->
 <!-- ======================================================= -->
 <div class="modal fade" id="modalViewGrades" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header bg-secondary text-white">
                 <h5 class="modal-title fw-bold"><i class="fa-solid fa-chart-pie me-2"></i> Tổng Hợp Điểm Hội Đồng</h5>
@@ -368,44 +368,56 @@ async function submitGrade() {
     }
 }
 
+let gradeSummaryRequest = 0;
 async function viewCouncilGrades(councilId, topicId, topicTitle) {
+    const request = ++gradeSummaryRequest;
+    const dialog = document.getElementById('modalViewGrades');
+    dialog.addEventListener('hidden.bs.modal', () => { ++gradeSummaryRequest; }, {once: true});
     document.getElementById('viewGradesTopicTitle').textContent = topicTitle;
     const tbody = document.getElementById('viewGradesTableBody');
-    tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">Đang tải dữ liệu...</td></tr>';
-
-    const modal = new bootstrap.Modal(document.getElementById('modalViewGrades'));
-    modal.show();
-
-    try {
-        const res = await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`, {cache:'no-store'});
-        const data = await res.json();
-        if (res.ok && data.evaluations) {
-            if (data.evaluations.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-3">Chưa có thành viên nào nộp phiếu chấm điểm.</td></tr>';
-                document.getElementById('viewGradesAvg').textContent = 'Chưa có';
-            } else {
-                let sum = 0;
-                tbody.innerHTML = data.evaluations.map(e => {
-                    sum += e.score;
-                    return `
-                        <tr>
-                            <td>
-                                <strong>${uiText(e.evaluator_name)}</strong>
-                                ${e.comments ? `<div class="rich-text small text-muted mt-2">${e.comments}</div>` : ''}
-                            </td>
-                            <td class="text-center fw-bold text-primary">${e.score} đ</td>
-                        </tr>
-                    `;
-                }).join('');
-                const avg = (sum / data.evaluations.length).toFixed(1);
-                document.getElementById('viewGradesAvg').textContent = `${data.is_provisional ? 'Điểm tạm tính: ' : ''}${avg} / 10 · ${data.submitted_count}/${data.required_count} phiếu`;
+    const average = document.getElementById('viewGradesAvg');
+    average.textContent = '—';
+    tbody.innerHTML = '<tr><td colspan="2">Đang tải phiếu chấm…</td></tr>';
+    bootstrap.Modal.getOrCreateInstance(dialog).show();
+    let previous = '';
+    async function loadSummary() {
+        if (request !== gradeSummaryRequest) return;
+        try {
+            const res = await fetch(`/api/councils/${councilId}/topics/${topicId}/evaluations`, {cache:'no-store'});
+            const data = await res.json();
+            if (request !== gradeSummaryRequest) return;
+            if (!res.ok) throw Error(data.error || 'Không tải được phiếu chấm.');
+            const signature = JSON.stringify(data);
+            if (signature === previous) return;
+            previous = signature;
+            const expanded = new Set([...tbody.querySelectorAll('details[open]')].map(item => item.dataset.ballot));
+            const rows = data.evaluations.map(e => {
+                const criteria = e.rubric_criteria.map(c => `
+                    <div class="d-flex gap-3 justify-content-between py-1">
+                        <span>${uiText(c.name)}</span>
+                        <strong class="text-nowrap">${uiText(e.criteria_scores[c.id] ?? '—')} / ${uiText(c.max_score)}</strong>
+                    </div>`).join('');
+                return `<tr><td class="p-3">
+                    <strong>${uiText(e.evaluator_name)}</strong>
+                    <details data-ballot="${e.id}" class="mt-2" ${expanded.has(String(e.id)) ? 'open' : ''}><summary class="text-primary">Điểm từng tiêu chí</summary>${criteria}</details>
+                    ${e.comments ? `<div class="rich-text small text-muted mt-2">${e.comments}</div>` : ''}
+                    </td><td class="text-center fw-bold text-primary">${e.score} đ</td></tr>`;
+            });
+            for (const name of data.waiting) {
+                rows.push(`<tr class="text-muted"><td class="p-3">${uiText(name)}</td><td class="text-center">Chờ chấm</td></tr>`);
             }
-        } else {
-            tbody.innerHTML = '<tr><td colspan="2" class="text-center text-danger">Lỗi tải dữ liệu</td></tr>';
+            tbody.innerHTML = rows.join('');
+            const score = data.average == null ? 'Chưa có điểm' : data.average.toFixed(2) + ' / 10';
+            average.textContent = `${data.is_provisional ? 'Tạm tính: ' : ''}${score} · ${data.submitted_count}/${data.required_count} phiếu`;
+        } catch (error) {
+            if (request === gradeSummaryRequest && !previous) {
+                tbody.innerHTML = `<tr><td colspan="2" class="text-danger">${uiText(error.message)}</td></tr>`;
+            }
+        } finally {
+            if (request === gradeSummaryRequest) setTimeout(loadSummary, 10000);
         }
-    } catch (e) {
-        tbody.innerHTML = '<tr><td colspan="2" class="text-center text-danger">Lỗi kết nối máy chủ</td></tr>';
     }
+    await loadSummary();
 }
 </script>
 {% endblock %}

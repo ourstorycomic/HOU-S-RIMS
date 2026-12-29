@@ -19,7 +19,7 @@ def run_regressions():
         case('council:mandatory progress requires both reviews',mandatory_report)
         case('council:complete grading then explicit publication',publication)
         case('council:editing a valid existing council',council_update)
-        case('council:grades stay blind before publication',blind_grades)
+        case('council:members can review peer grades',peer_grades)
         case('topic:metadata-only edit has no missing-status failure',lambda:expect(req(client(20),'PUT','/api/topics/1',json={'title':'QA new title'}),[200]))
         case('dataset:clean survives empty process cache',dataset_restore)
         case('dataset:other user cannot read persisted snapshot',dataset_owner)
@@ -265,9 +265,9 @@ def publication():
     expect(req(client(11),'POST','/api/councils/1/topics/1/grade',json={'rubric_id':1,'total_score':2}),[409])
     assert db.session.get(Topic,1).defense_score==8
 
-def blind_grades():
+def peer_grades():
     add_council();expect(req(client(11),'POST','/api/councils/1/topics/1/grade',json={'rubric_id':1,'total_score':8}),[200])
-    r=req(client(12),'GET','/api/councils/1/topics/1/evaluations');expect(r,[200]);assert r.json['evaluations']==[]
+    r=req(client(12),'GET','/api/councils/1/topics/1/evaluations');expect(r,[200]);assert r.json['evaluations'][0]['score']==8
 
 def council_update():
     seed_published_report()

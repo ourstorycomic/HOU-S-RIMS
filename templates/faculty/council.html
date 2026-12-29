@@ -125,13 +125,28 @@
                                     <!-- Cột 2: Đề tài báo cáo & Kết quả Đạt / Không đạt -->
                                     <div class="col-lg-7">
                                         <div class="bg-white p-3 rounded-4 shadow-xs border h-100">
-                                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                                <div class="small fw-bold text-muted text-uppercase"><i class="fa-solid fa-list-check text-primary me-1"></i> Đề tài & Kết quả Đánh giá ({{ c.topics|length }})</div>
+                                            {% set publication = namespace(scores={}, ready=true) %}
+                                            {% for topic in c.topics if topic.defense_status not in ('passed','failed') %}
+                                                {% set summary = score_summaries[topic.id] %}
+                                                {% if not summary.complete %}{% set publication.ready = false %}{% endif %}
+                                                {% set _ = publication.scores.update({topic.id: summary.average}) %}
+                                            {% endfor %}
+                                            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                                                <div class="small fw-bold text-muted text-uppercase">Đề tài & kết quả đánh giá ({{ c.topics|length }})</div>
+                                                {% if publication.scores %}
+                                                <button type="button" class="btn btn-primary btn-sm" data-publish-council="{{ c.id }}"
+                                                        data-scores="{{ publication.scores|tojson|forceescape }}"
+                                                        onclick="publishCouncilResults(this)" {% if not publication.ready or c.grading_error %}disabled{% endif %}>
+                                                    Công bố & gửi thông báo ({{ publication.scores|length }} nhóm)
+                                                </button>
+                                                {% if not publication.ready %}<small class="text-muted">Có thể công bố cùng lúc khi tất cả nhóm đã đủ phiếu.</small>{% endif %}
+                                                {% endif %}
                                             </div>
 
                                             {% if c.topics %}
                                                 <div class="space-y-3">
                                                     {% for t in c.topics %}
+                                                    {% set result = score_summaries[t.id] %}
                                                     <div class="border rounded-3 p-3 mb-2 bg-light">
                                                         <div class="council-topic-header mb-2">
                                                             <div class="council-topic-copy">
@@ -156,25 +171,40 @@
                                                                     <span class="council-result-badge bg-success text-white">
                                                                         <i class="fa-solid fa-check me-1"></i> ĐẠT
                                                                     </span>
-                                                                    <div class="small text-success fw-bold mt-1">Điểm: {{ t.defense_score or 'N/A' }}</div>
+                                                                    <div class="small text-success fw-bold mt-1">Điểm: {{ t.defense_score if t.defense_score is not none else 'N/A' }}</div>
                                                                 {% elif t.defense_status == 'failed' %}
                                                                     <span class="council-result-badge bg-danger text-white">
                                                                         <i class="fa-solid fa-xmark me-1"></i> KHÔNG ĐẠT
                                                                     </span>
-                                                                    <div class="small text-danger fw-bold mt-1">Điểm: {{ t.defense_score or 'N/A' }}</div>
+                                                                    <div class="small text-danger fw-bold mt-1">Điểm: {{ t.defense_score if t.defense_score is not none else 'N/A' }}</div>
                                                                 {% else %}
-                                                                    <span class="council-result-badge bg-warning text-dark">
-                                                                        <i class="fa-solid fa-hourglass-half me-1"></i> Chờ kết quả
-                                                                    </span>
+                                                                    <div class="small text-muted">{{ result.submitted }}/{{ result.required }} phiếu</div>
+                                                                    {% if result.complete %}
+                                                                    <strong class="text-primary">{{ '%.2f'|format(result.average) }}/10</strong>
+                                                                    <div class="small">Chờ công bố</div>
+                                                                    {% endif %}
                                                                 {% endif %}
                                                             </div>
                                                         </div>
 
+                                                        {% if result.complete %}
+                                                        <details class="small mb-2">
+                                                            <summary class="text-primary">Điểm từng thành viên</summary>
+                                                            {% for member in c.members %}
+                                                            <div class="d-flex justify-content-between gap-2 mt-1">
+                                                                <span>{{ member.mentor.full_name }}</span>
+                                                                <strong>{{ result.ballots[member.mentor_id].score }}/10</strong>
+                                                            </div>
+                                                            {% endfor %}
+                                                        </details>
+                                                        {% endif %}
+                                                        {% if result.complete or t.defense_status in ('passed','failed') %}
                                                         <div class="council-topic-actions d-flex justify-content-end align-items-center gap-2 pt-2 border-top">
-                                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" {% if c.grading_error %}disabled title="{{ c.grading_error }}"{% else %}onclick="openUpdateTopicResultModal({{ c.id }}, {{ t.id }}, {{ (t.title)|tojson|forceescape }}, {{ (t.defense_status or 'pending')|tojson|forceescape }}, {{ (t.defense_score or '')|tojson|forceescape }})"{% endif %}>
-                                                                <i class="fa-solid fa-stamp me-1"></i> Cập nhật kết quả
+                                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" {% if c.grading_error %}disabled title="{{ c.grading_error }}"{% else %}onclick="openUpdateTopicResultModal({{ c.id }}, {{ t.id }}, {{ t.title|tojson|forceescape }}, {{ (t.defense_status or 'pending')|tojson|forceescape }}, {{ result.average|tojson|forceescape }})"{% endif %}>
+                                                                {{ 'Cập nhật kết quả' if t.defense_status in ('passed','failed') else 'Công bố cho nhóm này' }}
                                                             </button>
                                                         </div>
+                                                        {% endif %}
                                                     </div>
                                                     {% endfor %}
                                                 </div>
@@ -212,7 +242,7 @@
                     </div>
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">3</div>
-                        <div><strong>Cập nhật Đạt/Không đạt:</strong> Thư ký/Chủ tịch công bố trạng thái đạt yêu cầu và điểm số chính thức.</div>
+                        <div><strong>Cập nhật Đạt/Không đạt:</strong> Khoa kiểm tra điểm khi đủ phiếu và gửi kết quả cho từng nhóm cùng giảng viên hướng dẫn.</div>
                     </div>
                     <div class="d-flex gap-2">
                         <div class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">4</div>
@@ -456,7 +486,7 @@
                 <div class="mb-3">
                     <label class="form-label fw-bold">Điểm tổng kết Hội đồng (Thang 10)</label>
                     <input type="number" step="0.01" min="0" max="10" class="form-control" id="resDefenseScore" readonly aria-label="Điểm trung bình từ các phiếu chấm">
-                    <small class="text-muted">Điểm được tính từ tất cả phiếu chấm; chỉ công bố sau khi đủ phiếu.</small>
+                    <small class="text-muted">Khi công bố, hệ thống gửi kết quả cho các thành viên nhóm và giảng viên hướng dẫn.</small>
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
@@ -1009,12 +1039,32 @@ async function deleteCouncil(id) {
 }
 
 // CẬP NHẬT KẾT QUẢ ĐẠT / KHÔNG ĐẠT CỦA ĐỀ TÀI
+async function publishCouncilResults(button) {
+    const scores = JSON.parse(button.dataset.scores);
+    const confirmation = await Swal.fire({
+        title: 'Công bố kết quả hội đồng?',
+        text: `Gửi điểm trung bình và kết luận của từng nhóm đến các thành viên nhóm đó cùng giảng viên hướng dẫn. Tổng cộng ${Object.keys(scores).length} nhóm. Điểm từ 5/10 được xếp Đạt.`,
+        showCancelButton: true, confirmButtonText: 'Công bố và gửi', cancelButtonText: 'Quay lại'
+    });
+    if (!confirmation.isConfirmed) return;
+    button.disabled = true;
+    try {
+        const data = await portalRequest(`/api/councils/${button.dataset.publishCouncil}/publish-results`, {scores});
+        await Swal.fire({title: 'Kết quả hội đồng', text: data.message, icon: 'success'});
+        window.LiveUpdates.afterMutation();
+    } catch (error) {
+        button.disabled = false;
+        await Swal.fire({title: 'Chưa thể công bố', text: error.message, icon: 'error'});
+        window.LiveUpdates.refresh();
+    }
+}
+
 function openUpdateTopicResultModal(councilId, topicId, topicTitle, curStatus, curScore) {
     document.getElementById('resCouncilId').value = councilId;
     document.getElementById('resTopicId').value = topicId;
     document.getElementById('resTopicTitle').textContent = topicTitle;
-    document.getElementById('resDefenseStatus').value = curStatus || 'pending';
-    document.getElementById('resDefenseScore').value = curScore || '';
+    document.getElementById('resDefenseStatus').value = curStatus === 'pending' ? (curScore >= 5 ? 'passed' : 'failed') : curStatus;
+    document.getElementById('resDefenseScore').value = curScore ?? '';
 
     const modal = new bootstrap.Modal(document.getElementById('modalTopicResult'));
     modal.show();

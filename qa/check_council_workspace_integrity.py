@@ -44,6 +44,52 @@ def grading_reloads_changed_rubric():
     assert saved.json['score'] == 8
 
 
+def council_publication():
+    add_council()
+    second = db.session.get(Topic, 2)
+    second.status = 'approved'
+    second.mentor_id = 10
+    second.council_id = 1
+    db.session.get(Group, 2).mentor_id = 10
+    db.session.commit()
+    seed_published_report(2)
+    endpoint = '/api/councils/1/publish-results'
+    payload = {'scores': {'1': 6, '2': 0}}
+
+    def grade(uid, tid, score):
+        expect(req(client(uid), 'POST', f'/api/councils/1/topics/{tid}/grade',
+                   json={'rubric_id':1, 'criteria_scores':{'1':score}}), [200])
+
+    grade(11, 1, 4)
+    grade(12, 1, 8)
+    details = '/api/councils/1/topics/1/evaluations'
+    data = req(client(11), 'GET', details).json
+    assert data['average'] == 6 and len(data['evaluations']) == 2 and len(data['waiting']) == 1
+    for uid in (1, 10):
+        expect(req(client(uid), 'GET', details), [403])
+    grade(13, 1, 6)
+    expect(req(client(11), 'POST', endpoint, json=payload), [403])
+    expect(req(client(20), 'POST', endpoint, json=payload), [409])
+    assert db.session.get(Topic, 1).defense_status == 'pending'
+    for uid in (11, 12, 13):
+        grade(uid, 2, 0)
+    page = req(client(20), 'GET', '/faculty/council')
+    expect(page, [200])
+    assert '6.00/10' in page.text and '0.00/10' in page.text
+    assert html.fromstring(page.data).xpath('//button[@data-publish-council="1" and not(@disabled)]')
+    expect(req(client(20), 'POST', endpoint, json={'scores':{'1':7, '2':0}}), [409])
+    published = req(client(20), 'POST', endpoint, json=payload)
+    expect(published, [200])
+    assert published.json['published'] == 2
+    assert req(client(20), 'POST', endpoint, json=payload).json['published'] == 0
+    assert db.session.get(Topic, 1).defense_status == 'passed'
+    assert db.session.get(Topic, 2).defense_status == 'failed'
+    notices = Notification.query.filter(Notification.content.contains('Điểm trung bình')).all()
+    assert sorted(n.user_id for n in notices) == [1, 2, 3, 10, 10]
+    assert all('6.00/10' in n.content for n in notices if n.user_id in (1, 2))
+    assert all('0.00/10' in n.content for n in notices if n.user_id == 3)
+
+
 def report_snapshot():
     db.session.expire_all()
     return {
@@ -198,7 +244,7 @@ def progress_separates_groups_and_reuses_the_existing_page():
 if __name__=='__main__':
     with app.app_context():
         db.create_all()
-        for fn in (grading_reloads_changed_rubric,cancellation_preserves_all_documents_and_readiness,edit_preserves_selected_topics_and_documents,
+        for fn in (council_publication,grading_reloads_changed_rubric,cancellation_preserves_all_documents_and_readiness,edit_preserves_selected_topics_and_documents,
                    daily_conflict_manual_create_and_edit,daily_conflict_across_batches,automatic_plan_excludes_the_entire_day,
                    historical_conflicts_are_visible_without_changing_appointments,
                    reviewed_latest_version_can_receive_an_additional_note,closed_campaigns_and_old_versions_stay_read_only,

@@ -8,6 +8,15 @@ from models import db, Batch, Council, CouncilMember, Topic, User, Notification
 from business_rules import now_local, audit
 
 
+def score_summary(council, evaluations):
+    members = {member.mentor_id for member in council.members}
+    ballots = {row.evaluator_id: row for row in evaluations if row.evaluator_id in members}
+    count = len(ballots)
+    return dict(ballots=ballots, submitted=count, required=len(members),
+                complete=len(members) >= 3 and count == len(members),
+                average=round(sum(row.score for row in ballots.values()) / count, 2) if count else None)
+
+
 def room_key(location):
     """Treat casing, Unicode variants and whitespace as the same room."""
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', str(location or '')).casefold())

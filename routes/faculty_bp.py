@@ -241,10 +241,16 @@ def council():
         Topic.status == 'approved'
     ).all()
     eligibility_by_topic = {topic.id: topic.council_report_readiness() for topic in topics}
-    from council_service import schedule_overview
+    from council_service import schedule_overview, score_summary
+    from models import Evaluation
+    from collections import defaultdict
+    ballots = defaultdict(list)
+    for row in Evaluation.query.filter(Evaluation.council_id.in_([c.id for c in councils])).all():
+        ballots[row.council_id, row.topic_id].append(row)
+    summaries = {t.id: score_summary(c, ballots[c.id, t.id]) for c in councils for t in c.topics}
     bookings, conflicts = schedule_overview(councils)
     return render_template('faculty/council.html', councils=councils, mentors=mentors, active_batch=active_batch,
-                           topics=topics, eligibility_by_topic=eligibility_by_topic, council_bookings=bookings, council_conflicts=conflicts)
+                           topics=topics, score_summaries=summaries, eligibility_by_topic=eligibility_by_topic, council_bookings=bookings, council_conflicts=conflicts)
 
 @faculty_bp.route('/rubric')
 def rubric():
