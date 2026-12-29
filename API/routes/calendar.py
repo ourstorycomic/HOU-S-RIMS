@@ -82,7 +82,7 @@ def get_events():
       200:
         description: List of events
     """
-    from models import Milestone, User
+    from models import Milestone, User, Topic
     from sqlalchemy.orm import selectinload, joinedload
     from models import MeetingResponse
     from calendar_workflow import feedback_data
@@ -109,6 +109,7 @@ def get_events():
             'organizer_role': organizer_role,
             'topic_id': m.topic_id,
             'topic_title': topic_title,
+            'group_name': m.topic.group.name if m.topic and m.topic.group else None,
             'mentor_name': mentor_name,
             'status': m.status,
             'can_respond': m.status == 'pending' and m.organizer_id != session['user_id'] and (
@@ -121,12 +122,16 @@ def get_events():
 
     milestones = Milestone.query.all()
     for ms in milestones:
-        if role() not in ('faculty', 'admin') and not topic_access(db.session.get(__import__('models').Topic, ms.topic_id)):
+        topic = db.session.get(Topic, ms.topic_id)
+        if role() not in ('faculty', 'admin') and not topic_access(topic):
             continue
         result.append({
             'id': f'ms_{ms.id}',
             'title': f'Hạn nộp: {ms.name}',
             'description': f'Cột mốc NCKH: {ms.name}',
+            'topic_id': ms.topic_id,
+            'topic_title': topic.title if topic else None,
+            'group_name': topic.group.name if topic and topic.group else None,
             'start': ms.deadline.strftime('%Y-%m-%d %H:%M:%S') if ms.deadline else None,
             'end': ms.deadline.strftime('%Y-%m-%d %H:%M:%S') if ms.deadline else None,
             'status': 'milestone'

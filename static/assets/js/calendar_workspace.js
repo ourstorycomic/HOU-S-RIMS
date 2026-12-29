@@ -6,7 +6,7 @@
         cancelled: 'Đã hủy', milestone: 'Cột mốc / Nhắc hẹn', council: 'Hội đồng'};
     const colors = {pending: 'warning text-dark', approved: 'success', rejected: 'secondary', cancelled: 'secondary', milestone: 'danger', council: 'primary'};
     const parseDate = value => new Date(String(value || '').replace(' ', 'T'));
-    const formatDate = value => value ? parseDate(value).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'}) : 'Chưa xác định';
+    const formatDate = value => value ? parseDate(value).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'Chưa xác định';
     const formatSize = size => size < 1024 ? `${size} B` : `${(size / 1024).toLocaleString('vi-VN', {maximumFractionDigits: 1})} KB`;
     let events = [], calendar, refreshSequence = 0, responseState, sending = false, listDay = '';
     const filePickers = new WeakMap();
@@ -64,13 +64,14 @@
             if (filter === 'upcoming' && (['rejected', 'cancelled'].includes(event.status) || parseDate(event.end || event.start) < new Date())) return false;
             if (filter === 'awaiting' && !event.can_respond) return false;
             if (!['all', 'upcoming', 'awaiting'].includes(filter) && event.status !== filter) return false;
-            return !term || [event.title, event.topic_title, event.organizer_name].join(' ').toLocaleLowerCase('vi').includes(term);
+            return !term || [event.title, event.topic_title, event.group_name, event.organizer_name].join(' ').toLocaleLowerCase('vi').includes(term);
         }).sort((a, b) => filter === 'upcoming' || filter === 'awaiting' ? parseDate(a.start) - parseDate(b.start) : parseDate(b.start) - parseDate(a.start));
     }
     function renderRows(container, rows) {
         container.innerHTML = rows.length ? rows.map(event => `<button type="button" class="calendar-list-item" data-calendar-event="${esc(event.id)}">
             <span class="d-flex flex-wrap align-items-center gap-2 mb-2">${badge(event)}${event.can_respond ? '<span class="small text-primary fw-bold">Chờ bạn phản hồi</span>' : ''}</span>
             <strong class="d-block">${esc(event.title || 'Sự kiện')}</strong><span class="small text-muted d-block mt-1">${esc(formatDate(event.start))}</span>
+            ${event.group_name ? `<span class="small d-block mt-1">${esc(event.group_name)}</span>` : ''}
             ${event.topic_title ? `<span class="small text-muted d-block mt-1">${esc(event.topic_title)}</span>` : ''}</button>`).join('') : '<p class="text-muted small text-center py-4 mb-0">Không có lịch hoặc sự kiện phù hợp.</p>';
         container.querySelectorAll('[data-calendar-event]').forEach(button => button.onclick = () => openDetail(button.dataset.calendarEvent));
     }
@@ -130,7 +131,7 @@
         const row = events.find(item => String(item.id) === String(id)); if (!row) return;
         byId('calendarDetailTitle').textContent = row.title || 'Chi tiết sự kiện';
         byId('calendarDetailBody').innerHTML = `${badge(row)}<dl class="mt-3"><dt>Thời gian</dt><dd>${esc(formatDate(row.start))}${row.end && row.end !== row.start ? ' – ' + esc(formatDate(row.end)) : ''}</dd>
-            ${row.topic_title ? `<dt>Đề tài</dt><dd>${esc(row.topic_title)}</dd>` : ''}${row.organizer_name ? `<dt>Người tạo</dt><dd>${esc(row.organizer_name)}</dd>` : ''}</dl>
+            ${row.group_name ? `<dt>Nhóm nghiên cứu</dt><dd>${esc(row.group_name)}</dd>` : ''}${row.topic_title ? `<dt>Đề tài</dt><dd>${esc(row.topic_title)}</dd>` : ''}${row.organizer_name ? `<dt>Người tạo</dt><dd>${esc(row.organizer_name)}</dd>` : ''}</dl>
             ${row.description ? `<h6>Nội dung trao đổi</h6><div class="rich-text border rounded-3 p-3 mb-3">${uiRichText(row.description)}</div>` : ''}
             ${filesHtml(row.attachments)}
             ${row.responses?.length ? `<h6 class="mt-4">Lịch sử phản hồi</h6>${row.responses.map(response => `<div class="border rounded-3 p-3 mt-2"><div class="d-flex flex-wrap gap-2"><strong>${esc(response.actor_name)}</strong><span>${esc(labels[response.status])}</span></div><small class="text-muted">${esc(formatDate(response.created_at))}</small>${response.reason ? `<div class="rich-text mt-2">${uiRichText(response.reason)}</div>` : ''}${filesHtml(response.attachments)}</div>`).join('')}` : ''}`;

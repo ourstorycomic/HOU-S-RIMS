@@ -143,6 +143,7 @@ def both_role_pages():
         rows=client(uid).get('/api/calendar/events').json
         milestone=next(row for row in rows if row['status']=='milestone')
         assert milestone['title'].startswith('Hạn nộp: ') and '🚩' not in milestone['title'] and 'Deadline:' not in milestone['title']
+        assert milestone['group_name']=='QA Group approved' and milestone['topic_id']==1 and milestone['topic_title']=='QA approved AI project'
 
 
 def deletion_and_migration():
