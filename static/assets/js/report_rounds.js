@@ -101,16 +101,25 @@
         finally { buttons.forEach(([button, disabled]) => { button.disabled = disabled; }); busy = false; if($('reportUploadStatus'))$('reportUploadStatus').textContent=''; }
     }
     const formatOptions = ['pdf','docx','doc','pptx','ppt','xlsx','xls','zip','txt'];
+    function updateFormatSummary(row) {
+        const formats = [...row.querySelectorAll('[data-extension]:checked')].map(input => input.value.toUpperCase());
+        if (row.querySelector('[data-extension-other]').checked) {
+            const custom = row.querySelector('[data-other-extensions]').value.trim();
+            formats.push(custom ? custom.toUpperCase() : 'Khác');
+        }
+        row.querySelector('[data-format-summary]').textContent = formats.join(', ') || 'Chọn định dạng';
+    }
     function addRequirement(item = {}) {
         const key = item.key || 'item_' + Math.random().toString(36).slice(2, 10);
         const chosen = item.extensions || ['pdf','docx'];
         const other = chosen.filter(ext=>!formatOptions.includes(ext));
         const row = document.createElement('div'); row.className = 'round-requirement'; row.dataset.key = key;
         row.innerHTML = `<div><label for="${key}-label" class="form-label">Tên mục hồ sơ</label><input id="${key}-label" class="form-control" data-requirement="label" maxlength="150" required value="${esc(item.label || '')}"></div>
-            <fieldset class="round-format-options"><legend class="form-label">Định dạng được nhận</legend><div class="round-format-checks">${formatOptions.map(ext=>`<label class="form-check"><input type="checkbox" class="form-check-input" data-extension value="${ext}" ${chosen.includes(ext)?'checked':''}> ${ext.toUpperCase()}</label>`).join('')}<label class="form-check"><input type="checkbox" class="form-check-input" data-extension-other ${other.length?'checked':''}> Khác</label></div>
+            <fieldset class="round-format-options"><legend id="${key}-formats-label" class="form-label">Định dạng được nhận</legend><div class="dropdown"><button type="button" class="form-select text-start" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-labelledby="${key}-formats-label ${key}-formats-summary"><span id="${key}-formats-summary" data-format-summary></span></button><div class="dropdown-menu round-format-checks w-100 p-1">${formatOptions.map(ext=>`<label class="form-check"><input type="checkbox" class="form-check-input" data-extension value="${ext}" ${chosen.includes(ext)?'checked':''}> ${ext.toUpperCase()}</label>`).join('')}<label class="form-check"><input type="checkbox" class="form-check-input" data-extension-other ${other.length?'checked':''}> Khác</label></div></div>
             <div class="mt-2" data-other-wrap ${other.length?'':'hidden'}><label for="${key}-other" class="form-label small">Định dạng khác</label><input id="${key}-other" class="form-control" data-other-extensions maxlength="200" placeholder="VD: csv, odt, tar.gz" value="${esc(other.join(', '))}" ${other.length?'required':'disabled'}><small class="text-muted">Nhập phần mở rộng, cách nhau bằng dấu phẩy.</small></div></fieldset>
             <div><label for="${key}-limit" class="form-label">Tối đa MB <span class="text-muted fw-normal">(tùy chọn)</span></label><input id="${key}-limit" class="form-control" data-requirement="max_mb" type="number" min="1" max="45" step="1" placeholder="Để trống" value="${item.max_mb ?? ''}"></div>
             <div><label class="form-check"><input type="checkbox" class="form-check-input" data-requirement="required" ${item.required !== false ? 'checked' : ''} ${key === 'main' ? 'disabled' : ''}>Bắt buộc</label></div><button type="button" class="btn btn-outline-danger" data-remove-requirement ${key === 'main' ? 'disabled' : ''} aria-label="Bỏ mục hồ sơ">×</button>`;
+        updateFormatSummary(row);
         $('round-requirements').append(row);
     }
     function readRequirements() {
@@ -124,7 +133,7 @@
                 }
                 chosen.push(...custom);
             }
-            if (!chosen.length) { row.querySelector('[data-extension]').focus(); throw new Error('Chọn ít nhất một định dạng cho mỗi mục hồ sơ.'); }
+            if (!chosen.length) { row.querySelector('[data-bs-toggle="dropdown"]').focus(); throw new Error('Chọn ít nhất một định dạng cho mỗi mục hồ sơ.'); }
             const size=row.querySelector('[data-requirement="max_mb"]').value.trim();
             return {key:row.dataset.key,label:row.querySelector('[data-requirement="label"]').value.trim(),extensions:[...new Set(chosen)],max_mb:size?Number(size):null,required:row.querySelector('[data-requirement="required"]').checked};
         });
@@ -300,11 +309,18 @@
     $('round-add-requirement').onclick = () => { if ($('round-requirements').children.length < 8) addRequirement(); };
     $('round-requirements').onclick = event => { if (event.target.closest('[data-remove-requirement]')) event.target.closest('.round-requirement').remove(); };
     $('round-requirements').onchange = event => {
+        if (event.target.matches('[data-extension], [data-extension-other]')) updateFormatSummary(event.target.closest('.round-requirement'));
         if (!event.target.matches('[data-extension-other]')) return;
         const row=event.target.closest('.round-requirement'),input=row.querySelector('[data-other-extensions]');
         row.querySelector('[data-other-wrap]').hidden=!event.target.checked;
         input.disabled=!event.target.checked; input.required=event.target.checked;
-        if (event.target.checked) input.focus();
+        if (event.target.checked) {
+            bootstrap.Dropdown.getOrCreateInstance(row.querySelector('[data-bs-toggle="dropdown"]')).hide();
+            input.focus();
+        }
+    };
+    $('round-requirements').oninput = event => {
+        if (event.target.matches('[data-other-extensions]')) updateFormatSummary(event.target.closest('.round-requirement'));
     };
     $('round-select-all').onclick = () => { const inputs = [...$('round-topic-options').querySelectorAll('input:not(:disabled)')]; const selected = !inputs.every(input=>input.checked); inputs.forEach(input=>{input.checked=selected;}); countSelected(); };
     $('round-topic-options').onchange = countSelected;

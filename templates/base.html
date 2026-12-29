@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/rich_text.css') }}?v=1">
 
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/profile_evidence.css') }}?v=7">
-    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/report_rounds.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/report_rounds.css') }}?v={{ asset_version('assets/css/report_rounds.css') }}">
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/submission_workspace.css') }}?v={{ asset_version('assets/css/submission_workspace.css') }}">
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/faculty_report_reviews.css') }}?v={{ asset_version('assets/css/faculty_report_reviews.css') }}">
     <link rel="stylesheet" href="{{ url_for('static',filename='assets/css/workflow_fixes.css') }}?v={{ asset_version('assets/css/workflow_fixes.css') }}">
