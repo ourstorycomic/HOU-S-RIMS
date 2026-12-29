@@ -8,7 +8,7 @@
     const parseDate = value => new Date(String(value || '').replace(' ', 'T'));
     const formatDate = value => value ? parseDate(value).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'Chưa xác định';
     const formatSize = size => size < 1024 ? `${size} B` : `${(size / 1024).toLocaleString('vi-VN', {maximumFractionDigits: 1})} KB`;
-    let events = [], calendar, refreshSequence = 0, responseState, sending = false, listDay = '';
+    let events = [], calendar, calendarElement, refreshSequence = 0, responseState, sending = false, listDay = '', loaded = false, eventSignature = '';
     const filePickers = new WeakMap();
     const extensions = /\.(pdf|docx?|xlsx?|pptx?|txt|zip|png|jpe?g|webp)$/i;
 
@@ -94,14 +94,24 @@
             const data = await response.json();
             if (!response.ok) throw Error(data.error || 'Không tải được danh sách lịch.');
             if (sequence !== refreshSequence) return;
-            events = data; window.studentCalEvents = events;
-            if (calendar) calendar.batchRendering(() => {
+            if (!Array.isArray(data)) throw Error('Không tải được danh sách lịch.');
+            events = data; loaded = true; window.studentCalEvents = events;
+            const signature = JSON.stringify(events);
+            if (calendar && signature !== eventSignature) calendar.batchRendering(() => {
                 calendar.removeAllEventSources();
                 calendar.addEventSource(events.filter(event => !['rejected', 'cancelled'].includes(event.status)));
             });
+            eventSignature = signature;
+            byId('calendarLiveError')?.remove();
             renderLists();
         } catch (error) {
             if (sequence !== refreshSequence) return;
+            if (loaded) {
+                let status=byId('calendarLiveError');
+                if(!status){status=document.createElement('p');status.id='calendarLiveError';status.className='small text-warning mt-2';status.setAttribute('role','status');byId('calendarEventCount')?.after(status);}
+                status.textContent='Chưa cập nhật được lịch mới. Các lịch đã tải vẫn được giữ lại.';
+                return;
+            }
             for (const id of ['calendarEventList', 'calendarFullList']) {
                 if (!byId(id)) continue;
                 byId(id).innerHTML = `<p class="text-danger small" role="alert">${esc(error.message)}</p><button type="button" class="btn btn-outline-primary btn-sm" data-calendar-retry>Thử lại</button>`;
@@ -112,18 +122,21 @@
     }
     async function init(elementId) {
         const element = byId(elementId); if (!element) return;
+        if(calendar && (!calendarElement?.isConnected || calendarElement!==element)){calendar.destroy();calendar=null;eventSignature='';}
         if (!calendar) {
             try {
+                element.textContent='Đang tải lịch...';
                 await loadResearchCalendar();
-                if (!calendar) calendar = createResearchCalendar(element, {
+                if (!calendar) {element.replaceChildren();calendar = createResearchCalendar(element, {
                     dateClick: info => ResearchSchedule.open({date: info.dateStr.slice(0, 10)}),
                     eventClick: info => openDetail(info.event.id),
                     moreLinkClick: 'popover'
-                });
+                });}
+                calendarElement=element;eventSignature='';
                 window[elementId === 'calendar' ? 'lecturerCalendar' : 'studentCalendarWidget'] = calendar;
-            } catch (error) {element.textContent = error.message; return;}
+            } catch (error) {element.textContent = error.message;const retry=document.createElement('button');retry.className='btn btn-outline-primary btn-sm ms-2';retry.textContent='Thử tải lại lịch';retry.onclick=()=>{element.replaceChildren();init(elementId);};element.append(retry);return;}
         }
-        await refresh(); calendar.updateSize();
+        await refresh(); requestAnimationFrame(()=>calendar?.updateSize());
     }
     const filesHtml = files => files?.length ? `<div class="calendar-attachments mt-2">${files.filter(file => /^\/api\/calendar\/attachments\/\d+\/download$/.test(file.url)).map(file => `<a class="calendar-file-link" href="${esc(file.url)}"><i class="fa-solid fa-paperclip me-1" aria-hidden="true"></i>${esc(file.name)} <small>(${formatSize(file.size)})</small></a>`).join('')}</div>` : '';
     async function openDetail(id, event) {
@@ -182,7 +195,7 @@
             const data = await response.json().catch(() => ({}));
             if (!response.ok) throw Error(data.error || 'Không gửi được phản hồi. Vui lòng thử lại.');
             bootstrap.Modal.getInstance(byId('modalCalendarResponse')).hide();
-            window.showToast?.('Đã lưu phản hồi lịch hẹn.'); await refresh();
+            window.showToast?.('Đã lưu phản hồi lịch hẹn.',responseState.status==='rejected'?'rejected':'success'); await refresh();
         } catch (problem) {error.textContent = problem.message;}
         finally {sending = false; controls.forEach(button => button.disabled = false);}
     }
@@ -201,7 +214,13 @@
     });
     window.CalendarWorkspace = {init, refresh, openDetail, openResponse, openList};
     window.initStudentCalendar = () => init('studentCalendar');
-    window.loadStudentCalendarEvents = refresh;
+    window.loadStudentCalendarEvents = () => init('studentCalendar');
+    setInterval(()=>{
+        if(document.hidden)return;
+        const element=byId('studentCalendar') || byId('calendar');
+        if(element && !element.closest('.hidden'))init(element.id);
+    },8000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){const element=byId('studentCalendar')||byId('calendar');if(element&&!element.closest('.hidden'))init(element.id);}});
     window.openStudentEventDetail = openDetail;
     window.showStudentDayEvents = (day, event) => {event?.stopPropagation(); openList({day});};
     window.respondToMeeting = openResponse;

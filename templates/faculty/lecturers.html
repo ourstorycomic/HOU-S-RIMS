@@ -324,7 +324,7 @@
                 body: JSON.stringify({ full_name: name, email: email, department: faculty, phone: phone, bio: bio, gender: document.getElementById('editLecGender').value, degree:document.getElementById('editLecDegree').value, quota:Number(document.getElementById('editLecQuota').value) })
             });
             if (res.ok) {
-                Swal.fire('Thành công', 'Đã cập nhật thông tin giảng viên!', 'success').then(() => location.reload());
+                Swal.fire('Thành công', 'Đã cập nhật thông tin giảng viên!', 'success').then(() => window.LiveUpdates.afterMutation());
             } else {
                 const data = await res.json().catch(() => ({}));
                 Swal.fire({title:'Không thể lưu hồ sơ', text:data.error || data.message || 'Cập nhật thất bại.', icon:'warning'});
@@ -348,7 +348,7 @@
             try {
                 const res = await fetch('/api/profile/' + id, { method: 'DELETE' });
                 if (res.ok) {
-                    Swal.fire('Đã xóa', 'Giảng viên đã được xóa khỏi hệ thống', 'success').then(() => location.reload());
+                    Swal.fire('Đã xóa', 'Giảng viên đã được xóa khỏi hệ thống', 'success').then(() => window.LiveUpdates.afterMutation());
                 } else {
                     Swal.fire('Lỗi', 'Không thể xóa giảng viên này', 'error');
                 }

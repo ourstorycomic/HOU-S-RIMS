@@ -46,8 +46,13 @@
 .faculty-topics-table td:first-child{white-space:nowrap;font-size:13px}
 .faculty-mentor-profile{color:#334155;text-decoration:none;line-height:1.6;display:inline-block}.faculty-mentor-profile:hover{color:#1d4ed8;text-decoration:underline}
 
-/* Dialog titles and messages convey status; oversized stock illustrations add no action. */
-.swal2-popup .swal2-icon{display:none!important}
+/* Result dialogs use compact animated marks; informational dialogs keep their text. */
+.swal2-popup .swal2-icon:not(.swal2-success):not(.swal2-error){display:none!important}
+.swal2-popup .swal2-icon.swal2-success,.swal2-popup .swal2-icon.swal2-error{display:flex!important;font-size:12px;margin:1.25rem auto .25rem}
+.result-toast-icon{display:inline-flex;vertical-align:middle;font-style:normal}.result-symbol{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.result-symbol circle{opacity:.65;transform-origin:center;animation:result-circle-in .25s ease-out both}.result-mark{stroke-dasharray:48;stroke-dashoffset:48;animation:result-mark-in .4s .08s ease-out forwards}.result-mark-second{animation-delay:.2s}
+@keyframes result-circle-in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:.65}}@keyframes result-mark-in{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.result-symbol circle,.result-mark{animation:none!important;stroke-dashoffset:0}.swal2-success *,.swal2-error,.swal2-error *{animation:none!important;transition:none!important}}
 .faculty-report-summary{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.5}
 .faculty-report-summary span{white-space:nowrap}.faculty-report-summary strong{color:#334155}
 .faculty-report-list{display:grid;gap:10px}

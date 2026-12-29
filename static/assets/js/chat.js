@@ -198,7 +198,14 @@ async function fetchChatMessages(forceRender = false) {
         const endpoint = chatEndpoint(activeChatType, activeChatId, 'messages');
         const requestedId=activeChatId,requestedType=activeChatType;
         const response = await fetch(endpoint);
-        if (!response.ok) return;
+        if (!response.ok) {
+            if([403,404].includes(response.status) && activeChatId===requestedId && activeChatType===requestedType){
+                stopChatPolling();
+                const container=document.getElementById('chat-messages-container');if(container)container.textContent='Cuộc trò chuyện đã bị xóa hoặc bạn không còn quyền tham gia.';
+                document.getElementById('chat-sidebar')?.classList.remove('active');
+            }
+            return;
+        }
 
         const messages = await response.json();
         if(activeChatId!==requestedId || activeChatType!==requestedType)return;

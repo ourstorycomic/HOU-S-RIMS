@@ -4,7 +4,8 @@
     <div class="d-flex flex-wrap gap-3 mb-4" aria-label="Số liệu hướng dẫn">
         <div><strong>{{ mentor_portfolio.load.total }}/{{ mentor_portfolio.quota }}</strong> nhóm đang nhận</div>
         <div><strong>{{ mentor_portfolio.load.approved }}</strong> nhóm đã phê duyệt</div>
-        <div><strong>{{ mentor_portfolio.load.pending }}</strong> nhóm đang chờ duyệt</div>
+        <div><strong>{{ mentor_portfolio.load.awaiting_mentor }}</strong> yêu cầu chờ giảng viên phản hồi</div>
+        <div><strong>{{ mentor_portfolio.load.pending_faculty }}</strong> nhóm chờ Khoa duyệt</div>
     </div>
     <h4 class="h6">Đề tài đã phê duyệt ({{ mentor_portfolio.total }})</h4>
     {% for project in mentor_portfolio.projects %}

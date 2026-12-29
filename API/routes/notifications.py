@@ -278,10 +278,13 @@ def sync_notifications():
     # 4. Role-specific counts and system state hash (Lecturer, Faculty & Admin)
     lecturer_pending_count = 0
     faculty_pending_count = 0
+    faculty_topic_count = 0
     if user_role == 'lecturer':
         lecturer_pending_count = Topic.query.filter_by(mentor_id=user_id, status='pending').count()
     elif user_role in ['faculty', 'admin']:
         faculty_pending_count = Topic.query.filter_by(status='faculty_pending').count()
+        year=session.get('academic_year') or (active_batch.academic_year if active_batch else '')
+        faculty_topic_count=Topic.query.join(Batch).filter(Batch.academic_year==year,Batch.status!='hidden',Topic.status.in_(['faculty_pending','approved','rejected'])).count()
 
     # Tính toán dấu vết dữ liệu hệ thống (data fingerprint) để đồng bộ tự động thời gian thực cho Khoa và Admin
     system_state_hash = ""
@@ -326,6 +329,8 @@ def sync_notifications():
         and any(t.status=='approved' for t in g.topics))],user_id)
     from models import Message
     private_unread=Message.query.filter(Message.group_id.is_(None),Message.receiver_id==user_id,Message.is_read.is_(False)).count()
+    from sqlalchemy import or_,func
+    private_chat_revision=db.session.query(func.max(Message.id)).filter(Message.group_id.is_(None),or_(Message.sender_id==user_id,Message.receiver_id==user_id)).scalar() or 0
     from research_community import summary as community_summary
     community = community_summary(db.session.get(User, user_id))
     return jsonify({
@@ -340,11 +345,14 @@ def sync_notifications():
         'group_data': group_data,
         'chat_groups':chat_groups,
         'chat_community':community,
+        'private_chat_revision':private_chat_revision,
         'chat_unread_count':sum(group['unread_count'] for group in chat_groups)+private_unread+(community['unread_count'] if community else 0),
         'user_role': user_role,
         'lecturer_pending_count': lecturer_pending_count,
         'faculty_pending_count': faculty_pending_count,
-        'system_state_hash': system_state_hash
+        'faculty_topic_count': faculty_topic_count,
+        'system_state_hash': system_state_hash,
+        'portal_revision': __import__('live_revision').current_revision()
     }), 200
 
 

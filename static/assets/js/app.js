@@ -84,7 +84,7 @@ async function handleGroupInvitation(groupId, action, msgId) {
             banner.hidden=count===0;delete banner.dataset.invitationSignature;
             const heading=banner.querySelector('[data-invitation-heading]');if(heading)heading.textContent=`Bạn có ${count} lời mời tham gia nhóm NCKH`;
         }
-        window.showToast?.(action==='accepted'?'Đã tham gia nhóm nghiên cứu.':'Đã từ chối lời mời tham gia nhóm.',action==='accepted'?'success':'info');
+        window.showToast?.(action==='accepted'?'Đã tham gia nhóm nghiên cứu.':'Đã từ chối lời mời tham gia nhóm.',action==='accepted'?'success':'rejected');
         window.checkAndLoadMyTopic?.();
         if(window.activeChatId)window.fetchChatMessages?.(true);
         return true;
@@ -224,7 +224,7 @@ async function doApprove() {
                 timer: 1800,
                 showConfirmButton: false
             });
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire('Lỗi', data.error || 'Không thể duyệt.', 'error');
         }
@@ -250,13 +250,13 @@ async function doReject() {
         const data = await resp.json();
         if (resp.ok) {
             await Swal.fire({
-                icon: 'info',
+                icon: 'error',
                 title: 'Đã từ chối',
                 text: 'Đã gửi phản hồi từ chối đến sinh viên.',
                 timer: 1800,
                 showConfirmButton: false
             });
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire('Lỗi', data.error || 'Không thể từ chối.', 'error');
         }
@@ -311,7 +311,7 @@ async function facultyApprove(topicId) {
                 timer: 1800,
                 showConfirmButton: false
             });
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire({title:'Không thể phê duyệt',text:data.error || 'Hãy kiểm tra trạng thái hồ sơ.',icon:'warning'});
         }
@@ -373,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         await checkAndLoadMyTopic();
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     } else {
-                        location.reload();
+                        window.LiveUpdates.afterMutation();
                     }
                 } else {
                     Swal.fire('Lỗi', data.error || 'Đăng ký thất bại.', 'error');
@@ -413,7 +413,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     renderTopicFormView();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 } else {
-                    location.reload();
+                    window.LiveUpdates.afterMutation();
                 }
             } else {
                 Swal.fire('Lỗi', data.error || 'Không thể hủy đề tài.', 'error');
@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmSubmit'));
                     if (modal) modal.hide();
                     await Swal.fire({ icon: 'success', title: 'Nộp thành công.', timer: 1800, showConfirmButton: false });
-                    location.reload();
+                    window.LiveUpdates.afterMutation();
                 } else {
                     Swal.fire('Lỗi', data.error || 'Nộp file thất bại.', 'error');
                 }
@@ -489,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     sessionStorage.setItem('active_admin_tab', 'batches');
                     window.location.hash = '#batches';
                     await Swal.fire({ icon: 'success', title: 'Tạo đợt thành công.', timer: 1600, showConfirmButton: false });
-                    location.reload();
+                    window.LiveUpdates.afterMutation();
                 } else {
                     Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại.', 'error');
                 }
@@ -500,15 +500,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // SỬA / XÓA ĐỢT NCKH
-    document.querySelectorAll('.btn-delete-batch').forEach(btn => {
-        btn.addEventListener('click', function(event) {
+    document.addEventListener('click', function(event) {
+        const btn=event.target.closest('.btn-delete-batch');if(!btn)return;
             event.preventDefault();
-            deleteBatch(Number(this.dataset.id),this.dataset.name || 'đã chọn');
-        });
+            deleteBatch(Number(btn.dataset.id),btn.dataset.name || 'đã chọn');
     });
 
-    document.querySelectorAll('.btn-edit-batch').forEach(btn => {
-        btn.addEventListener('click', function(e) {
+    document.addEventListener('click', function(e) {
+        const btn=e.target.closest('.btn-edit-batch');if(!btn)return;
+        (function(e) {
             e.preventDefault();
             document.getElementById('editBatchId').value = this.getAttribute('data-id');
             document.getElementById('editBatchName').value = this.getAttribute('data-name');
@@ -550,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if(docLabel) {
                 docLabel.textContent = currentDoc ? `Tài liệu hiện tại: ${currentDoc}` : 'Chưa có tài liệu đính kèm.';
             }
-        });
+        }).call(btn,e);
     });
 
     // TẠO NHÓM (API)
@@ -572,7 +572,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const data = await resp.json();
                 if (resp.ok || resp.status === 201) {
                     await Swal.fire({ icon: 'success', title: 'Tạo nhóm thành công.', timer: 1600, showConfirmButton: false });
-                    location.reload();
+                    window.LiveUpdates.afterMutation();
                 } else {
                     Swal.fire('Lỗi', data.error || 'Tạo nhóm thất bại.', 'error');
                 }
@@ -633,7 +633,7 @@ async function saveBatch() {
             sessionStorage.setItem('active_admin_tab', 'batches');
             window.location.hash = '#batches';
             await Swal.fire({ icon: 'success', title: 'Đã tạo đợt mới!', text: `"${name}" đã được ban hành.`, timer: 1800, showConfirmButton: false });
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại.', 'error');
         }
@@ -839,7 +839,7 @@ async function submitEditTopic() {
                 timer: 1500,
                 showConfirmButton: false
             });
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire('Lỗi', data.error || 'Cập nhật thất bại.', 'error');
         }
@@ -885,7 +885,7 @@ async function submitAddSkill() {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({name})
         });
-        if (res.ok) location.reload();
+        if (res.ok) window.LiveUpdates.afterMutation();
         else Swal.fire('Lỗi', 'Thêm thất bại.', 'error');
     } catch (e) { console.error(e); }
 }
@@ -901,7 +901,7 @@ async function submitAddAchievement() {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({name, year, description: desc})
         });
-        if (res.ok) location.reload();
+        if (res.ok) window.LiveUpdates.afterMutation();
         else Swal.fire('Lỗi', 'Thêm thất bại.', 'error');
     } catch (e) { console.error(e); }
 }
@@ -918,7 +918,7 @@ async function submitAddExperience() {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({project_name, role, duration, description: desc})
         });
-        if (res.ok) location.reload();
+        if (res.ok) window.LiveUpdates.afterMutation();
         else Swal.fire('Lỗi', 'Thêm thất bại.', 'error');
     } catch (e) { console.error(e); }
 }
@@ -929,7 +929,7 @@ async function deletePortfolioItem(type, id) {
         const res = await fetch(`/api/profile/${type}/${id}`, {
             method: 'DELETE'
         });
-        if (res.ok) location.reload();
+        if (res.ok) window.LiveUpdates.afterMutation();
         else Swal.fire('Lỗi', 'Xóa thất bại.', 'error');
     } catch (e) { console.error(e); }
 }
@@ -985,7 +985,7 @@ async function submitAddMilestone() {
             body: JSON.stringify({name, deadline})
         });
         if (res.ok) {
-            Swal.fire('Thành công', 'Đã thêm cột mốc!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã thêm cột mốc!', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             Swal.fire('Lỗi', 'Thêm thất bại', 'error');
         }
@@ -1011,7 +1011,7 @@ async function submitUpdateProgress() {
             body: JSON.stringify({milestone_id: parseInt(milestoneId), percentage: parseInt(pct)})
         });
         if (res.ok) {
-            Swal.fire('Thành công', 'Đã cập nhật tiến độ!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã cập nhật tiến độ!', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             Swal.fire('Lỗi', 'Cập nhật thất bại', 'error');
         }
@@ -1071,7 +1071,7 @@ async function submitEditProfile() {
                 text: 'Cập nhật hồ sơ sinh viên thành công.',
                 timer: 2000,
                 showConfirmButton: false
-            }).then(() => location.reload());
+            }).then(() => window.LiveUpdates.afterMutation());
         } else {
             Swal.fire('Lỗi', data.error || 'Cập nhật thất bại', 'error');
         }
@@ -1326,7 +1326,7 @@ async function submitCreateBatch() {
                 method:'POST',headers:{'Content-Type':'application/json'},
                 body:JSON.stringify({dispatch_only:true}),keepalive:true
             }).catch(()=>{});
-            Swal.fire('Thành công', 'Đã tạo đợt mới thành công.', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã tạo đợt mới thành công.', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             Swal.fire('Lỗi', data.error || 'Tạo đợt thất bại', 'error');
         }
@@ -1387,7 +1387,7 @@ async function submitEditBatch() {
                 timer: 1600,
                 showConfirmButton: false
             });
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire('Lỗi', data.error || 'Cập nhật đợt thất bại', 'error');
         }
@@ -1490,6 +1490,11 @@ async function syncNotificationsLive(immediate = false) {
         if (!res.ok) return;
         const data = await res.json();
         const useRegistration=registrationRevision===(window._registrationRevision || 0);
+        window.LiveUpdates?.acceptState(data);
+        document.querySelectorAll('[data-live-count]').forEach(counter=>{
+            const count=Number(data[counter.dataset.liveCount]);if(!Number.isFinite(count))return;
+            counter.textContent=count;counter.classList.toggle('d-none',count===0);
+        });
         if(useRegistration){
             refreshInvitationBanners(data.invitations,data.sent_pending_invitations);
             const registrationSignature=JSON.stringify(data.registration_context);

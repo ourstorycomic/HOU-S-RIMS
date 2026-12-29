@@ -93,9 +93,12 @@ def mentor_quotas(users):
     settings = {row.user_id: json.loads(row.values_json) for row in rows}
     return {user.id: mentor_quota(user, settings.get(user.id, {})) for user in users}
 
+MENTOR_ACCEPTED_STATUSES = ('faculty_pending', 'approved')
+
+
 def mentor_count(mentor_id, batch_id, exclude_topic=None):
     batch = db.session.get(Batch, batch_id)
-    query = Topic.query.join(Batch).filter(Topic.mentor_id == mentor_id, Topic.status != 'rejected', Batch.status != 'hidden')
+    query = Topic.query.join(Batch).filter(Topic.mentor_id == mentor_id, Topic.status.in_(MENTOR_ACCEPTED_STATUSES), Batch.status != 'hidden')
     query = query.filter(Batch.academic_year == batch.academic_year) if batch else query.filter(Topic.batch_id == batch_id)
     if exclude_topic:
         query = query.filter(Topic.id != exclude_topic)

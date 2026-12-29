@@ -1,7 +1,7 @@
 """Thống kê tải hướng dẫn và xếp hạng giảng viên phù hợp với đề tài.
 
 Điểm gợi ý kết hợp bộ môn và từ khóa hướng nghiên cứu. Số đề tài được tính
-trong năm học, bỏ qua đề tài bị từ chối và đợt đã ẩn. Chỉ tiêu cá nhân đọc từ
+trong năm học sau khi giảng viên đồng ý, bỏ qua đợt đã ẩn. Chỉ tiêu cá nhân đọc từ
 UserSettings; khi chưa thiết lập, dùng MENTOR_MAX_TOPICS (mặc định 5).
 """
 import os
@@ -11,7 +11,7 @@ import unicodedata
 
 from sqlalchemy import func
 from models import db, User, Topic, Batch, UserSettings
-from business_rules import lecturer_research_interests, mentor_quota, settings_for
+from business_rules import lecturer_research_interests, mentor_quota, settings_for, MENTOR_ACCEPTED_STATUSES
 from faculty_scope import is_cntt, normalize_department
 from communications import plain
 
@@ -139,14 +139,19 @@ def mentor_loads(academic_year):
             .group_by(Topic.mentor_id, Topic.status).all())
     loads = {}
     for mid, status, n in rows:
-        d = loads.setdefault(mid, {'total': 0, 'approved': 0, 'pending': 0})
-        d['total'] += n
+        d = loads.setdefault(mid, {'total': 0, 'approved': 0, 'pending': 0, 'awaiting_mentor': 0, 'pending_faculty': 0})
+        if status in MENTOR_ACCEPTED_STATUSES:
+            d['total'] += n
+        if status in ('waiting_for_members', 'pending'):
+            d['awaiting_mentor'] += n
+        if status == 'faculty_pending':
+            d['pending_faculty'] += n
         d['approved' if status == 'approved' else 'pending'] += n
     return loads
 
 
 def _load_of(loads, mentor_id):
-    return loads.get(mentor_id, {'total': 0, 'approved': 0, 'pending': 0})
+    return loads.get(mentor_id, {'total': 0, 'approved': 0, 'pending': 0, 'awaiting_mentor': 0, 'pending_faculty': 0})
 
 
 def _settings_for(users):

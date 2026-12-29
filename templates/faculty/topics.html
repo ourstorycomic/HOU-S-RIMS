@@ -138,13 +138,13 @@
                     const data = await resp.json();
                     if (resp.ok) {
                         await Swal.fire({
-                            icon: 'success',
+                            icon: 'error',
                             title: 'Đã từ chối',
                             text: 'Đã ghi nhận quyết định từ chối đề tài.',
                             timer: 1800,
                             showConfirmButton: false
                         });
-                        location.reload();
+                        window.LiveUpdates.afterMutation();
                     } else {
                         Swal.fire('Lỗi', 'Không thể hủy: ' + (data.error || 'Lỗi hệ thống'), 'error');
                     }

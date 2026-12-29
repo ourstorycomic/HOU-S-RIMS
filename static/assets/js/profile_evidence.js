@@ -413,7 +413,7 @@
         setBusy(basicDialog, submit, true);
         try {
             await api(`/api/profile/${owner}`, {method: 'PUT', body: new FormData(basic)});
-            location.reload();
+            window.LiveUpdates.afterMutation();
         } catch (failure) {
             avatarError.textContent = failure.message;
             setBusy(basicDialog, submit, false);

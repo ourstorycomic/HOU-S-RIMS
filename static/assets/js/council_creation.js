@@ -49,7 +49,7 @@
         try{
             const created=await portalRequest('/api/councils/auto-group-topics',{...plan.data,expected_plan:plan.councils,apply:true});
             saving=false;bootstrap.Modal.getInstance(modal)?.hide();
-            await Swal.fire({title:'Đã thành lập hội đồng',text:created.message,icon:'success'});location.reload();
+            await Swal.fire({title:'Đã thành lập hội đồng',text:created.message,icon:'success'});window.LiveUpdates.afterMutation();
         }catch(error){invalidate();showError(error.message);}
         finally{saving=false;preview.disabled=false;mode.disabled=false;apply.textContent='Thành lập theo phương án';}
     };

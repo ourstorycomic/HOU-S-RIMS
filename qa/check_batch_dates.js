@@ -57,7 +57,7 @@ function loadApp(fields) {
     const calls = [];
     const context = {
         Date: FixedDate, Event, console, FormData,
-        window: { addEventListener() {}, location: { hash: '' } },
+        window: { addEventListener() {}, location: { hash: '' }, LiveUpdates: { afterMutation() {} } },
         location: { reload() {} }, sessionStorage: { setItem() {} },
         Swal: { async fire() {} },
         document: {
@@ -231,7 +231,7 @@ async function run() {
         const context = {
             Date: FixedDate, FormData, console,
             document: { getElementById: id => fields[id] ?? null },
-            window: { location: { hash: '' } },
+            window: { location: { hash: '' }, LiveUpdates: { afterMutation() {} } },
             location: { reload() {} }, sessionStorage: { setItem() {} },
             Swal: { async fire(...args) { alerts.push(args); } },
             async fetch(url, options) {

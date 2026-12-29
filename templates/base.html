@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="current-user-id" content="{{ session.get('user_id', '') }}">
+    <meta name="portal-revision" content="{{ portal_revision|default(0) }}">
     <title>{% block title %}HOU S-RIMS{% endblock %}</title>
     <script src="{{ url_for('static', filename='assets/js/safe_ui.js') }}?v=20261225.2"></script>
     <script>window.RESEARCH_DIRECTIONS={{ research_directions | tojson }};window.RESEARCH_DIRECTION_KEYWORDS={{ research_keywords | tojson }};window.RESEARCH_DIRECTION_ALIASES={{ research_aliases | tojson }};</script>
     <script src="{{ url_for('static',filename='assets/js/research_directions.js') }}?v=20261228.4"></script>
     <script>window.RESEARCH_CALENDAR_ASSET={{ (url_for('static',filename='assets/vendor/fullcalendar/index.global.min.js')+'?v='+asset_version('assets/vendor/fullcalendar/index.global.min.js'))|tojson }};</script>
     <script defer src="{{ url_for('static', filename='assets/js/mentor_rules.js') }}?v=20261228.1"></script>
-    {% if session.get('role') == 'student' %}<script defer src="{{ url_for('static', filename='assets/js/registration_mentors.js') }}?v=20261228.4"></script>{% endif %}
+    {% if session.get('role') == 'student' %}<script defer src="{{ url_for('static', filename='assets/js/registration_mentors.js') }}?v={{ asset_version('assets/js/registration_mentors.js') }}"></script>{% endif %}
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -95,10 +96,11 @@
     <script src="{{ url_for('static',filename='assets/js/batch_guidance.js') }}?v={{ asset_version('assets/js/batch_guidance.js') }}"></script>
     <script src="{{ url_for('static',filename='assets/js/portal.js') }}?v={{ asset_version('assets/js/portal.js') }}"></script>
     <script src="{{ url_for('static',filename='assets/js/notifications.js') }}?v=20261226.9"></script>
-    <script src="{{ url_for('static',filename='assets/js/profile_evidence.js') }}?v=9"></script>
+    <script src="{{ url_for('static',filename='assets/js/profile_evidence.js') }}?v={{ asset_version('assets/js/profile_evidence.js') }}"></script>
     <script src="{{ url_for('static',filename='assets/js/rich_text.js') }}?v={{ asset_version('assets/js/rich_text.js') }}"></script>
     {% if session.get('role') in ['student','lecturer'] %}<script src="{{ url_for('static',filename='assets/js/calendar_workspace.js') }}?v={{ asset_version('assets/js/calendar_workspace.js') }}"></script>{% endif %}
     {% if session.get('role') in ['faculty', 'admin'] %}<script src="{{ url_for('static',filename='assets/js/faculty_report_reviews.js') }}?v={{ asset_version('assets/js/faculty_report_reviews.js') }}"></script>{% endif %}
+    <script src="{{ url_for('static',filename='assets/js/live_updates.js') }}?v={{ asset_version('assets/js/live_updates.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

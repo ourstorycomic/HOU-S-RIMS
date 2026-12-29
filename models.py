@@ -427,6 +427,12 @@ class Message(db.Model):
             'created_at': self.timestamp.strftime('%Y-%m-%d %H:%M:%S') if self.timestamp else None
         }
 
+class PortalRevision(db.Model):
+    __tablename__ = 'portal_revisions'
+    id = db.Column(db.Integer, primary_key=True)
+    revision = db.Column(db.BigInteger, nullable=False, default=0)
+
+
 class ResearchCommunityMember(db.Model):
     __tablename__ = 'research_community_members'
     user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)

@@ -10,7 +10,7 @@ from mentor_suggest import mentor_loads, get_department
 def portfolio_context(mentor):
     active = Batch.query.filter_by(status='active').order_by(Batch.id.desc()).first()
     year = session.get('academic_year') or (active.academic_year if active else '')
-    load = mentor_loads(year).get(mentor.id, {'total': 0, 'approved': 0, 'pending': 0})
+    load = mentor_loads(year).get(mentor.id, {'total': 0, 'approved': 0, 'pending': 0, 'awaiting_mentor': 0, 'pending_faculty': 0})
     councils = db.select(CouncilMember.council_id).where(CouncilMember.mentor_id == mentor.id)
     projects = (Topic.query.join(Batch).options(joinedload(Topic.batch))
         .filter(Batch.status != 'hidden', Topic.status == 'approved',

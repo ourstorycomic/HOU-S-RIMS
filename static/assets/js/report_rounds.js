@@ -212,6 +212,7 @@
             <h5>${esc(round.name)}</h5><p class="small text-muted mb-1">${esc(round.batch_name)} · ${esc(round.academic_year)} · ${esc(round.faculty || 'Cấp trường')}</p><p class="small mb-1">Nhận từ ${esc(format(round.opens_at))}</p><p class="small mb-3"><strong>Hạn nộp: ${esc(format(round.deadline))}</strong> · ${round.target_count} đề tài</p><div class="d-flex flex-wrap gap-2"><button class="btn btn-primary btn-sm" data-detail="${round.id}">${round.deleted ? 'Tra cứu hồ sơ' : 'Theo dõi & hồ sơ'}</button>${round.can_manage && ['draft','published'].includes(round.status) ? `<button class="btn btn-outline-primary btn-sm" data-edit="${round.id}">Chỉnh sửa</button>` : ''}</div></article></div>`).join('') : `<div class="col-12"><div class="round-panel text-muted">${deleted ? 'Chưa có đợt đã xóa phù hợp.' : 'Chưa có đợt nộp phù hợp. Chọn Tạo đợt nộp để bắt đầu.'}</div></div>`;
     }
     async function refresh() { rounds = (await api($('round-show-deleted').checked ? '?include_deleted=1' : '')).rounds; renderList(); }
+    window.ReportRoundsWorkspace={refresh};
     async function confirmDelete(id) {
         const {impact} = await api(`/${id}/deletion-preview`);
         const answer = await Swal.fire({

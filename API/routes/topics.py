@@ -242,7 +242,8 @@ def get_mentors():
         fit = research_fit(field, lecturer_research_interests(mentor, values))
         result.append(dict(id=mentor.id, username=mentor.username, full_name=mentor.full_name,
             email=mentor.email, phone=mentor.phone, bio=mentor.bio, profile_url=f'/profile/{mentor.id}',
-            current_load=loads.get(mentor.id, {}).get('total', 0), quota=mentor_quota(mentor, values), **fit))
+            current_load=loads.get(mentor.id, {}).get('total', 0),
+            awaiting_mentor=loads.get(mentor.id, {}).get('awaiting_mentor', 0), quota=mentor_quota(mentor, values), **fit))
     result.sort(key=lambda row: (not row['matches_research'], row['current_load'] >= row['quota'],
         -len(row['matched_keywords']), row['full_name'] or '', row['id']))
     return jsonify(result), 200
@@ -1013,7 +1014,7 @@ def update_topic(topic_id):
             if desired in ('approved','faculty_pending') and not group_confirmed(topic.group):return jsonify(error='Nhóm chưa xác nhận đầy đủ.'),400
             if desired=='approved' and topic.status!='faculty_pending':
                 return jsonify(error='Cần giảng viên đồng ý trước khi Khoa phê duyệt chính thức.'),409
-            if desired=='approved':validate_mentor(topic.mentor_id,topic.batch_id,topic.id)
+            if desired in ('faculty_pending', 'approved'):validate_mentor(topic.mentor_id,topic.batch_id,topic.id)
             if desired=='rejected' and not str(data.get('reason') or '').strip():return jsonify(error='Cần lý do từ chối.'),400
             if topic.status=='approved':return jsonify(error='Không hạ trạng thái hồ sơ đã phê duyệt bằng form chỉnh sửa.'),409
             topic.status=desired
@@ -1440,6 +1441,9 @@ def approve_topic(topic_id):
             synchronize_topic_decision(topic)
             db.session.commit()
             return jsonify(message='Quyết định đã được ghi nhận.',status=desired),200
+        if desired in ('faculty_pending', 'approved'):
+            from business_rules import validate_mentor
+            validate_mentor(topic.mentor_id, topic.batch_id, topic.id)
         audit('topic_decision', 'topic', topic.id, {'before':topic.status,'after':desired})
         topic.status = desired
         if topic.status == 'approved' and topic.group_id:

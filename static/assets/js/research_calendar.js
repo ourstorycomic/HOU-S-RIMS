@@ -5,11 +5,14 @@ window.loadResearchCalendar = function () {
         window._researchCalendarLoading = new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = window.RESEARCH_CALENDAR_ASSET || '/static/assets/vendor/fullcalendar/index.global.min.js';
-            script.onload = resolve;
-            script.onerror = () => {
+            const fail = () => {
+                clearTimeout(timeout);
                 script.remove(); window._researchCalendarLoading = null;
                 reject(new Error('Không tải được lịch. Vui lòng thử lại.'));
             };
+            const timeout=setTimeout(fail,12000);
+            script.onload = () => {clearTimeout(timeout);if(window.FullCalendar)resolve();else fail();};
+            script.onerror = fail;
             document.head.append(script);
         });
     }
@@ -42,5 +45,7 @@ window.createResearchCalendar = function (element, actions = {}) {
         frame = requestAnimationFrame(() => { if (element.getBoundingClientRect().width) calendar.updateSize(); });
     });
     observer.observe(element);
+    const destroy=calendar.destroy.bind(calendar);
+    calendar.destroy=()=>{observer.disconnect();cancelAnimationFrame(frame);destroy();};
     return calendar;
 };

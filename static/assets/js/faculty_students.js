@@ -15,6 +15,7 @@
         }catch(error){if(error.name!=='AbortError')window.showToast?.(error.message,'error');}
         finally{if(controller===active)list.removeAttribute('aria-busy');}
     }
+    window.FacultyStudentDirectory={refresh:()=>load()};
     search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>load(1),220);});
     list.addEventListener('portal-page',event=>load(event.detail.page));
     major.addEventListener('change',()=>load(1));

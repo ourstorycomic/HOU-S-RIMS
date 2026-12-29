@@ -8,9 +8,8 @@ from models import db, User, Skill, Group, GroupMember, Topic, Batch
 def mentor_loads(batch):
     if not batch:
         return {}
-    return dict(db.session.query(Topic.mentor_id, func.count(Topic.id)).join(Batch).filter(
-        Topic.status != 'rejected', Batch.status != 'hidden',
-        Batch.academic_year == batch.academic_year).group_by(Topic.mentor_id).all())
+    from mentor_suggest import mentor_loads as guidance_loads
+    return {uid: row['total'] for uid, row in guidance_loads(batch.academic_year).items()}
 
 
 def directory_rows(batch_id):

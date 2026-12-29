@@ -39,7 +39,7 @@ window.submitCouncilDecisionFile = async () => {
     try {
         const form=new FormData();form.append('file',file);
         await portalRequest(`/api/councils/${document.getElementById('decisionCouncilId').value}/upload-decision`,form);
-        bootstrap.Modal.getInstance(document.getElementById('modalUploadDecision'))?.hide();location.reload();
+        bootstrap.Modal.getInstance(document.getElementById('modalUploadDecision'))?.hide();window.LiveUpdates.afterMutation();
     } catch(error) { Swal.fire('Lỗi',error.message,'error'); }
 };
 window.createLecturerAccount = async () => {
@@ -56,7 +56,7 @@ window.createLecturerAccount = async () => {
     if(!credentials.isConfirmed)return;
     try {
         const result=await portalRequest('/api/accounts',{...credentials.value,role:'lecturer',full_name:fields[0].value,email:fields[1].value,phone:fields[2].value,quota:Number(fields[3].value),gender:selects[0].value,degree:selects[1].value,department:selects[2].value,bio:modal.querySelector('textarea').value});
-        bootstrap.Modal.getInstance(modal)?.hide();await Swal.fire('Đã tạo',result.message,'success');location.reload();
+        bootstrap.Modal.getInstance(modal)?.hide();await Swal.fire('Đã tạo',result.message,'success');window.LiveUpdates.afterMutation();
     } catch(error) { Swal.fire('Lỗi',error.message,'error'); }
 };
 window.createProgressRound = async () => {
@@ -65,7 +65,7 @@ window.createProgressRound = async () => {
 window.uploadFacultyTemplate = async () => {
     const answer=await Swal.fire({title:'Tài liệu do Khoa ban hành',html:'<label>Tên tài liệu<input id="template-name" class="swal2-input"></label><input id="template-file" type="file" accept=".pdf,.docx,.xlsx,.pptx" class="swal2-file">',showCancelButton:true,preConfirm:()=>({name:document.getElementById('template-name').value,file:document.getElementById('template-file').files[0]})});
     if(!answer.isConfirmed || !answer.value.file)return;
-    try {const form=new FormData();form.append('name',answer.value.name);form.append('file',answer.value.file);await portalRequest('/api/documents/templates',form);location.reload();}
+    try {const form=new FormData();form.append('name',answer.value.name);form.append('file',answer.value.file);await portalRequest('/api/documents/templates',form);window.LiveUpdates.afterMutation();}
     catch(error){Swal.fire('Lỗi',error.message,'error');}
 };
 async function refreshTemplateList() {

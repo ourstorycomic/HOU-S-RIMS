@@ -296,6 +296,8 @@ function switchTab(tabName, element, pushHistory = true) {
         }
         if(tabName==='s-templates' && typeof refreshTemplateList==='function')refreshTemplateList();
         if (tabName === 's-mentors' && typeof hideStudentMentorDetail === 'function') {
+            window.refreshMentorDirectorySelection?.();
+            window.refreshMentorDirectoryLoads?.(true);
             hideStudentMentorDetail();
         }
         if (tabName === 's-submit') {
@@ -411,19 +413,32 @@ window.addEventListener('popstate', function(event) {
 /**
  * 2. HÀM HIỂN THỊ THÔNG BÁO (TOAST)
  */
+function resultSymbol(type) {
+    const mark=type==='success'
+        ? '<path class="result-mark" d="M14 24l7 7 13-14"/>'
+        : '<path class="result-mark" d="M17 17l14 14"/><path class="result-mark result-mark-second" d="M31 17L17 31"/>';
+    return `<svg class="result-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/>${mark}</svg>`;
+}
+
 function showToast(message, type = 'success') {
     const toast=document.getElementById('liveToast');
     const text=document.getElementById('toastMessage');
     if(!toast || !text)return;
-    const variants={success:['bg-success','fa-circle-check'],error:['bg-danger','fa-circle-exclamation'],
+    const variants={success:['bg-success','fa-circle-check'],error:['bg-danger','fa-circle-xmark'],rejected:['bg-danger','fa-circle-xmark'],
         warning:['bg-warning','fa-triangle-exclamation'],info:['bg-primary','fa-circle-info']};
     const [background,icon]=variants[type] || variants.info;
     toast.classList.remove('bg-success','bg-danger','bg-warning','bg-primary','text-white','text-dark');
     toast.classList.add(background,type==='warning'?'text-dark':'text-white');
     toast.setAttribute('role',type==='error'?'alert':'status');
     toast.setAttribute('aria-live',type==='error'?'assertive':'polite');
+    toast.dataset.resultType=type;
     text.textContent=String(message ?? '');
-    const symbol=toast.querySelector('[data-toast-icon]');if(symbol)symbol.className='fa-solid '+icon+' me-2';
+    const symbol=toast.querySelector('[data-toast-icon]');
+    if(symbol){
+        symbol.replaceChildren();
+        if(['success','error','rejected'].includes(type)){symbol.className='result-toast-icon me-2';symbol.innerHTML=resultSymbol(type);}
+        else symbol.className='fa-solid '+icon+' me-2';
+    }
     toast.querySelector('[data-bs-dismiss="toast"]')?.classList.toggle('btn-close-white',type!=='warning');
     if(window.bootstrap?.Toast){
         window.bootstrap.Toast.getOrCreateInstance(toast,{delay:3500}).show();

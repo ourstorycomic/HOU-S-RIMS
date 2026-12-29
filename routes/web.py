@@ -187,12 +187,13 @@ def student_page(tab_name='explore'):
     from business_rules import mentor_quotas,lecturer_research_interests
     from models import UserSettings
     import json
-    from student_directory import mentor_loads
-    loads = mentor_loads(active_batch)
+    from mentor_suggest import mentor_loads
+    loads = mentor_loads(active_batch.academic_year) if active_batch else {}
     quotas = mentor_quotas(mentors)
     mentor_settings={row.user_id:json.loads(row.values_json) for row in UserSettings.query.filter(UserSettings.user_id.in_([m.id for m in mentors])).all()} if mentors else {}
     for mentor in mentors:
-        mentor.current_load = loads.get(mentor.id, 0)
+        mentor.current_load = loads.get(mentor.id, {}).get('total', 0)
+        mentor.awaiting_mentor = loads.get(mentor.id, {}).get('awaiting_mentor', 0)
         mentor.current_quota = quotas[mentor.id]
         mentor.directory_research_interests=lecturer_research_interests(mentor,mentor_settings.get(mentor.id,{}))
     if active_tab == 's-group':

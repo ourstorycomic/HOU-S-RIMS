@@ -557,7 +557,10 @@
     </style>
 
     <!-- VIEW: TÌM GIẢNG VIÊN HƯỚNG DẪN (DANH SÁCH GIẢNG VIÊN HƯỚNG DẪN) -->
-    <div id="view-s-mentors" class="fade-in {% if current_active_tab != 's-mentors' %}hidden{% endif %} {% if my_topics %}has-registered-topic{% endif %}">
+    {% set directory_topic = my_topics[0] if my_topics else none %}
+    {% set directory_locked = directory_topic and (directory_topic.status in ['faculty_pending', 'approved'] or directory_topic.council_id) %}
+    <div id="view-s-mentors" class="fade-in {% if current_active_tab != 's-mentors' %}hidden{% endif %} {% if my_topics %}has-registered-topic{% endif %}"
+        data-directory-topic="{{ (dict(id=directory_topic.id, status=directory_topic.status, mentor_id=directory_topic.mentor_id, council_id=directory_topic.council_id) if directory_topic else none)|tojson|forceescape }}">
         <!-- 1. SUBVIEW: DANH SÁCH MENTORS -->
         <div id="s-mentors-list">
             <!-- Header Banner -->
@@ -584,12 +587,11 @@
                 style="background-color: #f8fafc; color: #334155; border-left: 4px solid #3b5ee6 !important;">
                 <div class="rounded-circle d-flex align-items-center justify-content-center text-white"
                     style="width: 40px; height: 40px; min-width: 40px; background-color: #3b5ee6;">
-                    <i class="fa-solid fa-circle-check"></i>
+                    <i class="{{ 'fa-solid fa-circle-check' if directory_locked else 'fa-regular fa-clock' }}" data-mentor-selection-icon></i>
                 </div>
                 <div>
-                    <div class="fw-bold text-dark">Bạn đã hoàn tất đăng ký đề tài NCKH</div>
-                    <div class="small text-muted">Nhóm của bạn đã có đề tài trong hệ thống, do đó tính năng chọn Mentor
-                        mới đã được khóa. Bạn có thể xem hồ sơ chi tiết của các Thầy/Cô.</div>
+                    <div class="fw-bold text-dark" data-mentor-selection-title>{{ 'Giảng viên đã đồng ý hướng dẫn' if directory_locked else 'Đang chờ giảng viên phản hồi' }}</div>
+                    <div class="small text-muted" data-mentor-selection-note>{{ 'Nhóm đã chuyển phê duyệt. Nếu cần thay đổi GVHD, hãy liên hệ Khoa.' if directory_locked else 'Bạn có thể chọn giảng viên khác ngay tại danh sách dưới đây khi yêu cầu còn chờ phản hồi hoặc bị từ chối.' }}</div>
                 </div>
             </div>
 
@@ -672,12 +674,14 @@
                                     {{ (m.bio | striptags) or 'Nghiên cứu khoa học và hướng dẫn đề tài sinh viên Khoa Công nghệ thông tin.' }}
                                 </p>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center pt-3 border-top">
                                 <div class="small text-muted font-medium">
-                                    Tải trọng: <strong class="{% if is_full %}text-secondary{% else %}text-dark{% endif %} fw-bold">{{ count }}/{{ m.current_quota }} nhóm</strong>
+                                    Đã nhận: <strong class="{% if is_full %}text-secondary{% else %}text-dark{% endif %} fw-bold" data-mentor-load="{{ m.id }}">{{ count }}/{{ m.current_quota }} nhóm</strong>
+                                    <div class="small" data-mentor-awaiting="{{ m.id }}">{{ m.awaiting_mentor }} yêu cầu chờ phản hồi</div>
                                 </div>
-                                <div class="d-flex gap-2">
+                                <div class="d-flex flex-wrap gap-2">
                                     <a class="btn btn-outline-secondary btn-sm rounded-3" href="{{ url_for('view_profile',identifier=m.id) }}" data-mentor-profile="{{ m.id }}">Xem hồ sơ</a>
+                                    <a class="btn btn-primary btn-sm rounded-3 mentor-directory-select {% if directory_locked %}d-none{% endif %}" href="/student/register?mentor_id={{ m.id }}{% if directory_topic %}&amp;change_topic_id={{ directory_topic.id }}{% endif %}" data-directory-mentor-id="{{ m.id }}" data-directory-load="{{ count }}" data-directory-quota="{{ m.current_quota }}">Chọn GVHD</a>
                                 </div>
                             </div>
                         </div>
@@ -3545,7 +3549,7 @@
                 if (typeof window.checkAndLoadMyTopic === 'function') {
                     await window.checkAndLoadMyTopic();
                 } else {
-                    location.reload();
+                    window.LiveUpdates.afterMutation();
                 }
             } else {
                 if (typeof Swal !== 'undefined') {
@@ -4294,7 +4298,7 @@
                 if (typeof checkAndLoadMyTopic === 'function') {
                     checkAndLoadMyTopic();
                 } else {
-                    location.reload();
+                    window.LiveUpdates.afterMutation();
                 }
             } else {
                 Swal.fire({
@@ -4407,6 +4411,8 @@
                 detailNote.classList.add('d-none');
             }
         }
+        window.refreshMentorDirectorySelection?.();
+        window.refreshMentorDirectoryLoads?.();
     };
 
     window.renderMemberGroupRoster = function(group){
@@ -4542,7 +4548,7 @@
                         popup: 'rounded-4'
                     }
                 });
-                window.location.reload();
+                window.LiveUpdates.afterMutation();
             } else {
                 Swal.fire({
                     icon: 'error',

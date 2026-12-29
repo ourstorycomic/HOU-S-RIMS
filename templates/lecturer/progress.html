@@ -845,7 +845,7 @@ function saveFeedback() {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('modalFeedback')).hide();
             showToast('Đã lưu đánh giá và gửi thông báo cho sinh viên thành công.', 'success');
-            setTimeout(() => location.reload(), 1200);
+            setTimeout(() => window.LiveUpdates.afterMutation(), 1200);
         } else {
             showToast(data.error || data.message || 'Có lỗi xảy ra!', 'error');
             if (saveBtn) {

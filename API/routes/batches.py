@@ -303,6 +303,11 @@ def update_batch(batch_id):
     return jsonify({'message': 'Batch updated successfully'}), 200
 
 def cascade_delete_batch_data(batch_id):
+    from models import ResearchCommunityMessage, ResearchCommunityMember
+    # The shared NCKH conversation is reset when an academic batch is deleted.
+    # Keep this in the same transaction as the rest of the cascade.
+    ResearchCommunityMessage.query.delete(synchronize_session=False)
+    ResearchCommunityMember.query.update({'last_read_message_id': 0}, synchronize_session=False)
     from models import (Council, CouncilMember, Evaluation, Topic, Group, GroupMember,
                         Message, ProgressRound, RoundMilestone, AvailabilitySlot,
                         SubmissionRound, SubmissionRoundTarget, SubmissionRoundDocument,

@@ -1,4 +1,54 @@
 (() => {
+    window.refreshMentorDirectorySelection = function () {
+        const view=document.getElementById('view-s-mentors');if(!view)return;
+        const topic=window.hasRegisteredTopic ? (window.currentMyTopic || JSON.parse(view.dataset.directoryTopic || 'null')) : null;
+        const context=window.currentRegistrationContext;
+        const locked=!!(topic && (['faculty_pending','approved'].includes(topic.status) || topic.council_id));
+        const unavailable=context && (!context.batch_id || (!topic && context.error));
+        const notice=document.getElementById('mentorRegisteredTopicNotice');
+        if(notice){
+            notice.classList.toggle('d-none',!topic);
+            notice.querySelector('[data-mentor-selection-title]').textContent=locked?'Giảng viên đã đồng ý hướng dẫn':topic?.status==='rejected'?'Yêu cầu hướng dẫn đã bị từ chối':'Đang chờ giảng viên phản hồi';
+            notice.querySelector('[data-mentor-selection-note]').textContent=locked?'Nhóm đã chuyển phê duyệt. Nếu cần thay đổi GVHD, hãy liên hệ Khoa.':'Bạn có thể chọn GVHD ngay dưới đây để gửi lại yêu cầu hoặc chuyển sang giảng viên khác.';
+            const icon=notice.querySelector('[data-mentor-selection-icon]');if(icon)icon.className=locked?'fa-solid fa-circle-check':topic?.status==='rejected'?'fa-solid fa-circle-xmark':'fa-regular fa-clock';
+        }
+        for(const link of view.querySelectorAll('[data-directory-mentor-id]')){
+            const id=Number(link.dataset.directoryMentorId),full=Number(link.dataset.directoryLoad)>=Number(link.dataset.directoryQuota);
+            const current=topic && Number(topic.mentor_id)===id && topic.status!=='rejected';
+            link.classList.toggle('d-none',locked);
+            const disabled=!!(full || current || unavailable);
+            link.classList.toggle('disabled',disabled);link.setAttribute('aria-disabled',String(disabled));
+            link.textContent=current?'Đang chờ phản hồi':full?'Đã đủ nhóm':topic?.status==='rejected'&&Number(topic.mentor_id)===id?'Gửi lại yêu cầu':'Chọn GVHD';
+            if(disabled){link.removeAttribute('href');link.tabIndex=-1;}
+            else{link.href=`/student/register?mentor_id=${id}${topic?'&change_topic_id='+Number(topic.id):''}`;link.removeAttribute('tabindex');}
+        }
+    };
+    let directoryLoadsFetching=false,directoryLoadsPending=false,directoryLoadsAt=0,directoryLoadTopic='';
+    window.refreshMentorDirectoryLoads = async function(force=false){
+        const view=document.getElementById('view-s-mentors');if(!view || view.classList.contains('hidden'))return;
+        if(directoryLoadsFetching){if(force)directoryLoadsPending=true;return;}
+        const signature=JSON.stringify([window.currentMyTopic?.id,window.currentMyTopic?.status]);
+        if(!force && signature===directoryLoadTopic && Date.now()-directoryLoadsAt<10000)return;
+        directoryLoadsFetching=true;
+        try{
+            const response=await fetch('/api/mentors');if(!response.ok)return;
+            const rows=await response.json();directoryLoadsAt=Date.now();directoryLoadTopic=signature;
+            window.allMentorsList=rows.map(mentor=>({id:mentor.id,name:mentor.full_name,faculty:mentor.faculty,email:mentor.email,bio:mentor.bio,research_interests:mentor.research_interests,current_load:mentor.current_load,current_quota:mentor.quota}));
+            for(const mentor of rows){
+                const link=view.querySelector(`[data-directory-mentor-id="${mentor.id}"]`);if(link){link.dataset.directoryLoad=mentor.current_load;link.dataset.directoryQuota=mentor.quota;}
+                const badge=link?.closest('.mentor-item')?.querySelector('.mentor-availability');
+                if(badge){
+                    const full=mentor.current_load>=mentor.quota;
+                    badge.textContent=full?'Đã đủ chỉ tiêu':'Đang nhận nhóm';badge.style.color=full?'#64748b':'#166534';badge.style.backgroundColor=full?'#f8fafc':'#f0fdf4';
+                }
+                const load=view.querySelector(`[data-mentor-load="${mentor.id}"]`);if(load)load.textContent=`${mentor.current_load}/${mentor.quota} nhóm`;
+                const pending=view.querySelector(`[data-mentor-awaiting="${mentor.id}"]`);if(pending)pending.textContent=`${mentor.awaiting_mentor || 0} yêu cầu chờ phản hồi`;
+            }
+            delete view.dataset.mentorLoadsUnavailable;
+            window.refreshMentorDirectorySelection();
+        }catch(error){view.dataset.mentorLoadsUnavailable='true';}
+        finally{directoryLoadsFetching=false;if(directoryLoadsPending){directoryLoadsPending=false;window.refreshMentorDirectoryLoads(true);}}
+    };
     let rankSequence = 0, pickerSequence = 0;
     const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
     const selectedField = () => document.getElementById('registerMajorSelect')?.value || '';
@@ -63,6 +113,12 @@
         } catch(error) {window.showToast?.(error.message, 'error');}
     };
     document.addEventListener('DOMContentLoaded', () => {
+        window.refreshMentorDirectorySelection();window.refreshMentorDirectoryLoads();
+        document.addEventListener('click',event=>{
+            const link=event.target.closest('[data-directory-mentor-id]');if(!link)return;
+            if(link.getAttribute('aria-disabled')==='true'){event.preventDefault();return;}
+            window.saveRegistrationDraft?.(true);
+        });
         document.getElementById('modalMentorFieldSelect')?.addEventListener('change',()=>{const all=document.getElementById('regShowAllMentors');if(all)all.checked=false;window.filterMentorsInPickerModal();});
         const url = new URL(location.href), id = Number(url.searchParams.get('mentor_id'));
         if (!id || !location.pathname.endsWith('/register')) return;

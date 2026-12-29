@@ -118,6 +118,8 @@ from security import install_security, browser_file_navigation
 install_security(app)
 from html_safety import install_sanitizer, rich_text
 install_sanitizer()
+from live_revision import install_live_revision
+install_live_revision()
 app.add_template_filter(rich_text, 'rich_text')
 from email_utils import install_mail_outbox
 install_mail_outbox(app)
@@ -166,7 +168,8 @@ def inject_global_user():
     active_batches = Batch.query.filter_by(status='active').all() if user_id else []
     active_batch = active_batches[0] if active_batches else None
     from research_community import can_access
-    return dict(current_user=current_user, community_chat_available=can_access(current_user), active_batches=active_batches, active_batch=active_batch,
+    from live_revision import current_revision
+    return dict(current_user=current_user, portal_revision=current_revision() if current_user else 0, community_chat_available=can_access(current_user), active_batches=active_batches, active_batch=active_batch,
                 current_calendar_year=now_local().year)
 
 init_routes(app)

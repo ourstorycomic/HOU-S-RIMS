@@ -338,7 +338,7 @@ async function submitGrade() {
         });
         const data = await res.json();
         if (res.ok) {
-            Swal.fire('Thành công', data.message || 'Đã lưu phiếu chấm điểm thành công.', 'success').then(() => location.reload());
+            Swal.fire('Thành công', data.message || 'Đã lưu phiếu chấm điểm thành công.', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             btn.disabled = false;
             btn.textContent = 'Lưu Phiếu Chấm Điểm';

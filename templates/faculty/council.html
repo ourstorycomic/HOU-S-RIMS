@@ -926,7 +926,7 @@ async function createCouncil() {
                 timer: 1200,
                 showConfirmButton: false
             });
-            window.location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             _councilSubmitting = false;
             if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận thành lập'; }
@@ -1051,7 +1051,7 @@ async function deleteCouncil(id) {
                 timer: 1200,
                 showConfirmButton: false
             });
-            window.location.reload();
+            window.LiveUpdates.afterMutation();
         } else {
             Swal.fire('Lỗi', data.error || 'Có lỗi xảy ra', 'error');
         }
@@ -1086,7 +1086,7 @@ async function submitTopicResult() {
         });
         const data = await res.json();
         if (res.ok) {
-            Swal.fire('Thành công', data.message || 'Đã cập nhật kết quả đề tài!', 'success').then(() => location.reload());
+            Swal.fire('Thành công', data.message || 'Đã cập nhật kết quả đề tài!', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             Swal.fire('Lỗi', data.error || 'Có lỗi xảy ra', 'error');
         }
@@ -1135,7 +1135,7 @@ async function doUploadMinutes() {
         });
         const data = await res.json();
         if (res.ok) {
-            Swal.fire('Thành công', 'Đã tải lên biên bản scan cứng thành công.', 'success').then(() => location.reload());
+            Swal.fire('Thành công', 'Đã tải lên biên bản scan cứng thành công.', 'success').then(() => window.LiveUpdates.afterMutation());
         } else {
             btn.disabled = false;
             btn.textContent = 'Tải lên & Lưu';
@@ -1187,5 +1187,5 @@ async function doUploadMinutes() {
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static',filename='assets/js/council_creation.js') }}?v=20261229.1"></script>
+<script src="{{ url_for('static',filename='assets/js/council_creation.js') }}?v={{ asset_version('assets/js/council_creation.js') }}"></script>
 {% endblock %}
