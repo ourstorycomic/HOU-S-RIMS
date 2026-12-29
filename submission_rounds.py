@@ -468,6 +468,7 @@ def round_dict(round, user=None, target=None):
         contact=round.contact, opens_at=iso(round.opens_at), deadline=iso(round.deadline),
         effective_deadline=iso(deadline), review_deadline=iso(round.review_deadline), publication_at=iso(round.publication_at),
         status=round.status, state=state, deleted=round.is_deleted, lifecycle_status=round.lifecycle_status,
+        accepting_submissions=bool(published(round, at) and at >= round.opens_at and (at <= deadline or round.allow_late)),
         review_flow=round.review_flow, required=round.required,
         allow_late=round.allow_late, allow_resubmission=round.allow_resubmission, submitter_role=round.submitter_role,
         file_requirements=json.loads(round.file_requirements_json), reminder_days=json.loads(round.reminder_days_json),

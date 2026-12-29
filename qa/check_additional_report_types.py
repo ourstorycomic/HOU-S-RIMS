@@ -22,7 +22,10 @@ def both_types_appear_in_faculty_and_student_controls():
     response=req(client(20),'GET','/faculty/report-rounds');expect(response,[200])
     assert 'value="summary"' in response.text and 'value="other"' in response.text
     response=req(client(1),'GET','/student/submit');expect(response,[200])
-    assert 'tab-btn-summary' in response.text and 'tab-btn-other' in response.text
+    from lxml import html
+    tree=html.fromstring(response.data)
+    assert tree.xpath('//*[@id="submission-type-tabs" and not(button)]')
+    assert 'tab-btn-summary' not in response.text and 'tab-btn-other' not in response.text
 
 
 if __name__=='__main__':

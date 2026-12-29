@@ -274,12 +274,11 @@ try{
         assert.equal(await student.evaluate(`getComputedStyle(document.querySelector('.submission-action-bar')).position`),'static');
         assert.ok(await student.evaluate(`document.getElementById('submission-history-from').type==='date'`));
     });
-    await test('report announcement links allow changing report type afterwards',async()=>{
+    await test('report announcement links select the exact faculty campaign without default type tabs',async()=>{
         await student.navigate('/student/submit?round_id='+reportRoundId);
         await student.until(`getSelectedReportRound()?.id===${reportRoundId}`);
-        await student.click('#tab-btn-progress');
-        await student.until(`currentSubmissionType==='progress' && !document.getElementById('submission-round-guidance').textContent.includes('Đang kiểm tra')`);
-        assert.equal(await student.evaluate(`document.getElementById('tab-btn-progress').getAttribute('aria-selected')`),'true');
+        assert.equal(await student.evaluate(`document.getElementById('tab-round-${reportRoundId}').getAttribute('aria-selected')`),'true');
+        assert.equal(await student.evaluate(`!!document.getElementById('tab-btn-progress')`),false);
         assert.equal(await student.evaluate(`document.querySelector('.submission-round-options')===null`),true);
     });
     await test('removing a member requires explicit confirmation',async()=>{

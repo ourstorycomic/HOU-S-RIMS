@@ -2989,7 +2989,7 @@
         if (!editor || !textarea) return;
 
         const htmlContent = editor.innerHTML.trim();
-        const plainText = editor.innerText.trim();
+        const plainText = (editor.innerText || editor.textContent || '').trim();
 
         if (!plainText || htmlContent === '<br>') {
             textarea.value = '';

@@ -69,7 +69,7 @@ a { text-decoration: none !important; }
     letter-spacing: 0.5px;
 }
 
-.nav-link {
+.sidebar .nav-link {
     color: var(--sidebar-text);
     padding: 12px 24px;
     display: flex;
@@ -80,13 +80,13 @@ a { text-decoration: none !important; }
     transition: all 0.2s ease;
 }
 
-.nav-link:hover {
+.sidebar .nav-link:hover {
     color: #fff;
     background-color: rgba(255,255,255,0.05);
     transform: translateX(3px);
 }
 
-.nav-link i { width: 20px; text-align: center; }
+.sidebar .nav-link i { width: 20px; text-align: center; }
 
 .sidebar .nav-link { padding-right: 16px; gap: 10px; white-space: nowrap; }
 .sidebar .nav-link i { flex: 0 0 20px; }

@@ -1,7 +1,7 @@
 // static/assets/js/submissions.js
 // HOU S-RIMS - Module Nộp Đề cương & Báo cáo Nghiên cứu
 
-let currentSubmissionType = 'outline';
+let currentSubmissionType = null;
 let selectedSubmissionFile = null;
 
 const SUBMISSION_TYPE_CONFIG = {
@@ -46,6 +46,10 @@ const SUBMISSION_TYPE_CONFIG = {
 };
 
 function selectSubmissionType(type) {
+    if (document.getElementById('submission-round-select') && window.StudentReportRounds) {
+        window.StudentReportRounds.selectType(type);
+        return;
+    }
     currentSubmissionType = type;
     
     // Update pills UI
@@ -208,10 +212,11 @@ async function submitCurrentReport() {
     }
     const notes = (document.getElementById('submission-notes')?.value || '').trim();
 
+    const selectedRound = window.getSelectedReportRound?.();
     const config = SUBMISSION_TYPE_CONFIG[currentSubmissionType] || {};
     const confirmResult = await Swal.fire({
         title: 'Xác nhận nộp tài liệu?',
-        text: `Bạn chuẩn bị nộp file "${selectedSubmissionFile.name}" cho mục [${config.badge || 'Báo cáo'}]. Giảng viên hướng dẫn sẽ nhận được thông báo để kiểm tra và nhận xét.`,
+        text: `Bạn chuẩn bị nộp file "${selectedSubmissionFile.name}" cho đợt "${selectedRound?.name || config.badge || 'Báo cáo'}". Giảng viên hướng dẫn sẽ nhận được thông báo để kiểm tra và nhận xét.`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Đồng ý nộp',
@@ -220,6 +225,10 @@ async function submitCurrentReport() {
     });
 
     if (!confirmResult.isConfirmed) return;
+    if (selectedRound && (window.getSelectedReportRound?.()?.id !== selectedRound.id || window.reportRoundSubmissionError?.())) {
+        Swal.fire({title:'Kiểm tra lại đợt nộp',text:'Đợt nộp vừa thay đổi trạng thái. Vui lòng kiểm tra lại trước khi gửi hồ sơ.',icon:'warning'});
+        return;
+    }
 
     const submitBtn = document.getElementById('btn-submit-report');
     if (submitBtn) {
@@ -259,7 +268,7 @@ async function submitCurrentReport() {
             if (document.getElementById('submission-notes')) document.getElementById('submission-notes').value = '';
 
             // Reload history list
-            if (typeof loadStudentReportRounds === 'function') loadStudentReportRounds(currentSubmissionType);
+            if (typeof loadStudentReportRounds === 'function') loadStudentReportRounds();
             else renderSubmissionHistory(parseInt(topicId), currentSubmissionType);
         } else {
             Swal.fire({title:'Lỗi khi nộp bài',text:resData.error || resData.message || 'Không thể tải tệp lên máy chủ.',icon:'error'});
@@ -297,30 +306,33 @@ async function renderSubmissionHistory(topicId, filterType = null, page = 1) {
     try {
         const params = new URLSearchParams({page:String(page),per_page:'6',q:document.getElementById('submission-history-search')?.value || '',from:document.getElementById('submission-history-from')?.value || '',to:document.getElementById('submission-history-to')?.value || ''});
         if (filterType) params.set('type',filterType);
+        const historyRound = window.getSubmissionHistoryRoundId?.();
+        if (historyRound && historyRound !== 'all') params.set('round_id', historyRound);
         const url = `/api/submissions/topic/${topicId}?${params}`;
         const resp = await fetch(url);
         const data = await resp.json();
         if(requestNumber!==submissionHistoryRequest)return;
+        if (!resp.ok || !data.success) {
+            listEl.innerHTML = '<div class="text-center text-muted py-4 small">Chưa thể tải dữ liệu lịch sử nộp bài. Vui lòng thử làm mới.</div>';
+            document.getElementById('submissionHistoryPages')?.replaceChildren();
+            return;
+        }
         let pagesHost=document.getElementById('submissionHistoryPages');
         if(!pagesHost){pagesHost=document.createElement('nav');pagesHost.id='submissionHistoryPages';listEl.after(pagesHost);}
         PortalPagination.render(pagesHost,{page:data.page,pages:data.pages,total:data.total,perPage:data.per_page,onPage:target=>renderSubmissionHistory(topicId,filterType,target)});
-
-        if (!resp.ok || !data.success) {
-            listEl.innerHTML = '<div class="text-center text-muted py-4 small">Chưa thể tải dữ liệu lịch sử nộp bài.</div>';
-            return;
-        }
 
         const items = data.submissions || [];
 
         if (items.length === 0) {
             const config = SUBMISSION_TYPE_CONFIG[filterType] || {};
+            const scope = document.getElementById('submission-history-round')?.selectedOptions[0]?.textContent || config.badge || 'mục này';
             listEl.innerHTML = `
                 <div class="submission-history-empty text-center text-muted">
                     <div class="bg-light rounded-circle d-inline-flex p-3 mb-3 text-secondary">
                         <i class="fa-solid fa-folder-open fs-2 opacity-50"></i>
                     </div>
                     <h6 class="fw-bold text-dark mb-1">Chưa có bài nộp nào</h6>
-                    <p class="small text-muted mb-0">Phiên bản đã gửi và phản hồi cho <strong>${config.badge || 'mục này'}</strong> sẽ hiển thị tại đây.</p>
+                    <p class="small text-muted mb-0">Phiên bản đã gửi và phản hồi cho <strong>${uiText(scope)}</strong> sẽ hiển thị tại đây.</p>
                 </div>
             `;
             return;
@@ -497,6 +509,7 @@ async function renderSubmissionHistory(topicId, filterType = null, page = 1) {
         listEl.innerHTML='<div class="d-flex flex-column gap-3">'+items.map(sub=>renderSubmissionCard(sub,sub.id===data.latest_id)).join('')+'</div>';
 
     } catch (err) {
+        if(requestNumber!==submissionHistoryRequest)return;
         console.error('Error fetching submissions history:', err);
         listEl.innerHTML = '<div class="text-center text-muted py-4 small">Lỗi kết nối khi tải lịch sử bài nộp.</div>';
     }
@@ -582,7 +595,7 @@ function initSubmissionsUI() {
     }
 
     // Chỉ kích hoạt loại mặc định nếu chưa có loại nào được chọn
-    if (!document.querySelector('.submission-type-pill.active, [data-type].active')) {
+    if (!document.getElementById('submission-round-select') && !document.querySelector('.submission-type-pill.active, [data-type].active')) {
         selectSubmissionType(currentSubmissionType || 'outline');
     }
 }
@@ -591,7 +604,7 @@ window.loadSubmissionsData = function() {
     initSubmissionsUI();
     const topicIdInput = document.getElementById('submission-topic-id');
     if (topicIdInput && topicIdInput.value) {
-        if(window.loadStudentReportRounds)window.loadStudentReportRounds(currentSubmissionType);
+        if(window.loadStudentReportRounds)window.loadStudentReportRounds();
         else renderSubmissionHistory(parseInt(topicIdInput.value), currentSubmissionType);
     }
 };
